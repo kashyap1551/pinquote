@@ -1,0 +1,29 @@
+import { defineConfig } from "@playwright/test";
+
+// The pages in a real browser. The PRODUCTION build is served on port 3400 (3000 is for `npm run dev`), with no keys in the server:
+// nothing here can call an AI. Specs are e2e/*.e2e.ts: vitest only looks in tests/.
+
+const PORT = 3400;
+
+export default defineConfig({
+  testDir: "./e2e",
+  testMatch: "**/*.e2e.ts",
+  workers: 1,
+  retries: process.env.CI ? 1 : 0,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
+  outputDir: "test-results",
+  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
+  projects: [
+    { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },
+    { name: "phone", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+  ],
+  webServer: {
+    command: `npm run build && npm run start -- -p ${PORT}`,
+    url: `http://127.0.0.1:${PORT}`,
+    reuseExistingServer: false,
+    timeout: 300_000,
+    // Set to empty so that a local settings file cannot hand a real key to the test server.
+    env: { GROQ_API_KEY: "", OPENROUTER_API_KEY: "", ACCESS_CODE: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
+  },
+});
