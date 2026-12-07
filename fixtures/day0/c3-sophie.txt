@@ -1,0 +1,63 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Morning Sophie, thanks for fitting me in.
+Sophie: Morning. I've got until half past, then a client walks in.
+Sam (Billow PM): I'll keep an eye on the clock.
+Sophie: Much appreciated. How's your week going?
+Sam (Billow PM): Busy but good. Yours?
+Sophie: The heating packed in on Tuesday, so we've all been typing in coats.
+Sam (Billow PM): Oh no. Is it fixed?
+Sophie: As of this morning. I nearly kissed the engineer.
+Sam (Billow PM): Can you tell me about the firm?
+Sophie: We're a bookkeeping practice in Leeds. Fifteen of us, and I'm one of two partners.
+Sam (Billow PM): And you use Billow for your own books, or your clients'?
+Sophie: Our own invoicing and expenses, and we've put a handful of clients on it too.
+Sam (Billow PM): Which plan are you on?
+Sophie: Business, since the spring.
+Sam (Billow PM): What made you move up?
+Sophie: We hired past the user limit on Pro.
+Sam (Billow PM): How has that felt?
+Sophie: The price leap from Pro to Business is painful. We went from a modest monthly line to something my partner queries every single month.
+Sophie: If the renewal in April looks the same, we'll be pricing up other software before we sign anything.
+Sam (Billow PM): Thank you for being direct.
+Sophie: You did ask.
+Sam (Billow PM): I did. Walk me through a normal month.
+Sophie: Invoices go out on the first. Expenses trickle in. We reconcile weekly.
+Sam (Billow PM): How is the weekly reconcile?
+Sophie: Dreadful. Transactions go missing from the bank connection, and now and then the same one lands twice.
+Sam (Billow PM): For your own account or the clients'?
+Sophie: Both. We're bookkeepers, Sam. If the ledger's wrong we can't close, and we can't send a client figures we don't believe.
+Sam (Billow PM): How are you coping?
+Sophie: We manage. We're stubborn.
+Sam (Billow PM): Understood. I'll raise it with the banking team.
+Sophie: Please do.
+Sam (Billow PM): Who else needs to see your figures?
+Sophie: Our external accountant does the year end.
+Sam (Billow PM): How do you hand things over?
+Sophie: I download reports one at a time and zip them up. A proper export pack for the accountant would save some faffing about.
+Sam (Billow PM): How often is that?
+Sophie: Quarterly. It's a nuisance rather than a problem.
+Sam (Billow PM): Do the clients you've put on Billow raise their own invoices?
+Sophie: Most do. Two of them send us a shoebox and we do the lot.
+Sam (Billow PM): A literal shoebox?
+Sophie: One is a shoebox. The other is a carrier bag, which is worse.
+Sam (Billow PM): What kind of businesses are they?
+Sophie: A florist, a roofing firm, a couple of cafés and a dog groomer.
+Sam (Billow PM): Who looks after them on your side?
+Sophie: Each junior has three or four, and I review at month end.
+Sam (Billow PM): Got it. Do your staff use the phone app?
+Sophie: A couple do. I'm a desktop person.
+Sam (Billow PM): Any changes coming at the firm?
+Sophie: We're taking on a trainee in January, and we may finally repaint the back office.
+Sam (Billow PM): What colour?
+Sophie: There's a dispute. I want green, my partner wants a colour called oatmeal.
+Sam (Billow PM): I couldn't possibly take sides.
+Sophie: Coward.
+Sam (Billow PM): Guilty. Is January your busiest time?
+Sophie: By a mile. Self assessment. We live on biscuits.
+Sam (Billow PM): Then I'm glad we spoke in December.
+Sophie: Yes, in six weeks you'd not have got a word out of me.
+Sam (Billow PM): Anything I haven't asked about?
+Sophie: No, I think that's the lot. My client's early, I can see their car.
+Sam (Billow PM): I'll let you go. Thank you, Sophie.
+Sophie: Cheers, Sam. Bye now.

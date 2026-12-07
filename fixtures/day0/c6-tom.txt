@@ -1,0 +1,64 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hi Tom, thanks for the early start.
+Tom: Not that early. It's eight, I've already done the school run.
+Sam (Billow PM): How many kids?
+Tom: Two. One of them was dressed as a prawn this morning.
+Sam (Billow PM): For a reason, I hope?
+Tom: End of year concert. Something about the reef.
+Sam (Billow PM): Sounds like a big production.
+Tom: I've been told it's the event of the season.
+Sam (Billow PM): I won't keep you long. What's your role?
+Tom: Operations manager at a marketing agency in Brisbane. Twenty five staff.
+Sam (Billow PM): And you own the billing process?
+Tom: I own the process. Two coordinators do the day to day.
+Sam (Billow PM): Which plan?
+Tom: Business.
+Sam (Billow PM): How long?
+Tom: About eighteen months on Billow, nine on Business.
+Sam (Billow PM): If you could fix one thing, what would it be?
+Tom: The bank feed. We get duplicate lines, and some deposits never show up at all.
+Sam (Billow PM): How big is the effect?
+Tom: Last quarter our books were out by several thousand dollars. Finance won't sign off numbers from it, so for us that's a showstopper.
+Sam (Billow PM): That's a lot to be out by.
+Tom: It was a long two days.
+Sam (Billow PM): Is it one bank or more?
+Tom: Two banks, same story on both.
+Sam (Billow PM): Right. I'll get the details from your coordinators if that's okay.
+Tom: Talk to Mel, she's been logging every case.
+Sam (Billow PM): Great. How about getting paid, how does that go?
+Tom: We've got sixty or so invoices open at any time, and clients are clients.
+Sam (Billow PM): Meaning they pay late?
+Tom: Plenty do. Mel and Josh spend Friday afternoons sending reminder emails by hand.
+Tom: There should be a setting where it nags them for us on a schedule. That's the thing the team asks me for most.
+Sam (Billow PM): What schedule would you want?
+Tom: A week before due, on the day, and a week after.
+Sam (Billow PM): Got that. And the plan itself, how's the value?
+Tom: The cost is the sore point. Going from Pro to Business roughly tripled what we pay.
+Sam (Billow PM): Was that expected?
+Tom: I knew the number, but my director didn't love it. He's asked me to get quotes from two other vendors before July.
+Sam (Billow PM): I appreciate you saying so.
+Tom: Seemed only fair to mention it.
+Sam (Billow PM): Agreed. Do your staff submit expenses through us?
+Tom: Account managers do. Lunches, rideshares, the odd prop for a shoot.
+Sam (Billow PM): Odd prop?
+Tom: We bought forty rubber ducks in March. Don't ask.
+Sam (Billow PM): I have to ask.
+Tom: Bathroom brand. The ducks live in the meeting room now.
+Sam (Billow PM): Do you work with an outside accountant?
+Tom: We've got finance in house. Priya runs it.
+Sam (Billow PM): Is she a Billow user?
+Tom: She has a seat, yes.
+Sam (Billow PM): Anything changing for the agency next year?
+Tom: We might open a small office in Melbourne. Three people to start.
+Sam (Billow PM): Exciting.
+Tom: Exciting and a lot of paperwork.
+Sam (Billow PM): Who else should I speak to?
+Tom: Mel for the day to day. Josh if you want someone blunt.
+Sam (Billow PM): I like blunt.
+Tom: You say that now.
+Sam (Billow PM): Anything I missed?
+Tom: No, that's the three I came with.
+Sam (Billow PM): Thanks, Tom. Enjoy the concert.
+Tom: Front row. Cheers, Sam.
+Sam (Billow PM): Cheers.

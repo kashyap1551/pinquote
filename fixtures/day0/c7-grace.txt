@@ -1,0 +1,63 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hi Grace, nice to meet you.
+Grace: You too. Excuse the boxes behind me, I'm halfway through moving my office upstairs.
+Sam (Billow PM): Moving up in the world.
+Grace: One floor up, yes. Better light.
+Sam (Billow PM): Where are you based?
+Grace: Halifax. We had the first real snow last night.
+Sam (Billow PM): Is that good or bad?
+Grace: Good until you have to shovel it.
+Sam (Billow PM): Tell me about your work.
+Grace: I'm an independent consultant. I help non-profits write their three year plans.
+Sam (Billow PM): Just you?
+Grace: Just me.
+Sam (Billow PM): Which plan are you on?
+Grace: Pro.
+Sam (Billow PM): How long have you had it?
+Grace: Two years, a bit more.
+Sam (Billow PM): What do you use it for?
+Grace: Invoices and expenses. Nothing fancy.
+Sam (Billow PM): How often do you invoice?
+Grace: Maybe five or six a month.
+Sam (Billow PM): Take me through the last one.
+Grace: That was Monday. I opened it, picked the client, and it was sent before the kettle boiled.
+Grace: Making an invoice is so fast that I do it on the spot now, instead of saving them all up.
+Sam (Billow PM): That's lovely to hear. Is there anything that gets in your way?
+Grace: No, nothing I can think of.
+Sam (Billow PM): Not even a small thing?
+Grace: Truly, no. I've got nothing for you, sorry.
+Sam (Billow PM): If you had a magic wand?
+Grace: I'd use it on the snow.
+Sam (Billow PM): Fair. How about getting paid?
+Grace: My clients are charities with boards. They pay on their cycle and I plan around it.
+Sam (Billow PM): And expenses?
+Grace: Travel, mostly. A bit of printing.
+Sam (Billow PM): Do you travel a lot?
+Grace: Around the Maritimes. A ferry now and then.
+Sam (Billow PM): Which is your favourite trip?
+Grace: Over to Prince Edward Island in late summer. There's a client there with a very good porch.
+Sam (Billow PM): A key business criterion.
+Grace: Absolutely.
+Sam (Billow PM): Do you work with an accountant?
+Grace: Once a year, my cousin's firm.
+Sam (Billow PM): What's coming up for you?
+Grace: A big planning retreat in January for a food bank network.
+Sam (Billow PM): How big is big?
+Grace: Forty people and a lot of sticky notes.
+Sam (Billow PM): What colour?
+Grace: All of them. People get upset if they only get yellow.
+Sam (Billow PM): I've learned something.
+Grace: That's what consultants are for.
+Sam (Billow PM): Would you recommend someone else I could talk to?
+Grace: Not off the top of my head. Most of my friends are retired.
+Sam (Billow PM): No problem. Any questions for me?
+Grace: Just whether you're keeping the Pro plan.
+Sam (Billow PM): Yes, no changes planned.
+Grace: Wonderful.
+Sam (Billow PM): Then I'll let you get back to your boxes.
+Grace: The boxes have been very patient.
+Sam (Billow PM): Thanks, Grace.
+Grace: Thank you, Sam. Stay warm.
+Sam (Billow PM): You too.
+Grace: Bye now.

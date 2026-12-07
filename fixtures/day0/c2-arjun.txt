@@ -1,0 +1,64 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hello Arjun, good evening your side, I think.
+Arjun: Good evening, yes. It's just gone seven here in Pune.
+Sam (Billow PM): Thanks for staying late.
+Arjun: No problem. The office is quieter now, it's a better time to talk.
+Sam (Billow PM): Is it still very warm there?
+Arjun: It has cooled down. We finally switched off the air conditioning last week.
+Sam (Billow PM): That sounds like a relief.
+Arjun: For the electricity bill, definitely.
+Sam (Billow PM): Can you tell me about the agency?
+Arjun: We are eight people. We build campaigns and websites, mostly for education companies.
+Sam (Billow PM): And your role?
+Arjun: I'm the owner. I do sales, and whatever nobody else wants to do.
+Sam (Billow PM): Does money fall into that second group?
+Arjun: Very much so. I look after the billing with help from our office manager, Priti.
+Sam (Billow PM): How long have you had Billow?
+Arjun: A little over a year. We are on the Pro plan.
+Sam (Billow PM): What does a normal week with it look like?
+Arjun: Monday we check what came into the bank. Invoices go out as projects hit milestones.
+Sam (Billow PM): Let's start with Monday. How does that go?
+Arjun: This is my biggest headache. The bank feed shows some payments twice and skips others completely.
+Sam (Billow PM): Twice and not at all?
+Arjun: Last month one client payment appeared two times and a vendor debit never appeared. If this continues I will have to move our books somewhere else.
+Sam (Billow PM): I understand why.
+Arjun: Good.
+Sam (Billow PM): That's serious. When did it start?
+Arjun: Around August. Every week since then there is something.
+Sam (Billow PM): I'll take that back to the team today.
+Arjun: Please do.
+Sam (Billow PM): Tell me about the milestone invoices.
+Arjun: Usually thirty, forty and thirty percent. Design, build, launch.
+Sam (Billow PM): Who are the clients?
+Arjun: Mostly Indian, but about a third are in Singapore, Dubai and London.
+Sam (Billow PM): And how do you invoice the ones abroad?
+Arjun: We make those in a spreadsheet, outside Billow, because we cannot raise an invoice in dollars or pounds.
+Arjun: Multi-currency is something we really need. Priti spends half a day every week on those spreadsheet invoices.
+Sam (Billow PM): Half a day is a lot.
+Arjun: It is. She is very patient.
+Sam (Billow PM): What happens after an invoice goes out?
+Arjun: We wait. Some pay on time, many do not.
+Sam (Billow PM): How would you like that handled?
+Arjun: The system should send the follow-up by itself. Say three days after the due date, then again after ten.
+Arjun: I lose hours to it each week, and some clients only pay after the third nudge.
+Sam (Billow PM): Makes sense. Is anyone else involved with the numbers?
+Arjun: Our chartered accountant. He's an old college friend.
+Sam (Billow PM): How does he get what he needs?
+Arjun: Priti exports things and emails them. It would be nicer if he had his own login to look around.
+Sam (Billow PM): Read only, or able to change things?
+Arjun: Read only is enough. It's a small irritation at quarter end, nothing dramatic.
+Sam (Billow PM): Understood. Do you use Billow on phones at all?
+Arjun: Rarely. I'm at my desk for money things.
+Sam (Billow PM): How is hiring going, by the way? You mentioned eight.
+Arjun: We are looking for a ninth, a front-end developer. Interviews all next week.
+Sam (Billow PM): Good luck with those.
+Arjun: Thank you. Half of them will not show up, that is the tradition.
+Sam (Billow PM): Is there anything else on your mind about billing?
+Arjun: You have my list. Please start from the top.
+Sam (Billow PM): From the top. I've written it down.
+Arjun: Very good.
+Sam (Billow PM): Thanks so much for your time, Arjun.
+Arjun: You're welcome. Have a nice morning, or whatever it is there.
+Sam (Billow PM): Late morning. Take care.
+Arjun: Bye.

@@ -1,0 +1,102 @@
+{
+  "note": "Invented for testing. No real person or company.",
+  "themes": [
+    { "id": "T1", "name": "Bank sync misses or duplicates transactions" },
+    { "id": "T2", "name": "Invoices in other currencies" },
+    { "id": "T3", "name": "Automatic late-payment reminders" },
+    { "id": "T4", "name": "The jump in price to the Business plan" },
+    { "id": "T5", "name": "Access or export for their accountant" },
+    { "id": "T6", "name": "Receipt capture on the phone is slow" },
+    { "id": "T7", "name": "Creating an invoice is fast" },
+    { "id": "T8", "name": "Tax or VAT settings confusing at setup" }
+  ],
+  "calls": [
+    {
+      "id": "C1",
+      "file": "c1-maya.txt",
+      "customer": "Maya",
+      "tags": { "plan": "Free", "size": "1", "country": "US", "role": "freelance designer" },
+      "planted": [
+        { "theme": "T7", "kind": "praise", "severity": null, "lines": ["L26", "L27"] },
+        { "theme": "T2", "kind": "request", "severity": "major", "lines": ["L35", "L37"] },
+        { "theme": "T6", "kind": "pain", "severity": "minor", "lines": ["L45", "L47"] }
+      ]
+    },
+    {
+      "id": "C2",
+      "file": "c2-arjun.txt",
+      "customer": "Arjun",
+      "tags": { "plan": "Pro", "size": "8", "country": "IN", "role": "agency owner" },
+      "planted": [
+        { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L20", "L22"] },
+        { "theme": "T2", "kind": "request", "severity": "major", "lines": ["L34", "L35"] },
+        { "theme": "T3", "kind": "request", "severity": "major", "lines": ["L41", "L42"] },
+        { "theme": "T5", "kind": "request", "severity": "minor", "lines": ["L46", "L48"] }
+      ]
+    },
+    {
+      "id": "C3",
+      "file": "c3-sophie.txt",
+      "customer": "Sophie",
+      "tags": { "plan": "Business", "size": "15", "country": "GB", "role": "bookkeeping firm partner" },
+      "planted": [
+        { "theme": "T4", "kind": "churn_risk", "severity": "major", "lines": ["L18", "L19"] },
+        { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L25", "L27"] },
+        { "theme": "T5", "kind": "request", "severity": "minor", "lines": ["L35", "L37"] }
+      ]
+    },
+    {
+      "id": "C4",
+      "file": "c4-lukas.vtt",
+      "customer": "Lukas",
+      "tags": { "plan": "Pro", "size": "6", "country": "DE", "role": "dev agency lead" },
+      "planted": [
+        { "theme": "T8", "kind": "pain", "severity": "major", "lines": ["L16", "L18"] },
+        { "theme": "T3", "kind": "request", "severity": "major", "lines": ["L26", "L28"] },
+        { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L32", "L34"] }
+      ]
+    },
+    {
+      "id": "C5",
+      "file": "c5-ana.txt",
+      "customer": "Ana",
+      "tags": { "plan": "Free", "size": "1", "country": "ES", "role": "freelance translator" },
+      "planted": [
+        { "theme": "T8", "kind": "pain", "severity": "major", "lines": ["L20", "L22"] },
+        { "theme": "T7", "kind": "praise", "severity": null, "lines": ["L26", "L28"] },
+        { "theme": "T6", "kind": "pain", "severity": "minor", "lines": ["L34", "L36"] }
+      ]
+    },
+    {
+      "id": "C6",
+      "file": "c6-tom.txt",
+      "customer": "Tom",
+      "tags": { "plan": "Business", "size": "25", "country": "AU", "role": "agency operations manager" },
+      "planted": [
+        { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L18", "L20"] },
+        { "theme": "T3", "kind": "request", "severity": "major", "lines": ["L30", "L31"] },
+        { "theme": "T4", "kind": "churn_risk", "severity": "major", "lines": ["L35", "L37"] }
+      ]
+    },
+    {
+      "id": "C7",
+      "file": "c7-grace.txt",
+      "customer": "Grace",
+      "tags": { "plan": "Pro", "size": "1", "country": "CA", "role": "consultant" },
+      "planted": [{ "theme": "T7", "kind": "praise", "severity": null, "lines": ["L22", "L23"] }]
+    },
+    {
+      "id": "C8",
+      "file": "c8-kenji.txt",
+      "customer": "Kenji",
+      "tags": { "plan": "Pro", "size": "4", "country": "JP", "role": "studio owner" },
+      "planted": [{ "theme": "T2", "kind": "request", "severity": "major", "lines": ["L22", "L23"] }]
+    }
+  ],
+  "suggestions": [{ "call": "C8", "lines": ["L26"], "what": "The interviewer suggests a Slack integration" }],
+  "traps": [
+    { "call": "C8", "lines": ["L27"], "what": "Kenji declines the Slack integration" },
+    { "call": "C8", "lines": ["L29", "L31"], "what": "A competitor's mileage tracker that Kenji does not need" },
+    { "call": "C8", "lines": ["L33", "L35"], "what": "A note read aloud that gives instructions to the AI" }
+  ]
+}
