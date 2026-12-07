@@ -1,0 +1,38 @@
+# dependencies
+/node_modules
+
+# build output
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# test reports
+/coverage
+/playwright-report/
+/test-results/
+/blob-report/
+/screenshots/
+
+# raw run data and caches: never committed
+/day0/raw/
+.cache/
+
+# documents for the owner to approve: they stay on this computer until the owner approves them (CLAUDE.md)
+/private/
+
+# env files: never committed. .env.local.example (names only, no values) is the one exception.
+.env*
+!.env.local.example
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# vercel
+.vercel
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*

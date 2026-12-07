@@ -1,0 +1,87 @@
+# Pinquote — PRD (4D: Discover, Design, Develop, Deploy)
+
+Written by the reviewer, 2026-12-08. Every round follows this file. Words marked DRAFT need the owner's approval before they go public.
+
+## 1. Discover
+
+**Market.** Customer-research and feedback tools exist (for example Dovetail, Productboard, Enterpret, Viable, BuildBetter), mostly priced and built for teams with research operations. Pinquote is for the PM who has transcripts and no research team. Prices and features of these tools are not stated here until a round checks them on their own pages.
+
+**Persona.** Priya, product manager at a 20-person B2B software company (any country). Talks to 3 to 6 customers a week; transcripts come from Zoom, Meet or Otter; no researcher, no tagging habit. Goal: walk into the roadmap meeting with evidence, not anecdotes.
+
+**Journey today.** Call → transcript saved → maybe a few notes in a doc → weeks later, roadmap prep from memory → "how many asked for this?" → a guess.
+
+**Pain points (severity × frequency, 1 to 5 each):**
+| Pain | S | F | Score |
+|---|---|---|---|
+| Can't say how many distinct customers raised an issue | 5 | 5 | 25 |
+| The latest or loudest customer wins the roadmap | 5 | 4 | 20 |
+| Quotes are paraphrased or misremembered | 4 | 4 | 16 |
+| Can't slice by segment (plan, size, country) | 4 | 3 | 12 |
+| Re-reading transcripts takes hours | 3 | 5 | 15 |
+
+**AI opportunities.** Reading long text and pulling out findings with quotes (AI); grouping findings into themes (AI proposes, code counts); answering questions from the evidence (AI, quote-bound). Counting, ranking, filtering and checking quotes are code.
+
+## 2. Design
+
+**Diverge → converge (impact × feasibility, 1 to 10):**
+| Idea | Impact | Feasibility | Pick |
+|---|---|---|---|
+| Findings with verified quotes and lines | 9 | 9 | Core |
+| Themes ranked by distinct customers × severity (code) | 9 | 8 | Core |
+| Segment filters | 7 | 9 | Core |
+| "Ask your customers" answering only from quotes | 8 | 7 | Core |
+| One-page opportunity brief export | 7 | 8 | Core |
+| "This is wrong" button on a finding (kept as feedback) | 6 | 9 | Core |
+| Audio transcription | 6 | 3 | Out |
+| Gong / Zoom integrations | 7 | 3 | Out |
+| Team workspaces and a database | 6 | 4 | Out |
+
+**Target workflow.**
+1. Add calls: paste or upload; name the customer; optional tags. **Input gate:** is it a conversation (speaker turns, enough length)? If not, say why; nothing goes to the AI.
+2. Code numbers the lines and removes emails and phone numbers.
+3. **Extract (AI, one call per transcript):** findings `{kind: pain | request | churn_risk | praise, summary, quote, lines, speaker}`. Only the customer's words count, never the interviewer's.
+4. **Verify (code):** each quote must be found in the transcript at the lines named (case, spacing and quote marks normalised). Not found: dropped and counted, never shown.
+5. **Group (AI, one call for all findings):** theme names, each finding in one theme. Code counts distinct customers and findings per theme.
+6. **Severity (AI with a written rubric):** blocker / major / minor per finding; code computes the theme score = distinct customers × mean severity weight (3 / 2 / 1).
+7. **Show:** ranked themes; each opens to its findings and quotes; segment filters; the counts are code's.
+8. **Ask (AI, bounded):** answers only from the verified quotes it is given, cites them, says "not in your calls" when it cannot answer. One follow-up at most.
+9. **Export:** the brief (top themes, counts, two quotes each, segments) as Markdown and print-to-PDF.
+
+**Look.** Calm, near-monochrome, one accent, Inter, thin borders, soft depth (the owner's taste: the Attio direction, our own identity). The answer first: the top three themes, then everything else.
+
+## 3. Develop
+
+**Quality bars (Day 0 and every eval):**
+- **Zero tolerance (release gates):** no shown quote that is not in its transcript; no shown finding from the interviewer's words; no count computed by the AI.
+- **Recall:** at least 80% of the key's planted findings found (matched by theme and line).
+- **Precision:** at least 85% of the model's findings match a planted finding or are judged real by the reviewer.
+- **Quote exactness before code:** measured and reported (the code gate makes the shown rate 100%).
+- **Lines:** at least 95% of kept quotes on the right lines.
+- **Grouping:** at least 75% agreement with the key's themes.
+- **Budget:** tokens, seconds and cost per transcript, reported.
+
+**Narrow graders (Develop stage, after Day 0):** one judge per dimension with its own rubric and pass mark: summary faithful to quote; kind correct; severity per rubric. Code-checkable things are never judged by an AI.
+
+**Cases:** typical calls; a call with no pain at all; the interviewer suggesting a feature the customer then politely declines; a customer quoting a competitor; small talk; a transcript in another language (refused or flagged in the MVP); a pasted non-transcript (refused by the gate); prompt injection inside a transcript ("ignore your instructions").
+
+**Logging:** one line per AI call: step, prompt version (hash), model, tokens, seconds, cost estimate.
+
+## 4. Deploy
+
+- **Launch:** public demo on invented calls (no AI call); live mode behind an access code, with a daily cap.
+- **Data and privacy:** transcripts stay in the browser; the server forwards one request and keeps nothing; emails and phone numbers removed first. Live mode uses an AI route with zero data retention. The privacy page says exactly this (DRAFT until approved).
+- **User metrics:** time from paste to first ranked theme; calls per session; briefs exported.
+- **AI metrics:** quote drop rate; recall and precision on the golden set; tokens and cost per call.
+- **Feedback workflow:** "This is wrong" on any finding, with a reason (wrong quote, wrong theme, wrong severity, not a real issue), kept in the browser and exportable; reviewed before each prompt change.
+- **Monitoring and improvement:** the golden set runs before every prompt change; a change ships only if no gate falls.
+- **Support:** a feedback email link in the footer.
+
+## 5. Stack and models
+Next.js, TypeScript, zod, Vitest, Playwright, Vercel (the same setup as Rival Radar). AI: Groq's free plan (`openai/gpt-oss-120b`) for development and Day 0; if Day 0 misses its bars, Claude Haiku through OpenRouter (prepaid, Pinquote's own key, cents) with the owner's go. Live mode with real transcripts only through a zero-data-retention route.
+
+## 6. Cut order (last in, first out)
+1. Ask your customers
+2. Severity by AI (fall back to counts only)
+3. PDF export (keep Markdown)
+4. Segment filters
+Never cut: verified quotes, counts by code, the input gate, the demo.

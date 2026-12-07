@@ -1,0 +1,23 @@
+# Pinquote — project rules for Claude Code
+
+Pinquote turns customer call transcripts into an evidence-backed roadmap: findings with the customer's exact words and line numbers (checked by code), themes ranked by how many distinct customers raised them, segment filters, questions answered only from quotes, and a one-page brief. For product managers anywhere.
+
+Read these before any work:
+- docs/PRFAQ.md: what we are building and why
+- docs/PRD.md: the requirements (4D), the bars and the cut order
+- docs/AUTOPILOT.md: how rounds run
+
+**When the owner types "next", follow docs/AUTOPILOT.md.**
+
+Rules that always apply:
+1. Never read, print or copy `.env*` files or keys. Code reads secrets from `process.env` at run time only.
+2. Commits use the email 257561071+kashyap1551@users.noreply.github.com and the message starts with the round id, for example "PQ-01: ...".
+3. The repository is public. Commit no real personal data and no real transcripts: every transcript in the repository is invented and says so.
+4. Never merge pull requests and never push to `main` after PQ-00. The reviewer merges.
+5. Never install, update or remove a package. If one is needed, stop and name the exact command for the owner.
+6. Tests never call the network or the AI. Live calls happen only in `npm run day0` and `npm run eval`, typed by the owner, and each prints its tokens, time and cost estimate. A real run needs `PINQUOTE_LIVE_GO=yes`; never set it yourself.
+7. Every shown quote was found by code in its transcript; every count is computed by code. The AI never counts.
+8. Only the customer's words are findings; the interviewer's words never are.
+9. Words a user will see are plain English, sentence case, no emoji, and marked DRAFT in the round report until the owner approves them.
+10. A document waiting for the owner's approval lives in `private/` (git ignores it) until he approves it in chat.
+11. Every round report follows the 4D habit: what was measured (AI metrics apart from user metrics), what was cut and why, and what is left for Deploy (feedback, monitoring, improvement).
