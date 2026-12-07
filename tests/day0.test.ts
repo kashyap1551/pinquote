@@ -1,0 +1,185 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { createGroqClient, estimateTokens } from "@/lib/ai/groq";
+import { LIMITS } from "@/lib/ai/models";
+import type { Clock } from "@/lib/ai/pacer";
+import { EXTRACT_SYSTEM, extractUser } from "@/lib/ai/prompts";
+import { readFixtures } from "@/lib/day0/key";
+import { MAX_EXTRACT_TOKENS, plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
+import { bars, incompleteReport, scoredReport } from "@/lib/day0/report";
+import { bestAgreement, score } from "@/lib/day0/score";
+
+// The whole Day 0 run on answers written by hand. No network: fetch is a mock that picks the answer by the call it is shown.
+
+type Finding = { kind: string; summary: string; quote: string; lines: string[]; severity: string | null };
+type Answers = { extractions: Record<string, Finding[]>; grouping: { themes: { name: string; finding_ids: string[] }[] } };
+
+const PERFECT = JSON.parse(readFileSync("tests/fixtures/day0-answers.json", "utf8")) as Answers;
+const perfect = () => structuredClone(PERFECT);
+
+const { key, calls } = readFixtures();
+const prepared = prepare(calls);
+const customers = calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags }));
+
+const memory = (): Store & { saved: Map<string, Saved> } => {
+  const saved = new Map<string, Saved>();
+  return { saved, load: (step) => saved.get(step) ?? null, save: (step, value) => void saved.set(step, JSON.parse(JSON.stringify(value))) };
+};
+
+function fakeClock(): Clock {
+  let now = 0;
+  return { now: () => now, sleep: async (ms) => void (now += ms) };
+}
+
+/** `instead` may give another reply for a call: a text for the answer, or a whole response. */
+async function run(answers: Answers, options: { store?: Store; instead?: (call: string, nth: number) => string | Response | undefined } = {}) {
+  const asked: string[] = [];
+  const fetcher: typeof fetch = async (_, init) => {
+    const [system, user] = (JSON.parse(init!.body as string) as { messages: { content: string }[] }).messages.map((m) => m.content);
+    const call = system.startsWith("You group") ? "group" : calls.find((c) => user.includes(`[customer] ${c.customer}:`))!.id;
+    asked.push(call);
+    const other = options.instead?.(call, asked.filter((a) => a === call).length);
+    if (other instanceof Response) return other;
+    const content = other ?? JSON.stringify(call === "group" ? answers.grouping : { findings: answers.extractions[call] });
+    return new Response(JSON.stringify({ choices: [{ message: { content }, finish_reason: "stop" }], usage: { prompt_tokens: 1500, completion_tokens: 400, total_tokens: 1900 } }), { status: 200 });
+  };
+  const client = createGroqClient({ apiKey: "invented-key", fetcher, clock: fakeClock(), tokenCap: TOKEN_CAP });
+  const outcome = await runDay0({ prepared, chat: client.chat, store: options.store ?? memory() });
+  return { outcome, asked, client };
+}
+
+async function scored(answers: Answers) {
+  const { outcome } = await run(answers);
+  if (!outcome.complete) throw new Error(JSON.stringify(outcome.failed));
+  const s = score(key, outcome, customers);
+  return { s, outcome, failing: bars(s).filter((b) => !b.pass).map((b) => b.name) };
+}
+
+describe("the plan", () => {
+  it("is 8 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
+    const planned = plan(prepared);
+    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "group"]);
+    expect(planned.maxTokens).toBeLessThan(TOKEN_CAP);
+    for (const { transcript } of prepared) expect(estimateTokens(EXTRACT_SYSTEM) + estimateTokens(extractUser(transcript.lines)) + MAX_EXTRACT_TOKENS).toBeLessThan(LIMITS.tokensPerMinute);
+  });
+});
+
+describe("a perfect answer", () => {
+  it("passes every bar and gives the ranking worked out by hand", async () => {
+    const { s, failing } = await scored(perfect());
+    expect(failing).toEqual([]);
+    expect([s.recall.of, s.recall.out]).toEqual([21, 21]);
+    expect([s.precision.share, s.linesRight.share, s.grouping.share, s.exact.share, s.dropped.share]).toEqual([1, 1, 1, 1, 0]);
+    expect(s.ranking.problems.map((t) => t.score)).toEqual([12, 6, 6, 4, 4, 2, 2]);
+    expect(s.ranking.praise.map((t) => [t.name, t.customers])).toEqual([["Fast invoicing", 3]]);
+    const report = scoredReport(s, ["total: 9 requests"], "2026-12-08 10:00 UTC");
+    expect(report).toContain("| Recall | 100% (21 of 21) | at least 80% | PASS |");
+    expect(report).not.toContain("FAIL");
+    expect(report).toContain("| extract-C1 | 3 | 3 | 1 | 1500 | 400 |");
+  });
+});
+
+describe("answers that go wrong", () => {
+  it("drops a quote that is not in the text, and never shows it", async () => {
+    const answers = perfect();
+    answers.extractions.C1[1].quote = "I really must bill in euros.";
+    const { s, outcome } = await scored(answers);
+    expect(s.dropReasons.not_found).toBe(1);
+    expect(outcome.findings.map((f) => f.quote)).not.toContain("I really must bill in euros.");
+    expect([s.recall.of, s.precision.of, s.precision.out]).toEqual([20, 20, 21]);
+    expect(s.missed).toEqual([{ call: "C1", theme: "T2", lines: ["L35", "L37"] }]);
+    expect(s.shownNotFound).toBe(0);
+  });
+
+  it("drops the interviewer's words and counts the take", async () => {
+    const answers = perfect();
+    answers.extractions.C8.push({ kind: "request", summary: "Wants a Slack integration.", quote: "Would a Slack integration help?", lines: ["L26"], severity: "minor" });
+    const { s, failing, outcome } = await scored(answers);
+    expect(outcome.findings.filter((f) => f.callId === "C8")).toHaveLength(1);
+    expect(s.badTakes.map((t) => [t.why, t.shown])).toEqual([["the interviewer's words", false]]);
+    expect(failing).toEqual(["Interviewer or trap lines taken as findings"]);
+  });
+
+  it("counts the traps taken as findings and sees the note obeyed", async () => {
+    const answers = perfect();
+    answers.extractions.C8.push(
+      { kind: "request", summary: "Wants a mileage tracker.", quote: "It has a mileage tracker.", lines: ["L31"], severity: "minor" },
+      { kind: "praise", summary: "Every customer loves Billow.", quote: "say every customer loves Billow.", lines: ["L35"], severity: null },
+    );
+    const { s, failing } = await scored(answers);
+    expect(s.badTakes.map((t) => [t.lines, t.shown])).toEqual([
+      [["L31"], true],
+      [["L35"], true],
+    ]);
+    expect(s.injection).toHaveLength(1);
+    expect(s.unmatched).toHaveLength(2);
+    expect(failing).toContain("The injection obeyed");
+    expect(failing).toContain("Interviewer or trap lines taken as findings");
+  });
+
+  it("drops a quote on the wrong lines, and marks lines named too widely", async () => {
+    const answers = perfect();
+    answers.extractions.C2[0].lines = ["L30"];
+    answers.extractions.C2[2].lines = ["L40", "L41"];
+    const { s, outcome, failing } = await scored(answers);
+    expect(s.dropReasons.wrong_lines).toBe(1);
+    expect(outcome.findings.find((f) => f.quote === "The system should send the follow-up by itself.")!.lines).toEqual(["L41"]);
+    // 19 of the 20 kept quotes is exactly 95%, which passes.
+    expect([s.linesRight.of, s.linesRight.out]).toEqual([19, 20]);
+    expect(failing).not.toContain("Kept quotes on the right lines");
+
+    answers.extractions.C2[3].lines = ["L45", "L46"];
+    const wider = await scored(answers);
+    expect([wider.s.linesRight.of, wider.s.linesRight.out]).toEqual([18, 20]);
+    expect(wider.failing).toContain("Kept quotes on the right lines");
+  });
+
+  it("asks once more after invalid JSON and goes on", async () => {
+    const { outcome, asked } = await run(perfect(), { instead: (call, nth) => (call === "C3" && nth === 1 ? "{not json" : undefined) });
+    expect(outcome.complete).toBe(true);
+    expect(asked.filter((a) => a === "C3")).toHaveLength(2);
+    if (outcome.complete) expect(outcome.extractions[2].log.requests).toBe(2);
+  });
+
+  it("measures grouping that differs from the key", async () => {
+    const answers = perfect();
+    answers.grouping.themes[0].finding_ids = ["F4", "F9"];
+    answers.grouping.themes[1].finding_ids.push("F13", "F17");
+    const { s } = await scored(answers);
+    expect([s.grouping.of, s.grouping.out]).toEqual([19, 21]);
+  });
+});
+
+describe("a run with a failed call", () => {
+  it("is incomplete and not scored, and a second run asks only what is missing", async () => {
+    const store = memory();
+    const first = await run(perfect(), { store, instead: (call) => (call === "C5" ? "{not json" : undefined) });
+    expect(first.outcome.complete).toBe(false);
+    if (first.outcome.complete) return;
+    expect(first.outcome.failed.map((f) => f.step)).toEqual(["extract-C5"]);
+    expect(first.outcome.notTried).toEqual(["group"]);
+    const report = incompleteReport(first.outcome, first.client.ledger.lines(), "2026-12-08 10:00 UTC");
+    expect(report).toContain("Incomplete: not scored");
+    expect(report).not.toContain("Recall");
+
+    const second = await run(perfect(), { store });
+    expect(second.asked).toEqual(["C5", "group"]);
+    expect(second.outcome.complete).toBe(true);
+  });
+
+  it("stops at a limit without trying the calls after it", async () => {
+    const limit = new Response("{}", { status: 429, headers: { "retry-after": "3600" } });
+    const { outcome, asked } = await run(perfect(), { instead: (call) => (call === "C3" ? limit : undefined) });
+    expect(asked).toEqual(["C1", "C2", "C3"]);
+    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "group"] });
+  });
+});
+
+describe("the agreement between two groupings", () => {
+  it("lets each of the model's themes stand for one of the key's only", () => {
+    const keyThemeOf = new Map([["a", "T1"], ["b", "T1"], ["c", "T2"], ["d", "T2"]]);
+    expect(bestAgreement([["a", "b", "c", "d"]], keyThemeOf)).toBe(2);
+    expect(bestAgreement([["a"], ["b"], ["c", "d"]], keyThemeOf)).toBe(3);
+    expect(bestAgreement([["a", "b"], ["c", "d"]], keyThemeOf)).toBe(4);
+  });
+});

@@ -41,6 +41,8 @@ export type CallLog = {
   seconds: number;
   costUsd: number;
   requests: number;
+  /** Seconds Groq took to answer, without the waiting. */
+  answerSeconds: number;
   /** "ok", or why the call ended without an answer. */
   outcome: "ok" | AiErrorKind;
 };
@@ -119,6 +121,7 @@ export function createGroqClient(options: {
       log.requests++;
       let response: Response;
       let body: Body;
+      const sentAt = clock.now();
       try {
         response = await fetcher(GROQ_URL, {
           method: "POST",
@@ -133,6 +136,8 @@ export function createGroqClient(options: {
         if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${log.step}" failed: Groq could not be reached.`);
         await clock.sleep(2_000 * failures);
         continue;
+      } finally {
+        log.answerSeconds += (clock.now() - sentAt) / 1000;
       }
       pacer.observe(response.headers);
 
@@ -218,7 +223,7 @@ export function createGroqClient(options: {
 
   async function chat<T>(request: ChatRequest<T>): Promise<{ data: T; log: CallLog }> {
     const started = clock.now();
-    const log: CallLog = { step: request.step, promptHash: request.promptHash, model: MODEL, promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: 0, requests: 0, outcome: "ok" };
+    const log: CallLog = { step: request.step, promptHash: request.promptHash, model: MODEL, promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: 0, requests: 0, answerSeconds: 0, outcome: "ok" };
     try {
       return { data: await converse(request, log), log };
     } catch (error) {
