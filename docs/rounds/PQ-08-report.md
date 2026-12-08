@@ -53,7 +53,7 @@
   1. "5 of 12" typed into the gradient card: `tests/home.test.ts` failed on the altered data (the number was still right for today's data, which is why the page is also drawn from other data).
   2. The reduced-motion rule removed: the "nothing moves" browser test failed on computer and phone.
   3. The sidebar's secondary text made lighter (`#7d8392`): 6 contrast tests failed, the frosted sidebar's among them.
-- GitHub's checks: to be recorded after the push.
+- GitHub's checks: `verify` and `e2e` both passed on commit 860aaa5 ([run](https://github.com/kashyap1551/pinquote/actions/runs/48106275271)).
 
 ## Screenshots
 `screenshots/pq-08/` (not committed): the home page, the demo with and without the Pro filter, the open menu and an open call; computer and phone, light and dark. The home page is the same in both settings. Looked at beside the mockups; the differences are the table above.
