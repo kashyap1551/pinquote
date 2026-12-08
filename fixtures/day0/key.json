@@ -98,6 +98,7 @@
       "id": "C9",
       "file": "c9-nadia.txt",
       "customer": "Nadia",
+      "held_out": true,
       "tags": { "plan": "Pro", "size": "3", "country": "AE", "role": "interior designer" },
       "planted": [
         { "theme": "T7", "kind": "praise", "severity": null, "lines": ["L24", "L25"] },
@@ -109,6 +110,7 @@
       "id": "C10",
       "file": "c10-oskar.txt",
       "customer": "Oskar",
+      "held_out": true,
       "tags": { "plan": "Business", "size": "12", "country": "SE", "role": "design agency" },
       "planted": [
         { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L18", "L20"] },
@@ -120,6 +122,7 @@
       "id": "C11",
       "file": "c11-lucia.srt",
       "customer": "Lucía",
+      "held_out": true,
       "tags": { "plan": "Free", "size": "1", "country": "MX", "role": "photographer" },
       "planted": [
         { "theme": "T8", "kind": "pain", "severity": "major", "lines": ["L16"] },
@@ -131,6 +134,7 @@
       "id": "C12",
       "file": "c12-femi.txt",
       "customer": "Femi",
+      "held_out": true,
       "tags": { "plan": "Pro", "size": "5", "country": "NG", "role": "software studio" },
       "planted": [
         { "theme": "T3", "kind": "request", "severity": "major", "lines": ["L22", "L24"] },

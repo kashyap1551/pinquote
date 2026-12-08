@@ -6,8 +6,8 @@ import type { Clock } from "@/lib/ai/pacer";
 import { EXTRACT_SYSTEM, extractUser } from "@/lib/ai/prompts";
 import { readFixtures } from "@/lib/day0/key";
 import { MAX_EXTRACT_TOKENS, plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
-import { bars, incompleteReport, scoredReport } from "@/lib/day0/report";
-import { bestAgreement, score } from "@/lib/day0/score";
+import { bars, incompleteReport, passes, scoredReport } from "@/lib/day0/report";
+import { bestAgreement, scoreSets } from "@/lib/day0/score";
 
 // The whole Day 0 run on answers written by hand. No network: fetch is a mock that picks the answer by the call it is shown.
 
@@ -51,8 +51,9 @@ async function run(answers: Answers, options: { store?: Store; instead?: (call: 
 async function scored(answers: Answers) {
   const { outcome } = await run(answers);
   if (!outcome.complete) throw new Error(JSON.stringify(outcome.failed));
-  const s = score(key, outcome, customers);
-  return { s, outcome, failing: bars(s).filter((b) => !b.pass).map((b) => b.name) };
+  const sets = scoreSets(key, outcome, customers);
+  const s = sets.all;
+  return { s, sets, outcome, failing: bars(s).filter((b) => !b.pass).map((b) => b.name) };
 }
 
 describe("the plan", () => {
@@ -66,7 +67,7 @@ describe("the plan", () => {
 
 describe("a perfect answer", () => {
   it("passes every bar and gives the ranking worked out by hand", async () => {
-    const { s, failing } = await scored(perfect());
+    const { s, sets, failing } = await scored(perfect());
     expect(failing).toEqual([]);
     expect([s.recall.of, s.recall.out]).toEqual([32, 32]);
     expect([s.precision.share, s.linesRight.share, s.grouping.share, s.exact.share, s.dropped.share]).toEqual([1, 1, 1, 1, 0]);
@@ -76,8 +77,10 @@ describe("a perfect answer", () => {
       ["Fast invoicing", 5],
       ["Quick support", 1],
     ]);
-    const report = scoredReport(s, ["total: 13 requests"], "2026-12-08 10:00 UTC");
-    expect(report).toContain("| Recall | 100% (32 of 32) | at least 80% | PASS |");
+    const report = scoredReport(sets, ["total: 13 requests"], "2026-12-08 10:00 UTC");
+    expect(report).toContain("| Measure | Bar | All 12 calls | 8 seen calls | 4 held-out calls |");
+    expect(report).toContain("| Recall | at least 80% | 100% (32 of 32) PASS | 100% (21 of 21) PASS | 100% (11 of 11) PASS |");
+    expect(report).toContain("**Day 0: PASS.**");
     expect(report).not.toContain("FAIL");
     expect(report).toContain("| extract-C1 | 3 | 3 | 1 | 1500 | 400 |");
   });
@@ -165,6 +168,48 @@ describe("answers that go wrong", () => {
     answers.grouping.themes[1].finding_ids.push("F13", "F17");
     const { s } = await scored(answers);
     expect([s.grouping.of, s.grouping.out]).toEqual([30, 32]);
+  });
+});
+
+describe("the bars on all calls, on the seen calls and on the held-out calls", () => {
+  // The findings named are put in no theme. Ids F1 to F21 are from the eight seen calls, F22 to F32 from the four held-out calls.
+  async function ungrouped(...ids: string[]) {
+    const answers = perfect();
+    for (const theme of answers.grouping.themes) theme.finding_ids = theme.finding_ids.filter((id) => !ids.includes(id));
+    const { sets } = await scored(answers);
+    const grouping = [sets.all, sets.seen, sets.heldOut].map((s) => `${s.grouping.of}/${s.grouping.out}`);
+    return { grouping, pass: passes(sets), report: scoredReport(sets, [], "2026-12-08 10:00 UTC") };
+  }
+
+  it("fails Day 0 when the held-out calls miss a bar that all twelve meet", async () => {
+    const { grouping, pass, report } = await ungrouped("F22", "F23", "F24");
+    expect(grouping).toEqual(["29/32", "21/21", "8/11"]);
+    expect(pass).toBe(false);
+    expect(report).toContain("| 91% (29 of 32) PASS | 100% (21 of 21) PASS | 73% (8 of 11) FAIL |");
+    expect(report).toContain("**Day 0: FAIL.**");
+  });
+
+  it("fails Day 0 when all twelve miss a bar that the held-out calls meet", async () => {
+    const { grouping, pass } = await ungrouped("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F13");
+    expect(grouping).toEqual(["23/32", "12/21", "11/11"]);
+    expect(pass).toBe(false);
+  });
+
+  it("does not let the eight seen calls decide", async () => {
+    const { grouping, pass, report } = await ungrouped("F1", "F2", "F3", "F4", "F5", "F6");
+    expect(grouping).toEqual(["26/32", "15/21", "11/11"]);
+    expect(pass).toBe(true);
+    expect(report).toContain("71% (15 of 21) FAIL");
+    expect(report).toContain("**Day 0: PASS.**");
+  });
+
+  it("reads a held-out finding's theme against the themes of all calls, not of the held-out calls alone", async () => {
+    const answers = perfect();
+    // C10's bank finding (F25) is put with the other currencies. Among the held-out calls alone it would look like a theme of its own.
+    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F13", "F17"];
+    answers.grouping.themes[1].finding_ids = ["F2", "F5", "F21", "F23", "F25"];
+    const { sets } = await scored(answers);
+    expect([sets.all.grouping.of, sets.seen.grouping.of, sets.heldOut.grouping.of, sets.heldOut.grouping.out]).toEqual([31, 21, 10, 11]);
   });
 });
 
