@@ -35,7 +35,7 @@
 - `npm run e2e`: exit 0, 76 passed, 0 skipped (desktop and phone).
 - The new served-secrets test was seen red: with the access code put into the privacy page, one of its two tests failed naming the files and the other naming the setting. Restored. Seen again after the second test was rewritten.
 - `git check-ignore private/CASE-STUDY-DRAFT.md` prints the path: the draft is ignored, and nothing in `private/` is tracked.
-- GitHub's checks: to be recorded after the push.
+- GitHub's checks on commit `ad7a6c5`: `verify` and `e2e` both passed (run 48131411711).
 
 ## Screenshots
 `screenshots/pq-11/` (not committed): "Page not found" and "Something went wrong", computer and phone, light and dark. The README's three pictures are committed in `docs/pictures/`.
