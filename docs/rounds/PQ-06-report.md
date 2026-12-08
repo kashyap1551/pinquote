@@ -15,7 +15,7 @@
 - **Home page:** the mockup's hero with the approved headline, "Try the demo", the demo's note, and the product picture. The picture is the demo's own first screen drawn from the demo data, with two floating cards. It cannot be clicked or reached by keyboard.
 - **Demo:** sidebar, top bar, four number cards, themes with bars, the quotes panel, the plan ring and the brief preview; under them "All themes", praise and "In no theme" as before.
 - **Kept:** the top three first, filters that recount, a theme that opens, quoted lines marked in the call, the brief download. The brief's content is unchanged.
-- **Phone:** the sidebar folds behind "Menu". Nothing scrolls sideways at 375 px.
+- **Phone:** the sidebar folds behind "Menu", which has the control border as it stands on the canvas. Nothing scrolls sideways at 375 px.
 - **Records:** the two of part A. The prompt and its hash `f875b9d90771` are unchanged.
 
 ## Left out of the mockups, and why
@@ -33,11 +33,12 @@
 | The hero's pill and paragraph | the round asks for the approved words; the paragraph also promises upload |
 
 ## Where it differs from the approved pictures, by choice
-- **Real data:** three plans, not two; 11 countries; 7 problem themes.
+- **Real data:** three plans, not two; 12 countries; 7 problem themes.
 - **"3 lines / In no theme yet"** is "1 finding / In no theme": what is counted is findings, not lines.
 - **"Matched to their exact line"** says "lines": a quote can span two.
 - **The themes card** is titled "Top three themes" (an approved line). The top three also show findings, severity mix and score; the others sit under "More themes". The score is explained under the list.
-- **Country filter:** the mockup has none. Its chips are under the bars, so that the bars stay near the top as in the picture.
+- **Country filter:** the mockup has none. Its chips are under the bars, so that the bars stay near the top as in the picture. The old page's one "Filters" region is gone with that word; each set of chips is a group named "Plan" or "Country".
+- **"Themes" in the sidebar** stays marked as the current page after "Quotes" or "Brief" is followed: all three are places on it.
 - **The brief preview** shows lines of the real file (so "###", not "##"), each cut to one line.
 - **Home page:** the approved headline is longer, so it is 46 px on three lines (the mockup: 64 px on two). "Try the demo" is the filled button, as it is the only one. The floating quote is the top theme's shortest.
 - **Not in any mockup, so my own design:** the dark home page; both pages on a phone (cards two by two; the home picture starts after the sidebar and is cut at the right); the theme switch, at the top right.
@@ -57,6 +58,7 @@
 - **Contrast** (`tests/contrast.test.ts`): text pairs at 4.5 to 1, control borders and focus ring at 3 to 1, light and dark.
 - **Break check 1:** with `#8a919e` back as the control border, 2 tests failed: 2.88 to 1 on the canvas, and the value itself. Restored.
 - **Break check 2:** with `"12 calls"` typed into the calls card, the count test failed at the filter "Pro" (6 calls expected). Restored.
+- **Break check 3**, added after the checker's first run: with the home page's headline made 600 px wide, its sideways-scroll test failed on the phone (616 against 375). Restored.
 
 ## Screenshots
 `screenshots/pq-06/` (not committed): `home-*` and `demo-*` for `desktop` (1440 by 1000) and `phone` (375), light and dark, also full length (`-full-`), the open menu and a call. Compared with the approved pictures; fixed after looking: the sidebar's width and its card's place, the filter chips' place, the headline's size, the floating quote's "Verified", the cut-off picture on the phone, and the "More themes" label.

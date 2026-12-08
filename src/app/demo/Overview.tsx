@@ -67,7 +67,8 @@ function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen
         ) : (
           <Brand />
         )}
-        <button type="button" className="k-btn2 @4xl:hidden!" aria-expanded={menuOpen ?? false} aria-controls="side" onClick={actions?.menu}>
+        {/* A toggle that stands straight on the canvas takes the control border. */}
+        <button type="button" className="k-btn2 border-control! @4xl:hidden!" aria-expanded={menuOpen ?? false} aria-controls="side" onClick={actions?.menu}>
           <Icon name="menu" />
           {DEMO.nav.menu}
         </button>
@@ -168,6 +169,7 @@ function ThemeRow({ theme, most, first, detail, actions }: { theme: ProblemView;
 function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
   const shares = planSplit(model, theme);
   const round = 2 * Math.PI * 34;
+  // shortcut: three colours, so a fourth plan would repeat the first; add colours when live calls can bring their own plans (PQ-07).
   const colour = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
   const gap = shares.length > 1 ? 2 : 0;
   return (
@@ -335,7 +337,7 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                 </section>
               )}
               {top && <p className="k-meta mt-3">{scoreLine()}</p>}
-              <section aria-label={DEMO.filters} className="mt-4 space-y-2 border-t border-edge pt-4">
+              <div className="mt-4 space-y-2 border-t border-edge pt-4">
                 <Chips tag="country" model={model} filter={filter} actions={actions} />
                 <div className="flex min-h-5 flex-wrap items-center gap-3">
                   <p role="status" className="k-meta">
@@ -347,7 +349,7 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                     </button>
                   )}
                 </div>
-              </section>
+              </div>
             </div>
 
             {top && (

@@ -18,7 +18,7 @@ export default function Home() {
   const quote = [...top.items].sort((a, b) => a.quote.length - b.quote.length)[0];
   const customer = model.customers.find((c) => c.id === quote.customerId)!;
   return (
-    <div className="hero-ground min-h-dvh overflow-x-clip pb-16">
+    <div className="hero-ground min-h-dvh pb-16">
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6">
         <Brand />
         <ThemeSwitch />

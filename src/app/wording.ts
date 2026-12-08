@@ -23,7 +23,6 @@ export const DEMO = {
   pageTitle: "Pinquote demo",
   heading: "What customers raised",
   note: (calls: number) => `Demo: ${calls} invented customer calls. An AI model found the issues; code checked every quote against its call and counted everything.`,
-  filters: "Filters",
   plan: "Plan",
   country: "Country",
   clear: "Clear filters",

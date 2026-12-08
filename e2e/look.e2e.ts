@@ -135,6 +135,8 @@ for (const theme of ["light", "dark"] as const) {
     if (phone) {
       // The sidebar is folded away until "Menu" is pressed, and folds again when a link is followed.
       await expect(nav).toBeHidden();
+      // It stands straight on the canvas: the control border, not the faint one.
+      await expect(menu).toHaveCSS("border-top-color", theme === "light" ? "rgb(132, 139, 152)" : "rgb(107, 114, 128)");
       await menu.click();
       await expect(menu).toHaveAttribute("aria-expanded", "true");
       await expect(nav).toBeVisible();
