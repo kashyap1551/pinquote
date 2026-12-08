@@ -141,18 +141,19 @@ function Chips({ tag, model, filter, actions }: { tag: Tag; model: DemoModel; fi
   );
 }
 
-/** One theme: its name, a bar against the theme with the most customers, and the number of customers. The top three say more. */
-function ThemeRow({ theme, most, first, detail, actions }: { theme: ProblemView; most: number; first: boolean; detail: boolean; actions?: Actions }) {
+/** One theme: its name, a bar and the number of customers. The top three say more. */
+function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemView; topScore: number; first: boolean; detail: boolean; actions?: Actions }) {
   return (
-    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto]">
-      <h3 className={`col-start-1 row-start-1 ${first ? "font-semibold" : ""} text-ink`}>
+    // Each row is its own grid, so side by side no column may take its width from its words: every row's bar gets the same track. Long words wrap.
+    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_7.5em]">
+      <h3 className={`col-start-1 row-start-1 wrap-anywhere ${first ? "font-semibold" : ""} text-ink`}>
         {/* The whole row is the target: the button's box is stretched over it. */}
         <button type="button" className="text-left after:absolute after:inset-0" onClick={actions && (() => actions.openTheme(`theme-${theme.key}`))}>
           {theme.name}
         </button>
       </h3>
       <span aria-hidden="true" className="col-span-2 row-start-2 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1">
-        <span className={`block h-3.5 rounded bg-accent ${first ? "" : "opacity-40"}`} style={{ width: `${(100 * theme.customers) / most}%` }} />
+        <span data-bar={theme.name} className={`block h-3.5 rounded bg-accent ${first ? "" : "opacity-40"}`} style={{ width: `${(100 * theme.score) / topScore}%` }} />
       </span>
       <p className={`col-start-2 row-start-1 min-w-[84px] text-right tabular-nums @lg:col-start-3 ${first ? "font-semibold text-ink" : "text-ink-2"}`}>{DEMO.customers(theme.customers)}</p>
       {detail && (
@@ -247,12 +248,11 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
   const [top] = view.problems;
   const quotes = quoteCount(view);
   const empty = quotes === 0;
-  const most = Math.max(1, ...view.problems.map((theme) => theme.customers));
   // The home page's picture adds no second "main" landmark and no second first-level heading to that page.
   const Main = actions ? "main" : "div";
   const Title = actions ? "h1" : "p";
   const rows = (themes: ProblemView[], from: number) =>
-    themes.map((theme, i) => <ThemeRow key={theme.key} theme={theme} most={most} first={from + i === 0} detail={from === 0} actions={actions} />);
+    themes.map((theme, i) => <ThemeRow key={theme.key} theme={theme} topScore={top.score} first={from + i === 0} detail={from === 0} actions={actions} />);
 
   return (
     <div className="@container">

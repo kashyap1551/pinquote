@@ -59,9 +59,6 @@ export default function Home() {
           <div className={`${FLOAT} top-[120px] right-2 w-[220px] px-4! py-3.5! xl:-right-6`}>
             <p className="k-meta">{DEMO.topTheme}</p>
             <p className="mt-0.5 text-[15px] leading-[21px] font-semibold text-ink">{top.name}</p>
-            <span className="mt-2.5 block h-2 overflow-hidden rounded-full bg-edge">
-              <span className="block h-2 rounded-full bg-accent" style={{ width: `${(100 * top.customers) / view.calls}%` }} />
-            </span>
             <p className="k-meta mt-1.5">{DEMO.ofCustomers(top.customers, view.calls)}</p>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { loadDemo } from "../src/demo/load";
 import { matches, rankThemes, type Filter } from "../src/lib/insights/rank";
 import { accessible, watch } from "./helpers";
 
-// The look of PQ-06 in a real browser: the number cards, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-06/, not kept in git).
+// The look of PQ-06 in a real browser: the number cards, the bars, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-07/, not kept in git).
 
 const model = loadDemo();
 
@@ -56,6 +56,55 @@ test("every number card's figure equals what the code counts for the active filt
   await check({ plan: ["Free"], country: ["IN"] });
   await page.getByRole("button", { name: DEMO.clear }).click();
   await check({});
+});
+
+test("on the screen, each theme's bar is as long as its score, against one length for the top score", async ({ page }) => {
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  const check = async (filter: Filter) => {
+    const { problems } = rankThemes(model.themes, model.findings, model.customers, filter);
+    await expect(page.locator("[data-bar]")).toHaveCount(problems.length);
+    const bars = await page.locator("[data-bar]").evaluateAll((list) => list.map((bar) => ({ length: bar.getBoundingClientRect().width, track: bar.parentElement!.getBoundingClientRect().width })));
+    // One track for every row: otherwise the same score would draw two lengths.
+    problems.forEach((theme, i) => expect(Math.abs(bars[i].length - (bars[0].track * theme.score) / problems[0].score), `${JSON.stringify(filter)}: ${theme.name}`).toBeLessThan(1));
+  };
+
+  await check({});
+  await chip(page, DEMO.plan, "Pro").click();
+  await check({ plan: ["Pro"] });
+  await chip(page, DEMO.country, "India").click();
+  await check({ plan: ["Pro"], country: ["IN"] });
+  await chip(page, DEMO.plan, DEMO.allPlans).click();
+  await chip(page, DEMO.country, DEMO.allCountries).click();
+  await chip(page, DEMO.plan, "Business").click();
+  await check({ plan: ["Business"] });
+});
+
+test("every theme's bar sits in a track of the same width, however long a row's words are", async ({ page }) => {
+  const rows = page.locator("li").filter({ has: page.locator("[data-bar]") });
+  const same = async (what: string) => {
+    const tracks = await page.locator("[data-bar]").evaluateAll((list) => list.map((bar) => bar.parentElement!.getBoundingClientRect().width));
+    expect.soft(Math.max(...tracks) - Math.min(...tracks), `${what}: ${tracks.join(", ")}`).toBeLessThanOrEqual(0.5);
+  };
+  // The text node is rewritten in place, so the long words need no data of their own.
+  const rewrite = (selector: string, words: string) => rows.nth(1).locator(selector).evaluate((element, text) => void (element.firstChild!.nodeValue = text), words);
+
+  for (const filter of [{}, { plan: ["Pro"] }] as Filter[]) {
+    const what = JSON.stringify(filter);
+    await page.goto("/demo", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    if (filter.plan) await chip(page, DEMO.plan, "Pro").click();
+    await expect(page.locator("[data-bar]")).toHaveCount(rankThemes(model.themes, model.findings, model.customers, filter).problems.length);
+    await same(`${what}, as it is`);
+
+    await rewrite("h3 button", `${"Automated overdue reminders ".repeat(6)}${"Zahlungserinnerungseinstellungen".repeat(3)}`);
+    await same(`${what}, one very long theme name`);
+    // The long name wraps inside its own column: nothing of it is cut off or runs out of it.
+    const spill = await rows.nth(1).locator("h3").evaluate((h3) => h3.querySelector("button")!.getBoundingClientRect().right - h3.getBoundingClientRect().right);
+    expect.soft(spill, `${what}: the long name runs out of its column`).toBeLessThanOrEqual(0.5);
+
+    await rewrite("h3 ~ p:not(.k-meta)", "1,000,000 customers");
+    await same(`${what}, one very long customer count`);
+  }
 });
 
 test("the switch changes light and dark, the choice is remembered, and System follows the system again", async ({ page, baseURL }) => {
@@ -111,7 +160,7 @@ for (const theme of ["light", "dark"] as const) {
     const phone = info.project.name === "phone";
     await page.setViewportSize(phone ? { width: 375, height: 844 } : { width: 1440, height: 1000 });
     await page.emulateMedia({ colorScheme: theme });
-    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-06/${name}-${info.project.name}-${theme}.png`, fullPage });
+    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-07/${name}-${info.project.name}-${theme}.png`, fullPage });
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
     await page.goto("/", { waitUntil: "networkidle" });
@@ -129,6 +178,10 @@ for (const theme of ["light", "dark"] as const) {
     await fits();
     await shot("demo");
     await shot("demo-full", true);
+    await chip(page, DEMO.plan, "Pro").click();
+    await shot("demo-filtered");
+    await shot("demo-filtered-full", true);
+    await chip(page, DEMO.plan, DEMO.allPlans).click();
 
     const nav = page.getByRole("navigation", { name: DEMO.nav.label });
     const menu = page.getByRole("button", { name: DEMO.nav.menu });
