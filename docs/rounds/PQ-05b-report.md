@@ -24,7 +24,7 @@ The round first stopped after part A: three planted findings in `fixtures/day0/s
 - `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 16 test files, 233 passed, 0 skipped; build OK; bundle scan OK (57 files).
 - `npm run e2e`: exit 0. 12 passed, 0 skipped (desktop and phone).
 - `npm run day0 -- --dry`: exit 0, no call made (below).
-- GitHub's checks: not yet run on this work.
+- GitHub's checks: `verify` and `e2e` both passed on `5ace6d7`, the last commit with code or tests. The commit that adds this line changes only this report.
 
 ### Break checks, each seen red and then restored
 | Change | What turned red |
