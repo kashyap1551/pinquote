@@ -86,7 +86,7 @@ The key's second theme, "The jump in price to the Business plan", scores 9.00. T
 ## Checks
 - `npm run verify`: exit 0, 254 tests in 17 files.
 - `npm run e2e`: exit 0, 12 passed, 0 skipped.
-- GitHub's checks: see "Checker" below.
+- GitHub's checks on `0238f79`, the last commit with code or tests: `verify` and `e2e` both passed.
 - **Break checks**, each seen red, then restored (254 passed again):
   1. The demo skips the gate: `tsc` error, and "on the demo page" failed.
   2. The results file skips the gate: `tsc` error, and 2 tests of `tests/day0.test.ts` failed.
