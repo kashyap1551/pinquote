@@ -1,0 +1,163 @@
+import { expect, test, type Page } from "@playwright/test";
+import { DEMO, HOME, THEME } from "../src/app/wording";
+import { loadDemo } from "../src/demo/load";
+import { matches, rankThemes, type Filter } from "../src/lib/insights/rank";
+import { accessible, watch } from "./helpers";
+
+// The look of PQ-06 in a real browser: the number cards, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-06/, not kept in git).
+
+const model = loadDemo();
+
+/** What each card must say, counted here from the data with the product's own filter and ranking, not read from the page. */
+function counted(filter: Filter) {
+  const ranking = rankThemes(model.themes, model.findings, model.customers, filter);
+  const passing = new Set(model.customers.filter((c) => matches(c, filter)).map((c) => c.id));
+  const quotes = model.findings.filter((f) => passing.has(f.customerId));
+  const [top] = ranking.problems;
+  return {
+    heading: top ? DEMO.cameUp(top.name, top.customers, passing.size) : DEMO.heading,
+    cards: [
+      DEMO.customers(top?.customers ?? 0),
+      DEMO.callCount(passing.size),
+      DEMO.quoteCount(quotes.length),
+      DEMO.findings(quotes.filter((f) => model.ungrouped.includes(f.id)).length),
+    ],
+  };
+}
+
+const figures = (page: Page) => page.locator("[data-card] [data-figure]");
+const chip = (page: Page, group: string, name: string) => page.getByRole("group", { name: group }).getByRole("button", { name, exact: true });
+const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+const LIGHT = "rgb(243, 244, 246)";
+const DARK = "rgb(10, 11, 13)";
+
+test("every number card's figure equals what the code counts for the active filter", async ({ page }) => {
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  const check = async (filter: Filter) => {
+    const want = counted(filter);
+    await expect(figures(page), JSON.stringify(filter)).toHaveText(want.cards);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(want.heading);
+  };
+
+  await check({});
+  await chip(page, DEMO.plan, "Pro").click();
+  await check({ plan: ["Pro"] });
+  await chip(page, DEMO.country, "India").click();
+  await check({ plan: ["Pro"], country: ["IN"] });
+  await chip(page, DEMO.plan, DEMO.allPlans).click();
+  await check({ country: ["IN"] });
+  await chip(page, DEMO.country, DEMO.allCountries).click();
+  await chip(page, DEMO.plan, "Business").click();
+  await check({ plan: ["Business"] });
+  await chip(page, DEMO.plan, "Business").click();
+  await chip(page, DEMO.plan, "Free").click();
+  await chip(page, DEMO.country, "India").click();
+  await check({ plan: ["Free"], country: ["IN"] });
+  await page.getByRole("button", { name: DEMO.clear }).click();
+  await check({});
+});
+
+test("the switch changes light and dark, the choice is remembered, and System follows the system again", async ({ page, baseURL }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  const seen = watch(page, baseURL!);
+  await seen.start();
+  await page.goto("/", { waitUntil: "networkidle" });
+  const button = (name: string) => page.getByRole("group", { name: THEME.label }).getByRole("button", { name, exact: true });
+
+  await expect(button(THEME.system)).toHaveAttribute("aria-pressed", "true");
+  expect(await background(page)).toBe(LIGHT);
+  await button(THEME.dark).click();
+  expect(await background(page)).toBe(DARK);
+  await accessible(page);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(button(THEME.dark)).toHaveAttribute("aria-pressed", "true");
+  expect(await background(page)).toBe(DARK);
+  // The demo has it too.
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  expect(await background(page)).toBe(DARK);
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await button(THEME.light).click();
+  expect(await background(page)).toBe(LIGHT);
+  await accessible(page);
+  await button(THEME.system).click();
+  expect(await background(page)).toBe(DARK);
+
+  expect(seen.problems, "console errors and page errors").toEqual([]);
+});
+
+test("with the browser's storage blocked, the page and the switch still work", async ({ page, baseURL }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("blocked");
+      },
+    });
+  });
+  const seen = watch(page, baseURL!);
+  await seen.start();
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: THEME.dark, exact: true }).click();
+  expect(await background(page)).toBe(DARK);
+  await chip(page, DEMO.plan, "Pro").click();
+  await expect(page.getByRole("status")).toHaveText(DEMO.counting(6, 12));
+  expect(seen.problems, "console errors and page errors").toEqual([]);
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`${theme}: the home page and the demo fit a computer and a phone`, async ({ page }, info) => {
+    const phone = info.project.name === "phone";
+    await page.setViewportSize(phone ? { width: 375, height: 844 } : { width: 1440, height: 1000 });
+    await page.emulateMedia({ colorScheme: theme });
+    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-06/${name}-${info.project.name}-${theme}.png`, fullPage });
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await accessible(page);
+    await fits();
+    // The picture is only a picture: the one link on the page is the real one.
+    await expect(page.getByRole("link")).toHaveText([HOME.demo]);
+    await shot("home");
+    await shot("home-full", true);
+
+    await page.goto("/demo", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await accessible(page);
+    await fits();
+    await shot("demo");
+    await shot("demo-full", true);
+
+    const nav = page.getByRole("navigation", { name: DEMO.nav.label });
+    const menu = page.getByRole("button", { name: DEMO.nav.menu });
+    if (phone) {
+      // The sidebar is folded away until "Menu" is pressed, and folds again when a link is followed.
+      await expect(nav).toBeHidden();
+      // It stands straight on the canvas: the control border, not the faint one.
+      await expect(menu).toHaveCSS("border-top-color", theme === "light" ? "rgb(132, 139, 152)" : "rgb(107, 114, 128)");
+      await menu.click();
+      await expect(menu).toHaveAttribute("aria-expanded", "true");
+      await expect(nav).toBeVisible();
+      await accessible(page);
+      await shot("demo-menu");
+      await nav.getByRole("link", { name: DEMO.nav.brief }).click();
+      await expect(nav).toBeHidden();
+    } else {
+      await expect(menu).toBeHidden();
+      await expect(nav).toBeVisible();
+      await nav.getByRole("link", { name: DEMO.nav.brief }).click();
+    }
+    await expect(page).toHaveURL(/#brief$/);
+    await expect(page.locator("#brief")).toBeInViewport();
+
+    // An open theme, and the call, fit as well.
+    await page.getByRole("button", { name: DEMO.allOf(5) }).click();
+    await fits();
+    await page.getByRole("button", { name: DEMO.showInCall }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await fits();
+    await shot("call");
+  });
+}

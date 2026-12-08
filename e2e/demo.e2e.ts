@@ -133,5 +133,6 @@ test("the home page leads to the demo", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: HOME.demo }).click();
   await expect(page).toHaveURL(/\/demo$/);
-  await expect(page.getByRole("heading", { level: 1, name: DEMO.heading })).toBeVisible();
+  // The answer first (PQ-06): the heading names the top theme with its count.
+  await expect(page.getByRole("heading", { level: 1, name: DEMO.cameUp(BANK, 5, 12) })).toBeVisible();
 });
