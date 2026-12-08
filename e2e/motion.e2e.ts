@@ -50,6 +50,15 @@ test("for a visitor who asks for less motion, nothing moves on either page", asy
   expect(await animations(page)).toEqual([]);
   expect(await started(page)).toEqual([]);
   await expect(page.locator("[data-card]").first()).toHaveCSS("transform", "none");
+
+  // Live mode's pages (PQ-09).
+  for (const path of ["/add", "/privacy"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.locator(".k-card").first().hover();
+    await page.getByRole("button", { name: THEME.dark, exact: true }).click();
+    expect(await animations(page), path).toEqual([]);
+    expect(await started(page), path).toEqual([]);
+  }
 });
 
 test("no more than two blurred layers on a page", async ({ page }) => {

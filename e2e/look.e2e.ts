@@ -171,8 +171,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.evaluate(() => document.fonts.ready);
     await accessible(page);
     await fits();
-    // The picture is only a picture: the one link on the page is the real one.
-    await expect(page.getByRole("link")).toHaveText([HOME.demo]);
+    // The picture is only a picture: the links on the page are the real ones.
+    await expect(page.getByRole("link")).toHaveText([HOME.demo, DEMO.nav.privacy]);
     await shot("home");
     await shot("home-full", true);
 

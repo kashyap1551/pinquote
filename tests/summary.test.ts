@@ -2,6 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { brief } from "@/demo/brief";
+import { readLive } from "@/lib/live/pipeline";
+import { parseTranscript } from "@/lib/transcript/parse";
+import { liveModel } from "@/live/model";
+import { CALL_ONE, fakeProvider } from "./fixtures/live";
 import saved from "@/demo/data.json";
 import { loadDemo, type Saved } from "@/demo/load";
 import { GENDERED, shownSummary } from "@/lib/insights/summary";
@@ -80,6 +84,18 @@ describe("a summary reaches a page, the results file or an export through the ga
     const sources = ["src", "scripts"].flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f)).map((f) => join(dir, f)));
     const takes = sources.filter((file) => /\.summary\b|[{,]\s*summary\s*[,}:]/.test(readFileSync(file, "utf8")));
     // A new file here is a new way out: send its summaries through shownSummary, then name it. prompts.ts and schemas.ts speak to the model only.
-    expect(takes.sort()).toEqual(["src/app/demo/Demo.tsx", "src/demo/load.ts", "src/lib/ai/prompts.ts", "src/lib/ai/schemas.ts", "src/lib/day0/report.ts", "src/lib/day0/score.ts"].map((f) => join(f)));
+    expect(takes.sort()).toEqual(["src/app/demo/Demo.tsx", "src/demo/load.ts", "src/lib/ai/prompts.ts", "src/lib/ai/schemas.ts", "src/lib/day0/report.ts", "src/lib/day0/score.ts", "src/lib/live/pipeline.ts", "src/live/model.ts"].map((f) => join(f)));
+  });
+
+  // Live mode (PQ-09): the server gates what it returns, and the browser gates what it was given.
+  it("and in live mode, on the server and again in the browser", async () => {
+    const said = "She says his bill annoys her.";
+    const gated = "The customer says the customer's bill annoys the customer.";
+    const call = parseTranscript(CALL_ONE);
+    const answers = { "extract-1": { findings: [{ kind: "pain", severity: "major", summary: said, quote: "The export keeps failing every Friday", lines: ["L2"] }] }, group: { themes: [] } };
+    const result = await readLive([call], fakeProvider(answers).provider);
+    expect(result.calls[0].findings[0].summary).toBe(gated);
+    result.calls[0].findings[0].summary = said;
+    expect(liveModel({ calls: [{ name: "A customer", plan: "", country: "", lines: call.lines }], result }).findings[0].summary).toBe(gated);
   });
 });
