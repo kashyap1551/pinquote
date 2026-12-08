@@ -52,8 +52,9 @@ describe("a summary reaches a page, the results file or an export through the ga
     for (const finding of model.findings) expect(finding.summary).toBe("The customer says the customer's bill annoys the customer.");
   });
 
-  it("in the brief, the one export", () => {
-    expect(brief(model)).not.toMatch(GENDERED);
+  // Not read for pronouns: its quotes are the customer's own words, and may hold them.
+  it("and the brief, the one export, holds no summary", () => {
+    expect(brief(model)).not.toContain("bill annoys");
   });
 
   it("and no other source file takes a summary", () => {

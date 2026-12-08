@@ -78,7 +78,7 @@ The key's second theme, "The jump in price to the Business plan", scores 9.00. T
 |---|---|---|---|
 | First commit | yes | `docs/day0/DAY0-RESULTS.md` | alone, as the run wrote it |
 | A. Records | yes | `docs/DECISIONS.md`, `docs/rounds/PQ-05d.md` | |
-| B. The pronoun gate | yes | `src/lib/insights/summary.ts`, `src/lib/day0/score.ts`, `report.ts`, `pipeline.ts`, `scripts/day0.ts`, `src/demo/load.ts`, `view.ts`, `tests/summary.test.ts`, `tests/day0.test.ts` | tests written first and seen red; this commit also holds part C's code |
+| B. The pronoun gate | yes | `src/lib/insights/summary.ts`, `src/lib/day0/score.ts`, `report.ts`, `pipeline.ts`, `scripts/day0.ts`, `src/demo/load.ts`, `view.ts`, `tests/summary.test.ts`, `tests/day0.test.ts` | tests written first, and red while the module did not exist; one commit holds both, and part C's code |
 | C. Scored again | yes | `docs/day0/DAY0-RESULTS.md`, `docs/DECISIONS.md` | no AI call |
 | D. Checks | yes | none | break checks below |
 | E. Report and handoff | yes | this file, `docs/HANDOFF.md` | |
@@ -96,7 +96,12 @@ The key's second theme, "The jump in price to the Business plan", scores 9.00. T
 Written again by `npm run e2e` under `screenshots/` (not committed). None were reviewed: no layout changed.
 
 ## Checker
-Not yet run.
+- First run: **READY**, nothing missed or partly done, no quiet shortcut. It rebuilt the results file in memory from the saved answers (byte for byte the committed one) and repeated the break checks. It marked CLAUDE.md rule 9 broken for the one demo sentence in "Decide before merging", item 1. It also found:
+  - the brief's test checked quotes, not summaries: rewritten after the run;
+  - a claim about the injection check was too strong: corrected below;
+  - "her" before a symbol such as "#1" is read as "the customer": named under "Out of scope";
+  - the pronoun bar can no longer fail: named under "Measured".
+- Second run: not needed, as no item was missed or partly done.
 
 ## Live runs
 None by this round. The owner's run that was scored again: `openai/gpt-oss-120b`, 32,026 tokens in and 6,602 out, $0, 683 seconds with waiting, prompt hash `f875b9d90771`.
@@ -122,7 +127,7 @@ In the terminal:
 - "A word follows" means: space, then a letter, a number or a currency sign, with a quote mark or bracket allowed before it.
 - A capital is kept when the pronoun had one and starts a sentence.
 - The gate sits where a summary is shown or scored, not where the answer is parsed. The grouping step still reads the model's own words, so the saved grouping answer still matches its input.
-- The injection check now reads the summary after the gate; the gate cannot change what it looks for.
+- The injection check now reads the summary after the gate, as every score does. A summary such as "all her customers love it" would be caught before the gate and not after; no saved answer is like this, and the results did not change.
 - The rewrite counts are of every summary the model sent, dropped findings among them, as the bar was before.
 
 ## Questions
@@ -130,12 +135,12 @@ In the terminal:
 - For the owner, one step at a time: none.
 
 ## The 4D lines
-- **Measured:** AI metrics: the tables above, from the owner's run; the gate rewrote 2 of 33 summaries on the 12 calls and 0 of 11 on set B. User metrics: none, as there are no users yet.
+- **Measured:** AI metrics: the tables above, from the owner's run; the gate rewrote 2 of 33 summaries on the 12 calls and 0 of 11 on set B. The pronoun bar reads with the same pattern as the gate, so it now passes by construction: the rewrite count is the figure that says how the model does. User metrics: none, as there are no users yet.
 - **Cut, and why:** more prompt tuning. Set B, on calls the prompt had never seen, passed every bar; the PQ-05 bars that failed are off by one to three items on calls it has already been tuned on, and chasing them would fit the prompt to this set rather than to real calls.
 - **Left for Deploy** (feedback, monitoring, improvement): watch how often the gate rewrites a summary on real calls, and read the rewritten ones for grammar; let a user correct a severity, as the ranking turns on it; measure severity again on calls from real use.
 
 ## Closing lines
-- **Out of scope this round:** "himself" and "herself", and pronouns in the model's theme names, are not rewritten; "she'd" becomes "the customer'd". The demo still holds run 2's data.
+- **Out of scope this round:** "himself" and "herself", and pronouns in the model's theme names, are not rewritten; "she'd" becomes "the customer'd"; "her" before a symbol such as "#1" becomes "the customer". The demo still holds run 2's data.
 - **One failure that would surprise a junior engineer:** gating the summaries as the answers are parsed would look tidier, and would change the text sent to the grouping step. The saved grouping answer would no longer match, and "scoring again" would need a new model call.
 - **Predicted against actual** (when the round file predicted a number): only the pronoun bars were to move, and only they moved.
 - **Did we solve the right problem?** For pronouns, yes; the ranking, which is the product, still depends on the model's severity and misses one theme's place on this set.
