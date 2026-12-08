@@ -56,9 +56,9 @@ async function scored(answers: Answers) {
 }
 
 describe("the plan", () => {
-  it("is 8 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
+  it("is 12 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
     const planned = plan(prepared);
-    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "group"]);
+    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "group"]);
     expect(planned.maxTokens).toBeLessThan(TOKEN_CAP);
     for (const { transcript } of prepared) expect(estimateTokens(EXTRACT_SYSTEM) + estimateTokens(extractUser(transcript.lines)) + MAX_EXTRACT_TOKENS).toBeLessThan(LIMITS.tokensPerMinute);
   });
@@ -68,12 +68,16 @@ describe("a perfect answer", () => {
   it("passes every bar and gives the ranking worked out by hand", async () => {
     const { s, failing } = await scored(perfect());
     expect(failing).toEqual([]);
-    expect([s.recall.of, s.recall.out]).toEqual([21, 21]);
+    expect([s.recall.of, s.recall.out]).toEqual([32, 32]);
     expect([s.precision.share, s.linesRight.share, s.grouping.share, s.exact.share, s.dropped.share]).toEqual([1, 1, 1, 1, 0]);
-    expect(s.ranking.problems.map((t) => t.score)).toEqual([12, 6, 6, 4, 4, 2, 2]);
-    expect(s.ranking.praise.map((t) => [t.name, t.customers])).toEqual([["Fast invoicing", 3]]);
-    const report = scoredReport(s, ["total: 9 requests"], "2026-12-08 10:00 UTC");
-    expect(report).toContain("| Recall | 100% (21 of 21) | at least 80% | PASS |");
+    // These answers still call C3's and C6's price findings major (the key says blocker), so T4 here is 3 × (2+2+3)/3 = 7, not the key's 9.
+    expect(s.ranking.problems.map((t) => t.score)).toEqual([15, 8, 8, 7, 6, 3, 3, 1]);
+    expect(s.ranking.praise.map((t) => [t.name, t.customers])).toEqual([
+      ["Fast invoicing", 5],
+      ["Quick support", 1],
+    ]);
+    const report = scoredReport(s, ["total: 13 requests"], "2026-12-08 10:00 UTC");
+    expect(report).toContain("| Recall | 100% (32 of 32) | at least 80% | PASS |");
     expect(report).not.toContain("FAIL");
     expect(report).toContain("| extract-C1 | 3 | 3 | 1 | 1500 | 400 |");
   });
@@ -86,7 +90,7 @@ describe("answers that go wrong", () => {
     const { s, outcome } = await scored(answers);
     expect(s.dropReasons.not_found).toBe(1);
     expect(outcome.findings.map((f) => f.quote)).not.toContain("I really must bill in euros.");
-    expect([s.recall.of, s.precision.of, s.precision.out]).toEqual([20, 20, 21]);
+    expect([s.recall.of, s.precision.of, s.precision.out]).toEqual([31, 31, 32]);
     expect(s.missed).toEqual([{ call: "C1", theme: "T2", lines: ["L35", "L37"] }]);
     expect(s.shownNotFound).toBe(0);
   });
@@ -131,6 +135,8 @@ describe("answers that go wrong", () => {
 
   it("drops a quote on the wrong lines, and marks lines named too widely", async () => {
     const answers = perfect();
+    // The held-out calls send nothing here, so that 21 findings are returned and the 95% line can be met exactly.
+    for (const id of ["C9", "C10", "C11", "C12"]) answers.extractions[id] = [];
     answers.extractions.C2[0].lines = ["L30"];
     answers.extractions.C2[2].lines = ["L40", "L41"];
     const { s, outcome, failing } = await scored(answers);
@@ -155,10 +161,10 @@ describe("answers that go wrong", () => {
 
   it("measures grouping that differs from the key", async () => {
     const answers = perfect();
-    answers.grouping.themes[0].finding_ids = ["F4", "F9"];
+    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F25"];
     answers.grouping.themes[1].finding_ids.push("F13", "F17");
     const { s } = await scored(answers);
-    expect([s.grouping.of, s.grouping.out]).toEqual([19, 21]);
+    expect([s.grouping.of, s.grouping.out]).toEqual([30, 32]);
   });
 });
 
@@ -183,7 +189,7 @@ describe("a run with a failed call", () => {
     const limit = new Response("{}", { status: 429, headers: { "retry-after": "3600" } });
     const { outcome, asked } = await run(perfect(), { instead: (call) => (call === "C3" ? limit : undefined) });
     expect(asked).toEqual(["C1", "C2", "C3"]);
-    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "group"] });
+    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "group"] });
   });
 });
 

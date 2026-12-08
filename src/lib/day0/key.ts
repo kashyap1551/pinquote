@@ -29,7 +29,7 @@ export const FIXTURES = "fixtures/day0";
 
 export type CallFile = { id: string; customer: string; tags: Record<string, string>; text: string };
 
-/** The key and the eight calls, from the folder given. */
+/** The key and its calls, from the folder given. */
 export function readFixtures(dir: string = FIXTURES): { key: Key; calls: CallFile[] } {
   const key = keySchema.parse(JSON.parse(readFileSync(join(dir, "key.json"), "utf8")));
   const calls = key.calls.map((c) => ({ id: c.id, customer: c.customer, tags: c.tags, text: readFileSync(join(dir, c.file), "utf8") }));

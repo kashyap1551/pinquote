@@ -1,0 +1,66 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Femi, hi. Is this still a good hour for you?
+Femi: It is now. An hour ago I was on the bridge.
+Sam (Billow PM): Stuck?
+Femi: The traffic in Lagos today was wicked. Three hours to get across, and I am still angry about it.
+Sam (Billow PM): Three hours is brutal.
+Femi: A man was selling phone chargers car to car. He did very well.
+Sam (Billow PM): Did you buy one?
+Femi: Two. I was there long enough to need both.
+Sam (Billow PM): Well, I'm glad you made it. What does your studio build?
+Femi: Software for clinics and schools. Booking systems, mostly.
+Sam (Billow PM): How big is the team?
+Femi: Five. Four developers and Amaka, who does design and keeps us fed.
+Sam (Billow PM): Fed?
+Femi: Jollof on Fridays. It is in no contract, but there would be a revolt.
+Sam (Billow PM): And where does the money admin land?
+Femi: On me. Founder is another word for clerk.
+Sam (Billow PM): Which tier of Billow are you on?
+Femi: The Pro one, for about seven months.
+Sam (Billow PM): How do your projects get billed?
+Femi: A deposit, then monthly until delivery, then a support fee.
+Sam (Billow PM): What happens when a due date slides past?
+Femi: I chase by hand. What I want is for Billow to send the reminders on its own once a bill is late.
+Sam (Billow PM): On its own?
+Femi: Without me. Writing those polite messages takes my whole Monday morning, every week of the year.
+Sam (Billow PM): Understood. Who prepares your accounts?
+Femi: A lady called Mrs Bello, very exact.
+Sam (Billow PM): How do the figures reach her?
+Femi: I copy them out and email her. It would be neat if she could download the year's records herself.
+Femi: Not urgent, just a little thing that would save us some back and forth.
+Sam (Billow PM): Good to know. Have you tried other tools?
+Femi: A founder friend showed me one called Coinquill. It runs payroll.
+Sam (Billow PM): Is that something you're after?
+Femi: No. Salaries go through our bank's own service, so a payroll button would be no use to me.
+Sam (Billow PM): Fair. What are you working on this month?
+Femi: A timetable tool for a secondary school with nine hundred pupils.
+Sam (Billow PM): Sounds fiddly.
+Femi: Every teacher wants Friday afternoon free. Mathematics says no.
+Sam (Billow PM): How do you break that to them?
+Femi: I let the headmistress do it. She is paid for courage.
+Sam (Billow PM): Does the power supply affect your work?
+Femi: We have an inverter and a generator named Baba. Baba is loud but loyal.
+Sam (Billow PM): Do you all work in one room?
+Femi: Three days a week. The other two, everybody hides at home.
+Sam (Billow PM): Are you taking on more clients?
+Femi: A dental chain is talking to us. Talking is free, so they talk a lot.
+Sam (Billow PM): When will you know?
+Femi: When they stop asking for one more demo.
+Sam (Billow PM): Do you use your phone for any of the money work?
+Femi: Only to look. I do the typing at my desk.
+Sam (Billow PM): What's the plan for the holidays?
+Femi: My village for a week, where my uncles will ask when I'm getting a real job.
+Sam (Billow PM): Software isn't one?
+Femi: Not until it involves a tie.
+Sam (Billow PM): Will you wear one to prove a point?
+Femi: In that heat? I would rather lose the argument.
+Sam (Billow PM): Wise. Do you have questions for our side?
+Femi: When is your next release?
+Sam (Billow PM): Early in the new year, as far as I know.
+Femi: All right. I will look out for it.
+Sam (Billow PM): Anything we skipped over?
+Femi: No, you have heard my side.
+Sam (Billow PM): Thank you, Femi. I hope the bridge is kinder tonight.
+Femi: It never is, but thank you. Bye.
+Sam (Billow PM): Bye for now.

@@ -1,0 +1,253 @@
+Invented for testing. No real person or company.
+
+1
+00:00:02,000 --> 00:00:06,000
+Sam (Billow PM): Hola Lucía, can you hear me from there?
+
+2
+00:00:07,000 --> 00:00:12,000
+Lucía: Hola, yes. I am on the balcony because the signal likes it better.
+
+3
+00:00:13,000 --> 00:00:16,000
+Sam (Billow PM): Which city is the balcony in?
+
+4
+00:00:17,000 --> 00:00:22,000
+Lucía: Guadalajara. There is a man selling tamales below, if you hear a whistle.
+
+5
+00:00:23,000 --> 00:00:27,000
+Sam (Billow PM): I may have to visit for research.
+
+6
+00:00:28,000 --> 00:00:32,000
+Lucía: You should. I only just got home myself,
+
+7
+00:00:33,000 --> 00:00:36,000
+after five days in Oaxaca.
+
+8
+00:00:37,000 --> 00:00:40,000
+Sam (Billow PM): Work or pleasure?
+
+9
+00:00:41,000 --> 00:00:46,000
+Lucía: My cousin's birthday. The bus took forever, but the mole made up for it.
+
+10
+00:00:47,000 --> 00:00:51,000
+Sam (Billow PM): A fair trade. What kind of photography do you do?
+
+11
+00:00:52,000 --> 00:00:57,000
+Lucía: Weddings and family sessions. Some food for restaurants when the month is quiet.
+
+12
+00:00:58,000 --> 00:01:01,000
+Sam (Billow PM): Do you work on your own?
+
+13
+00:01:02,000 --> 00:01:06,000
+Lucía: Alone, with a friend who carries lights at big weddings.
+
+14
+00:01:07,000 --> 00:01:12,000
+Sam (Billow PM): What are you using on our side, the free tier or a paid one?
+
+15
+00:01:13,000 --> 00:01:17,000
+Lucía: A free account. I am only one person with one camera bag.
+
+16
+00:01:18,000 --> 00:01:22,000
+Sam (Billow PM): Cast your mind back to the first week. How did it go?
+
+17
+00:01:23,000 --> 00:01:29,000
+Lucía: The tax part confused me. The setup asked about IVA and withholding with names I did not know.
+
+18
+00:01:30,000 --> 00:01:36,000
+I picked wrong, and now every week I redo some invoices because the tax comes out incorrect.
+
+19
+00:01:37,000 --> 00:01:41,000
+Sam (Billow PM): I'm sorry. Did anyone help you with it?
+
+20
+00:01:42,000 --> 00:01:47,000
+Lucía: A friend who is an accountant looked once, over coffee, and then she had to run.
+
+21
+00:01:48,000 --> 00:01:52,000
+Sam (Billow PM): Walk me through the day of a wedding, money-wise.
+
+22
+00:01:53,000 --> 00:01:58,000
+Lucía: When the last dance is over, I send the final bill before I drive home.
+
+23
+00:01:59,000 --> 00:02:02,000
+Sam (Billow PM): Before you drive home?
+
+24
+00:02:03,000 --> 00:02:07,000
+Lucía: From the car. Making the invoice is lovely and quick,
+
+25
+00:02:08,000 --> 00:02:12,000
+I am done before the engine is warm.
+
+26
+00:02:13,000 --> 00:02:16,000
+Sam (Billow PM): Do couples pay you promptly?
+
+27
+00:02:17,000 --> 00:02:21,000
+Lucía: Most pay half before the day, so I do not worry much.
+
+28
+00:02:22,000 --> 00:02:26,000
+Sam (Billow PM): What do you spend money on for the business?
+
+29
+00:02:27,000 --> 00:02:31,000
+Lucía: Memory cards, petrol, parking, batteries by the kilo.
+
+30
+00:02:32,000 --> 00:02:35,000
+Sam (Billow PM): And the receipts for those?
+
+31
+00:02:36,000 --> 00:02:42,000
+Lucía: I scan them with the phone, and that is slow. The little circle turns and turns before the total shows.
+
+32
+00:02:43,000 --> 00:02:46,000
+Sam (Billow PM): For long?
+
+33
+00:02:47,000 --> 00:02:53,000
+Lucía: Long enough that I put the phone back in my bag. It is only a small annoyance, but it happens with every parking stub.
+
+34
+00:02:54,000 --> 00:02:57,000
+Sam (Billow PM): Anything else about expenses?
+
+35
+00:02:58,000 --> 00:03:02,000
+Lucía: No, the rest is just me remembering to keep the paper.
+
+36
+00:03:03,000 --> 00:03:07,000
+Sam (Billow PM): Who sees your numbers apart from you?
+
+37
+00:03:08,000 --> 00:03:13,000
+Lucía: The same friend, once a year, in exchange for family portraits.
+
+38
+00:03:14,000 --> 00:03:17,000
+Sam (Billow PM): A good deal for both.
+
+39
+00:03:18,000 --> 00:03:22,000
+Lucía: She has three children, so I am not sure who is winning.
+
+40
+00:03:23,000 --> 00:03:26,000
+Sam (Billow PM): What is your busiest season?
+
+41
+00:03:27,000 --> 00:03:31,000
+Lucía: February to May. Everyone in this city marries then.
+
+42
+00:03:32,000 --> 00:03:35,000
+Sam (Billow PM): All of them?
+
+43
+00:03:36,000 --> 00:03:40,000
+Lucía: It feels like all. I sleep in June.
+
+44
+00:03:41,000 --> 00:03:45,000
+Sam (Billow PM): Do you edit the photos yourself?
+
+45
+00:03:46,000 --> 00:03:50,000
+Lucía: Every one. At night, with the radio.
+
+46
+00:03:51,000 --> 00:03:54,000
+Sam (Billow PM): What's on the radio?
+
+47
+00:03:55,000 --> 00:03:59,000
+Lucía: Old boleros. My grandmother's station.
+
+48
+00:04:00,000 --> 00:04:04,000
+Sam (Billow PM): That sounds like a nice way to work.
+
+49
+00:04:05,000 --> 00:04:09,000
+Lucía: Until two in the morning, then it is less romantic.
+
+50
+00:04:10,000 --> 00:04:14,000
+Sam (Billow PM): Any new kind of job you'd like to try?
+
+51
+00:04:15,000 --> 00:04:20,000
+Lucía: Photographing the agave fields for a tequila maker. I am talking with one.
+
+52
+00:04:21,000 --> 00:04:24,000
+Sam (Billow PM): Fingers crossed.
+
+53
+00:04:25,000 --> 00:04:29,000
+Lucía: Thank you. I will bring a big hat.
+
+54
+00:04:30,000 --> 00:04:34,000
+Sam (Billow PM): Is there anything you'd like to ask me?
+
+55
+00:04:35,000 --> 00:04:39,000
+Lucía: Will you send me a summary of this chat?
+
+56
+00:04:40,000 --> 00:04:43,000
+Sam (Billow PM): Yes, a short one by Friday.
+
+57
+00:04:44,000 --> 00:04:48,000
+Lucía: Good, my memory is full of wedding names.
+
+58
+00:04:49,000 --> 00:04:52,000
+Sam (Billow PM): Anything we haven't touched?
+
+59
+00:04:53,000 --> 00:04:56,000
+Lucía: Nada. I said what I had.
+
+60
+00:04:57,000 --> 00:05:00,000
+Sam (Billow PM): Muchas gracias, Lucía.
+
+61
+00:05:01,000 --> 00:05:05,000
+Lucía: De nada. The tamales man is leaving, so I must run.
+
+62
+00:05:06,000 --> 00:05:09,000
+Sam (Billow PM): Hurry, then. Bye.
+
+63
+00:05:10,000 --> 00:05:13,000
+Lucía: Adiós, Sam.
