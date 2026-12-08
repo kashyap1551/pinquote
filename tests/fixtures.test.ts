@@ -55,7 +55,7 @@ describe("the invented calls", () => {
 });
 
 describe("the key", () => {
-  it("plants exactly the findings of the round's table", () => {
+  it("plants exactly the findings of the round's table, with T4 as docs/DECISIONS.md has it", () => {
     const rows = key.themes.map((theme) => {
       const found = key.calls.flatMap((c) => c.planted.filter((p) => p.theme === theme.id).map((p) => ({ call: c.id, ...p })));
       return [theme.id, [...new Set(found.map((f) => f.kind))].join(), [...new Set(found.map((f) => f.severity))].join(), found.map((f) => f.call).join(" ")];
@@ -64,7 +64,7 @@ describe("the key", () => {
       ["T1", "pain", "blocker", "C2 C3 C4 C6"],
       ["T2", "request", "major", "C1 C2 C8"],
       ["T3", "request", "major", "C2 C4 C6"],
-      ["T4", "churn_risk", "major", "C3 C6"],
+      ["T4", "churn_risk", "blocker", "C3 C6"],
       ["T5", "request", "minor", "C2 C3"],
       ["T6", "pain", "minor", "C1 C5"],
       ["T7", "praise", "", "C1 C5 C7"],
@@ -97,8 +97,8 @@ describe("the key", () => {
   });
 
   // Worked by hand: distinct customers × mean weight (blocker 3, major 2, minor 1).
-  // T1 4×3=12. T2 3×2=6. T3 3×2=6. T4 2×2=4. T8 2×2=4. T5 2×1=2. T6 2×1=2.
-  // docs/rounds/PQ-00.md says "T5 score 3", which its own table (minor, C2 and C3) cannot give: an open question in the round report.
+  // T1 4×3=12. T2 3×2=6. T3 3×2=6. T4 2×3=6. T8 2×2=4. T5 2×1=2. T6 2×1=2.
+  // T2, T3 and T4 tie on 6: T2 and T3 come first with three customers to T4's two, then by name. T4 blocker and T5 2: docs/DECISIONS.md.
   it("ranks as worked out by hand", () => {
     const findings: (RankedFinding & { theme: string })[] = key.calls.flatMap((c) => c.planted.map((p, i) => ({ id: `${c.id}-${i}`, customerId: c.id, kind: p.kind, severity: p.severity, theme: p.theme })));
     const themes = key.themes.map((t) => ({ name: t.id, findingIds: findings.filter((f) => f.theme === t.id).map((f) => f.id) }));
@@ -107,7 +107,7 @@ describe("the key", () => {
       ["T1", 12],
       ["T2", 6],
       ["T3", 6],
-      ["T4", 4],
+      ["T4", 6],
       ["T8", 4],
       ["T5", 2],
       ["T6", 2],
