@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
+import { CANARIES } from "./e2e/canaries";
 
-// The pages in a real browser. The PRODUCTION build is served on port 3400 (3000 is for `npm run dev`), with no keys in the server:
-// nothing here can call an AI. Specs are e2e/*.e2e.ts: vitest only looks in tests/.
+// The pages in a real browser. The PRODUCTION build is served on port 3400 (3000 is for `npm run dev`), with no real key in the server and
+// live mode off: nothing here can call an AI. Specs are e2e/*.e2e.ts: vitest only looks in tests/.
 
 const PORT = 3400;
 
@@ -23,7 +24,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 300_000,
-    // Set to empty so that a local settings file cannot hand a real key to the test server.
-    env: { GROQ_API_KEY: "", OPENROUTER_API_KEY: "", ACCESS_CODE: "", LIVE_MODE: "", LIVE_DAILY_CAP: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
+    // Every one is set, so that a local settings file cannot hand a real key to the test server.
+    env: { ...CANARIES, LIVE_MODE: "", LIVE_DAILY_CAP: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });

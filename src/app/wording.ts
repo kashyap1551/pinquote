@@ -220,3 +220,15 @@ export const PRIVACY = {
     },
   ],
 } as const;
+
+// The pages for what is not there and what broke (PQ-11).
+export const PROBLEM = {
+  notFoundTitle: "Pinquote: page not found",
+  notFound: "Page not found",
+  notFoundText: "There is no page at this address.",
+  broken: "Something went wrong",
+  brokenText: "This page could not be shown. Try again, or start from the home page.",
+  retry: "Try again",
+  home: "Go to the home page",
+  demo: "Open the demo",
+} as const;
