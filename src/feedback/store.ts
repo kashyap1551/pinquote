@@ -31,7 +31,9 @@ export type Mark = z.infer<typeof markSchema>;
 export const FEEDBACK_KEY = "pinquote-feedback";
 
 const store = browserStore(FEEDBACK_KEY);
-export const { subscribe: subscribeFeedback, read: readFeedback, remove: deleteFeedback } = store;
+export const { subscribe: subscribeFeedback, read: readFeedback } = store;
+/** Every mark, the demo's and the visitor's own: live mode's "Delete everything". */
+export const deleteFeedback = store.remove;
 
 /** The saved marks, or null when what is saved cannot be read. */
 export function parseFeedback(text: string | null): Mark[] | null {
@@ -58,6 +60,14 @@ const sameFinding = (a: Pick<Mark, "scope" | "finding">, b: Pick<Mark, "scope" |
 export const saveMark = (mark: Mark): Saved => write((marks) => [...marks.filter((other) => !sameFinding(other, mark)), mark]);
 
 export const removeMark = (scope: Scope, finding: string): Saved => write((marks) => marks.filter((other) => !sameFinding(other, { scope, finding })));
+
+/** The marks of one page's findings, which are the ones its card counts and exports. False: they could not be removed. */
+export function deleteMarks(scope: Scope): boolean {
+  const marks = parseFeedback(store.read());
+  const others = marks?.filter((mark) => mark.scope !== scope) ?? [];
+  // What cannot be read cannot be sorted by page: all of it goes.
+  return others.length > 0 ? store.save(others) : store.remove();
+}
 
 /** The file the visitor saves. */
 export const exportText = (marks: readonly Mark[], at: string): string => `${JSON.stringify({ product: "Pinquote", exported: at, marks }, null, 2)}\n`;

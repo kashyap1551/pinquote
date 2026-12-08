@@ -64,7 +64,7 @@ function Results({ session, done, deleteButton, code, setCode }: { session: Sess
     <Demo
       model={model}
       scope="live"
-      ask={model.findings.length > 0 ? (show) => <AskLive model={model} show={show} code={code} setCode={setCode} /> : undefined}
+      ask={model.findings.length > 0 ? (on) => <AskLive model={model} {...on} code={code} setCode={setCode} /> : undefined}
       extra={
         <>
           {done && !done.kept && (

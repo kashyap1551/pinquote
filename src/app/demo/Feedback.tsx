@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { DemoFinding, DemoModel } from "../../demo/view";
-import { deleteFeedback, exportText, parseFeedback, readFeedback, REASONS, removeMark, saveMark, subscribeFeedback, type Reason, type Saved, type Scope } from "../../feedback/store";
+import { deleteMarks, exportText, parseFeedback, readFeedback, REASONS, removeMark, saveMark, subscribeFeedback, type Reason, type Saved, type Scope } from "../../feedback/store";
 import { saveFile } from "../saveFile";
 import { FEEDBACK } from "../wording";
 
@@ -36,6 +36,7 @@ export function useFeedback(model: DemoModel, scope: Scope) {
   }
 
   return {
+    scope,
     marks,
     of,
     marked: new Set(marks.map((mark) => mark.finding)),
@@ -145,7 +146,7 @@ export function FeedbackCard({ feedback }: { feedback: Feedback }) {
             type="button"
             className="k-btn2"
             onClick={() => {
-              if (window.confirm(FEEDBACK.confirmDelete) && !deleteFeedback()) window.alert(FEEDBACK.notDeleted);
+              if (window.confirm(FEEDBACK.confirmDelete) && !deleteMarks(feedback.scope)) window.alert(FEEDBACK.notDeleted);
             }}
           >
             {FEEDBACK.deleteAll}

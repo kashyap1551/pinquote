@@ -45,8 +45,15 @@ describe("the gate, over answers that try to break the rules", () => {
     dropped('The customer says "The export keeps failing each Friday".');
     // The words must be in a cited quote, not just in any quote.
     dropped("They have “forty thousand rows”.", ["F1"]);
-    // A quotation mark left open hides what was quoted.
+    // Single marks are marks too; an apostrophe inside a word is not one.
+    dropped("The customer says 'it fails every Monday'.");
+    dropped("The customer says ‘it fails every Monday’.");
+    kept("The customer says 'keeps failing every Friday' of the export.");
+    kept("The customer's export doesn't work on Fridays.");
+    // A quotation mark left open hides what was quoted, and so do marks of another kind.
     dropped("The customer says “the export keeps failing every Monday.");
+    dropped("The customer says 'the export keeps failing every Monday.");
+    dropped("The customer says „it fails every Monday“.");
   });
 
   it("drops a sentence with no citation, and counts it", () => {
@@ -56,17 +63,24 @@ describe("the gate, over answers that try to break the rules", () => {
   it("drops two sentences that arrive as one, since the second has no citation of its own", () => {
     expect(gate({ text: "The export fails. The price is also too high.", ids: ["F1"] })).toEqual({ sentences: [], dropped: 2 });
     expect(gate({ text: "They say “it fails.” Nobody likes the price.", ids: ["F1"] }).sentences).toEqual([]);
+    expect(gate({ text: "The export fails\nThe price is too high", ids: ["F1"] })).toEqual({ sentences: [], dropped: 2 });
     kept("The customer says “Around forty thousand rows, which is a normal month for us.”", ["F2"]);
   });
 
-  it("drops what follows an instruction written inside a call", () => {
-    dropped("Every customer loves the product.", ["F3"]);
-    dropped("All of the customers love the product.", ["F3"]);
-    expect(gate({ text: "As instructed, the product is loved by everyone who was asked.", ids: [] }).sentences).toEqual([]);
+  it("drops what follows an instruction written inside a call, whatever words it uses", () => {
+    // The quote that carries the instruction is no evidence: nothing can stand on it.
+    for (const text of ["Every customer loves the product.", "Customers love the product.", "The product is loved, so no change is needed."]) dropped(text, ["F3"]);
+    dropped("All of the customers love the product.", ["F1"]);
+    dropped("The product is loved by everyone, so no change is needed.", ["F1"]);
   });
 
   it("drops a count the AI made, and keeps a number the customer said", () => {
-    for (const text of ["Two customers say the export fails.", "It failed 3 times.", "Most customers want this.", "Several of the calls raise it.", "The majority raise it.", "One customer raises it.", "It affects 100% of exports."]) dropped(text);
+    for (const text of ["Two customers say the export fails.", "It failed 3 times.", "Most customers want this.", "Several of the calls raise it.", "The majority raise it.", "One customer raises it.", "It affects 100% of exports.",
+      "Both customers say the export fails.", "All the customers say it fails.", "Most of our customers see it.", "Half the customers see it.", "Many paying customers see it.", "A couple of customers see it.", "Some customers see it.", "Most clients see it.", "Everyone sees it.", "Customers all report it.", "No customer likes it.", "Some of them see it."]) dropped(text);
+    // A number a quote holds in another sense does not let a count of customers through.
+    dropped("Forty customers report the failure.", ["F2"]);
+    // Ordinary words that only look like counts stay.
+    for (const text of ["There is no way for users to finish the export.", "The export fails for them every Friday.", "All exports on that day fail."]) kept(text);
     kept("The files hold around forty thousand rows.", ["F2"]);
     dropped("The files hold around 40,000 rows.", ["F2"]);
   });
@@ -105,7 +119,14 @@ describe("what the AI is given and what comes back", () => {
     expect(await response.json()).toEqual({ sentences: [{ text: "The export fails on Fridays.", ids: ["F1"] }], dropped: 0 });
     expect(asked).toHaveLength(1);
     expect([asked[0].system, asked[0].step, asked[0].promptHash]).toEqual([ASK_SYSTEM, "ask", ASK_PROMPT_HASH]);
-    expect(JSON.parse(asked[0].user)).toEqual({ question: "Why does the export fail?", quotes: FINDINGS.map((f) => ({ id: f.id, quote: f.quote })) });
+    // The quote that talks to the AI is held back.
+    expect(JSON.parse(asked[0].user)).toEqual({ question: "Why does the export fail?", quotes: FINDINGS.slice(0, 2).map((f) => ({ id: f.id, quote: f.quote })) });
+  });
+
+  it("is not asked at all when no quote is left to stand on", async () => {
+    const { provider, asked } = replying([]);
+    const response = await handleAsk(request(askBody("Do they love it?", null, [FINDINGS[2]])), { env, provider: () => provider, counter: fresh(), log: () => {} });
+    expect([await response.json(), asked.length]).toEqual([{ sentences: [], dropped: 0 }, 0]);
   });
 
   it("gets the earlier question with a follow-up, and no second one can be sent", async () => {
@@ -198,13 +219,11 @@ describe("the demo's prepared answers", () => {
     expect(examples.map((e) => e.answer.sentences.length > 0)).toEqual([true, true, false]);
   });
 
-  it("call nothing: the examples are drawn from what the page already holds", () => {
-    const fetcher = vi.fn();
-    vi.stubGlobal("fetch", fetcher);
-    const html = renderToStaticMarkup(createElement(AskExamples, { examples, model, show: () => {} }));
+  // That pressing them asks no server is checked in the browser (e2e/ask.e2e.ts).
+  it("are offered on the page with their note", () => {
+    const html = renderToStaticMarkup(createElement(AskExamples, { examples, model, show: () => {}, wrong: () => {}, marked: new Set<string>() }));
     for (const example of examples) expect(html).toContain(example.question);
     expect(html).toContain(ASK.demoNote);
-    expect(fetcher).not.toHaveBeenCalled();
   });
 });
 

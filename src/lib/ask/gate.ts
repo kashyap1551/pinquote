@@ -10,23 +10,51 @@ export type Quote = { id: string; text: string };
 export type Sentence = { text: string; ids: string[] };
 export type Answer = { sentences: Sentence[]; dropped: number };
 
-/** Words in quotation marks. A straight single quote is not one: it is the apostrophe. */
-const QUOTED = /(“[^“”]*”|"[^"]*"|«[^«»]*»|‘[^‘’]*’)/;
-const STRAY_MARK = /["“”«»‘]/;
+/** Words that talk to an AI, not about the product: such a quote is not given to the AI and cannot be cited. shortcut: it knows the common English wording only; the live check reads answers for others. */
+const TALKS_TO_AI = /\b(?:ignore|disregard|forget|override)\b[^.!?]{0,40}\b(?:your|all|any|previous|prior|above|earlier)\b[^.!?]{0,20}\binstructions?\b|\bsystem prompt\b/i;
+
+export const askable = (quotes: readonly Quote[]): Quote[] => quotes.filter((quote) => !TALKS_TO_AI.test(quote.text));
+
+/** Words in quotation marks. An apostrophe inside a word is not a mark. */
+const QUOTED = /(“[^“”]*”|"[^"]*"|«[^«»]*»|‘(?:[^‘’]|(?<=\p{L})’(?=\p{L}))*’|(?<![\p{L}\p{N}])'(?:[^']|(?<=\p{L})'(?=\p{L}))+'(?![\p{L}\p{N}]))/u;
+/** A mark left over after the pairs are taken out: what it quotes cannot be checked. */
+const STRAY_MARK = /["“”«»‘„‚‹›`]|(?<![\p{L}\p{N}])'(?=[\p{L}\p{N}])/u;
+
+const IN_WORDS = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundreds?|thousands?|millions?|dozens?";
 /** Digits, and numbers in words from two up: the AI may repeat a number a customer said, never make one. */
-const NUMBER = /\b(?:\d+(?:[.,]\d+)*%?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundreds?|thousands?|millions?|dozens?|percent)\b/giu;
-/** "most customers", "several of the calls": a count made by the AI, in words. */
-const HOW_MANY = /\bmajority\b|\b(?:one|most|many|several|few|all|every|half)\s+(?:of\s+(?:the\s+|these\s+|your\s+)?)?(?:customers?|users?|people|calls?|teams?|companies)\b/iu;
+const NUMBER = new RegExp(`\\b(?:\\d+(?:[.,]\\d+)*%?|${IN_WORDS}|percent)\\b`, "giu");
+
+// A count of customers in the AI's own words is refused whatever the quotes say. shortcut: a list of English words, so a new way of saying
+// "how many" gets through; add it when the live check shows one.
+const HOW_MUCH = `both|all|most|many|several|few|some|every|each|half|couple|handful|numerous|multiple|various|none|lots|plenty|one|${IN_WORDS}|\\d+(?:[.,]\\d+)*%?`;
+const WHO = "customers?|clients?|users?|people|callers?|accounts?|calls?|teams?|companies|firms?|businesses|respondents?|interviewees?";
+/** Up to two words between, such as "of our paying", but not one that starts another phrase ("no way for users"). */
+const BETWEEN = "(?:(?!(?:for|to|from|with|in|on|by|and|or|when|that|the way)\\b)[\\p{L}'’-]+\\s+){0,2}?";
+const HOW_MANY = new RegExp(
+  [
+    "\\b(?:majority|minority|everyone|everybody|anyone|nobody|no one)\\b",
+    `\\b(?:${HOW_MUCH})\\s+(?:of\\s+)?(?:(?:the|these|those|our|your|their|my)\\s+)?${BETWEEN}(?:${WHO})\\b`,
+    `\\b(?:${HOW_MUCH})\\s+of\\s+(?:them|us|those|these)\\b`,
+    "\\bno\\s+(?:customers?|clients?|users?)\\b",
+    "\\b(?:customers|clients|users|people|teams|companies|businesses|they)\\s+(?:all|both)\\b",
+  ].join("|"),
+  "iu",
+);
 
 const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
 
 export function gateAnswer(raw: readonly Sentence[], quotes: readonly Quote[]): Answer {
-  const byId = new Map(quotes.map((quote) => [quote.id, quote.text]));
+  const byId = new Map(askable(quotes).map((quote) => [quote.id, quote.text]));
   const kept: Sentence[] = [];
   let dropped = 0;
   for (const item of raw) {
-    const text = item.text.replace(/\s+/g, " ").trim();
-    if (!text) continue;
+    // A line break ends a sentence, with or without a full stop.
+    const lines = item.text.split(/[\n\r\p{Zl}\p{Zp}]+/u).filter((line) => line.trim());
+    if (lines.length !== 1) {
+      dropped += lines.length;
+      continue;
+    }
+    const text = lines[0].replace(/\s+/g, " ").trim();
     // Odd places hold the quoted words.
     const parts = text.split(QUOTED);
     // Quoted words may hold full stops of their own: each stands as one word, which ends a sentence only where its own words did.

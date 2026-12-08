@@ -2,7 +2,7 @@ import { z } from "zod";
 import { aiFailed, answer, door, readBody, refuse, takeRun, type Counter, type Deps } from "../live/handler";
 import { MAX_QUESTION, MAX_QUOTES } from "../live/limits";
 import { redactText } from "../transcript/redact";
-import { gateAnswer } from "./gate";
+import { askable, gateAnswer } from "./gate";
 import { ASK_PROMPT_HASH, ASK_SYSTEM, askAnswerSchema, askUser, MAX_ASK_TOKENS } from "./prompt";
 
 // "Ask your customers": one question over the visitor's checked quotes, through live mode's door. The AI is given the question and the
@@ -32,9 +32,11 @@ export async function handleAsk(request: Request, deps: Deps = {}): Promise<Resp
   if (typeof body === "number") return refuse(body, "question");
   // Redacted here too, whatever the browser sent.
   const clean = (text: string) => redactText(text).text;
-  const quotes = body.data.quotes.map(({ id, text }) => ({ id, text: clean(text) }));
+  const quotes = askable(body.data.quotes.map(({ id, text }) => ({ id, text: clean(text) })));
   const previous = body.data.previous === undefined ? undefined : clean(body.data.previous);
 
+  // With no quote left to stand on there is nothing to ask.
+  if (quotes.length === 0) return answer(200, { sentences: [], dropped: 0 });
   if (!takeRun(open.env, deps.counter ?? memory, deps.now?.() ?? new Date())) return refuse(429, "daily_cap");
 
   try {

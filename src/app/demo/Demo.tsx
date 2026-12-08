@@ -7,7 +7,7 @@ import type { Scope } from "../../feedback/store";
 import { saveFile } from "../saveFile";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { DEMO, FEEDBACK } from "../wording";
-import { AskExamples, type Asked } from "./Ask";
+import { AskExamples, type Asked, type OnFinding } from "./Ask";
 import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
 import { NONE, Overview, type Actions, type Selected } from "./Overview";
 
@@ -18,7 +18,7 @@ import { NONE, Overview, type Actions, type Selected } from "./Overview";
  * `extra`: what stands beside the theme switch. Live results put "Delete everything" there. `scope`: whose findings the feedback is on.
  * "Ask your customers": the demo has `examples` with prepared answers; live results give `ask`, which calls the server.
  */
-export function Demo({ model, extra, scope = "demo", examples, ask }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (show: (finding: DemoFinding) => void) => ReactNode }) {
+export function Demo({ model, extra, scope = "demo", examples, ask }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (on: OnFinding) => ReactNode }) {
   const [filter, setFilter] = useState<Selected>(NONE);
   const [shown, setShown] = useState<DemoFinding | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,6 +26,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
   const view = viewDemo(model, filter);
   const customers = new Map(model.customers.map((c) => [c.id, c]));
   const feedback = useFeedback(model, scope);
+  const onFinding: OnFinding = { show: setShown, wrong: feedback.ask, marked: feedback.marked };
 
   useEffect(() => {
     if (!shown) return;
@@ -110,8 +111,8 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
           </div>
         }
       >
-        {examples && <AskExamples examples={examples} model={model} show={setShown} />}
-        {ask?.(setShown)}
+        {examples && <AskExamples examples={examples} model={model} {...onFinding} />}
+        {ask?.(onFinding)}
 
         {view.problems.length > 0 && (
           <section id="all-themes" aria-labelledby="all" className="mt-2 scroll-mt-4">

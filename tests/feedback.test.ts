@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteFeedback, exportText, FEEDBACK_KEY, parseFeedback, readFeedback, removeMark, saveMark, type Mark } from "@/feedback/store";
+import { deleteFeedback, deleteMarks, exportText, FEEDBACK_KEY, parseFeedback, readFeedback, removeMark, saveMark, type Mark } from "@/feedback/store";
 
 // "This is wrong": a visitor's marks are saved, exported and deleted in the browser, and none of it makes a request.
 
@@ -63,6 +63,15 @@ describe("saving, export and delete", () => {
     expect(deleteFeedback()).toBe(true);
     expect(held.size).toBe(0);
     expect(kept()).toEqual([]);
+  });
+
+  it("deletes from one page only what that page counts and exports", () => {
+    saveMark(mark("F1"));
+    saveMark(mark("F2", { scope: "live" }));
+    expect(deleteMarks("demo")).toBe(true);
+    expect(kept()!.map((m) => `${m.scope} ${m.finding}`)).toEqual(["live F2"]);
+    expect(deleteMarks("live")).toBe(true);
+    expect(held.size).toBe(0);
   });
 
   it("writes nothing over what it cannot read", () => {

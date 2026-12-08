@@ -55,6 +55,12 @@ for (const theme of ["light", "dark"] as const) {
     await ask.getByRole("button", { name: DEMO.showInCall }).first().click();
     await expect(page.getByRole("dialog").locator("mark").first()).toBeVisible();
     await page.getByRole("button", { name: DEMO.close }).click();
+    // A cited finding can be marked like any other, and shows that it is.
+    await expect(ask.getByRole("button", { name: FEEDBACK.button })).toHaveCount(examples[0].answer.sentences.flatMap((s) => s.ids).length);
+    await ask.getByRole("button", { name: FEEDBACK.button }).first().click();
+    await page.getByRole("radio", { name: FEEDBACK.reasons.quote }).check();
+    await page.getByRole("button", { name: FEEDBACK.save }).click();
+    await expect(ask.getByText(FEEDBACK.markedShort, { exact: true }).first()).toBeVisible();
     await shot("demo-answer");
 
     await ask.getByRole("button", { name: examples[2].question }).click();

@@ -6,7 +6,7 @@ import type { DemoFinding, DemoModel } from "../../demo/view";
 import type { Answer } from "../../lib/ask/gate";
 import { ASK_PATH, CODE_HEADER, MAX_QUESTION } from "../../lib/live/limits";
 import { askBody, checkAnswer } from "../../live/ask";
-import { ASK, DEMO, LIVE } from "../wording";
+import { ASK, DEMO, FEEDBACK, LIVE } from "../wording";
 
 // "Ask your customers". The demo shows prepared answers and calls nothing; live results send one question and at most one follow-up.
 // Under every sentence stand the quotes it cites, as this page holds them: word for word from their calls, never the AI's copy.
@@ -15,7 +15,10 @@ export type Asked = { question: string; answer: Answer };
 
 type Show = (finding: DemoFinding) => void;
 
-function Answered({ asked, model, show, id }: { asked: Asked; model: DemoModel; show: Show; id: string }) {
+/** What can be done with a cited finding: the same as with a finding anywhere on the page. */
+export type OnFinding = { show: Show; wrong: Show; marked: ReadonlySet<string> };
+
+function Answered({ asked, model, show, wrong, marked, id }: { asked: Asked; model: DemoModel; id: string } & OnFinding) {
   const findings = new Map(model.findings.map((f) => [f.id, f]));
   const names = new Map(model.customers.map((c) => [c.id, c.name]));
   const { sentences, dropped } = asked.answer;
@@ -40,9 +43,15 @@ function Answered({ asked, model, show, id }: { asked: Asked; model: DemoModel; 
                         <span id={who} className="k-meta">
                           <span className="font-medium text-ink">{names.get(finding.customerId)}</span> · {DEMO.lines(finding.lines)}
                         </span>
-                        <button type="button" className="ds-link ml-auto" aria-describedby={who} onClick={() => show(finding)}>
-                          {DEMO.showInCall}
-                        </button>
+                        {marked.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
+                        <span className="ml-auto flex gap-2">
+                          <button type="button" className="ds-link" aria-describedby={who} onClick={() => show(finding)}>
+                            {DEMO.showInCall}
+                          </button>
+                          <button type="button" className="ds-link" aria-describedby={who} onClick={() => wrong(finding)}>
+                            {FEEDBACK.button}
+                          </button>
+                        </span>
                       </p>
                     </li>
                   );
@@ -68,7 +77,7 @@ function Card({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AskExamples({ examples, model, show }: { examples: readonly Asked[]; model: DemoModel; show: Show }) {
+export function AskExamples({ examples, model, ...on }: { examples: readonly Asked[]; model: DemoModel } & OnFinding) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <Card>
@@ -81,7 +90,7 @@ export function AskExamples({ examples, model, show }: { examples: readonly Aske
         ))}
       </div>
       <div role="region" aria-live="polite" aria-labelledby="ask-title">
-        {open !== null && <Answered asked={examples[open]} model={model} show={show} id="example" />}
+        {open !== null && <Answered asked={examples[open]} model={model} {...on} id="example" />}
       </div>
     </Card>
   );
@@ -90,7 +99,7 @@ export function AskExamples({ examples, model, show }: { examples: readonly Aske
 const refusalSchema = z.object({ message: z.string() });
 
 /** `code`: the access code, held by the page above for as long as it is open. */
-export function AskLive({ model, show, code, setCode }: { model: DemoModel; show: Show; code: string; setCode: (code: string) => void }) {
+export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; code: string; setCode: (code: string) => void } & OnFinding) {
   const [asked, setAsked] = useState<Asked[]>([]);
   const [question, setQuestion] = useState("");
   const [running, setRunning] = useState(false);
@@ -127,7 +136,7 @@ export function AskLive({ model, show, code, setCode }: { model: DemoModel; show
       <p className="text-ink-2">{ASK.note}</p>
       <div role="region" aria-live="polite" aria-labelledby="ask-title" className="space-y-3">
         {asked.map((one, i) => (
-          <Answered key={i} asked={one} model={model} show={show} id={`answer-${i}`} />
+          <Answered key={i} asked={one} model={model} {...on} id={`answer-${i}`} />
         ))}
       </div>
       {done ? (

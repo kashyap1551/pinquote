@@ -118,7 +118,7 @@ export const FEEDBACK = {
   export: "Export the feedback",
   file: "pinquote-feedback.json",
   deleteAll: "Delete the feedback",
-  confirmDelete: "Delete all the feedback kept in this browser?",
+  confirmDelete: "Delete every mark you made on these findings?",
   notDeleted: "This browser would not delete the feedback. Clear this site's data in your browser's settings.",
   notSaved: "This browser would not save the mark. It stays only until you leave this page.",
   unreadable: "The feedback kept in this browser could not be read. Delete it to mark findings again.",
