@@ -8,7 +8,7 @@ import { DEMO, HOME } from "./wording";
 // Built once, ahead of time. The product picture is the demo's own first screen drawn from the demo data, so no number in it is typed in.
 export const dynamic = "error";
 
-const FLOAT = "k-card absolute z-10 hidden rounded-2xl! shadow-(--shadow-lg-value)! lg:block";
+const FLOAT = "k-card absolute z-10 hidden rounded-2xl! shadow-(--shadow-lg)! lg:block";
 
 export default function Home() {
   const model = loadDemo();

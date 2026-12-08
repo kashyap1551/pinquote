@@ -228,7 +228,7 @@ function BriefPreview({ text }: { text: string }) {
         </h2>
         <span className="k-pill k-neu">{DEMO.markdown}</span>
       </div>
-      <div data-preview className="rounded-xl bg-sunken px-4 py-3.5 font-mono text-[13px] leading-[21px] text-ink-2">
+      <div data-preview className="rounded-lg bg-sunken px-4 py-3.5 font-mono text-[13px] leading-[21px] text-ink-2">
         {shown.map((line, i) => (
           <p key={i} className={`truncate ${line.startsWith("#") ? "font-semibold text-ink not-first:mt-1.5" : ""}`}>
             {line}

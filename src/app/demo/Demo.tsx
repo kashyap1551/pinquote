@@ -136,7 +136,7 @@ export function Demo({ model }: { model: DemoModel }) {
         ref={dialog}
         aria-labelledby="call-title"
         onClose={() => setShown(null)}
-        className="m-auto w-[min(42rem,calc(100%-1.5rem))] rounded-2xl border border-edge bg-raised p-0 text-ink shadow-(--shadow-lg-value) backdrop:bg-black/50"
+        className="m-auto w-[min(42rem,calc(100%-1.5rem))] rounded-2xl border border-edge bg-raised p-0 text-ink shadow-(--shadow-lg) backdrop:bg-black/50"
       >
         {shown && (
           <div className="flex max-h-[85dvh] flex-col">
