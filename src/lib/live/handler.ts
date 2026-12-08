@@ -9,8 +9,9 @@ import type { Transcript } from "../transcript/parse";
 import { CODE_HEADER, MAX_CALLS, MAX_LINES } from "./limits";
 import { readLive, type Provider } from "./pipeline";
 
-// Live mode's one door. In order: the switch, the settings, the access code, the limits and the input gate, the daily cap; only then does
+// Live mode's door. In order: the switch, the settings, the access code, the limits and the input gate, the daily cap; only then does
 // anything go to the AI. Nothing is kept. No answer and no log line here ever holds a word of a call, a name, the code or a key.
+// "Ask your customers" (lib/ask/handler.ts) comes in through the same door.
 
 export const MIN_CODE_LENGTH = 16;
 export const DEFAULT_DAILY_CAP = 20;
@@ -39,8 +40,8 @@ export type Deps = {
   log?: (line: string) => void;
 };
 
-const answer = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const refuse = (status: number, error: LiveError, more: object = {}) => answer(status, { error, message: LIVE.errors[error], ...more });
+export const answer = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+export const refuse = (status: number, error: LiveError, more: object = {}) => answer(status, { error, message: LIVE.errors[error], ...more });
 
 /** Compared as hashes, so that neither the time taken nor an unequal length says anything about the code. */
 const sameCode = (a: string, b: string) => timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
@@ -56,7 +57,8 @@ function transcriptOf(call: z.infer<typeof bodySchema>["calls"][number]): Transc
   return { format: "text", lines, speakers: [...new Set(lines.map((line) => line.speaker))], customer, warnings: [] };
 }
 
-export async function handleLive(request: Request, deps: Deps = {}): Promise<Response> {
+/** The switch, the settings and the access code. A Response is a refusal; otherwise the caller is in. */
+export function door(request: Request, deps: Deps) {
   const env = deps.env ?? process.env;
   const log = deps.log ?? ((line: string) => console.log(line));
 
@@ -66,38 +68,56 @@ export async function handleLive(request: Request, deps: Deps = {}): Promise<Res
   const apiKey = optionalSetting("OPENROUTER_API_KEY", env);
   if (!code || code.length < MIN_CODE_LENGTH || !apiKey) return refuse(503, "not_set_up");
   if (!sameCode(request.headers.get(CODE_HEADER) ?? "", code)) return refuse(401, "access_code");
+  return { env, log, provider: (): Provider => deps.provider?.(apiKey) ?? createOpenRouterClient({ apiKey, onLog: log }) };
+}
 
-  let transcripts: Transcript[];
+/** The body, held to its size and shape. A number is the status to refuse it with. */
+export async function readBody<T>(request: Request, max: number, schema: z.ZodType<T>): Promise<{ data: T } | 400 | 413> {
   try {
     const text = await request.text();
-    if (text.length > MAX_BODY_CHARACTERS) return refuse(413, "limits");
-    const body = bodySchema.safeParse(JSON.parse(text));
-    if (!body.success) return refuse(400, "limits");
-    transcripts = body.data.calls.map(transcriptOf);
+    if (text.length > max) return 413;
+    const body = schema.safeParse(JSON.parse(text));
+    return body.success ? { data: body.data } : 400;
   } catch {
     // The error would quote the body: it is not looked at.
-    return refuse(400, "limits");
+    return 400;
   }
+}
+
+/** Counts one more of today's runs, or says there is none left. A cap that cannot be read allows nothing. */
+export function takeRun(env: Record<string, string | undefined>, counter: Counter, now: Date): boolean {
+  const cap = Number(optionalSetting("LIVE_DAILY_CAP", env) ?? DEFAULT_DAILY_CAP);
+  const today = now.toISOString().slice(0, 10);
+  if (counter.day !== today) Object.assign(counter, { day: today, runs: 0 });
+  if (!(counter.runs < cap)) return false;
+  counter.runs++;
+  return true;
+}
+
+/** The kind of failure only: a message from the service could repeat what was sent. */
+export function aiFailed(log: (line: string) => void, error: unknown): Response {
+  log(`live outcome=failed kind=${error instanceof AiError ? error.kind : "unexpected"}`);
+  return refuse(502, "failed");
+}
+
+export async function handleLive(request: Request, deps: Deps = {}): Promise<Response> {
+  const open = door(request, deps);
+  if (open instanceof Response) return open;
+
+  const body = await readBody(request, MAX_BODY_CHARACTERS, bodySchema);
+  if (typeof body === "number") return refuse(body, "limits");
+  const transcripts = body.data.calls.map(transcriptOf);
   for (const [i, transcript] of transcripts.entries()) {
     if (!transcript.speakers.includes(transcript.customer!)) return refuse(400, "limits");
     const gate = checkTranscript(transcript);
     if (!gate.ok) return refuse(400, "gate", { call: i + 1, reason: gate.reason, message: REFUSALS[gate.reason] });
   }
 
-  const cap = Number(optionalSetting("LIVE_DAILY_CAP", env) ?? DEFAULT_DAILY_CAP);
-  const counter = deps.counter ?? memory;
-  const today = (deps.now?.() ?? new Date()).toISOString().slice(0, 10);
-  if (counter.day !== today) Object.assign(counter, { day: today, runs: 0 });
-  // A cap that cannot be read allows nothing.
-  if (!(counter.runs < cap)) return refuse(429, "daily_cap");
-  counter.runs++;
+  if (!takeRun(open.env, deps.counter ?? memory, deps.now?.() ?? new Date())) return refuse(429, "daily_cap");
 
   try {
-    const provider = deps.provider?.(apiKey) ?? createOpenRouterClient({ apiKey, onLog: log });
-    return answer(200, await readLive(transcripts, provider));
+    return answer(200, await readLive(transcripts, open.provider()));
   } catch (error) {
-    // The kind of failure only: a message from the service could repeat what was sent.
-    log(`live outcome=failed kind=${error instanceof AiError ? error.kind : "unexpected"}`);
-    return refuse(502, "failed");
+    return aiFailed(open.log, error);
   }
 }

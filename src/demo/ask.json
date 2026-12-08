@@ -1,0 +1,25 @@
+{
+  "note": "Invented example questions about the invented calls, with answers written by hand for the demo. No AI made them. They are held to the same gate as a live answer.",
+  "examples": [
+    {
+      "question": "What goes wrong with the bank feed?",
+      "sentences": [
+        { "text": "The bank feed can show a payment twice and leave others out.", "ids": ["F5", "F10"] },
+        { "text": "A missing transaction may only come to light when a client says they have paid.", "ids": ["F17"] },
+        { "text": "While the figures are in doubt, the books cannot be closed or signed off.", "ids": ["F17", "F21", "F29"] }
+      ]
+    },
+    {
+      "question": "Why might price make a customer leave?",
+      "sentences": [
+        { "text": "Moving from Pro to Business raises the bill sharply, and partners and directors question it.", "ids": ["F9", "F23", "F30"] },
+        { "text": "A renewal on the same terms would send them to price up other software before signing.", "ids": ["F12"] },
+        { "text": "Looking at other tools has already begun.", "ids": ["F23", "F30"] }
+      ]
+    },
+    {
+      "question": "What do customers say about an Android tablet app?",
+      "sentences": []
+    }
+  ]
+}

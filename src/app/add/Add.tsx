@@ -7,6 +7,7 @@ import { liveModel, parseSession, prepareCall, previewPieces, requestBody, resul
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
 import { MAX_CHARACTERS } from "../../lib/transcript/gate";
+import { AskLive } from "../demo/Ask";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
 import { LIVE } from "../wording";
@@ -16,6 +17,8 @@ import { LIVE } from "../wording";
 export function Add() {
   const saved = useSyncExternalStore(subscribeSession, readSession, () => null);
   const session = useMemo(() => (saved === null ? null : parseSession(saved)), [saved]);
+  // The access code is held while the page is open, for the run and then for questions, and is never saved.
+  const [code, setCode] = useState("");
   /** Set by a run on this visit; results read back from an earlier one have none. */
   const [done, setDone] = useState<{ kept: boolean } | null>(null);
 
@@ -32,11 +35,11 @@ export function Add() {
     </button>
   );
 
-  if (session) return <Results session={session} done={done} deleteButton={deleteButton} />;
+  if (session) return <Results session={session} done={done} deleteButton={deleteButton} code={code} setCode={setCode} />;
   return (
     <Shell title={LIVE.heading}>
       {saved === null ? (
-        <Form onDone={(session) => setDone({ kept: saveSession(session) })} />
+        <Form code={code} setCode={setCode} onDone={(session) => setDone({ kept: saveSession(session) })} />
       ) : (
         <div className="k-card space-y-3">
           <p role="alert">{LIVE.broken}</p>
@@ -47,7 +50,9 @@ export function Add() {
   );
 }
 
-function Results({ session, done, deleteButton }: { session: Session; done: { kept: boolean } | null; deleteButton: React.ReactNode }) {
+type Code = { code: string; setCode: (code: string) => void };
+
+function Results({ session, done, deleteButton, code, setCode }: { session: Session; done: { kept: boolean } | null; deleteButton: React.ReactNode } & Code) {
   const model = useMemo(() => liveModel(session), [session]);
   // The results take the place of a long form: start at their top, with the keyboard and a screen reader on their heading.
   useEffect(() => {
@@ -59,6 +64,7 @@ function Results({ session, done, deleteButton }: { session: Session; done: { ke
     <Demo
       model={model}
       scope="live"
+      ask={model.findings.length > 0 ? (show) => <AskLive model={model} show={show} code={code} setCode={setCode} /> : undefined}
       extra={
         <>
           {done && !done.kept && (
@@ -81,10 +87,9 @@ const refusalSchema = z.object({ message: z.string(), call: z.number().optional(
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-function Form({ onDone }: { onDone: (session: Session) => void }) {
+function Form({ onDone, code, setCode }: { onDone: (session: Session) => void } & Code) {
   const [drafts, setDrafts] = useState<Draft[]>([blank(1)]);
   const [agreed, setAgreed] = useState(false);
-  const [code, setCode] = useState("");
   const [running, setRunning] = useState(false);
   const [problem, setProblem] = useState("");
   const [fileNote, setFileNote] = useState("");

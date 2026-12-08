@@ -7,14 +7,18 @@ import type { Scope } from "../../feedback/store";
 import { saveFile } from "../saveFile";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { DEMO, FEEDBACK } from "../wording";
+import { AskExamples, type Asked } from "./Ask";
 import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
 import { NONE, Overview, type Actions, type Selected } from "./Overview";
 
 // The demo, in the browser: filtering recounts by code, the brief is made here and saved from here. Nothing is sent anywhere.
 // Overview.tsx draws the first screen; here are its handlers, every theme with all its findings, and the call.
 
-/** `extra`: what stands beside the theme switch. Live results put "Delete everything" there. `scope`: whose findings the feedback is on. */
-export function Demo({ model, extra, scope = "demo" }: { model: DemoModel; extra?: ReactNode; scope?: Scope }) {
+/**
+ * `extra`: what stands beside the theme switch. Live results put "Delete everything" there. `scope`: whose findings the feedback is on.
+ * "Ask your customers": the demo has `examples` with prepared answers; live results give `ask`, which calls the server.
+ */
+export function Demo({ model, extra, scope = "demo", examples, ask }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (show: (finding: DemoFinding) => void) => ReactNode }) {
   const [filter, setFilter] = useState<Selected>(NONE);
   const [shown, setShown] = useState<DemoFinding | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,6 +110,9 @@ export function Demo({ model, extra, scope = "demo" }: { model: DemoModel; extra
           </div>
         }
       >
+        {examples && <AskExamples examples={examples} model={model} show={setShown} />}
+        {ask?.(setShown)}
+
         {view.problems.length > 0 && (
           <section id="all-themes" aria-labelledby="all" className="mt-2 scroll-mt-4">
             <h2 id="all" className="k-h">

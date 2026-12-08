@@ -8,3 +8,9 @@ export const MAX_LINES = 5_000;
 export const CODE_HEADER = "x-access-code";
 
 export const LIVE_PATH = "/api/live";
+
+// "Ask your customers".
+export const ASK_PATH = "/api/ask";
+export const MAX_QUESTION = 500;
+/** Far above what twelve calls give. */
+export const MAX_QUOTES = 1_000;

@@ -9,5 +9,6 @@ export const dynamic = "error";
 export const metadata: Metadata = { title: DEMO.pageTitle };
 
 export default function DemoPage() {
-  return <Demo model={loadDemo()} />;
+  const { examples, ...model } = loadDemo();
+  return <Demo model={model} examples={examples} />;
 }

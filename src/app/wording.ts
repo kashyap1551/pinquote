@@ -1,5 +1,5 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
-import { MAX_CALLS, MAX_LINES } from "../lib/live/limits";
+import { MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 
 export const UI = {
@@ -85,6 +85,20 @@ export const DEMO = {
   },
 } as const;
 
+// "Ask your customers" (PQ-10).
+export const ASK = {
+  heading: "Ask your customers",
+  demoNote: "Three example questions with answers written for this demo. No AI is called here. Every sentence of an answer stands on quotes from the calls.",
+  note: "Answers use only your checked quotes. The AI is not told who said them, or their plan or country. Your question and the quotes go through OpenRouter with zero data retention.",
+  question: "Your question",
+  followUp: "One follow-up question",
+  send: "Ask",
+  again: "Ask a new question",
+  running: "Looking through the quotes.",
+  none: "Not in your calls.",
+  dropped: (n: number) => (n === 1 ? "1 sentence was left out: it did not hold up against the quotes." : `${n} sentences were left out: they did not hold up against the quotes.`),
+} as const;
+
 const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue" } as const;
 
 // "This is wrong" (PQ-10).
@@ -157,7 +171,8 @@ export const LIVE = {
     access_code: "The access code is missing or wrong.",
     limits: `These calls are outside the limits: at most ${MAX_CALLS} calls, each up to ${characters} characters and ${lines} lines.`,
     gate: "One of these calls cannot be read.",
-    daily_cap: "Today's limit of runs is used up. Try again tomorrow.",
+    daily_cap: "Today's limit is used up. Try again tomorrow.",
+    question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
     failed: "The AI service did not finish. Your calls are still here. Try again.",
   },
 } as const;
@@ -185,6 +200,7 @@ export const PRIVACY = {
       text: [
         "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
         "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
+        "When you ask a question about your results, the question and your checked quotes are sent the same way, after emails and phone numbers are removed.",
         "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
       ],
     },

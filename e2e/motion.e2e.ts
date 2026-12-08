@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO, THEME } from "../src/app/wording";
+import { DEMO, FEEDBACK, THEME } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { viewDemo } from "../src/demo/view";
 
@@ -47,8 +47,12 @@ test("for a visitor who asks for less motion, nothing moves on either page", asy
   await page.locator("[data-card]").first().hover();
   await page.getByRole("button", { name: THEME.dark, exact: true }).click();
   await page.getByRole("button", { name: DEMO.allOf(top.items.length) }).click();
+  // "Ask your customers" and "This is wrong" (PQ-10).
+  await page.locator("#ask .ds-chip").first().click();
+  await page.getByRole("button", { name: FEEDBACK.button }).first().click();
   expect(await animations(page)).toEqual([]);
   expect(await started(page)).toEqual([]);
+  await page.keyboard.press("Escape");
   await expect(page.locator("[data-card]").first()).toHaveCSS("transform", "none");
 
   // Live mode's pages (PQ-09).
