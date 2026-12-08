@@ -4,7 +4,7 @@ import { loadDemo } from "../src/demo/load";
 import { matches, rankThemes, type Filter } from "../src/lib/insights/rank";
 import { accessible, watch } from "./helpers";
 
-// The look of PQ-06 in a real browser: the number cards, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-06/, not kept in git).
+// The look of PQ-06 in a real browser: the number cards, the bars, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-07/, not kept in git).
 
 const model = loadDemo();
 
@@ -132,7 +132,7 @@ for (const theme of ["light", "dark"] as const) {
     const phone = info.project.name === "phone";
     await page.setViewportSize(phone ? { width: 375, height: 844 } : { width: 1440, height: 1000 });
     await page.emulateMedia({ colorScheme: theme });
-    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-06/${name}-${info.project.name}-${theme}.png`, fullPage });
+    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-07/${name}-${info.project.name}-${theme}.png`, fullPage });
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
     await page.goto("/", { waitUntil: "networkidle" });
@@ -150,6 +150,10 @@ for (const theme of ["light", "dark"] as const) {
     await fits();
     await shot("demo");
     await shot("demo-full", true);
+    await chip(page, DEMO.plan, "Pro").click();
+    await shot("demo-filtered");
+    await shot("demo-filtered-full", true);
+    await chip(page, DEMO.plan, DEMO.allPlans).click();
 
     const nav = page.getByRole("navigation", { name: DEMO.nav.label });
     const menu = page.getByRole("button", { name: DEMO.nav.menu });

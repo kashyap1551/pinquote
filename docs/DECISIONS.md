@@ -2,6 +2,7 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer's change of plan during PQ-07: PQ-07 builds only parts A and B. Part C, the new direction, is cut, because the owner wants a different design for each product; it comes in the next round. This replaces "in this look" and "a layer on top of PQ-06's structure" in the lines below.
 - 2026-12-08: The reviewer's plan from here: PQ-08 builds live mode in the new look (add calls, the gate, the pipeline behind an access code and a daily cap, the privacy page). PQ-09 puts it online. This replaces the line below that gave live mode to PQ-07.
 - 2026-12-08: The owner chose the new direction (`docs/design/new-direction/DEPTH.md`): the website is dark, with glow, glass and fades; the app is calmer, with depth, and follows the visitor's setting. It is a layer on top of PQ-06's structure.
 - 2026-12-08: The owner approved all of PQ-06's new words.
