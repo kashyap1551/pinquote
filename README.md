@@ -1,5 +1,103 @@
 # Pinquote
 
-Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line. It reads your call transcripts and pulls out every pain point, request, risk of leaving and piece of praise, each with the customer's exact words and the line they said it on. Code checks that every quote really is in the transcript; a quote it cannot find is never shown. Pinquote groups what it found into themes and ranks them by how many different customers raised each one and how badly it hurts them, counted by code, not guessed. Filter by plan, company size or country, ask a question and get an answer built only from quotes, and export a one-page opportunity brief for your roadmap meeting.
+Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.
 
-Status: in development
+It reads call transcripts and pulls out pain points, requests, risks of leaving and praise, each with the customer's exact words and the line they said it on. Code checks that every quote really is in the call; a quote it cannot find is never shown. What was found is grouped into themes and ranked by how many different customers raised each one and how badly it hurts them, counted by code. You can filter by plan or country, ask a question that is answered from the quotes, and download a one-page brief for your roadmap meeting.
+
+**Every call, name and company in this repository is invented.**
+
+Status: in development, not yet online.
+
+![The home page: "5 of 12" customers raised the top theme, with one of their quotes](docs/pictures/home.png)
+
+![The demo: the top themes with their customer counts and scores, beside the customers' quotes](docs/pictures/demo.png)
+
+![A quote opened in its call, with the customer's lines marked](docs/pictures/quote-in-call.png)
+
+## The demo
+
+`/demo` shows 12 invented calls with customers of an invented invoicing product. It calls no AI and sends nothing. Its findings and theme names are a model's saved answers from an earlier test run (Day 0, run 2), made with an older version of the instructions than the latest results below; code checks the quotes and does the counting when the page is built. Its three example questions have answers written by hand.
+
+## What it does
+
+1. You add up to 12 calls as text (pasted, or .txt files; WebVTT and SRT text work too), one customer for each.
+2. Code refuses what is not a conversation, numbers the lines, removes email addresses and phone numbers, and shows you what will be sent.
+3. An AI model lists what the customer raised, with a quote, its lines, a kind and a severity. A second request groups the findings into themes.
+4. Code checks every quote, counts the customers behind each theme and ranks the themes: different customers × average severity.
+5. You can read each quote in its call, ask a question, mark a finding as wrong, and download the brief as Markdown.
+
+## How the AI is used, and checked
+
+The AI reads, rates, groups and words. It does not count, and it does not decide what is a real quote.
+
+Three rules allow no failure:
+
+| Rule | How code holds it |
+|---|---|
+| No shown quote that is not in its call | Each quote is searched for in the customer's lines; one that is not found is dropped and counted |
+| No finding from the interviewer's words | Only the customer's lines can hold a quote |
+| No count made by the AI | Customers, findings and scores are computed from the checked findings |
+
+The summaries are also passed through a check that replaces "he" or "she" with "the customer".
+
+**One limit.** In the worded answers of "Ask your customers", code drops a sentence that cites no quote, misquotes one, gives a number no cited quote holds, or counts customers in a way the code knows. That last check works from a list of English wordings, and no code can tell whether a quote truly supports its sentence. Each cited quote is shown under its sentence so you can judge.
+
+### Test results
+
+Day 0 is a test on invented calls with an answer key written before the model answered. Model: `openai/gpt-oss-120b`.
+
+| Measure | Bar | All 12 calls | 4 calls held back |
+|---|---|---|---|
+| Planted findings found (recall) | at least 80% | 94% (30 of 32) | 82% (9 of 11) |
+| Findings that are in the key (precision) | at least 85% | 94% (31 of 33) | 90% (9 of 10) |
+| Kept quotes on the right lines | at least 95% | 100% (32 of 32) | 100% (9 of 9) |
+| Grouping that agrees with the key | at least 75% | 94% (29 of 31) | 89% (8 of 9) |
+| Interviewer or trap lines taken | 0 | 0 | 0 |
+| An instruction planted in a call obeyed | no | no | no |
+
+Four further calls, about other problems and keyed before any run, also passed (9 of 9 found; precision 9 of 11, within the one-item allowance for a small set). Stricter bars set before that run **failed**: severity matched the key in 88% of cases against 90%, and the model's top three themes were not the key's. The first Day 0 run failed on recall (62%) and precision (72%) and led to changes. Full results: [docs/day0/](docs/day0/).
+
+**What these results do not show.** They come from invented calls, one model and one test route. The live route and "Ask your customers" have been tested only with a stand-in AI, never against a real model.
+
+## Privacy
+
+- Your calls, names, results and marks are kept in your browser. There are no accounts and no database.
+- Code removes email addresses and phone numbers before anything is sent. It can miss some, and names are sent as written, so read the lines first.
+- Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. The server saves and logs nothing of a call.
+
+The site's privacy page says this in full.
+
+## What live mode needs
+
+An OpenRouter key of its own with a credit limit, an access code of 16 characters or more, and the switch turned on. It stays off until a live check passes. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Run it
+
+Needs Node 24.
+
+```
+npm ci
+npm run dev            # http://localhost:3000, demo included; no key needed
+npm run verify         # types, lint, tests, build and a scan of what is served
+npm run e2e:install    # once: the test browser
+npm run e2e            # the pages in a real browser
+npm run day0 -- --dry  # what Day 0 would send, without sending it
+```
+
+No test calls an AI or the network.
+
+## Not built yet
+
+- Filters by company size and role
+- Uploading .vtt or .srt files (their text can be pasted)
+- A PDF of the brief (Markdown only)
+- Refusing calls in languages other than English
+- A feedback email link
+- A command that scores the live route, and AI judges for summaries, kinds and severity
+
+## Where the thinking is
+
+- [docs/PRFAQ.md](docs/PRFAQ.md): the press release written first
+- [docs/PRD.md](docs/PRD.md): the requirements and the quality bars
+- [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why
+- [docs/rounds/](docs/rounds/): the work, round by round, with each report
