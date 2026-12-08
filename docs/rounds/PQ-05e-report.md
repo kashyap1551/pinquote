@@ -31,7 +31,8 @@
 Written again by `npm run e2e` under `screenshots/` (not committed). None were reviewed: no layout changed.
 
 ## Checker
-Not run yet.
+- First run: **NOT READY**, one item partly done: two statements in this report. It said one test was added beyond the round's where there are four, and "New wording (DRAFT): None" did not agree with the open question on the terminal lines. Both corrected. It repeated the checks, the break check and the rescore with the same results, found no quiet shortcut, and named the mockups' "CK" avatar.
+- Second run: **READY**; nothing missed or partly done.
 
 ## Live runs
 None.
