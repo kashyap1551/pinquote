@@ -2,6 +2,9 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer accepts PQ-05d's explanation of the top three: the model rated two customers' churn risk "major" where the key says "blocker". The counting code is right, and nothing changes (record 6 of PQ-05d).
+- 2026-12-08: The owner approved PQ-05d's new words on 2026-12-08, as they read after PQ-05e: the demo's two summaries, "The tax setup confused the customer and the customer now has to redo invoices each week." and "Scanning receipts with the customer's phone is slow and annoying."; and the results file's three lines and the terminal's two lines, as listed in the PQ-05d report. (That report lists five terminal lines; PQ-05e's report asks which two are meant.)
+- 2026-12-08: The reviewer accepts PQ-05d. The round's rule for "her" was the reviewer's mistake, and the builder flagged it rightly: "her" before any word is not always "whose".
 - 2026-12-08: PQ-05d, the top three: the price theme ranks fourth (score 7.00, not 9.00) because the model rated C6's and C10's churn risk major where the key says blocker. Its three customers, kinds and grouping match the key, and the code counts correctly, so nothing is changed.
 - 2026-12-08: No more prompt tuning on these 16 calls. The fresh set B passed every bar, and the PQ-05 bars that failed are off by one to three items on calls the prompt has already been tuned on, so chasing them would fit the prompt to this set rather than to real calls. The pronoun gap is closed in code (PQ-05d), where a zero-tolerance rule belongs.
 - 2026-12-08: C9 T9 was dropped by the code check: its quote joined the interviewer's suggestion (L34) to the customer's lines. Dropping it was right, as a missed finding costs less than an interviewer's words shown as the customer's. No change.
