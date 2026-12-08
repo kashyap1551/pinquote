@@ -23,6 +23,7 @@
 ## Checks
 - `npm run verify`: exit 0, 265 tests in 17 files.
 - `npm run e2e`: exit 0, 12 passed, 0 skipped.
+- GitHub's checks on `7925dcf`, which holds all of this round's code, tests and design files: `verify` and `e2e` both passed.
 - The built demo page holds both sentences as written above.
 - **Break check:** with "and" removed from the joining words, 3 tests failed, "confused her and she" among them. Restored.
 - **Scored again** with `npm run day0 -- --rescore`, no call: `docs/day0/DAY0-RESULTS.md` came out unchanged, so no bar or verdict moved and there was nothing to commit.
