@@ -1,0 +1,170 @@
+# PQ-09 report: live mode, part 1: add calls, the gate, and the pipeline behind an access code
+
+**Status:** DONE. No AI call and no network call was made. Live mode is built, tested through a made-up provider, and switched off. GitHub's checks are recorded under "Checks".
+
+## Decide before merging
+
+1. **The request to OpenRouter has never met OpenRouter.** Its address, the `provider` options, the reasoning setting and the JSON mode are written from the round file and OpenRouter's documented shape, not tried. The owner's live check (a later round) is the first time it runs. One real risk: a provider with zero data retention might not take the JSON mode, and then a run fails (it never falls back to a provider without it).
+2. **The daily cap is held in the server's memory** (20 runs a day by default). A restart or a second copy of the server starts at zero. The credit limit on the OpenRouter key is the real ceiling.
+3. **One access code, shared.** Wrong tries are not slowed down; a code of 16 characters or more cannot be guessed that way.
+4. **One call for each customer.** Two calls with one customer name are refused, because the ranking counts every call's customer once.
+5. **The privacy page, the consent sentence and the other new words are DRAFT** and need the owner's approval before live mode is switched on.
+6. **The demo and the home page changed a little:** the demo's sidebar has "Add calls" and "Privacy", and the home page has a "Privacy" link at its foot.
+7. **One approved-looking refusal sentence changed.** "Split the call into two parts and add each one" would now be wrong (point 4), so the too-long refusal says to shorten the call.
+
+## Parts
+| Part | Done | Files changed | Note |
+|---|---|---|---|
+| A. Records | yes | `docs/DECISIONS.md` | Two lines; committed with the round file. |
+| B. Add calls | yes | `src/app/add/`, `src/app/Shell.tsx`, `src/live/`, `src/lib/transcript/`, `src/lib/live/limits.ts`, `src/app/globals.css` | Paste or upload, the gate, the preview with removals marked, the consent tick. |
+| C. The server route | yes | `src/app/api/live/`, `src/lib/live/`, `src/lib/ai/openrouter.ts`, `src/lib/ai/groq.ts`, `src/lib/config.ts` | The Groq client now takes a "service", so both services share the retries, the JSON checks and the log line. |
+| C4. Results | yes | `src/live/model.ts`, `src/live/store.ts`, `src/app/demo/`, `src/demo/` | The demo's own components, with "Your calls" and "Delete everything". |
+| D. Privacy page | yes | `src/app/privacy/`, `src/app/wording.ts` | DRAFT. |
+| E. Checks | yes | `tests/`, `e2e/` | See below. |
+| F. Report and handoff | yes | this file, `docs/HANDOFF.md` | |
+
+## What changed
+- **A new page, `/add`.** Up to **12 calls**, each up to **60,000 characters**, pasted or uploaded as `.txt`. Each needs a customer name; plan and country are optional. The visitor says which speaker is the customer (the page guesses and says that it guessed).
+- **Before sending,** code numbers the lines, removes email addresses and phone numbers and shows exactly those lines, with each removal marked. A refused call says why and nothing can be sent while it is on the page. Any change to the calls unticks the consent.
+- **What is sent** is the lines and who the customer is in them. The customer names, plans and countries typed in stay in the browser.
+- **One route, `POST /api/live`.** In this order: the switch, the settings, the access code, the limits and the input gate, the daily cap. Only then does anything go to the AI: one extraction for each call (four at a time), the quote check, one grouping. If a step fails, nothing more is sent.
+- **The server redacts and checks again,** whatever the browser sent, and also removes addresses and numbers from the model's summaries before they go back to it for grouping.
+- **The browser looks for every quote again** in the lines it holds, counts everything itself and says how many findings were left out.
+- **Results are kept in this browser** (`localStorage`). "Delete everything" asks first. If the browser will not save, the page says so.
+- **The demo's components** now take their own note and label, cope with a missing plan or country, and have enough ring colours for twelve plans. With nothing found and no filter on, they say there are no problems, not that a filter hid them.
+- **The prompt is unchanged,** hash `f875b9d90771` (a test holds it).
+
+## Settings the owner must add (by name only; none is set by this round)
+| Name | What it is |
+|---|---|
+| `OPENROUTER_API_KEY` | Pinquote's own OpenRouter key, with a credit limit. |
+| `ACCESS_CODE` | The code a visitor types. At least 16 characters. |
+| `LIVE_MODE` | Live mode runs only when this is `on`. Leave it unset until the live check has passed. Removing it is the kill switch. |
+| `LIVE_DAILY_CAP` | Optional. Runs a day; 20 when unset. |
+
+`LIVE_MODE` and `LIVE_DAILY_CAP` are new. I did not open or change `.env.local.example` (CLAUDE.md rule 1), so the two names are not in it.
+
+## Checks
+- `npm run verify`: exit 0, 376 tests passed, 0 skipped; build and bundle scan OK.
+- `npm run e2e`: exit 0, 46 passed, 0 skipped (desktop and phone).
+- The four break checks, each seen red and then restored (376 passed again afterwards):
+
+| Break | Tests that failed |
+|---|---|
+| 1. `zdr: true` dropped | 1: the OpenRouter request test |
+| 2. An unverified quote let through | 5: the zero-tolerance tests and the browser model's |
+| 3. The access-code check skipped | 1: the missing or wrong code |
+| 4. A line of a transcript logged | 3: the "no word of a call in a log" tests |
+
+- **The browser test of the whole way** answers the page's one request in the test itself, with the product's own handler and the made-up provider, so the server under test needs no way to be told to use a fake. A second test asks the real built route, which answers "switched off".
+- GitHub's checks: to be recorded after the push.
+
+## Screenshots
+`screenshots/pq-09/` (not committed): adding calls, a refused call, the preview, the results and the privacy page, each on computer and phone, light and dark. In full-page pictures the fixed corner glows stop at one screen's height, as in PQ-08.
+
+## Checker
+- First run: to be recorded.
+- Second run: to be recorded.
+
+## Live runs
+None.
+
+## New wording (DRAFT)
+
+**The page for adding calls**
+- Pinquote: add calls (the tab's title)
+- Add your calls
+- Up to 12 calls, each up to 60,000 characters, one customer for each call. Nothing is sent until you say so.
+- Call 1 (and so on)
+- Customer name
+- Another call has this name. Use one call for each customer.
+- Plan (optional)
+- Country (optional)
+- Transcript
+- One turn on each line, such as “Sam: The export keeps failing.” WebVTT and SRT text work too.
+- Which speaker is the customer?
+- Only the customer's words become findings.
+- Remove call 1 (and so on)
+- Add another call
+- Upload .txt files
+- 1 file was left out: at most 12 calls. / 2 files were left out: at most 12 calls.
+- A file could not be read.
+- What will be sent
+- Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written.
+- Removed: 1 email address and 1 phone number. (the numbers are counted)
+- I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.
+- How your calls are handled (opens in a new tab)
+- Access code
+- Find the themes
+- Reading your calls. This can take a few minutes. Keep this page open.
+- The server could not be reached or did not answer properly. Your calls are still here. Try again.
+
+**The results**
+- Your calls
+- Your calls: 2 calls. An AI model found the issues; code checked every quote against its call and counted everything.
+- 1 finding was left out: the quote was not found in the customer's words. / 2 findings were left out: the quote was not found in the customer's words.
+- Delete everything
+- Delete your calls and results from this browser?
+- This browser would not save the results. They stay only until you leave this page.
+- The results saved in this browser could not be read.
+- Plan not given
+
+**The server's refusals**
+- Live mode is switched off.
+- Live mode is not set up on this server.
+- The access code is missing or wrong.
+- These calls are outside the limits: at most 12 calls, each up to 60,000 characters.
+- One of these calls cannot be read.
+- Today's limit of runs is used up. Try again tomorrow.
+- The AI service did not finish. Your calls are still here. Try again.
+
+**Changed**
+- This text is over 60,000 characters. Shorten it, for example by leaving out the small talk.
+
+**Links**
+- Add calls
+- Privacy
+
+**The privacy page**
+- Pinquote: privacy (the tab's title)
+- Privacy
+- Your calls stay in this browser
+  - What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.
+  - The access code is not saved. Your choice of light or dark is remembered in this browser.
+- Emails and phone numbers are removed first
+  - Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It finds written forms only: an address or a number spelled out in words is not found. Names and other details are sent as written, so remove what you do not want to share.
+- What is sent, and to whom
+  - When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.
+  - Each step is one request: one for each call, and one that groups what was found. A step is sent again only if the service was busy or its answer could not be used.
+  - Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.
+- The server keeps nothing
+  - No call, result or name is saved or written to the server's logs. The logs hold only technical figures: the step, the model, the version of its instructions, token counts, the number of requests, the time taken, the cost and whether it worked.
+  - The company that hosts the site keeps its usual technical records of a visit, such as its time and your network address.
+- How to delete everything
+  - Press “Delete everything” on your results. This removes your calls and results from this browser. Clearing this site's data in your browser does the same.
+  - The demo uses invented calls and sends nothing.
+
+## Assumptions made
+- **One request for the whole run,** not one for each step from the browser: the cap then counts runs, and the browser never sends a finding.
+- **The kill switch is `LIVE_MODE`,** and it is off unless it says `on`.
+- **The cap counts runs that passed every check,** by the UTC day. A run that then fails still counts. A cap that cannot be read allows nothing.
+- **Beyond the limits the round names,** the server refuses a request over 2,000,000 characters or a call over 5,000 lines.
+- **The model's settings are Day 0's** (temperature, low reasoning, the same longest answers), in OpenRouter's spelling.
+- **The access code is held only while the page is open.**
+- **The upload button takes `.txt` files;** each file becomes a call of its own, filling empty calls first.
+
+## Questions
+- For the reviewer: none beyond "Decide before merging".
+- For the owner, one step at a time:
+  1. Read the new words above and say which to change.
+
+## The 4D lines
+- **Measured:** AI metrics: none, because no AI call was made; Day 0's numbers were measured on Groq and do not yet speak for this route. User metrics: none, because nothing is online. What was checked is code: 376 tests and 46 browser tests.
+- **Cut, and why:** no progress bar for each call (one answer at the end, to keep one request); no retry of only the failed step (a failed run is sent whole again, and counts); no stored cap (no database in this project); no sending of only the calls that pass the gate (the visitor removes or mends a refused one, so that nothing is left out unseen).
+- **Left for Deploy** (feedback, monitoring, improvement): the owner's live check on the invented calls through OpenRouter, compared with Day 0's bars; the OpenRouter key with its credit limit; the access code; then `LIVE_MODE`. Monitoring is the server's one log line for each request; there is no alert on it yet. "This is wrong" is PQ-10.
+
+## Closing lines
+- **Out of scope this round:** any real AI call, "Ask your customers", "This is wrong", going online, any setting in Vercel or OpenRouter.
+- **One failure that would surprise a junior engineer:** on a Mac, `src/app/Page.tsx` and `src/app/page.tsx` are the same file. Writing the new shared layout replaced the home page without a word. It was restored from git at once and the layout is `Shell.tsx`.
+- **Predicted against actual** (when the round file predicted a number): no number was predicted.
+- **Did we solve the right problem?** For what can be shown without a live call, yes: a visitor goes from pasted calls to ranked themes with every rule held by code; whether the answers are as good through OpenRouter as in Day 0 is still unmeasured.
