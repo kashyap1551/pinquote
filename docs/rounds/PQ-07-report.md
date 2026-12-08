@@ -73,7 +73,7 @@ None.
 
 ## PQ-07b: one track for every row
 
-**Status:** DONE; GitHub's checks are recorded below.
+**Status:** DONE. GitHub's checks passed on `e6f13eb`: both e2e jobs (push and pull request) and both verify jobs, with PQ-07's test unchanged.
 
 ### What changed
 - Side by side, the third column of a theme row (the customer count) has a fixed width, `7.5em`, in place of `auto`. Every row's bar now gets the same track.
