@@ -2,6 +2,8 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer's plan from here. PQ-06 is the new look, on the pages that exist. PQ-07 builds live mode in that look: add calls, the gate, the pipeline behind an access code and a daily cap, and the privacy page. PQ-08 puts it online.
+- 2026-12-08: The reviewer merged PQ-05d and PQ-05e (pull request #8). Answers to PQ-05e: (1) the owner approved all of PQ-05d's new lines on 2026-12-08, the five terminal and results-file lines included; (2) fonts: Inter through `next/font/google`, as the other three products do: it is fetched when the site is built and served from our own domain, so a visitor's browser never asks Google; (3) the "her" rule's remaining misreads are a known limit, and summaries the gate rewrote stay listed for reading.
 - 2026-12-08: The reviewer accepts PQ-05d's explanation of the top three: the model rated two customers' churn risk "major" where the key says "blocker". The counting code is right, and nothing changes (record 6 of PQ-05d).
 - 2026-12-08: The owner approved PQ-05d's new words on 2026-12-08, as they read after PQ-05e: the demo's two summaries, "The tax setup confused the customer and the customer now has to redo invoices each week." and "Scanning receipts with the customer's phone is slow and annoying."; and the results file's three lines and the terminal's two lines, as listed in the PQ-05d report. (That report lists five terminal lines; PQ-05e's report asks which two are meant.)
 - 2026-12-08: The reviewer accepts PQ-05d. The round's rule for "her" was the reviewer's mistake, and the builder flagged it rightly: "her" before any word is not always "whose".
