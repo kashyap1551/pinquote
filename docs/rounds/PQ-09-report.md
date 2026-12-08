@@ -58,7 +58,7 @@
 | 4. A line of a transcript logged | 3: the "no word of a call in a log" tests |
 
 - **The browser test of the whole way** answers the page's one request in the test itself, with the product's own handler and the made-up provider, so the server under test needs no way to be told to use a fake. A second test asks the real built route, which answers "switched off".
-- GitHub's checks: to be recorded after the push.
+- GitHub's checks: `verify` and `e2e` both passed on commit 2fc3ec1 ([run](https://github.com/kashyap1551/pinquote/actions/runs/48114571940)).
 
 ## Screenshots
 `screenshots/pq-09/` (not committed): adding calls, a refused call, the preview, the results and the privacy page, each on computer and phone, light and dark. In full-page pictures the fixed corner glows stop at one screen's height, as in PQ-08.
