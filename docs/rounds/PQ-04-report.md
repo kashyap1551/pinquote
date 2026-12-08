@@ -41,8 +41,9 @@ In the call view the title and "Close" were cut off at the top, while every test
 `screenshots/pq-04/`, not committed, rewritten by `npm run e2e`. 12 files, named `<view>-<device>-<theme>.png`: views `top`, `theme`, `call`; devices `desktop`, `phone`; themes `light`, `dark`.
 
 ## Checker
-- First run:
-- Second run:
+- **First run: READY.** No item MISSED or PARTLY. Small points, fixed all the same: a heading inside a `span` in the theme list (not valid HTML), "In no theme" with no top-level heading of its own, pressed filter chips scanned in light only, and two things the report did not say (the build's font fetch; that theme names and summaries are the model's).
+- **Second run: NOT READY**, on one quiet shortcut. The brief's test said the most severe quotes come first, but would have passed with the sort removed; the Markdown escaping had no test either. Both have tests now, each seen to fail without its code. It also saw the focus ring of the scrolling call cut off on three sides: fixed, and checked in the browser test.
+- **Second run's checker, asked again after the fixes: READY.** It repeated both break checks on a scratch copy. One thing left open: the escaping test covers a theme name only, so taking the escaping off a quote or a customer name alone would not be caught.
 
 ## Live runs
 None. No AI call was made, 0 tokens, cost $0. Prompt hash `7bdb6ab0055f` (dry run).
