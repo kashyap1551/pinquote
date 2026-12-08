@@ -154,7 +154,7 @@ test("with the browser's storage blocked, the page and the switch still work", a
   await page.getByRole("button", { name: THEME.dark, exact: true }).click();
   expect(await background(page)).toBe(DARK);
   await chip(page, DEMO.plan, "Pro").click();
-  await expect(page.getByRole("status")).toHaveText(DEMO.counting(6, 12));
+  await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(6, 12));
   expect(seen.problems, "console errors and page errors").toEqual([]);
 });
 

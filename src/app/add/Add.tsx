@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { z } from "zod";
+import { deleteFeedback } from "../../feedback/store";
 import { liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
@@ -18,8 +19,15 @@ export function Add() {
   /** Set by a run on this visit; results read back from an earlier one have none. */
   const [done, setDone] = useState<{ kept: boolean } | null>(null);
 
+  function deleteEverything() {
+    if (!window.confirm(LIVE.confirmDelete)) return;
+    // Both are tried, whatever the first one says.
+    const gone = [deleteSession(), deleteFeedback()];
+    if (gone.includes(false)) window.alert(LIVE.notDeleted);
+  }
+
   const deleteButton = (
-    <button type="button" className="k-btn2" onClick={() => window.confirm(LIVE.confirmDelete) && !deleteSession() && window.alert(LIVE.notDeleted)}>
+    <button type="button" className="k-btn2" onClick={deleteEverything}>
       {LIVE.deleteAll}
     </button>
   );
@@ -50,6 +58,7 @@ function Results({ session, done, deleteButton }: { session: Session; done: { ke
   return (
     <Demo
       model={model}
+      scope="live"
       extra={
         <>
           {done && !done.kept && (

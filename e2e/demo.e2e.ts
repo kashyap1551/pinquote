@@ -72,7 +72,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(arjun.getByRole("button", { name: DEMO.showInCall })).toBeFocused();
     // A pressed chip is scanned in both themes too.
     await page.getByRole("button", { name: "Pro", exact: true }).click();
-    await expect(page.getByRole("status")).toHaveText(DEMO.counting(6, 12));
+    await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(6, 12));
     await accessible(page);
 
     expect(asked, "requests after the page was loaded").toEqual([]);
@@ -104,7 +104,7 @@ test("a filter recounts, the top three change, and the brief downloads with them
   const pro = page.getByRole("button", { name: "Pro", exact: true });
   await pro.click();
   await expect(pro).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("status")).toHaveText(DEMO.counting(6, 12));
+  await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(6, 12));
   expect(await topNames(page)).toEqual([REMINDERS, CURRENCY, BANK]);
   const bank = topSection(page).getByRole("listitem").filter({ hasText: BANK });
   await expect(bank.getByText(DEMO.customers(2), { exact: true })).toBeVisible();
@@ -118,10 +118,10 @@ test("a filter recounts, the top three change, and the brief downloads with them
   await page.getByRole("button", { name: "Free", exact: true }).click();
   await page.getByRole("button", { name: "India", exact: true }).click();
   await expect(page.getByText(DEMO.empty, { exact: true })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText(DEMO.counting(0, 12));
+  await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(0, 12));
   await accessible(page);
   await page.getByRole("button", { name: DEMO.clear }).click();
-  await expect(page.getByRole("status")).toHaveText(DEMO.counting(12, 12));
+  await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(12, 12));
   expect(await topNames(page)).toEqual([BANK, REMINDERS, CURRENCY]);
 
   expect(asked, "requests after the page was loaded").toEqual([]);

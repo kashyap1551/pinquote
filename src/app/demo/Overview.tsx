@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { brief, briefQuotes, mixText, scoreLine, scoreText } from "../../demo/brief";
 import { planSplit, quoteCount, viewDemo, type DemoFinding, type DemoModel, type ProblemView } from "../../demo/view";
 import { Icon, type IconName } from "../icons";
-import { DEMO, UI } from "../wording";
+import { DEMO, FEEDBACK, UI } from "../wording";
 
 // The demo's first screen, as in the approved mockups: sidebar, answer, number cards, themes, quotes, plan ring and brief preview.
 // The demo gives it handlers; the home page draws it with none, as a picture. It holds no state, so it can be drawn on the server too:
@@ -20,6 +20,7 @@ export type Actions = {
   download: () => void;
   openTheme: (id: string) => void;
   show: (finding: DemoFinding) => void;
+  wrong: (finding: DemoFinding) => void;
   menu: () => void;
 };
 
@@ -29,6 +30,8 @@ type Props = {
   actions?: Actions;
   /** The sidebar is unfolded, on a narrow screen. */
   menuOpen?: boolean;
+  /** Ids of findings the visitor marked as wrong. */
+  marked?: ReadonlySet<string>;
   topBar?: ReactNode;
   children?: ReactNode;
 };
@@ -268,7 +271,7 @@ function BriefPreview({ text }: { text: string }) {
   );
 }
 
-export function Overview({ model, filter, actions, menuOpen, topBar, children }: Props) {
+export function Overview({ model, filter, actions, menuOpen, marked, topBar, children }: Props) {
   const view = viewDemo(model, filter);
   const customers = new Map(model.customers.map((c) => [c.id, c]));
   const [top] = view.problems;
@@ -408,8 +411,12 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                               {[customer.tags.plan, model.countries[customer.tags.country]].filter(Boolean).map((tag) => `, ${tag}`)}
                             </p>
                             <span className="k-pill k-up h-5!">{DEMO.verified}</span>
+                            {marked?.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
                             <button type="button" className="ds-link ml-auto" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.show(finding))}>
                               {DEMO.showInCall}
+                            </button>
+                            <button type="button" className="ds-link" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.wrong(finding))}>
+                              {FEEDBACK.button}
                             </button>
                           </div>
                         </li>

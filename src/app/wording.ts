@@ -85,6 +85,31 @@ export const DEMO = {
   },
 } as const;
 
+const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue" } as const;
+
+// "This is wrong" (PQ-10).
+export const FEEDBACK = {
+  button: "This is wrong",
+  title: "What is wrong with this finding?",
+  reasons,
+  note: "Note (optional)",
+  save: "Keep this mark",
+  cancel: "Cancel",
+  remove: "Remove the mark",
+  stays: "Kept in this browser only. It is never sent anywhere.",
+  marked: (reason: keyof typeof reasons) => `Marked: ${reasons[reason].toLowerCase()}`,
+  markedShort: "Marked wrong",
+  heading: "Your feedback",
+  kept: (n: number) => (n === 0 ? "No finding is marked wrong." : `${plural(n, "finding", "findings")} marked wrong, kept in this browser only.`),
+  export: "Export the feedback",
+  file: "pinquote-feedback.json",
+  deleteAll: "Delete the feedback",
+  confirmDelete: "Delete all the feedback kept in this browser?",
+  notDeleted: "This browser would not delete the feedback. Clear this site's data in your browser's settings.",
+  notSaved: "This browser would not save the mark. It stays only until you leave this page.",
+  unreadable: "The feedback kept in this browser could not be read. Delete it to mark findings again.",
+} as const;
+
 const characters = MAX_CHARACTERS.toLocaleString("en-US");
 const lines = MAX_LINES.toLocaleString("en-US");
 
@@ -122,7 +147,7 @@ export const LIVE = {
   broken: "The results saved in this browser could not be read.",
   notDeleted: "This browser would not delete the saved results. Clear this site's data in your browser's settings.",
   deleteAll: "Delete everything",
-  confirmDelete: "Delete your calls and results from this browser?",
+  confirmDelete: "Delete your calls, results and feedback from this browser?",
   note: (calls: number, dropped: number) =>
     `Your calls: ${plural(calls, "call", "calls")}. An AI model found the issues; code checked every quote against its call and counted everything.` +
     (dropped > 0 ? ` ${plural(dropped, "finding was", "findings were")} left out: the quote was not found in the customer's words.` : ""),
@@ -146,6 +171,7 @@ export const PRIVACY = {
       text: [
         "What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.",
         "The access code is not saved. Your choice of light or dark is remembered in this browser.",
+        "What you mark with “This is wrong”, and your notes, are kept in this browser and are never sent anywhere.",
       ],
     },
     {
@@ -172,7 +198,7 @@ export const PRIVACY = {
     {
       title: "How to delete everything",
       text: [
-        "Press “Delete everything” on your results. This removes your calls and results from this browser. Clearing this site's data in your browser does the same.",
+        "Press “Delete everything” on your results. This removes your calls, results and feedback from this browser. Clearing this site's data in your browser does the same.",
         "The demo uses invented calls and sends nothing.",
       ],
     },
