@@ -2,6 +2,7 @@ import type { Line } from "../transcript/parse";
 
 // The quote check. Code, not AI: a finding is kept only if its quote stands in the customer's own lines that it names. Differences that
 // carry no meaning are ignored (case, spacing, kinds of quote marks and dashes, characters of no width). Nothing else is.
+// A quote may also be in parts, from several of those lines or from several places in one: each part is checked the same way.
 // A kept finding carries the transcript's own words, not the model's copy of them, and only the lines that hold them.
 
 export type Claimed = { quote: string; lines: readonly string[] };
@@ -99,7 +100,7 @@ export function lineNumber(id: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** Lines that follow one another in the transcript, grouped: a quote may run over such a group, never over a gap. */
+/** Lines that follow one another in the transcript, grouped: a whole quote may run over such a group, never over a gap. */
 function runs(lines: readonly Line[]): Line[][] {
   const out: Line[][] = [];
   for (const line of lines) {
@@ -131,6 +132,54 @@ function firstFound(groups: readonly Line[][], quote: string): { quote: string; 
   return null;
 }
 
+/** Where a quote in parts is split, and what joins the parts of a quote that is shown. */
+export const ELLIPSIS = /…|\.{3,}/;
+export const PART_JOIN = " … ";
+
+type Part = { text: string; line: string };
+
+/** The parts marked by the model, each found after the one before: later in the same line, or in a later line. */
+function markedParts(named: readonly Line[], quote: string): Part[] | null {
+  const parts: Part[] = [];
+  let i = 0;
+  let from = 0;
+  for (const wanted of quote.split(ELLIPSIS).map((part) => part.trim()).filter(Boolean)) {
+    let found: { start: number; end: number } | null = null;
+    for (; i < named.length; i++, from = 0) {
+      found = findQuote(named[i].text.slice(from), wanted);
+      if (found) break;
+    }
+    if (!found) return null;
+    parts.push({ text: named[i].text.slice(from + found.start, from + found.end), line: named[i].id });
+    from += found.end;
+  }
+  return parts;
+}
+
+/** No mark: line by line, the longest start of what is left that stands in that line. */
+function unmarkedParts(named: readonly Line[], quote: string): Part[] | null {
+  // shortcut: a part ends only at a space, so a quote in parts in a script without spaces is dropped; revisit when other languages are accepted.
+  let words = quote.trim().split(/\s+/);
+  const parts: Part[] = [];
+  for (const line of named) {
+    for (let count = words.length; count > 0; count--) {
+      const found = findQuote(line.text, words.slice(0, count).join(" "));
+      if (!found) continue;
+      parts.push({ text: line.text.slice(found.start, found.end), line: line.id });
+      words = words.slice(count);
+      break;
+    }
+  }
+  return words.length === 0 ? parts : null;
+}
+
+/** The quote as parts of the named customer lines, in their order, each long enough to prove something. Or null. */
+function findParts(named: readonly Line[], quote: string): { quote: string; lines: string[] } | null {
+  const parts = ELLIPSIS.test(quote) ? markedParts(named, quote) : unmarkedParts(named, quote);
+  if (!parts?.length || !parts.every((part) => isLongEnough(part.text))) return null;
+  return { quote: parts.map((part) => part.text).join(PART_JOIN), lines: [...new Set(parts.map((part) => part.line))] };
+}
+
 function check(claim: Claimed, lines: readonly Line[]): { found: { quote: string; lines: string[] } } | { reason: DropReason } {
   if (!isLongEnough(claim.quote)) return { reason: "too_short" };
   const named = new Set(claim.lines.map(lineNumber));
@@ -138,7 +187,8 @@ function check(claim: Claimed, lines: readonly Line[]): { found: { quote: string
   const customer = lines.filter((line) => line.role === "customer");
   const interviewer = lines.filter((line) => line.role === "interviewer");
 
-  const found = firstFound(runs(customer.filter(isNamed)), claim.quote);
+  const namedCustomer = customer.filter(isNamed);
+  const found = firstFound(runs(namedCustomer), claim.quote) ?? findParts(namedCustomer, claim.quote);
   if (found) return { found };
   if (firstFound(runs(interviewer.filter(isNamed)), claim.quote)) return { reason: "interviewer_words" };
   if (firstFound(runs(customer), claim.quote)) return { reason: "wrong_lines" };

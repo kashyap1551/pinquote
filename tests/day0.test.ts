@@ -91,6 +91,18 @@ describe("answers that go wrong", () => {
     expect(s.shownNotFound).toBe(0);
   });
 
+  it("scores a quote in parts as shown from the transcript, with or without the mark", async () => {
+    // The end of L20 and the start of L22, the shape run 1 sent. The interviewer speaks on L21.
+    const parts = ["The bank feed shows some payments twice and skips others completely.", "Last month one client payment appeared two times"];
+    for (const mark of [" ", " … "]) {
+      const answers = perfect();
+      answers.extractions.C2[0] = { ...answers.extractions.C2[0], quote: parts.join(mark), lines: ["L20", "L22"] };
+      const { s, outcome } = await scored(answers);
+      expect(outcome.findings.find((f) => f.callId === "C2")!.quote).toBe(parts.join(" … "));
+      expect([s.shownNotFound, s.exact.share, s.recall.share, s.linesRight.share]).toEqual([0, 1, 1, 1]);
+    }
+  });
+
   it("drops the interviewer's words and counts the take", async () => {
     const answers = perfect();
     answers.extractions.C8.push({ kind: "request", summary: "Wants a Slack integration.", quote: "Would a Slack integration help?", lines: ["L26"], severity: "minor" });

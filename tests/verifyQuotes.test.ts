@@ -40,8 +40,10 @@ describe("the quote check", () => {
     expect(one("So I check every one by hand.", ["L1", "L2", "L3", "L4"]).kept[0].lines).toEqual(["L3"]);
   });
 
-  it("does not join lines across a gap", () => {
-    expect(reason("by hand. We pay $19", ["L3", "L5"])).toBe("not_found");
+  it("joins lines across a gap only as parts, and shows the gap", () => {
+    const { kept } = one("by hand. We pay $19", ["L3", "L5"]);
+    expect(kept[0].quote).toBe("by hand. … We pay $19");
+    expect(kept[0].lines).toEqual(["L3", "L5"]);
   });
 
   it("drops words that are not in the transcript", () => {
@@ -82,5 +84,56 @@ describe("the quote check", () => {
     expect(result.kept.length).toBe(2);
     expect(result.dropRate).toBe(0.5);
     expect(verifyFindings([], LINES).dropRate).toBe(0);
+  });
+});
+
+// Worked by hand on invented lines. The customer speaks on L2, L4 and L6; the interviewer in between.
+describe("a quote in parts", () => {
+  const CALL: Line[] = [
+    line(1, "interviewer", "How does the weekly check go?"),
+    line(2, "customer", "The bank feed shows some payments twice."),
+    line(3, "interviewer", "Twice?"),
+    line(4, "customer", "Yes, and it skips others. We pay $19 for that."),
+    line(5, "interviewer", "Would a Slack integration help?"),
+    line(6, "customer", "Maybe. I check every line by hand."),
+  ];
+  const check = (quote: string, lines: string[]) => verifyFindings([{ quote, lines }], CALL);
+  const shown = (quote: string, lines: string[]) => check(quote, lines).kept.map((k) => [k.quote, k.lines]);
+  const why = (quote: string, lines: string[]) => check(quote, lines).dropped[0]?.reason ?? "kept";
+
+  it("keeps two customer lines with an interviewer line between them, as two parts", () => {
+    // Part 1 is the longest start of the quote that stands in L2, part 2 is what is left, in L4.
+    expect(shown("some payments twice. Yes, and it skips others.", ["L2", "L4"])).toEqual([["some payments twice. … Yes, and it skips others.", ["L2", "L4"]]]);
+    // Split at "…" or "...". L3 is named but holds no part, so it is not listed.
+    for (const mark of [" … ", "...", " .... "]) {
+      expect(shown(`the bank feed shows some payments twice${mark}it skips others`, ["L2", "L3", "L4"])).toEqual([["The bank feed shows some payments twice … it skips others", ["L2", "L4"]]]);
+    }
+  });
+
+  it("keeps parts of one line in their order, and a quote with the mark at its end", () => {
+    expect(shown("The bank feed … payments twice", ["L2"])).toEqual([["The bank feed … payments twice", ["L2"]]]);
+    expect(shown("it skips others …", ["L4"])).toEqual([["it skips others", ["L4"]]]);
+  });
+
+  it("drops parts out of order", () => {
+    expect(why("it skips others … some payments twice", ["L2", "L4"])).toBe("not_found");
+    expect(why("and it skips others. some payments twice.", ["L2", "L4"])).toBe("not_found");
+    expect(why("payments twice … The bank feed", ["L2"])).toBe("not_found");
+  });
+
+  it("drops a quote with a part on an interviewer line", () => {
+    expect(why("some payments twice … Would a Slack integration help", ["L2", "L5"])).toBe("not_found");
+    expect(why("some payments twice. Would a Slack integration help?", ["L2", "L5"])).toBe("not_found");
+  });
+
+  it("drops a part of 5 characters with no number, but keeps one that holds a number", () => {
+    expect(why("some payments twice … Maybe", ["L2", "L6"])).toBe("not_found");
+    expect(why("some payments twice. Maybe", ["L2", "L6"])).toBe("not_found");
+    expect(shown("some payments twice … $19", ["L2", "L4"])).toEqual([["some payments twice … $19", ["L2", "L4"]]]);
+  });
+
+  it("drops a part from a line that was not named, with the reason it would have had whole", () => {
+    expect(why("some payments twice … check every line", ["L2", "L4"])).toBe("not_found");
+    expect(why("I check every line by hand.", ["L2"])).toBe("wrong_lines");
   });
 });
