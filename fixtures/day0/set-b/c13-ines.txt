@@ -1,0 +1,49 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Good morning Ines, thanks for making time.
+Ines: Good morning. I have my second coffee, so I am ready.
+Sam (Billow PM): Only the second?
+Ines: It is still early in Lisbon. The third comes at eleven.
+Sam (Billow PM): Fair. Tell me about your agency.
+Ines: We do social media and small campaigns for restaurants and hotels. Seven people, me included.
+Sam (Billow PM): And which Billow plan are you on?
+Ines: Pro. We moved up last spring.
+Sam (Billow PM): Why did you move up?
+Ines: More clients, more invoices. The free plan stopped being enough.
+Sam (Billow PM): How do invoices get made at your agency today?
+Ines: Badly, to be honest. Everyone on the team uses my login, because there is only one.
+Sam (Billow PM): Everyone shares your account?
+Ines: Yes. And I do not want the juniors to see the bank balance, so now they prepare the invoices in a shared sheet and I send every single one myself, at night.
+Sam (Billow PM): Every night?
+Ines: Most nights. Forty minutes, maybe. I would love each of them to have their own login that can make invoices but not see the money.
+Sam (Billow PM): That's clear, thank you. What else do you use Billow for?
+Ines: Expenses, a little. Mostly invoices.
+Sam (Billow PM): On the computer or the phone?
+Ines: Both. The phone when I am with a client.
+Sam (Billow PM): How is the phone app for you?
+Ines: It logs me out almost every day. I type the password again and it works.
+Sam (Billow PM): Every day?
+Ines: Nearly. It is not a drama, just a small thing that annoys me.
+Sam (Billow PM): Understood. We're thinking about a built-in time tracker. Would that help you?
+Ines: No, really not. We have our own tool for hours and everyone knows it.
+Sam (Billow PM): Good to know. How are clients paying you?
+Ines: Bank transfer, nearly all of them. Portugal likes transfers.
+Sam (Billow PM): Any problems there?
+Ines: No, that part is fine.
+Sam (Billow PM): What's the busiest season for you?
+Ines: Summer. Every hotel wants a campaign in May and nobody in October.
+Sam (Billow PM): And now?
+Ines: Now we plan Christmas menus. Lots of photos of cakes.
+Sam (Billow PM): That sounds like a good job.
+Ines: The photographer eats the cakes. I only see the pictures.
+Sam (Billow PM): Unfair.
+Ines: Very. I mention it every week.
+Sam (Billow PM): Is there anything you wanted to ask me?
+Ines: Will you tell me if the logins come?
+Sam (Billow PM): I'll make sure you hear about it.
+Ines: Thank you. That is the one thing for me.
+Sam (Billow PM): Anything else before we finish?
+Ines: No, I think that is all.
+Sam (Billow PM): Thanks, Ines. Enjoy the third coffee.
+Ines: I will. Bye.
+Sam (Billow PM): Bye.

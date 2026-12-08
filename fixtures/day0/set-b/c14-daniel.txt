@@ -1,0 +1,45 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hi Daniel, thanks for joining.
+Daniel: Hi. Sorry I'm two minutes late, my train stopped in a field for twenty minutes.
+Sam (Billow PM): Oh no.
+Daniel: It happens every week. Honestly, the trains on my line are a disgrace, I could write a book about it.
+Sam (Billow PM): I'll read it. Tell me about your company.
+Daniel: We're an IT consultancy in Leipzig. Twenty people, mostly developers, some project managers.
+Sam (Billow PM): Who are your clients?
+Daniel: Mid-sized firms, and more and more public bodies. Cities, a university, a state agency.
+Sam (Billow PM): And you're on the Business plan?
+Daniel: Yes, since we joined in the summer.
+Sam (Billow PM): How did the start go?
+Daniel: The start was painful. We imported our clients from a spreadsheet, and every name with an umlaut came out broken.
+Sam (Billow PM): Broken how?
+Daniel: Müller turned into strange symbols. I retyped about eighty clients over a weekend.
+Sam (Billow PM): That's a lot. Is it still happening?
+Daniel: Every new list we import has the same problem, so now we add new clients by hand. It costs us an hour or two every month.
+Sam (Billow PM): I'm sorry. What else should I hear about?
+Daniel: The big one is e-invoicing. From next year our public clients only accept invoices in the XRechnung format.
+Sam (Billow PM): And Billow can't send that today.
+Daniel: Exactly. If Billow can't do it by then, we have to move to another tool. There is no way around it, those clients are half our revenue.
+Sam (Billow PM): That's very clear. When would you need to decide?
+Daniel: By the end of the spring at the latest. Switching takes time.
+Sam (Billow PM): Understood. How is everyday invoicing apart from that?
+Daniel: Fine. It does what it should.
+Sam (Billow PM): Do your project managers use it?
+Daniel: Two of them. They make the invoices, I check them.
+Sam (Billow PM): How do you check them?
+Daniel: I open each one before it goes out. Old habit.
+Sam (Billow PM): Anything about reports?
+Daniel: No, our accountant does the reports in her own software.
+Sam (Billow PM): How's Leipzig this time of year?
+Daniel: Grey. But the Christmas market opened, so people are friendly.
+Sam (Billow PM): Do you go?
+Daniel: Once a year, with the team. We drink one Glühwein and talk about servers.
+Sam (Billow PM): Sounds festive.
+Daniel: For developers, very.
+Sam (Billow PM): Anything you'd like to ask me?
+Daniel: Only about the e-invoices. Is it planned?
+Sam (Billow PM): I can't promise anything today, but I'll take it back to the team.
+Daniel: Please do. That's the one that decides it.
+Sam (Billow PM): Thanks, Daniel. I hope your train is on time.
+Daniel: It won't be. Bye.
+Sam (Billow PM): Bye.

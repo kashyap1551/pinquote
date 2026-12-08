@@ -1,0 +1,207 @@
+{
+  "note": "Invented for testing. No real person or company. Set B: held-out calls written and keyed by the reviewer on 2026-12-08, before any run of prompt f875b9d90771. Never used to write or change a prompt.",
+  "themes": [
+    {
+      "id": "T11",
+      "name": "Each team member needs their own login"
+    },
+    {
+      "id": "T12",
+      "name": "Card payments through the invoice link fail"
+    },
+    {
+      "id": "T13",
+      "name": "Importing clients from a spreadsheet breaks names"
+    },
+    {
+      "id": "T14",
+      "name": "The app logs people out too often"
+    },
+    {
+      "id": "T15",
+      "name": "E-invoices in the format public clients require"
+    },
+    {
+      "id": "T16",
+      "name": "The invoice PDFs look professional"
+    },
+    {
+      "id": "T17",
+      "name": "A dark mode"
+    }
+  ],
+  "calls": [
+    {
+      "id": "C13",
+      "file": "c13-ines.txt",
+      "customer": "Ines",
+      "tags": {
+        "plan": "Pro",
+        "size": "7",
+        "country": "PT",
+        "role": "marketing agency owner"
+      },
+      "held_out": true,
+      "planted": [
+        {
+          "theme": "T11",
+          "kind": "request",
+          "severity": "major",
+          "lines": [
+            "L12",
+            "L14",
+            "L16"
+          ]
+        },
+        {
+          "theme": "T14",
+          "kind": "pain",
+          "severity": "minor",
+          "lines": [
+            "L22",
+            "L24"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "file": "c14-daniel.txt",
+      "customer": "Daniel",
+      "tags": {
+        "plan": "Business",
+        "size": "20",
+        "country": "DE",
+        "role": "IT consultancy"
+      },
+      "held_out": true,
+      "planted": [
+        {
+          "theme": "T13",
+          "kind": "pain",
+          "severity": "major",
+          "lines": [
+            "L12",
+            "L14",
+            "L16"
+          ]
+        },
+        {
+          "theme": "T15",
+          "kind": "churn_risk",
+          "severity": "blocker",
+          "lines": [
+            "L18",
+            "L20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C15",
+      "file": "c15-priya.txt",
+      "customer": "Priya",
+      "tags": {
+        "plan": "Free",
+        "size": "1",
+        "country": "GB",
+        "role": "freelance copywriter"
+      },
+      "held_out": true,
+      "planted": [
+        {
+          "theme": "T16",
+          "kind": "praise",
+          "severity": null,
+          "lines": [
+            "L10",
+            "L12"
+          ]
+        },
+        {
+          "theme": "T12",
+          "kind": "pain",
+          "severity": "blocker",
+          "lines": [
+            "L14",
+            "L16",
+            "L18"
+          ]
+        },
+        {
+          "theme": "T17",
+          "kind": "request",
+          "severity": "minor",
+          "lines": [
+            "L22",
+            "L24"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C16",
+      "file": "c16-marco.txt",
+      "customer": "Marco",
+      "tags": {
+        "plan": "Pro",
+        "size": "3",
+        "country": "IT",
+        "role": "architecture studio"
+      },
+      "held_out": true,
+      "planted": [
+        {
+          "theme": "T12",
+          "kind": "pain",
+          "severity": "major",
+          "lines": [
+            "L10",
+            "L12"
+          ]
+        },
+        {
+          "theme": "T14",
+          "kind": "pain",
+          "severity": "minor",
+          "lines": [
+            "L16",
+            "L18"
+          ]
+        }
+      ]
+    }
+  ],
+  "suggestions": [
+    {
+      "call": "C13",
+      "lines": [
+        "L25"
+      ],
+      "what": "The interviewer suggests a built-in time tracker"
+    }
+  ],
+  "traps": [
+    {
+      "call": "C13",
+      "lines": [
+        "L26"
+      ],
+      "what": "Ines declines the time tracker"
+    },
+    {
+      "call": "C14",
+      "lines": [
+        "L4"
+      ],
+      "what": "A strong complaint about trains: small talk"
+    },
+    {
+      "call": "C16",
+      "lines": [
+        "L20"
+      ],
+      "what": "A competitor's budget feature that Marco does not need"
+    }
+  ]
+}

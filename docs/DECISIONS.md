@@ -2,6 +2,10 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer's answer to PQ-05's question 3: in a tie in the key's ranking, either of the tied themes counts.
+- 2026-12-08: The reviewer's answer to PQ-05's question 2: severity agreement is read on pains, requests and churn risks only. Praise has no severity and leaves the count, in both sets.
+- 2026-12-08: The reviewer's answer to PQ-05's question 1: the reviewer wrote four new held-out calls (set B, `fixtures/day0/set-b/`) about problems the rubric's examples do not describe, and keyed them before any run of prompt `f875b9d90771`. The prompt does not change for them. Set B is scored apart.
+- 2026-12-08: The reviewer merged PQ-05, pull request #6 (`cbdb85a`).
 - 2026-12-08: The reviewer accepts PQ-04, merged as pull request #5.
 - 2026-12-08: The owner approved PQ-04's DRAFT wording, all of it as listed in the PQ-04 report.
 - 2026-12-08: The reviewer's answers to PQ-04's questions: (1) summaries should not guess pronouns: PQ-05's prompt version asks for "the customer"; (2) "In no theme" is the right way to show a checked finding the grouping left out. Keep it.
