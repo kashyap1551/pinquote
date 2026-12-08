@@ -71,7 +71,7 @@ export function Demo({ model }: { model: DemoModel }) {
   const row = (id: string, title: ReactNode, facts: string, score: string | null, items: DemoFinding[], Heading: "h2" | "h3" = "h3") => (
     <details key={id} id={id} className="group k-card scroll-mt-4 p-0!">
       {/* A grid, so that the heading is the summary's own child: HTML does not allow one inside a span. */}
-      <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[20px] px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+      <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-3xl px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="row-span-2 text-ink-3 transition-transform group-open:rotate-90 motion-reduce:transition-none">
           ›
         </span>

@@ -4,7 +4,7 @@ import { loadDemo } from "../src/demo/load";
 import { matches, rankThemes, type Filter } from "../src/lib/insights/rank";
 import { accessible, watch } from "./helpers";
 
-// The look of PQ-06 in a real browser: the number cards, the bars, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-07/, not kept in git).
+// The look in a real browser: the number cards, the bars, the theme switch, the folding sidebar, and the screenshots (screenshots/pq-08/, not kept in git).
 
 const model = loadDemo();
 
@@ -29,8 +29,8 @@ const figures = (page: Page) => page.locator("[data-card] [data-figure]");
 const chip = (page: Page, group: string, name: string) => page.getByRole("group", { name: group }).getByRole("button", { name, exact: true });
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-const LIGHT = "rgb(243, 244, 246)";
-const DARK = "rgb(10, 11, 13)";
+const LIGHT = "rgb(247, 244, 252)";
+const DARK = "rgb(13, 9, 18)";
 
 test("every number card's figure equals what the code counts for the active filter", async ({ page }) => {
   await page.goto("/demo", { waitUntil: "networkidle" });
@@ -111,7 +111,7 @@ test("the switch changes light and dark, the choice is remembered, and System fo
   await page.emulateMedia({ colorScheme: "light" });
   const seen = watch(page, baseURL!);
   await seen.start();
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("/demo", { waitUntil: "networkidle" });
   const button = (name: string) => page.getByRole("group", { name: THEME.label }).getByRole("button", { name, exact: true });
 
   await expect(button(THEME.system)).toHaveAttribute("aria-pressed", "true");
@@ -122,14 +122,17 @@ test("the switch changes light and dark, the choice is remembered, and System fo
   await page.reload({ waitUntil: "networkidle" });
   await expect(button(THEME.dark)).toHaveAttribute("aria-pressed", "true");
   expect(await background(page)).toBe(DARK);
-  // The demo has it too.
-  await page.goto("/demo", { waitUntil: "networkidle" });
-  expect(await background(page)).toBe(DARK);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await button(THEME.light).click();
   expect(await background(page)).toBe(LIGHT);
   await accessible(page);
+  // The home page is dark all the same and has no switch; back in the demo, the choice still holds.
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(await background(page)).toBe(DARK);
+  await expect(page.getByRole("group", { name: THEME.label })).toHaveCount(0);
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  expect(await background(page)).toBe(LIGHT);
   await button(THEME.system).click();
   expect(await background(page)).toBe(DARK);
 
@@ -160,7 +163,8 @@ for (const theme of ["light", "dark"] as const) {
     const phone = info.project.name === "phone";
     await page.setViewportSize(phone ? { width: 375, height: 844 } : { width: 1440, height: 1000 });
     await page.emulateMedia({ colorScheme: theme });
-    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-07/${name}-${info.project.name}-${theme}.png`, fullPage });
+    // The load sequence is finished and the endless motion stopped, so a picture is the page at rest.
+    const shot = (name: string, fullPage = false) => page.screenshot({ path: `screenshots/pq-08/${name}-${info.project.name}-${theme}.png`, fullPage, animations: "disabled" });
     const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 
     await page.goto("/", { waitUntil: "networkidle" });
@@ -188,8 +192,8 @@ for (const theme of ["light", "dark"] as const) {
     if (phone) {
       // The sidebar is folded away until "Menu" is pressed, and folds again when a link is followed.
       await expect(nav).toBeHidden();
-      // It stands straight on the canvas: the control border, not the faint one.
-      await expect(menu).toHaveCSS("border-top-color", theme === "light" ? "rgb(132, 139, 152)" : "rgb(107, 114, 128)");
+      // It stands on the glass, not on a card: the control border, not the faint one.
+      await expect(menu).toHaveCSS("border-top-color", theme === "light" ? "rgb(132, 139, 152)" : "rgb(117, 108, 133)");
       await menu.click();
       await expect(menu).toHaveAttribute("aria-expanded", "true");
       await expect(nav).toBeVisible();

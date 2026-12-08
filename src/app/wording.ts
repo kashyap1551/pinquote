@@ -70,7 +70,9 @@ export const DEMO = {
   planName: (plan: string) => `${plan} plan`,
   preview: "Brief preview",
   markdown: "Markdown",
-  ofCustomers: (customers: number, calls: number) => `${customers} of ${plural(calls, "customer", "customers")}`,
+  // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
+  ofAll: (customers: number, calls: number) => `${customers} of ${calls}`,
+  customersWord: (calls: number) => (calls === 1 ? "customer" : "customers"),
   brief: {
     file: "pinquote-brief.md",
     title: "Pinquote brief",

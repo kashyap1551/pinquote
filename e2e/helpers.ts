@@ -23,8 +23,23 @@ export function watch(page: Page, baseURL: string) {
   };
 }
 
+/** Waits for the motion that ends and can be seen: the load sequence and a card settling back. The shimmer and the float never end,
+ *  and the browser does not move what a closed theme hides. */
+export async function settled(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity && (a.effect as KeyframeEffect).target?.checkVisibility())
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 /** No serious or critical accessibility issue, and the page never scrolls sideways. */
 export async function accessible(page: Page) {
+  // Half-faded text is not what a visitor reads.
+  await settled(page);
   const scan = await new AxeBuilder({ page }).analyze();
   const bad = scan.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);

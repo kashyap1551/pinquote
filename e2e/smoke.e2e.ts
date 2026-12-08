@@ -4,8 +4,8 @@ import { accessible, watch } from "./helpers";
 
 // Screenshots go to screenshots/pq-00/ (not kept in git).
 
-// The family's grey canvas, light and dark.
-const BACKGROUND = { light: "rgb(243, 244, 246)", dark: "rgb(10, 11, 13)" } as const;
+// The home page's plum, the same for a visitor with a light setting.
+const BACKGROUND = "rgb(13, 9, 18)";
 
 for (const theme of ["light", "dark"] as const) {
   test(`${theme}: the home page shows the name and the headline`, async ({ page, baseURL }, info) => {
@@ -17,7 +17,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page).toHaveTitle(UI.title);
     await expect(page.getByRole("banner").getByText(UI.title, { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: HOME.headline })).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(BACKGROUND[theme]);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(BACKGROUND);
     await accessible(page);
     await page.screenshot({ path: `screenshots/pq-00/home-${info.project.name}-${theme}.png`, fullPage: true });
 
