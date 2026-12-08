@@ -17,6 +17,9 @@ export type Transcript = {
   warnings: string[];
 };
 
+/** How one line of a call is written for the model, and shown to the visitor before it is sent. Part of the prompt: changing it changes its hash. */
+export const promptLine = (line: Line): string => `${line.id} [${line.role}] ${line.speaker}: ${line.text}`;
+
 export class UnknownSpeakerError extends Error {
   constructor(
     readonly speaker: string,

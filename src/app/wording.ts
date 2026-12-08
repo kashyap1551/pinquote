@@ -1,4 +1,6 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
+import { MAX_CALLS } from "../lib/live/limits";
+import { MAX_CHARACTERS } from "../lib/transcript/gate";
 
 export const UI = {
   title: "Pinquote",
@@ -48,7 +50,7 @@ export const DEMO = {
   close: "Close",
   quoted: "Quoted line:",
   // The look of PQ-06.
-  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief" },
+  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", add: "Add calls", privacy: "Privacy" },
   exactTitle: "Exact words only",
   exactText: "A quote that is not word for word in its call is never shown.",
   cameUp: (theme: string, customers: number, calls: number) => `${theme} came up in ${customers} of ${plural(calls, "call", "calls")}`,
@@ -67,7 +69,8 @@ export const DEMO = {
   allOf: (n: number) => `All ${n}`,
   verified: "Verified",
   whoRaised: (theme: string) => `Who raised ${theme}`,
-  planName: (plan: string) => `${plan} plan`,
+  // Live calls may come with no plan.
+  planName: (plan: string) => (plan ? `${plan} plan` : "Plan not given"),
   preview: "Brief preview",
   markdown: "Markdown",
   // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
@@ -79,4 +82,95 @@ export const DEMO = {
     filters: (parts: readonly string[]) => `Filters: ${parts.length === 0 ? "none" : parts.join("; ")}.`,
     topThree: "Top three themes",
   },
+} as const;
+
+const characters = MAX_CHARACTERS.toLocaleString("en-US");
+
+// Live mode (PQ-09).
+export const LIVE = {
+  pageTitle: "Pinquote: add calls",
+  label: "Your calls",
+  heading: "Add your calls",
+  intro: `Up to ${MAX_CALLS} calls, each up to ${characters} characters, one customer for each call. Nothing is sent until you say so.`,
+  call: (n: number) => `Call ${n}`,
+  name: "Customer name",
+  nameTaken: "Another call has this name. Use one call for each customer.",
+  plan: "Plan (optional)",
+  country: "Country (optional)",
+  transcript: "Transcript",
+  transcriptHint: "One turn on each line, such as “Sam: The export keeps failing.” WebVTT and SRT text work too.",
+  speaker: "Which speaker is the customer?",
+  speakerNote: "Only the customer's words become findings.",
+  remove: (n: number) => `Remove call ${n}`,
+  add: "Add another call",
+  upload: "Upload .txt files",
+  leftOut: (files: number) => `${plural(files, "file was", "files were")} left out: at most ${MAX_CALLS} calls.`,
+  unreadable: "A file could not be read.",
+  preview: "What will be sent",
+  previewNote: "Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written.",
+  removed: (emails: number, phones: number) => `Removed: ${plural(emails, "email address", "email addresses")} and ${plural(phones, "phone number", "phone numbers")}.`,
+  consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.",
+  privacyLink: "How your calls are handled (opens in a new tab)",
+  code: "Access code",
+  send: "Find the themes",
+  running: "Reading your calls. This can take a few minutes. Keep this page open.",
+  unreachable: "The server could not be reached or did not answer properly. Your calls are still here. Try again.",
+  notSaved: "This browser would not save the results. They stay only until you leave this page.",
+  broken: "The results saved in this browser could not be read.",
+  deleteAll: "Delete everything",
+  confirmDelete: "Delete your calls and results from this browser?",
+  note: (calls: number, dropped: number) =>
+    `Your calls: ${plural(calls, "call", "calls")}. An AI model found the issues; code checked every quote against its call and counted everything.` +
+    (dropped > 0 ? ` ${plural(dropped, "finding was", "findings were")} left out: the quote was not found in the customer's words.` : ""),
+  errors: {
+    off: "Live mode is switched off.",
+    not_set_up: "Live mode is not set up on this server.",
+    access_code: "The access code is missing or wrong.",
+    limits: `These calls are outside the limits: at most ${MAX_CALLS} calls, each up to ${characters} characters.`,
+    gate: "One of these calls cannot be read.",
+    daily_cap: "Today's limit of runs is used up. Try again tomorrow.",
+    failed: "The AI service did not finish. Your calls are still here. Try again.",
+  },
+} as const;
+
+export const PRIVACY = {
+  pageTitle: "Pinquote: privacy",
+  heading: "Privacy",
+  sections: [
+    {
+      title: "Your calls stay in this browser",
+      text: [
+        "What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.",
+        "The access code is not saved. Your choice of light or dark is remembered in this browser.",
+      ],
+    },
+    {
+      title: "Emails and phone numbers are removed first",
+      text: [
+        "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It finds written forms only: an address or a number spelled out in words is not found. Names and other details are sent as written, so remove what you do not want to share.",
+      ],
+    },
+    {
+      title: "What is sent, and to whom",
+      text: [
+        "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
+        "Each step is one request: one for each call, and one that groups what was found. A step is sent again only if the service was busy or its answer could not be used.",
+        "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
+      ],
+    },
+    {
+      title: "The server keeps nothing",
+      text: [
+        "No call, result or name is saved or written to the server's logs. The logs hold only technical figures: the step, the model, the version of its instructions, token counts, the number of requests, the time taken, the cost and whether it worked.",
+        "The company that hosts the site keeps its usual technical records of a visit, such as its time and your network address.",
+      ],
+    },
+    {
+      title: "How to delete everything",
+      text: [
+        "Press “Delete everything” on your results. This removes your calls and results from this browser. Clearing this site's data in your browser does the same.",
+        "The demo uses invented calls and sends nothing.",
+      ],
+    },
+  ],
 } as const;

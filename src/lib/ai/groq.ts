@@ -9,6 +9,11 @@ import { createPacer, realClock, type Clock, type Pacer } from "./pacer";
 
 export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
+/** Who is asked: its name for messages, its address, the setting that holds its key, and what it wants in a request. */
+export type Service = { name: string; url: string; keySetting: string; maxTokensField: "max_completion_tokens" | "max_tokens"; params: object; reportsCost: boolean };
+
+const GROQ: Service = { name: "Groq", url: GROQ_URL, keySetting: "GROQ_API_KEY", maxTokensField: "max_completion_tokens", params: REASONING, reportsCost: false };
+
 export type AiErrorKind = "invalid_answer" | "capacity" | "cap" | "refused" | "unavailable";
 
 export class AiError extends Error {
@@ -48,7 +53,7 @@ export type CallLog = {
 };
 
 export const logLine = (log: CallLog): string =>
-  `ai step=${log.step} prompt=${log.promptHash} model=${log.model} tokens=${log.promptTokens}+${log.completionTokens}=${log.promptTokens + log.completionTokens} seconds=${log.seconds.toFixed(1)} cost=$${log.costUsd.toFixed(4)} requests=${log.requests} outcome=${log.outcome}`;
+  `ai step=${log.step} prompt=${log.promptHash} model=${log.model} tokens=${log.promptTokens}+${log.completionTokens}=${log.promptTokens + log.completionTokens} seconds=${log.seconds.toFixed(1)} cost=${Number.isNaN(log.costUsd) ? "unknown" : `$${log.costUsd.toFixed(4)}`} requests=${log.requests} outcome=${log.outcome}`;
 
 /** What the model sent back for one request, usable or not, so that a run can keep it. */
 export type RawAnswer = { step: string; attempt: number; content: string; finishReason: string | null };
@@ -67,7 +72,7 @@ const MAX_WAIT_MS = 10 * 60_000;
 
 type Body = {
   choices?: { message?: { content?: string | null }; finish_reason?: string }[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; cost?: number };
   error?: { message?: string; code?: string; failed_generation?: string };
 };
 
@@ -79,10 +84,12 @@ const parseJson = (text: string): { ok: true; value: unknown } | { ok: false } =
   }
 };
 
-/** Groq's own words, shortened, without account ids. */
+/** The service's own words, shortened, without account ids. They may repeat what was sent, so live mode shows none of them. */
 const why = (body: Body) => (body.error?.message ?? "").replace(/org_[A-Za-z0-9]+/g, "org_[hidden]").slice(0, 200);
 
 export function createGroqClient(options: {
+  /** Who is asked. Left out: Groq. */
+  service?: Service;
   apiKey: string;
   fetcher?: typeof fetch;
   clock?: Clock;
@@ -100,6 +107,7 @@ export function createGroqClient(options: {
   const clock = options.clock ?? realClock;
   const pacer = options.pacer ?? createPacer({ clock });
   const ledger = options.ledger ?? new Ledger();
+  const service = options.service ?? GROQ;
 
   function count(log: CallLog, promptTokens: number, completionTokens: number) {
     log.promptTokens += promptTokens;
@@ -123,7 +131,7 @@ export function createGroqClient(options: {
       let body: Body;
       const sentAt = clock.now();
       try {
-        response = await fetcher(GROQ_URL, {
+        response = await fetcher(service.url, {
           method: "POST",
           headers: { Authorization: `Bearer ${options.apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -133,7 +141,7 @@ export function createGroqClient(options: {
       } catch (error) {
         // A request that timed out may have been worked on: count the guess, so that the cap stays on the safe side.
         if (error instanceof Error && error.name === "TimeoutError") count(log, estimate, 0);
-        if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${log.step}" failed: Groq could not be reached.`);
+        if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${log.step}" failed: ${service.name} could not be reached.`);
         await clock.sleep(2_000 * failures);
         continue;
       } finally {
@@ -146,18 +154,20 @@ export function createGroqClient(options: {
         const header = Number(response.headers.get("retry-after"));
         const waitMs = Math.ceil((Number.isFinite(header) && header > 0 ? header : DEFAULT_RETRY_AFTER_S) * 1000);
         if (waitMs > MAX_WAIT_MS || ++busy > MAX_BUSY) {
-          throw new AiError("capacity", `Groq's limit is used up for now (it asks to wait ${Math.ceil(waitMs / 1000)} seconds). Stopped at "${log.step}". Run it again later.`);
+          throw new AiError("capacity", `${service.name}'s limit is used up for now (it asks to wait ${Math.ceil(waitMs / 1000)} seconds). Stopped at "${log.step}". Run it again later.`);
         }
-        options.onWait?.(`Groq is busy: waiting ${Math.ceil(waitMs / 1000)} seconds.`);
+        options.onWait?.(`${service.name} is busy: waiting ${Math.ceil(waitMs / 1000)} seconds.`);
         pacer.block(waitMs);
         continue;
       }
       if (response.status >= 500) {
-        if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${log.step}" failed: Groq answered ${response.status}.`);
+        if (++failures > MAX_FAILURES) throw new AiError("unavailable", `The AI step "${log.step}" failed: ${service.name} answered ${response.status}.`);
         await clock.sleep(2_000 * failures);
         continue;
       }
 
+      // A service that says what a request cost is believed; no price of ours is guessed for it.
+      if (service.reportsCost && typeof body.usage?.cost === "number") log.costUsd = (Number.isNaN(log.costUsd) ? 0 : log.costUsd) + body.usage.cost;
       const prompt = body.usage?.prompt_tokens;
       const completion = body.usage?.completion_tokens;
       if (typeof prompt === "number" && typeof completion === "number") {
@@ -184,9 +194,9 @@ export function createGroqClient(options: {
           { role: "user", content: user },
         ],
         temperature: 0.2,
-        max_completion_tokens: request.maxCompletionTokens,
+        [service.maxTokensField]: request.maxCompletionTokens,
         response_format: { type: "json_object" },
-        ...REASONING,
+        ...service.params,
       };
       const estimate = estimateTokens(request.system) + estimateTokens(user) + request.maxCompletionTokens;
       const { status, body } = await send(payload, estimate, log);
@@ -211,9 +221,9 @@ export function createGroqClient(options: {
         options.onAnswer?.({ step: request.step, attempt, content: body.error.failed_generation ?? "", finishReason: body.error.code });
         problem = "the answer was not valid JSON";
       } else if (status === 401 || status === 403) {
-        throw new AiError("refused", `Groq refused the key (status ${status}). Check GROQ_API_KEY.`);
+        throw new AiError("refused", `${service.name} refused the key (status ${status}). Check ${service.keySetting}.`);
       } else {
-        throw new AiError("refused", `The AI step "${request.step}" failed: Groq answered ${status}. ${why(body)}`.trim());
+        throw new AiError("refused", `The AI step "${request.step}" failed: ${service.name} answered ${status}. ${why(body)}`.trim());
       }
 
       if (attempt >= 2) throw new AiError("invalid_answer", `The AI step "${request.step}" failed: ${problem}, also on the second try.`);
@@ -223,7 +233,7 @@ export function createGroqClient(options: {
 
   async function chat<T>(request: ChatRequest<T>): Promise<{ data: T; log: CallLog }> {
     const started = clock.now();
-    const log: CallLog = { step: request.step, promptHash: request.promptHash, model: MODEL, promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: 0, requests: 0, answerSeconds: 0, outcome: "ok" };
+    const log: CallLog = { step: request.step, promptHash: request.promptHash, model: MODEL, promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: service.reportsCost ? NaN : 0, requests: 0, answerSeconds: 0, outcome: "ok" };
     try {
       return { data: await converse(request, log), log };
     } catch (error) {
@@ -231,7 +241,7 @@ export function createGroqClient(options: {
       throw error;
     } finally {
       log.seconds = (clock.now() - started) / 1000;
-      log.costUsd = costUsd(log.promptTokens, log.completionTokens);
+      if (!service.reportsCost) log.costUsd = costUsd(log.promptTokens, log.completionTokens);
       options.onLog?.(logLine(log), log);
     }
   }

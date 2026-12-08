@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Line } from "../transcript/parse";
+import { promptLine, type Line } from "../transcript/parse";
 import type { Kind } from "../insights/types";
 
 // The prompts. DRAFT until the reviewer has read them. Their hash is printed by every run, so that a result can be tied to the words that made it.
@@ -49,8 +49,7 @@ Rules:
 - Group praise apart: a theme holds praise only, or no praise at all.
 - name: a short plain phrase of at most 8 words.`;
 
-/** How one line of a call is written for the model. */
-export const promptLine = (line: Line): string => `${line.id} [${line.role}] ${line.speaker}: ${line.text}`;
+export { promptLine };
 
 export const extractUser = (lines: readonly Line[]): string => `<transcript>\n${lines.map(promptLine).join("\n")}\n</transcript>`;
 

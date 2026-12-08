@@ -24,6 +24,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 300_000,
     // Set to empty so that a local settings file cannot hand a real key to the test server.
-    env: { GROQ_API_KEY: "", OPENROUTER_API_KEY: "", ACCESS_CODE: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { GROQ_API_KEY: "", OPENROUTER_API_KEY: "", ACCESS_CODE: "", LIVE_MODE: "", LIVE_DAILY_CAP: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });
