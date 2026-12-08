@@ -2,6 +2,12 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: No more prompt tuning on these 16 calls. The fresh set B passed every bar, and the PQ-05 bars that failed are off by one to three items on calls the prompt has already been tuned on, so chasing them would fit the prompt to this set rather than to real calls. The pronoun gap is closed in code (PQ-05d), where a zero-tolerance rule belongs.
+- 2026-12-08: C9 T9 was dropped by the code check: its quote joined the interviewer's suggestion (L34) to the customer's lines. Dropping it was right, as a missed finding costs less than an interviewer's words shown as the customer's. No change.
+- 2026-12-08: The reviewer's judgement of the three unmatched findings: all are true findings the key does not hold, not errors (C14 L24, praise, "Fine. It does what it should."; C16 L32, request, "can Billow tell me why?"; C7 L53 and L55, praise, the Pro plan kept). The keys stay as written. The judgement is recorded, not scored.
+- 2026-12-08: The live run's results, as written before the run. Set B, the four new held-out calls: **PASS** on every bar, precision within one item at 9 of 11. The PRD's Day 0 bars: **PASS**, on all 12 calls and on the 4 held-out calls. PQ-05's stricter bars: **FAIL** (kind on the held-out calls 7 of 9; severity on all 12 calls 22 of 25; recall 30 of 32, where run 2 had 31; precision 31 of 33, where run 2 had 35 of 35; the top three themes; two summaries in C9 that say "her").
+- 2026-12-08: The owner's live run, 12:14 UTC: `openai/gpt-oss-120b` on Groq's free plan, prompt hash `f875b9d90771`, 17 requests, 38,628 tokens of the 110,000 cap, about 11 minutes, $0.
+- 2026-12-08: The reviewer merged PQ-05b and PQ-05c (pull request #7, `bbbd7ef`).
 - 2026-12-08: Set B's calls are 39 to 47 lines, shorter than the first twelve's brief: the reviewer accepts them as written, since the input gate accepts them and length is not a scored rule.
 - 2026-12-08: The reviewer accepts the builder's two readings: a trap or the interviewer's suggestion taken as a finding fails set B's precision bar whatever the share; set B's bars are written at the head of the results by the code that writes the file.
 - 2026-12-08: The reviewer's answer 2 to PQ-05b, the token cap: `TOKEN_CAP` goes from 90,000 to 110,000 for the run with set B. The planned worst case is 94,019; run 2 used 29,158; the free plan allows 200,000 a day. Cost stays $0.
