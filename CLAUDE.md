@@ -7,7 +7,7 @@ Read these before any work:
 - docs/PRD.md: the requirements (4D), the bars and the cut order
 - docs/AUTOPILOT.md: how rounds run
 
-**When the owner types "next", follow docs/AUTOPILOT.md.**
+**When the owner types "next", use the round skill (`.claude/skills/round/SKILL.md`). docs/AUTOPILOT.md describes the loop.**
 
 Rules that always apply:
 1. Never read, print or copy `.env*` files or keys. Code reads secrets from `process.env` at run time only.

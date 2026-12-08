@@ -11,28 +11,7 @@ Written by the reviewer, 2026-12-06, on the owner's request: build fast, few int
 
 The owner no longer copies transcripts. The round report in the repository replaces them.
 
-## What "next" means for the builder
-1. `git switch main` and `git pull --ff-only`.
-2. Pick the round: the lowest-numbered `docs/rounds/PQ-xx.md` that has no `PQ-xx-report.md` on main, or whose report on its branch says `STOPPED`. For a stopped round, switch to its branch and do only the unfinished parts.
-3. New round: `git switch -c pq-xx-<short-name>`. The new round file is given and uncommitted; `git status` may show only it.
-4. Do the parts in order. After each part, run `npm run verify`, and also `npm run e2e` if any page changed. If a check fails, fix it, at most 2 attempts per part. Then commit that part by named files, with a message starting "PQ-xx".
-5. At the end, run both checks once more. Push the branch. The reviewer opens the pull request (`gh` is not installed).
-6. Write `docs/rounds/PQ-xx-report.md`, commit it and push it. It must contain:
-   - **Status:** DONE or STOPPED, with the reason
-   - **Parts:** each part done, with the files changed
-   - **Checks:** both commands, with test counts
-   - **Live runs:** tokens used for each model, and the time taken
-   - **Screenshots:** where they are saved (not committed)
-   - **New wording:** every new sentence a user will see, marked DRAFT
-   - **Questions:** anything the reviewer must decide
-7. **Chain:** if the round file says `Chain: PQ-yy`, every check is green and no OWNER step is open, go straight on to PQ-yy on the same branch and in the same pull request, and add its report. Never chain more than 2 rounds.
-
-## Stop, report STOPPED, push the branch and stop when
-- a check is still red after 2 fixes
-- a part is marked OWNER (something only the owner can do, such as adding a key)
-- a live AI run would go over the round's token cap
-- a step needs anything outside this folder, or any secret except through `process.env` at run time
-- something in the round file is unclear or contradicts the PRD
+The builder's steps and stop rules are in `.claude/skills/round/SKILL.md`.
 
 ## Never
 - read, print or copy `.env*` files or any key
