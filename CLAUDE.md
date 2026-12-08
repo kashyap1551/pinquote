@@ -22,6 +22,7 @@ Rules that always apply:
 10. A document waiting for the owner's approval lives in `private/` (git ignores it) until he approves it in chat.
 11. Every round report follows the 4D habit: what was measured (AI metrics apart from user metrics), what was cut and why, and what is left for Deploy (feedback, monitoring, improvement).
 12. Never edit `.claude/settings.json`, `.claude/hooks/`, `.claude/skills/` or `.claude/agents/`: the reviewer owns them, and the guard enforces it.
+13. Write prose into files with the file editor, not through a shell command. The guard reads a command's whole text, quoted words included, so a command that quotes a blocked command is blocked too.
 
 ## How to write code here
 1. Before writing code, take the first step that works: does it need to exist at all; is it already in this code; does the platform do it; does an installed package do it; can it be one line; only then the least code that works, with one small test when it has logic.

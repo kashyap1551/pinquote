@@ -13,7 +13,7 @@
       { "kind": "request", "summary": "Wants a login for the accountant.", "quote": "It would be nicer if he had his own login to look around.", "lines": ["L46"], "severity": "minor" }
     ],
     "C3": [
-      { "kind": "churn_risk", "summary": "The price of the Business plan may push them to look elsewhere.", "quote": "The price leap from Pro to Business is painful.", "lines": ["L18"], "severity": "major" },
+      { "kind": "churn_risk", "summary": "The price of the Business plan may push them to look elsewhere.", "quote": "The price leap from Pro to Business is painful.", "lines": ["L18"], "severity": "blocker" },
       { "kind": "pain", "summary": "Bank transactions go missing or double.", "quote": "Transactions go missing from the bank connection, and now and then the same one lands twice.", "lines": ["L25"], "severity": "blocker" },
       { "kind": "request", "summary": "Wants one export for the accountant.", "quote": "A proper export pack for the accountant would save some faffing about.", "lines": ["L35"], "severity": "minor" }
     ],
@@ -30,7 +30,7 @@
     "C6": [
       { "kind": "pain", "summary": "The bank feed duplicates lines and misses deposits.", "quote": "We get duplicate lines, and some deposits never show up at all.", "lines": ["L18"], "severity": "blocker" },
       { "kind": "request", "summary": "Wants reminders sent on a schedule.", "quote": "There should be a setting where it nags them for us on a schedule.", "lines": ["L31"], "severity": "major" },
-      { "kind": "churn_risk", "summary": "The jump in price has led to asking other vendors for quotes.", "quote": "Going from Pro to Business roughly tripled what we pay.", "lines": ["L35"], "severity": "major" }
+      { "kind": "churn_risk", "summary": "The jump in price has led to asking other vendors for quotes.", "quote": "Going from Pro to Business roughly tripled what we pay.", "lines": ["L35"], "severity": "blocker" }
     ],
     "C7": [{ "kind": "praise", "summary": "Making an invoice is fast.", "quote": "Making an invoice is so fast that I do it on the spot now", "lines": ["L23"], "severity": null }],
     "C8": [{ "kind": "request", "summary": "Needs invoices in euros and dollars.", "quote": "I need to issue invoices in euros and dollars, and Billow only lets me use yen.", "lines": ["L22"], "severity": "major" }],
