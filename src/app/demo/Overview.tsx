@@ -144,8 +144,9 @@ function Chips({ tag, model, filter, actions }: { tag: Tag; model: DemoModel; fi
 /** One theme: its name, a bar and the number of customers. The top three say more. */
 function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemView; topScore: number; first: boolean; detail: boolean; actions?: Actions }) {
   return (
-    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_auto]">
-      <h3 className={`col-start-1 row-start-1 ${first ? "font-semibold" : ""} text-ink`}>
+    // Each row is its own grid, so side by side no column may take its width from its words: every row's bar gets the same track. Long words wrap.
+    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_7.5em]">
+      <h3 className={`col-start-1 row-start-1 wrap-anywhere ${first ? "font-semibold" : ""} text-ink`}>
         {/* The whole row is the target: the button's box is stretched over it. */}
         <button type="button" className="text-left after:absolute after:inset-0" onClick={actions && (() => actions.openTheme(`theme-${theme.key}`))}>
           {theme.name}

@@ -79,6 +79,34 @@ test("on the screen, each theme's bar is as long as its score, against one lengt
   await check({ plan: ["Business"] });
 });
 
+test("every theme's bar sits in a track of the same width, however long a row's words are", async ({ page }) => {
+  const rows = page.locator("li").filter({ has: page.locator("[data-bar]") });
+  const same = async (what: string) => {
+    const tracks = await page.locator("[data-bar]").evaluateAll((list) => list.map((bar) => bar.parentElement!.getBoundingClientRect().width));
+    expect.soft(Math.max(...tracks) - Math.min(...tracks), `${what}: ${tracks.join(", ")}`).toBeLessThanOrEqual(0.5);
+  };
+  // The text node is rewritten in place, so the long words need no data of their own.
+  const rewrite = (selector: string, words: string) => rows.nth(1).locator(selector).evaluate((element, text) => void (element.firstChild!.nodeValue = text), words);
+
+  for (const filter of [{}, { plan: ["Pro"] }] as Filter[]) {
+    const what = JSON.stringify(filter);
+    await page.goto("/demo", { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    if (filter.plan) await chip(page, DEMO.plan, "Pro").click();
+    await expect(page.locator("[data-bar]")).toHaveCount(rankThemes(model.themes, model.findings, model.customers, filter).problems.length);
+    await same(`${what}, as it is`);
+
+    await rewrite("h3 button", `${"Automated overdue reminders ".repeat(6)}${"Zahlungserinnerungseinstellungen".repeat(3)}`);
+    await same(`${what}, one very long theme name`);
+    // The long name wraps inside its own column: nothing of it is cut off or runs out of it.
+    const spill = await rows.nth(1).locator("h3").evaluate((h3) => h3.querySelector("button")!.getBoundingClientRect().right - h3.getBoundingClientRect().right);
+    expect.soft(spill, `${what}: the long name runs out of its column`).toBeLessThanOrEqual(0.5);
+
+    await rewrite("h3 ~ p:not(.k-meta)", "1,000,000 customers");
+    await same(`${what}, one very long customer count`);
+  }
+});
+
 test("the switch changes light and dark, the choice is remembered, and System follows the system again", async ({ page, baseURL }) => {
   await page.emulateMedia({ colorScheme: "light" });
   const seen = watch(page, baseURL!);
