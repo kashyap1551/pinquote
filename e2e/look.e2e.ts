@@ -154,7 +154,7 @@ test("with the browser's storage blocked, the page and the switch still work", a
   await page.getByRole("button", { name: THEME.dark, exact: true }).click();
   expect(await background(page)).toBe(DARK);
   await chip(page, DEMO.plan, "Pro").click();
-  await expect(page.getByRole("status")).toHaveText(DEMO.counting(6, 12));
+  await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(6, 12));
   expect(seen.problems, "console errors and page errors").toEqual([]);
 });
 
@@ -171,8 +171,8 @@ for (const theme of ["light", "dark"] as const) {
     await page.evaluate(() => document.fonts.ready);
     await accessible(page);
     await fits();
-    // The picture is only a picture: the one link on the page is the real one.
-    await expect(page.getByRole("link")).toHaveText([HOME.demo]);
+    // The picture is only a picture: the links on the page are the real ones.
+    await expect(page.getByRole("link")).toHaveText([HOME.demo, DEMO.nav.privacy]);
     await shot("home");
     await shot("home-full", true);
 

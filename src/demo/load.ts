@@ -1,8 +1,10 @@
 import { cleanGrouping, findingSchema, groupingSchema } from "../lib/ai/schemas";
+import { gateAnswer, type Answer } from "../lib/ask/gate";
 import { readFixtures } from "../lib/day0/key";
 import { prepare } from "../lib/day0/pipeline";
 import { verifyFindings } from "../lib/evidence/verify";
 import { shownSummary } from "../lib/insights/summary";
+import prepared from "./ask.json";
 import saved from "./data.json";
 import type { DemoFinding, DemoModel } from "./view";
 
@@ -11,7 +13,7 @@ import type { DemoFinding, DemoModel } from "./view";
 
 export type Saved = typeof saved;
 
-export function loadDemo(data: Saved = saved): DemoModel & { dropped: string[] } {
+export function loadDemo(data: Saved = saved): DemoModel & { dropped: string[]; examples: { question: string; answer: Answer }[] } {
   // The key is read for the customers' names and tags only. What it plants never reaches the page.
   const { calls } = readFixtures();
   const transcripts = prepare(calls);
@@ -42,5 +44,13 @@ export function loadDemo(data: Saved = saved): DemoModel & { dropped: string[] }
     ungrouped: grouping.missing,
     calls: Object.fromEntries(transcripts.map((t) => [t.id, t.transcript.lines])),
     dropped,
+    // The prepared answers go through the gate a live answer goes through, against the quotes shown here.
+    examples: prepared.examples.map(({ question, sentences }) => ({
+      question,
+      answer: gateAnswer(
+        sentences,
+        findings.map((f) => ({ id: f.id, text: f.quote })),
+      ),
+    })),
   };
 }

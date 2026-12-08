@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { brief, briefQuotes, mixText, scoreLine, scoreText } from "../../demo/brief";
 import { planSplit, quoteCount, viewDemo, type DemoFinding, type DemoModel, type ProblemView } from "../../demo/view";
 import { Icon, type IconName } from "../icons";
-import { DEMO, UI } from "../wording";
+import { DEMO, FEEDBACK, UI } from "../wording";
 
 // The demo's first screen, as in the approved mockups: sidebar, answer, number cards, themes, quotes, plan ring and brief preview.
 // The demo gives it handlers; the home page draws it with none, as a picture. It holds no state, so it can be drawn on the server too:
@@ -20,6 +20,7 @@ export type Actions = {
   download: () => void;
   openTheme: (id: string) => void;
   show: (finding: DemoFinding) => void;
+  wrong: (finding: DemoFinding) => void;
   menu: () => void;
 };
 
@@ -29,6 +30,8 @@ type Props = {
   actions?: Actions;
   /** The sidebar is unfolded, on a narrow screen. */
   menuOpen?: boolean;
+  /** Ids of findings the visitor marked as wrong. */
+  marked?: ReadonlySet<string>;
   topBar?: ReactNode;
   children?: ReactNode;
 };
@@ -44,7 +47,12 @@ export function Brand() {
   );
 }
 
-function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen?: boolean; hasThemes: boolean }) {
+function Sidebar({ actions, menuOpen, hasThemes, live }: { actions?: Actions; menuOpen?: boolean; hasThemes: boolean; live: boolean }) {
+  // The ways off this page. Live results are already on the page that adds calls.
+  const pages: { href: string; icon: IconName; label: string }[] = [
+    ...(live ? [] : [{ href: "/add", icon: "plus" as const, label: DEMO.nav.add }]),
+    { href: "/privacy", icon: "shield", label: DEMO.nav.privacy },
+  ];
   const links: { href: string; icon: IconName; label: string }[] = [
     { href: "#themes", icon: "layers", label: DEMO.nav.themes },
     // A link is shown only when the place it leads to is on the page.
@@ -92,6 +100,19 @@ function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen
               </span>
             );
           })}
+          {pages.map(({ href, icon, label }) =>
+            actions ? (
+              <Link key={href} href={href} prefetch={false} className="k-navi">
+                <Icon name={icon} />
+                {label}
+              </Link>
+            ) : (
+              <span key={href} className="k-navi">
+                <Icon name={icon} />
+                {label}
+              </span>
+            ),
+          )}
         </nav>
         <div className="k-card mt-3 rounded-2xl! p-4! @4xl:mt-auto">
           <p className="font-semibold text-ink">{DEMO.exactTitle}</p>
@@ -127,12 +148,15 @@ function Chips({ tag, model, filter, actions }: { tag: Tag; model: DemoModel; fi
       : Object.entries(model.countries)
           .map(([value, label]) => ({ value, label }))
           .sort((a, b) => a.label.localeCompare(b.label, "en"));
+  // Live calls may leave out a plan or a country: then there is nothing to filter by.
+  const named = options.filter(({ value }) => value);
+  if (named.length === 0) return null;
   return (
     <div role="group" aria-label={DEMO[tag]} className="flex flex-wrap gap-1.5">
       <button type="button" className="ds-chip" aria-pressed={filter[tag].length === 0} onClick={actions && (() => actions.clear(tag))}>
         {tag === "plan" ? DEMO.allPlans : DEMO.allCountries}
       </button>
-      {options.map(({ value, label }) => (
+      {named.map(({ value, label }) => (
         <button key={value} type="button" className="ds-chip" aria-pressed={filter[tag].includes(value)} onClick={actions && (() => actions.toggle(tag, value))}>
           {label}
         </button>
@@ -171,9 +195,11 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
 }
 
 function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
-  const shares = planSplit(model, theme);
+  const split = planSplit(model, theme);
+  // Three colours that stand out from the card. Live calls can bring more plans than that: then the third share is all the others together.
+  const shares: { plan: string | null; customers: number }[] =
+    split.length > 3 ? [...split.slice(0, 2), { plan: null, customers: split.slice(2).reduce((sum, share) => sum + share.customers, 0) }] : split;
   const round = 2 * Math.PI * 34;
-  // shortcut: three colours, so a fourth plan would repeat the first; add colours when live calls can bring their own plans (PQ-07).
   const colour = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
   const gap = shares.length > 1 ? 2 : 0;
   return (
@@ -185,14 +211,14 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
           const before = (shares.slice(0, i).reduce((sum, s) => sum + s.customers, 0) / theme.customers) * round;
           return (
             <circle
-              key={share.plan}
+              key={i}
               cx="42"
               cy="42"
               r="34"
               transform="rotate(-90 42 42)"
               fill="none"
               strokeWidth="12"
-              stroke={colour[i % colour.length]}
+              stroke={colour[i]}
               strokeDasharray={`${length - gap} ${round - length + gap}`}
               strokeDashoffset={-before}
             />
@@ -208,9 +234,9 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
         </h2>
         <ul className="mt-2.5 space-y-2">
           {shares.map((share, i) => (
-            <li key={share.plan} className="flex items-center gap-2">
-              <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: colour[i % colour.length] }} />
-              {DEMO.planName(share.plan)}
+            <li key={i} className="flex items-center gap-2">
+              <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: colour[i] }} />
+              {share.plan === null ? DEMO.otherPlans : DEMO.planName(share.plan)}
               <span className="ml-auto font-semibold tabular-nums">{share.customers}</span>
             </li>
           ))}
@@ -245,7 +271,7 @@ function BriefPreview({ text }: { text: string }) {
   );
 }
 
-export function Overview({ model, filter, actions, menuOpen, topBar, children }: Props) {
+export function Overview({ model, filter, actions, menuOpen, marked, topBar, children }: Props) {
   const view = viewDemo(model, filter);
   const customers = new Map(model.customers.map((c) => [c.id, c]));
   const [top] = view.problems;
@@ -261,15 +287,17 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
     <div className="app-ground">
       <div className="@container">
         <div className="flex flex-col @4xl:min-h-dvh @4xl:flex-row">
-          <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} />
+          <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} live={model.label !== undefined} />
           <Main className="@container flex min-w-0 flex-1 flex-col gap-[22px] px-4 pt-3 pb-8 @4xl:pt-[18px] @4xl:pr-7 @4xl:pl-5">
             {topBar}
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="min-w-0 flex-[1_1_420px]">
-                <Title className="font-serif text-[32px] leading-9 tracking-[-0.01em] text-ink @2xl:text-[40px] @2xl:leading-[44px]">
+                {model.label && <p className="k-pill k-neu mb-2">{model.label}</p>}
+                {/* Live mode moves the focus here when its results arrive. */}
+                <Title tabIndex={actions ? -1 : undefined} className="font-serif text-[32px] leading-9 tracking-[-0.01em] text-ink @2xl:text-[40px] @2xl:leading-[44px]">
                   {top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading}
                 </Title>
-                <p className="mt-1 text-ink-2">{DEMO.note(model.customers.length)}</p>
+                <p className="mt-1 text-ink-2">{model.note ?? DEMO.note(model.customers.length)}</p>
               </div>
               {!empty && (
                 <button type="button" className="k-btn" onClick={actions?.download}>
@@ -322,7 +350,7 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                     </div>
                     <Chips tag="plan" model={model} filter={filter} actions={actions} />
                   </div>
-                  {empty ? (
+                  {empty && filter.plan.length + filter.country.length > 0 ? (
                     <p className="mt-4 text-ink">{DEMO.empty}</p>
                   ) : !top ? (
                     <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
@@ -379,11 +407,16 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                           </blockquote>
                           <div className="mt-2 flex flex-wrap items-center gap-2">
                             <p id={`said-${finding.id}`} className="k-meta">
-                              <span className="font-medium text-ink">{customer.name}</span>, {customer.tags.plan}, {model.countries[customer.tags.country]}
+                              <span className="font-medium text-ink">{customer.name}</span>
+                              {[customer.tags.plan, model.countries[customer.tags.country]].filter(Boolean).map((tag) => `, ${tag}`)}
                             </p>
                             <span className="k-pill k-up h-5!">{DEMO.verified}</span>
+                            {marked?.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
                             <button type="button" className="ds-link ml-auto" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.show(finding))}>
                               {DEMO.showInCall}
+                            </button>
+                            <button type="button" className="ds-link" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.wrong(finding))}>
+                              {FEEDBACK.button}
                             </button>
                           </div>
                         </li>

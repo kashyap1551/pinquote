@@ -97,6 +97,15 @@ describe.each([
     });
   });
 
+  // The first quoted card is the one over the gradient; the rest are the wall.
+  it("quotes four different customers on its wall", () => {
+    const wall = blocks(html, "data-quote")
+      .slice(1)
+      .map((card) => model.findings.find((f) => f.id === /data-quote="([^"]*)"/.exec(card)![1])!.customerId);
+    expect(wall).toHaveLength(4);
+    expect(new Set(wall).size).toBe(4);
+  });
+
   // The picture's own numbers and quotes are checked on the demo itself; here, that it is the demo drawn from the same data.
   it("draws its picture of the demo from the same data", () => {
     expect(blocks(html, "data-picture")[0]).toContain(renderToStaticMarkup(createElement(Overview, { model, filter: NONE })));

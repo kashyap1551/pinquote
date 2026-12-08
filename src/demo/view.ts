@@ -19,6 +19,9 @@ export type DemoModel = {
   ungrouped: string[];
   /** The numbered lines of each call, by customer id. */
   calls: Record<string, Line[]>;
+  /** Live results say what they are and carry their label; the demo has neither and says DEMO.note. */
+  note?: string;
+  label?: string;
 };
 
 export type Mix = Record<Severity | "none", number>;

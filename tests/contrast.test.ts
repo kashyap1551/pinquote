@@ -47,11 +47,16 @@ const TEXT: [string, string[]][] = [
   ["accent", ["canvas", "surface-raised", "accent-soft"]],
   ["on-accent", ["accent"]],
   ["success", ["success-soft"]],
+  // Live mode (PQ-09): typed words in a box, a refusal, and the button that is still off.
+  ["ink", ["surface", "danger-soft"]],
+  ["ink-secondary", ["surface-selected"]],
 ];
 
 // A control may stand straight on the canvas or on a card.
 const CONTROLS: [string, string[]][] = [
-  ["border-control", ["canvas", "surface-raised"]],
+  ["border-control", ["canvas", "surface-raised", "surface"]],
+  // The border of a box that is wrong, and the bar beside a refusal.
+  ["danger", ["canvas", "surface-raised", "surface"]],
   ["focus-ring", ["canvas", "surface-raised"]],
 ];
 

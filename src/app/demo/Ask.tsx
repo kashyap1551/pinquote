@@ -1,0 +1,171 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { z } from "zod";
+import type { DemoFinding, DemoModel } from "../../demo/view";
+import type { Answer } from "../../lib/ask/gate";
+import { ASK_PATH, CODE_HEADER, MAX_QUESTION } from "../../lib/live/limits";
+import { askBody, checkAnswer } from "../../live/ask";
+import { ASK, DEMO, FEEDBACK, LIVE } from "../wording";
+
+// "Ask your customers". The demo shows prepared answers and calls nothing; live results send one question and at most one follow-up.
+// Under every sentence stand the quotes it cites, as this page holds them: word for word from their calls, never the AI's copy.
+
+export type Asked = { question: string; answer: Answer };
+
+type Show = (finding: DemoFinding) => void;
+
+/** What can be done with a cited finding: the same as with a finding anywhere on the page. */
+export type OnFinding = { show: Show; wrong: Show; marked: ReadonlySet<string> };
+
+function Answered({ asked, model, show, wrong, marked, id }: { asked: Asked; model: DemoModel; id: string } & OnFinding) {
+  const findings = new Map(model.findings.map((f) => [f.id, f]));
+  const names = new Map(model.customers.map((c) => [c.id, c.name]));
+  const { sentences, dropped } = asked.answer;
+  return (
+    <div data-answer className="border-t border-edge pt-3">
+      <p className="font-semibold text-ink">{asked.question}</p>
+      {sentences.length === 0 ? (
+        <p className="mt-2 text-ink">{ASK.none}</p>
+      ) : (
+        <ol className="mt-2 space-y-4">
+          {sentences.map((sentence, i) => (
+            <li key={i}>
+              <p className="text-[15px] leading-[23px] text-ink">{sentence.text}</p>
+              <ul className="mt-2 space-y-2 border-l-2 border-accent pl-3">
+                {sentence.ids.map((findingId) => {
+                  const finding = findings.get(findingId)!;
+                  const who = `${id}-${i}-${findingId}`;
+                  return (
+                    <li key={findingId}>
+                      <blockquote className="text-ink-2">“{finding.quote}”</blockquote>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <span id={who} className="k-meta">
+                          <span className="font-medium text-ink">{names.get(finding.customerId)}</span> · {DEMO.lines(finding.lines)}
+                        </span>
+                        {marked.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
+                        <span className="ml-auto flex gap-2">
+                          <button type="button" className="ds-link" aria-describedby={who} onClick={() => show(finding)}>
+                            {DEMO.showInCall}
+                          </button>
+                          <button type="button" className="ds-link" aria-describedby={who} onClick={() => wrong(finding)}>
+                            {FEEDBACK.button}
+                          </button>
+                        </span>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+      {dropped > 0 && <p className="k-meta mt-2">{ASK.dropped(dropped)}</p>}
+    </div>
+  );
+}
+
+function Card({ children }: { children: React.ReactNode }) {
+  return (
+    <section id="ask" aria-labelledby="ask-title" className="k-card mt-2 scroll-mt-4 space-y-3">
+      <h2 id="ask-title" className="k-h">
+        {ASK.heading}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export function AskExamples({ examples, model, ...on }: { examples: readonly Asked[]; model: DemoModel } & OnFinding) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <Card>
+      <p className="text-ink-2">{ASK.demoNote}</p>
+      <div className="flex flex-wrap gap-2">
+        {examples.map((example, i) => (
+          <button key={example.question} type="button" className="ds-chip text-left" aria-pressed={open === i} onClick={() => setOpen(open === i ? null : i)}>
+            {example.question}
+          </button>
+        ))}
+      </div>
+      <div role="region" aria-live="polite" aria-labelledby="ask-title">
+        {open !== null && <Answered asked={examples[open]} model={model} {...on} id="example" />}
+      </div>
+    </Card>
+  );
+}
+
+const refusalSchema = z.object({ message: z.string() });
+
+/** `code`: the access code, held by the page above for as long as it is open. */
+export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; code: string; setCode: (code: string) => void } & OnFinding) {
+  const [asked, setAsked] = useState<Asked[]>([]);
+  const [question, setQuestion] = useState("");
+  const [running, setRunning] = useState(false);
+  const [problem, setProblem] = useState("");
+  // One question and one follow-up; after that, a new question starts over.
+  const done = asked.length >= 2;
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    const text = question.trim();
+    if (!text || !code || running || done) return;
+    setRunning(true);
+    setProblem("");
+    try {
+      const response = await fetch(ASK_PATH, { method: "POST", headers: { "Content-Type": "application/json", [CODE_HEADER]: code }, body: askBody(text, asked[0]?.question ?? null, model.findings) });
+      const body: unknown = await response.json();
+      if (!response.ok) {
+        setProblem(refusalSchema.parse(body).message);
+        return;
+      }
+      const answer = checkAnswer(body, model.findings);
+      setAsked((now) => [...now, { question: text, answer }]);
+      setQuestion("");
+    } catch {
+      // No network, or an answer that is not ours. The question stays in its box.
+      setProblem(LIVE.unreachable);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <Card>
+      <p className="text-ink-2">{ASK.note}</p>
+      <div role="region" aria-live="polite" aria-labelledby="ask-title" className="space-y-3">
+        {asked.map((one, i) => (
+          <Answered key={i} asked={one} model={model} {...on} id={`answer-${i}`} />
+        ))}
+      </div>
+      {done ? (
+        <button type="button" className="k-btn2" onClick={() => setAsked([])}>
+          {ASK.again}
+        </button>
+      ) : (
+        <form onSubmit={send} className="space-y-3">
+          <label className="block font-medium">
+            {asked.length === 0 ? ASK.question : ASK.followUp}
+            <input className="k-input" value={question} maxLength={MAX_QUESTION} onChange={(e) => setQuestion(e.target.value)} />
+          </label>
+          <label className="block font-medium">
+            {LIVE.code}
+            <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" onChange={(e) => setCode(e.target.value)} />
+          </label>
+          <button type="submit" className="k-btn" disabled={!question.trim() || !code || running}>
+            {ASK.send}
+          </button>
+        </form>
+      )}
+      <p role="status" className="k-meta">
+        {running ? ASK.running : ""}
+      </p>
+      {problem && (
+        <p role="alert" className="k-problem">
+          {problem}
+        </p>
+      )}
+    </Card>
+  );
+}

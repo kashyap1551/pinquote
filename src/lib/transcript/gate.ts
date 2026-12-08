@@ -12,7 +12,7 @@ export type RefusalReason = "too_long" | "too_few_speakers" | "too_few_turns";
 
 /** DRAFT wording. */
 export const REFUSALS: Record<RefusalReason, string> = {
-  too_long: "This text is over 60,000 characters. Split the call into two parts and add each one.",
+  too_long: "This text is over 60,000 characters. Shorten it, for example by leaving out the small talk.",
   too_few_speakers: 'This does not look like a conversation: we need at least two people who each speak more than once, written as "Name: words".',
   too_few_turns: "This conversation is too short: we need at least 10 turns between the speakers.",
 };
@@ -26,9 +26,17 @@ export function countTurns(transcript: Transcript): { speaker: string }[] {
   return transcript.lines.filter((line, i) => line.speaker !== transcript.lines[i - 1]?.speaker);
 }
 
+/** The characters a call takes once it is in lines, written as "Name: words": never more than the text it was read from. */
+export const sizeOf = (lines: readonly { speaker: string; text: string }[]): number => lines.map((line) => `${line.speaker}: ${line.text}`).join("\n").length;
+
 export function checkInput(input: string, options: { customer?: string } = {}): Gate {
   if (input.length > MAX_CHARACTERS) return refuse("too_long");
-  const transcript = parseTranscript(input, options);
+  return checkTranscript(parseTranscript(input, options));
+}
+
+/** The gate for a call that is already in lines, as the server gets it. */
+export function checkTranscript(transcript: Transcript): Gate {
+  if (sizeOf(transcript.lines) > MAX_CHARACTERS) return refuse("too_long");
   const turns = countTurns(transcript);
   const speakers = transcript.speakers.filter((speaker) => turns.filter((turn) => turn.speaker === speaker).length >= MIN_TURNS_PER_SPEAKER);
   if (speakers.length < MIN_SPEAKERS) return refuse("too_few_speakers");

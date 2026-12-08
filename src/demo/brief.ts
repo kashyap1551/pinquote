@@ -18,11 +18,11 @@ export const scoreLine = (): string => DEMO.scoreLine(WEIGHTS.blocker, WEIGHTS.m
 
 const weight = (f: DemoFinding) => (f.severity ? WEIGHTS[f.severity] : NO_SEVERITY_WEIGHT);
 
-/** Two quotes for a theme: the most severe first, and from two different customers when there are two. */
-export function briefQuotes(theme: ProblemView): DemoFinding[] {
+/** Two quotes for a theme: the most severe first, and from two different customers when there are two. `count`: for more than two. */
+export function briefQuotes(theme: ProblemView, count = 2): DemoFinding[] {
   const sorted = [...theme.items].sort((a, b) => weight(b) - weight(a));
   const first = sorted.filter((f, i) => sorted.findIndex((g) => g.customerId === f.customerId) === i);
-  return [...first, ...sorted.filter((f) => !first.includes(f))].slice(0, 2);
+  return [...first, ...sorted.filter((f) => !first.includes(f))].slice(0, count);
 }
 
 // Text from a call or a model stays on one line and cannot shape the file.
@@ -45,14 +45,14 @@ export function brief(model: DemoModel, filter: Filter = {}): string {
   return [
     `# ${DEMO.brief.title}`,
     "",
-    DEMO.note(model.customers.length),
+    model.note ?? DEMO.note(model.customers.length),
     "",
     DEMO.brief.filters(filters),
     DEMO.counting(view.calls, model.customers.length),
     "",
     `## ${DEMO.brief.topThree}`,
     "",
-    ...(themes.length > 0 ? [...themes, scoreLine()] : [view.problems.length === 0 && view.praise.length > 0 ? DEMO.noProblems : DEMO.empty]),
+    ...(themes.length > 0 ? [...themes, scoreLine()] : [(view.problems.length === 0 && view.praise.length > 0) || filters.length === 0 ? DEMO.noProblems : DEMO.empty]),
     "",
   ].join("\n");
 }

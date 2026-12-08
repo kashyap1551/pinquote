@@ -1,20 +1,20 @@
 # Handoff
 
-Where the project stands and what comes next. Updated by PQ-08, 2026-12-08.
+Where the project stands and what comes next. Updated by PQ-11, 2026-12-08.
 
 ## Now
-- PQ-08 is **done** on branch `pq-08-editorial` (from `pq-07-bars`): every theme row says its score, and the home page and the demo have Pinquote's own "Editorial" look (`docs/design/own-look/`). The home page is always dark, with no theme switch; it is drawn by `src/app/Site.tsx`. See `docs/rounds/PQ-08-report.md`.
-- One sentence of PQ-08's part A, under CLAUDE.md rule 3, was refused by the permission check; the report quotes it for the owner.
-- PQ-06 is merged (pull request #9): the demo keeps its Light / Dark / System switch. The owner approved its new words.
-- PQ-07b is **done** on the same branch: GitHub's browser test failed on pull request #10, because a row's customer count could shorten its bar. The count's column now has a fixed width. See the end of the PQ-07 report.
-- PQ-07 is **done** on branch `pq-07-bars`: each theme's bar shows the score that ranks it. Its new direction (depth, glow and glass) was **cut** during the round: the owner wants a different design for each product. The report is `docs/rounds/PQ-07-report.md`.
-- The owner's live run of 2026-12-08 is recorded. Set B **passed** every bar and the PRD's Day 0 bars **passed**; PQ-05's stricter bars **failed**. See `docs/day0/DAY0-RESULTS.md`.
-- The demo's first screen is `src/app/demo/Overview.tsx`; the home page draws the same component as its product picture.
-- The extraction prompt is unchanged, hash `f875b9d90771`. It is not tuned any more on these 16 calls.
+- PQ-11 is **done but for one item** on branch `pq-11-online` (from `pq-10-feedback`): `docs/DEPLOY.md` (the owner's steps to go online), a new `README.md` with three pictures in `docs/pictures/`, the "not found" and "something went wrong" pages, and a test that nothing served holds a secret's value. The case study draft is in `private/`. Left for the owner: `.env.local.example`. See `docs/rounds/PQ-11-report.md`.
+- PQ-10 is **done** on branch `pq-10-feedback`: "This is wrong" on every finding, and "Ask your customers" with its gate in `src/lib/ask/gate.ts`. PQ-09 is **done** on branch `pq-09-live`: live mode.
+- Live mode and "Ask" are **switched off**: they run only with `LIVE_MODE=on`, an `ACCESS_CODE` and an `OPENROUTER_API_KEY`, and none is set. Nothing has met the real OpenRouter yet.
+- Live mode's code: the door is `src/lib/live/handler.ts`, the reading is `src/lib/live/pipeline.ts`, the provider is `src/lib/ai/openrouter.ts`, the browser's side is `src/live/`.
+- The extraction prompt is unchanged, hash `f875b9d90771`. It is not tuned any more on these 16 calls. The "Ask" prompt's hash is `840e3653f011`.
+- The owner's live run of 2026-12-08 is recorded. Set B **passed** every bar and the PRD's Day 0 bars **passed**; PQ-05's stricter bars **failed**. See `docs/day0/DAY0-RESULTS.md`. The demo still holds run 2's saved answers.
+- One sentence of PQ-08's part A, under CLAUDE.md rule 3, was refused by the permission check; the owner adds it themselves if they want it.
 
 ## Next
-1. The reviewer merges pull request #10, then opens and merges PQ-08's.
-2. PQ-09 (`docs/rounds/PQ-09.md`): live mode, part 1 (add calls, the gate, the pipeline behind an access code and a daily cap, the privacy page). It starts from `pq-08-editorial` without waiting for the merges. `docs/rounds/NEXT.md` gives the order.
-3. PQ-10, going online.
+1. The reviewer opens and merges the pull requests in order: PQ-09's, PQ-10's, then PQ-11's. #10 and #11 are merged.
+2. The owner puts the demo online (stage 1 of `docs/DEPLOY.md`).
+3. **A round is needed before live mode:** a command for the live check on the invented calls through OpenRouter, compared with Day 0's bars, "Ask" included. `npm run eval` names a script that does not exist.
+4. Asked for by the PRD or the PR/FAQ and not built: a PDF of the brief, .vtt and .srt uploads, company-size and role filters, a refusal of other languages, a feedback email link, the user metrics, the narrow graders.
 
 `npm run day0 -- --rescore` scores the saved answers again with no call. It needs `day0/`, which git ignores, so it works only where the run was made.

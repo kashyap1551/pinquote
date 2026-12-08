@@ -3,20 +3,30 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { brief, mixText, scoreText } from "../../demo/brief";
 import { viewDemo, type DemoFinding, type DemoModel } from "../../demo/view";
+import type { Scope } from "../../feedback/store";
+import { saveFile } from "../saveFile";
 import { ThemeSwitch } from "../ThemeSwitch";
-import { DEMO } from "../wording";
+import { DEMO, FEEDBACK } from "../wording";
+import { AskExamples, type Asked, type OnFinding } from "./Ask";
+import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
 import { NONE, Overview, type Actions, type Selected } from "./Overview";
 
 // The demo, in the browser: filtering recounts by code, the brief is made here and saved from here. Nothing is sent anywhere.
 // Overview.tsx draws the first screen; here are its handlers, every theme with all its findings, and the call.
 
-export function Demo({ model }: { model: DemoModel }) {
+/**
+ * `extra`: what stands beside the theme switch. Live results put "Delete everything" there. `scope`: whose findings the feedback is on.
+ * "Ask your customers": the demo has `examples` with prepared answers; live results give `ask`, which calls the server.
+ */
+export function Demo({ model, extra, scope = "demo", examples, ask }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (on: OnFinding) => ReactNode }) {
   const [filter, setFilter] = useState<Selected>(NONE);
   const [shown, setShown] = useState<DemoFinding | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const view = viewDemo(model, filter);
   const customers = new Map(model.customers.map((c) => [c.id, c]));
+  const feedback = useFeedback(model, scope);
+  const onFinding: OnFinding = { show: setShown, wrong: feedback.ask, marked: feedback.marked };
 
   useEffect(() => {
     if (!shown) return;
@@ -33,15 +43,9 @@ export function Demo({ model }: { model: DemoModel }) {
       theme.querySelector("summary")?.focus();
       theme.scrollIntoView({ block: "start" });
     },
-    download() {
-      const url = URL.createObjectURL(new Blob([brief(model, filter)], { type: "text/markdown;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = DEMO.brief.file;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
-    },
+    download: () => saveFile(DEMO.brief.file, "text/markdown", brief(model, filter)),
     show: setShown,
+    wrong: feedback.ask,
     menu: () => setMenuOpen((open) => !open),
   };
 
@@ -57,12 +61,19 @@ export function Demo({ model }: { model: DemoModel }) {
         <figure className="mt-3 border-l-2 border-accent pl-4">
           <blockquote className="text-base leading-[26px] text-ink">“{f.quote}”</blockquote>
           <figcaption id={`who-${f.id}`} className="k-meta mt-2">
-            <span className="font-medium text-ink">{customer.name}</span> · {customer.tags.plan} · {model.countries[customer.tags.country]} · {DEMO.lines(f.lines)}
+            <span className="font-medium text-ink">{customer.name}</span>
+            {[customer.tags.plan, model.countries[customer.tags.country], DEMO.lines(f.lines)].filter(Boolean).map((part) => ` · ${part}`)}
           </figcaption>
         </figure>
-        <button type="button" className="k-btn2 mt-3" aria-describedby={`who-${f.id}`} onClick={() => setShown(f)}>
-          {DEMO.showInCall}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" className="k-btn2" aria-describedby={`who-${f.id}`} onClick={() => setShown(f)}>
+            {DEMO.showInCall}
+          </button>
+          <button type="button" className="ds-link" aria-describedby={`who-${f.id}`} onClick={() => feedback.ask(f)}>
+            {FEEDBACK.button}
+          </button>
+          {feedback.of(f.id) && <span className="k-pill k-neu">{FEEDBACK.marked(feedback.of(f.id)!.reason)}</span>}
+        </div>
       </li>
     );
   };
@@ -92,12 +103,17 @@ export function Demo({ model }: { model: DemoModel }) {
         filter={filter}
         actions={actions}
         menuOpen={menuOpen}
+        marked={feedback.marked}
         topBar={
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {extra}
             <ThemeSwitch />
           </div>
         }
       >
+        {examples && <AskExamples examples={examples} model={model} {...onFinding} />}
+        {ask?.(onFinding)}
+
         {view.problems.length > 0 && (
           <section id="all-themes" aria-labelledby="all" className="mt-2 scroll-mt-4">
             <h2 id="all" className="k-h">
@@ -130,7 +146,11 @@ export function Demo({ model }: { model: DemoModel }) {
 
         {/* A checked finding the model's grouping left out is still the customer's words: it is shown, not lost. */}
         {view.ungrouped.length > 0 && <section className="mt-2">{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped, "h2")}</section>}
+
+        <FeedbackCard feedback={feedback} />
       </Overview>
+
+      <WrongDialog feedback={feedback} />
 
       <dialog
         ref={dialog}

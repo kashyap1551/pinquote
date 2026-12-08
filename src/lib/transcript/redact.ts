@@ -2,6 +2,8 @@ import type { Line, Transcript } from "./parse";
 
 // Removes email addresses and phone numbers before anything goes to an AI. Line by line, so that no line number moves. Code, not AI.
 // It finds written forms only: an address or a number said out in words ("maya at example dot com") is not found.
+// shortcut: a number of fewer than 8 digits with no "+" (bar "123-4567") and one split by "/" are not found, so the page tells the visitor to read
+// the lines before sending; widen the pattern, with its false finds measured, before real calls from places that write numbers so.
 
 /** DRAFT wording. */
 export const EMAIL_REMOVED = "[email removed]";
@@ -48,10 +50,16 @@ export function redactText(text: string): Redaction {
 export function redactTranscript(transcript: Transcript): { transcript: Transcript; emails: number; phones: number } {
   let emails = 0;
   let phones = 0;
+  // The new name must be no one else's: two speakers with one name would give the interviewer's lines to the customer.
+  const taken = new Set(transcript.speakers);
   const names = new Map(
     transcript.speakers.map((speaker, i) => {
       const found = redactText(speaker);
-      return [speaker, found.emails + found.phones > 0 ? `Speaker ${i + 1}` : speaker] as const;
+      if (found.emails + found.phones === 0) return [speaker, speaker] as const;
+      let n = i + 1;
+      while (taken.has(`Speaker ${n}`)) n++;
+      taken.add(`Speaker ${n}`);
+      return [speaker, `Speaker ${n}`] as const;
     }),
   );
   const lines = transcript.lines.map((line): Line => {

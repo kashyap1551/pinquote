@@ -1,4 +1,6 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
+import { MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
+import { MAX_CHARACTERS } from "../lib/transcript/gate";
 
 export const UI = {
   title: "Pinquote",
@@ -48,7 +50,7 @@ export const DEMO = {
   close: "Close",
   quoted: "Quoted line:",
   // The look of PQ-06.
-  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief" },
+  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", add: "Add calls", privacy: "Privacy" },
   exactTitle: "Exact words only",
   exactText: "A quote that is not word for word in its call is never shown.",
   cameUp: (theme: string, customers: number, calls: number) => `${theme} came up in ${customers} of ${plural(calls, "call", "calls")}`,
@@ -67,7 +69,9 @@ export const DEMO = {
   allOf: (n: number) => `All ${n}`,
   verified: "Verified",
   whoRaised: (theme: string) => `Who raised ${theme}`,
-  planName: (plan: string) => `${plan} plan`,
+  // Live calls may come with no plan.
+  planName: (plan: string) => (plan ? `${plan} plan` : "Plan not given"),
+  otherPlans: "Other plans",
   preview: "Brief preview",
   markdown: "Markdown",
   // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
@@ -79,4 +83,152 @@ export const DEMO = {
     filters: (parts: readonly string[]) => `Filters: ${parts.length === 0 ? "none" : parts.join("; ")}.`,
     topThree: "Top three themes",
   },
+} as const;
+
+// "Ask your customers" (PQ-10).
+export const ASK = {
+  heading: "Ask your customers",
+  demoNote: "Three example questions with answers written for this demo. No AI is called here. Every sentence of an answer stands on quotes from the calls.",
+  note: "Answers use only your checked quotes. The AI is not told who said them, or their plan or country. Your question and the quotes go through OpenRouter with zero data retention.",
+  question: "Your question",
+  followUp: "One follow-up question",
+  send: "Ask",
+  again: "Ask a new question",
+  running: "Looking through the quotes.",
+  none: "Not in your calls.",
+  dropped: (n: number) => (n === 1 ? "1 sentence was left out: it did not hold up against the quotes." : `${n} sentences were left out: they did not hold up against the quotes.`),
+} as const;
+
+const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue" } as const;
+
+// "This is wrong" (PQ-10).
+export const FEEDBACK = {
+  button: "This is wrong",
+  title: "What is wrong with this finding?",
+  reasons,
+  note: "Note (optional)",
+  save: "Keep this mark",
+  cancel: "Cancel",
+  remove: "Remove the mark",
+  stays: "Kept in this browser only. It is never sent anywhere.",
+  marked: (reason: keyof typeof reasons) => `Marked: ${reasons[reason].toLowerCase()}`,
+  markedShort: "Marked wrong",
+  heading: "Your feedback",
+  kept: (n: number) => (n === 0 ? "No finding is marked wrong." : `${plural(n, "finding", "findings")} marked wrong, kept in this browser only.`),
+  export: "Export the feedback",
+  file: "pinquote-feedback.json",
+  deleteAll: "Delete the feedback",
+  confirmDelete: "Delete every mark you made on these findings?",
+  notDeleted: "This browser would not delete the feedback. Clear this site's data in your browser's settings.",
+  notSaved: "This browser would not save the mark. It stays only until you leave this page.",
+  unreadable: "The feedback kept in this browser could not be read. Delete it to mark findings again.",
+} as const;
+
+const characters = MAX_CHARACTERS.toLocaleString("en-US");
+const lines = MAX_LINES.toLocaleString("en-US");
+
+// Live mode (PQ-09).
+export const LIVE = {
+  pageTitle: "Pinquote: add calls",
+  label: "Your calls",
+  heading: "Add your calls",
+  intro: `Up to ${MAX_CALLS} calls, each up to ${characters} characters, one customer for each call. Nothing is sent until you say so.`,
+  call: (n: number) => `Call ${n}`,
+  name: "Customer name",
+  nameTaken: "Another call has this name. Use one call for each customer.",
+  plan: "Plan (optional)",
+  country: "Country (optional)",
+  transcript: "Transcript",
+  transcriptHint: "One turn on each line, such as “Sam: The export keeps failing.” WebVTT and SRT text work too.",
+  speaker: "Which speaker is the customer?",
+  speakerNote: "Only the customer's words become findings.",
+  remove: (n: number) => `Remove call ${n}`,
+  add: "Add another call",
+  upload: "Upload .txt files",
+  leftOut: (files: number) => `${plural(files, "file was", "files were")} left out: at most ${MAX_CALLS} calls.`,
+  unreadable: "A file could not be read.",
+  tooManyLines: `This call has over ${lines} lines. Shorten it, for example by leaving out the small talk.`,
+  preview: "What will be sent",
+  previewNote: "Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written. Code can miss a number or an address, so read the lines before you send them.",
+  removed: (emails: number, phones: number) => `Removed: ${plural(emails, "email address", "email addresses")} and ${plural(phones, "phone number", "phone numbers")}.`,
+  consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.",
+  privacyLink: "How your calls are handled (opens in a new tab)",
+  code: "Access code",
+  send: "Find the themes",
+  running: "Reading your calls. This can take a few minutes. Keep this page open.",
+  unreachable: "The server could not be reached or did not answer properly. Your calls are still here. Try again.",
+  notSaved: "This browser would not save the results. They stay only until you leave this page.",
+  broken: "The results saved in this browser could not be read.",
+  notDeleted: "This browser would not delete the saved results. Clear this site's data in your browser's settings.",
+  deleteAll: "Delete everything",
+  confirmDelete: "Delete your calls, results and feedback from this browser?",
+  note: (calls: number, dropped: number) =>
+    `Your calls: ${plural(calls, "call", "calls")}. An AI model found the issues; code checked every quote against its call and counted everything.` +
+    (dropped > 0 ? ` ${plural(dropped, "finding was", "findings were")} left out: the quote was not found in the customer's words.` : ""),
+  errors: {
+    off: "Live mode is switched off.",
+    not_set_up: "Live mode is not set up on this server.",
+    access_code: "The access code is missing or wrong.",
+    limits: `These calls are outside the limits: at most ${MAX_CALLS} calls, each up to ${characters} characters and ${lines} lines.`,
+    gate: "One of these calls cannot be read.",
+    daily_cap: "Today's limit is used up. Try again tomorrow.",
+    question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
+    failed: "The AI service did not finish. Your calls are still here. Try again.",
+  },
+} as const;
+
+export const PRIVACY = {
+  pageTitle: "Pinquote: privacy",
+  heading: "Privacy",
+  sections: [
+    {
+      title: "Your calls stay in this browser",
+      text: [
+        "What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.",
+        "The access code is not saved. Your choice of light or dark is remembered in this browser.",
+        "What you mark with “This is wrong”, and your notes, are kept in this browser and are never sent anywhere.",
+      ],
+    },
+    {
+      title: "Emails and phone numbers are removed first",
+      text: [
+        "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+      ],
+    },
+    {
+      title: "What is sent, and to whom",
+      text: [
+        "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
+        "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
+        "When you ask a question about your results, the question and your checked quotes are sent the same way, after emails and phone numbers are removed.",
+        "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
+      ],
+    },
+    {
+      title: "The server keeps nothing",
+      text: [
+        "No call, result or name is saved or written to the server's logs. The logs hold only technical figures: the step, the model, the version of its instructions, token counts, the number of requests, the time taken, the cost and whether it worked.",
+        "The company that hosts the site keeps its usual technical records of a visit, such as its time and your network address.",
+      ],
+    },
+    {
+      title: "How to delete everything",
+      text: [
+        "Press “Delete everything” on your results. This removes your calls, results and feedback from this browser. Clearing this site's data in your browser does the same.",
+        "The demo uses invented calls and sends nothing.",
+      ],
+    },
+  ],
+} as const;
+
+// The pages for what is not there and what broke (PQ-11).
+export const PROBLEM = {
+  notFoundTitle: "Pinquote: page not found",
+  notFound: "Page not found",
+  notFoundText: "There is no page at this address.",
+  broken: "Something went wrong",
+  brokenText: "This page could not be shown. Try again, or start from the home page.",
+  retry: "Try again",
+  home: "Go to the home page",
+  demo: "Open the demo",
 } as const;

@@ -187,7 +187,7 @@
     line-height: 20px;
   }
   /* A visible ring for keyboard users, on every control. */
-  :where(a, button, input, textarea, summary, [tabindex]):focus-visible {
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
@@ -374,6 +374,35 @@
     border-color: var(--accent);
     background: var(--accent-soft);
     color: var(--accent);
+  }
+  .k-input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    border: 1px solid var(--border-control);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 9px 12px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .k-input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  /* What is wrong, said in words; the colour and the bar only help it to be seen. */
+  .k-problem {
+    border-left: 3px solid var(--danger);
+    border-radius: 8px;
+    background: var(--danger-soft);
+    padding: 8px 12px;
+    color: var(--ink);
+  }
+  .k-btn:disabled {
+    cursor: not-allowed;
+    background: var(--surface-selected);
+    color: var(--ink-secondary);
+    box-shadow: none;
+    filter: none;
   }
   .ds-link {
     font-size: 13px;
