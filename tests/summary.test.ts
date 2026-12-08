@@ -25,6 +25,18 @@ describe("the pronoun gate", () => {
     ['"He left," the note says', '"The customer left," the note says'],
     ['The customer pays for her "Pro" plan and her $19 add-on', 'The customer pays for the customer\'s "Pro" plan and the customer\'s $19 add-on'],
     ["The idea helps her, not him", "The idea helps the customer, not the customer"],
+    // PQ-05e: what follows "her" says whether it is "the customer" or "the customer's".
+    ["The setup confused her and she now has to", "The setup confused the customer and the customer now has to"],
+    ["The team gave her a refund", "The team gave the customer a refund"],
+    ["Support asked her to export", "Support asked the customer to export"],
+    ["it annoys her.", "it annoys the customer."],
+    ["her accountant", "the customer's accountant"],
+    ["from her phone", "from the customer's phone"],
+    ["her Thursday", "the customer's Thursday"],
+    ["It slows her AND her team", "It slows the customer AND the customer's team"],
+    ["Support called her again", "Support called the customer again"],
+    // A word is read whole: "in-house" is not "in", and "insights" is not "in".
+    ["her in-house tool and her insights", "the customer's in-house tool and the customer's insights"],
   ])("rewrites %j", (sent, shown) => {
     expect(shownSummary(sent)).toBe(shown);
   });
@@ -55,6 +67,13 @@ describe("a summary reaches a page, the results file or an export through the ga
   // Not read for pronouns: its quotes are the customer's own words, and may hold them.
   it("and the brief, the one export, holds no summary", () => {
     expect(brief(model)).not.toContain("bill annoys");
+  });
+
+  // The words the owner approved on 2026-12-08.
+  it("and the demo's two rewritten sentences read as approved", () => {
+    const summaries = loadDemo(saved as Saved).findings.map((f) => f.summary);
+    expect(summaries).toContain("The tax setup confused the customer and the customer now has to redo invoices each week.");
+    expect(summaries).toContain("Scanning receipts with the customer's phone is slow and annoying.");
   });
 
   it("and no other source file takes a summary", () => {
