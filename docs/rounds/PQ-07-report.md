@@ -4,7 +4,7 @@
 
 ## Decide before merging
 
-1. **The home page's floating "Top theme" card keeps its bar.** It measures customers ("5 of 12 customers", written under it), not score. By score the top theme's bar would always be full, beside words that say 5 of 12. Keep it, or take the bar away?
+1. **The home page's floating "Top theme" card lost its bar.** The bar measured customers. By score the top theme's bar would always be full, beside words that say "5 of 12 customers", so I took the bar away and kept the words. Agreed?
 2. **Under "More themes", nothing says what the bar measures.** The label is the customer count, as part B asks, and only the top three show their score beside the bar. With the Pro filter, three themes tie at score 6 and draw three equal full bars for 3, 3 and 2 customers. Should each row also say its score? That needs no new words ("Score 6" is approved).
 3. **A second set of mockups arrived during the round** (`pinquote-*-v2.*` and a changed `DEPTH.md`). I committed them unchanged in their own commit (`11c5525`) before the change of plan came. Keep them, or remove them in the next round?
 4. **The owner's full name is in two committed mockups** (the footer of `career-copilot-site-v2.html` and of `pinquote-site-v2.html`, and in their pictures). No other file in the repository has it, and the repository is public. Keep it?
@@ -13,6 +13,7 @@
 ## What changed
 
 - A theme's bar is its score as a share of the top score. The customer count stays as its label. The home page's picture of the demo is the same component, so its bars changed too.
+- The floating "Top theme" card on the home page has no bar any more (point 1 above).
 - `tests/bars.test.ts` draws the demo's first screen for every set of plan chips with every set of country chips (32,768 filters) and reads the bars from the markup: ranking order, longest first, each as long as its score.
 - A browser test measures the bars' real lengths on a computer and a phone.
 - The records of part A, the change of plan, and the mockups the round file named.
@@ -21,7 +22,7 @@
 | Part | Done | Files changed | Note |
 |---|---|---|---|
 | A. Records | yes | `docs/DECISIONS.md`, `docs/design/new-direction/`, the round file | The folder was committed first, unchanged (`acb8908`). One more line records the change of plan. |
-| B. The bars | yes | `src/app/demo/Overview.tsx`, `tests/bars.test.ts`, `e2e/look.e2e.ts` | The test was seen red against the old length before the change. |
+| B. The bars | yes | `src/app/demo/Overview.tsx`, `src/app/page.tsx`, `tests/bars.test.ts`, `e2e/look.e2e.ts` | The test was seen red against the old length before the change. |
 | C. The new direction | **CUT** | none, against `main` | The reviewer's change of plan: a different design for each product, next round. |
 | D. Checks | the parts that apply | `e2e/look.e2e.ts` | Break check 1 and the screenshots. Contrast on glass, reduced motion and break checks 2 and 3 belong to part C and are cut with it. |
 | E. Report and handoff | yes | this file, `docs/HANDOFF.md` | |
@@ -32,13 +33,12 @@ Of the round's "Done when", two lines no longer apply: the new direction on the 
 - `npm run verify`: exit 0, 325 tests passed, 0 skipped. The bar test takes about 14 seconds of it.
 - `npm run e2e`: exit 0, 24 passed, 0 skipped.
 - **Break check 1** (a bar's length made the customer count again): seen red, then restored. The markup test failed 2 of 2 (it drew 100, 80, 80, 60, 60, 60, 60 where the scores give 100, 62, 62, 52, 46, 23, 23); the browser test failed on computer and phone.
-- GitHub's checks: see the end of this report.
 
 ## Screenshots
 `screenshots/pq-07/` (not committed): the home page and the demo, the demo also with the Pro filter, on a computer and a phone, in light and dark. They show PQ-06's look with the new bars. They are not compared with the new mockups, because part C is cut.
 
 ## Checker
-Not run yet.
+- **First run: NOT READY.** One item PARTLY: B.1, the home card's bar still measured customers. Fixed: the bar is gone. It also found a record quoting words that no record has ("in this look", now "in the new look") and a comment line I had re-indented in `Overview.tsx`; both fixed. It said CLAUDE.md rule 3 needs the owner's answer on the name before the push.
 
 ## Live runs
 None. The prompt is unchanged, hash `f875b9d90771`.
@@ -55,7 +55,7 @@ None.
 ## Questions
 - For the reviewer:
   1. The five under "Decide before merging".
-  2. The records give PQ-08 to live mode "in this look" and PQ-09 to going online. With the new design in the next round, which number is which?
+  2. The records give PQ-08 to live mode "in the new look" and PQ-09 to going online. With the new design in the next round, which number is which?
 - For the owner, one step at a time:
   1. Say whether your full name stays in the two mockups (point 4 above).
 

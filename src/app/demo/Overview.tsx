@@ -247,7 +247,7 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
   const [top] = view.problems;
   const quotes = quoteCount(view);
   const empty = quotes === 0;
-    // The home page's picture adds no second "main" landmark and no second first-level heading to that page.
+  // The home page's picture adds no second "main" landmark and no second first-level heading to that page.
   const Main = actions ? "main" : "div";
   const Title = actions ? "h1" : "p";
   const rows = (themes: ProblemView[], from: number) =>
