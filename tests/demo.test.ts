@@ -3,7 +3,7 @@ import { DEMO } from "../src/app/wording";
 import { brief, briefQuotes } from "../src/demo/brief";
 import { loadDemo, type Saved } from "../src/demo/load";
 import saved from "../src/demo/data.json";
-import { viewDemo } from "../src/demo/view";
+import { planSplit, quoteCount, viewDemo } from "../src/demo/view";
 import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
 
 const model = loadDemo();
@@ -98,6 +98,26 @@ describe("the brief", () => {
     expect(text).toContain("### 1. Bank feed reliability issues");
     expect(brief(model, { plan: ["Free"], country: ["IN"] })).toContain(DEMO.empty);
     expect(brief(model, { plan: ["Pro"], country: ["CA"] })).toContain(DEMO.noProblems);
+  });
+});
+
+describe("the number cards and the plan ring", () => {
+  // All calls: the 35 findings of the run. Pro, by the working under "the filters" below: 4 + 3 + 2 + 2 + 2 problems, 2 praise, 1 in no theme = 16.
+  it("counts the quotes that are shown for a filter", () => {
+    expect(quoteCount(viewDemo(model))).toBe(35);
+    expect(quoteCount(viewDemo(model, { plan: ["Pro"] }))).toBe(16);
+    expect(quoteCount(viewDemo(model, { plan: ["Free"], country: ["IN"] }))).toBe(0);
+  });
+
+  // The bank feed's five customers: two are on Pro (above), the other three on Business. The larger share comes first; a plan with none (Free) is left out.
+  it("splits a theme's customers by plan", () => {
+    const [bank] = viewDemo(model).problems;
+    expect(planSplit(model, bank)).toEqual([
+      { plan: "Business", customers: 3 },
+      { plan: "Pro", customers: 2 },
+    ]);
+    const proBank = viewDemo(model, { plan: ["Pro"] }).problems.find((t) => t.name === bank.name)!;
+    expect(planSplit(model, proBank)).toEqual([{ plan: "Pro", customers: 2 }]);
   });
 });
 

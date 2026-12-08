@@ -29,6 +29,18 @@ export type PraiseView = PraiseTheme & { key: number; items: DemoFinding[] };
 
 export type DemoView = { calls: number; problems: ProblemView[]; praise: PraiseView[]; ungrouped: DemoFinding[] };
 
+/** Every quote the view shows: each finding is in one problem theme, in one praise theme, or in none. */
+export const quoteCount = (view: DemoView): number => [...view.problems, ...view.praise].reduce((sum, theme) => sum + theme.items.length, view.ungrouped.length);
+
+/** A theme's customers by plan, the larger share first. */
+export function planSplit(model: DemoModel, theme: ProblemTheme): { plan: string; customers: number }[] {
+  const planOf = new Map(model.customers.map((c) => [c.id, c.tags.plan]));
+  return [...new Set(planOf.values())]
+    .map((plan) => ({ plan, customers: theme.customerIds.filter((id) => planOf.get(id) === plan).length }))
+    .filter((share) => share.customers > 0)
+    .sort((a, b) => b.customers - a.customers || a.plan.localeCompare(b.plan, "en"));
+}
+
 export function viewDemo(model: DemoModel, filter: Filter = {}): DemoView {
   const ranking = rankThemes(model.themes, model.findings, model.customers, filter);
   const byId = new Map(model.findings.map((f) => [f.id, f]));

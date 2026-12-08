@@ -1,56 +1,321 @@
 @import "tailwindcss";
 
-/* One set of tokens for colour: near-monochrome with one accent (docs/PRD.md section 2). The colours are variables so that light and dark swap in one place. */
+/* The Product Family look (docs/design/): the family's tokens with Pinquote's accent, then the parts of its kit that the pages use.
+   Colours are variables so that light and dark swap in one place. tests/contrast.test.ts holds the pairs to WCAG AA. */
 @theme inline {
+  --color-canvas: var(--canvas);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-edge: var(--border-subtle);
+  --color-control: var(--border-control);
   --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
-  --color-edge: var(--edge);
+  --color-ink-2: var(--ink-secondary);
+  --color-ink-3: var(--ink-tertiary);
   --color-accent: var(--accent);
-  --color-mark: var(--mark);
-  --shadow-card: var(--depth);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
 }
 
 :root {
   color-scheme: light;
-  --paper: #fafafa;
-  --ink: #17181a;
-  --muted: #55585f;
-  --surface: #ffffff;
-  --edge: #e4e5e8;
-  --accent: #4338ca;
-  /* Behind the quoted lines of a call. */
-  --mark: #eeefff;
-  /* Soft depth: one small shadow for everything that sits on the page. */
-  --depth: 0 1px 2px rgb(23 24 26 / 0.05), 0 4px 14px rgb(23 24 26 / 0.04);
+  --canvas: #f3f4f6;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f8f9fa;
+  --surface-hover: #f1f2f4;
+  --border-subtle: #ebedf0;
+  --border: #dfe2e7;
+  /* The family file has #8a919e, which reaches only 2.88 to 1 on the canvas; this is Pipefinch's value (PQ-06). */
+  --border-control: #848b98;
+  --ink: #111318;
+  --ink-secondary: #4b5160;
+  --ink-tertiary: #646b78;
+  --accent: #6d28d9;
+  --accent-soft: #f3eefe;
+  --on-accent: #ffffff;
+  --focus-ring: #6d28d9;
+  --success: #13743a;
+  --success-soft: #e8f6ec;
+  --hero-top: #efe7ff;
+  --hero-middle: #f6f2ff;
+  --hero-end: #ffffff;
+  --shadow-xs-value: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm-value: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-md-value: 0 4px 12px rgba(16, 24, 40, 0.08), 0 2px 4px rgba(16, 24, 40, 0.05);
+  --shadow-lg-value: 0 16px 40px rgba(16, 24, 40, 0.14), 0 4px 10px rgba(16, 24, 40, 0.06);
 }
 
+/* The visitor chose Dark; also the always-dark product picture on the home page. The block under it must hold the same values. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0a0b0d;
+  --surface-raised: #17181d;
+  --surface-sunken: #0d0e11;
+  --surface-hover: #1d1f24;
+  --border-subtle: #202228;
+  --border: #2b2e35;
+  --border-control: #6b7280;
+  --ink: #eceef2;
+  --ink-secondary: #adb2bf;
+  --ink-tertiary: #8d93a1;
+  --accent: #b49cfc;
+  --accent-soft: #211838;
+  --on-accent: #170b36;
+  --focus-ring: #b49cfc;
+  --success: #4ade80;
+  --success-soft: #0f2a19;
+  --hero-top: #170f2b;
+  --hero-middle: #100d18;
+  --hero-end: #0a0b0d;
+  --shadow-xs-value: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-sm-value: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-md-value: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-lg-value: 0 24px 56px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* "System", which is also what a visitor gets with no script: the system's own setting decides. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
-    --paper: #0f1011;
-    --ink: #ececee;
-    --muted: #a5a8b0;
-    --surface: #17181a;
-    --edge: #2a2c30;
-    --accent: #a5b4fc;
-    --mark: #23264a;
-    --depth: 0 1px 2px rgb(0 0 0 / 0.5);
+    --canvas: #0a0b0d;
+    --surface-raised: #17181d;
+    --surface-sunken: #0d0e11;
+    --surface-hover: #1d1f24;
+    --border-subtle: #202228;
+    --border: #2b2e35;
+    --border-control: #6b7280;
+    --ink: #eceef2;
+    --ink-secondary: #adb2bf;
+    --ink-tertiary: #8d93a1;
+    --accent: #b49cfc;
+    --accent-soft: #211838;
+    --on-accent: #170b36;
+    --focus-ring: #b49cfc;
+    --success: #4ade80;
+    --success-soft: #0f2a19;
+    --hero-top: #170f2b;
+    --hero-middle: #100d18;
+    --hero-end: #0a0b0d;
+    --shadow-xs-value: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-sm-value: 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --shadow-md-value: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --shadow-lg-value: 0 24px 56px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 }
 
 @layer base {
   body {
-    background: var(--paper);
+    background: var(--canvas);
     color: var(--ink);
     /* Inter, loaded in layout.tsx; the rest only while it arrives or if it fails. */
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    line-height: 1.5;
+    font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 20px;
   }
   /* A visible ring for keyboard users, on every control. */
   :where(a, button, input, textarea, summary, [tabindex]):focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .k-logo {
+    display: flex;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-sm-value);
+  }
+  .k-ico {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .k-navi {
+    display: flex;
+    height: 40px;
+    align-items: center;
+    gap: 11px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 0 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  .k-navi:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+  .k-navi[aria-current] {
+    border-color: var(--border-subtle);
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm-value);
+  }
+  .k-navi[aria-current] .k-ico {
+    color: var(--accent);
+  }
+  .k-card {
+    min-width: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    background: var(--surface-raised);
+    padding: 20px;
+    box-shadow: var(--shadow-sm-value);
+  }
+  .k-hero {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-md-value);
+  }
+  .k-tile {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .k-hero .k-tile {
+    background: var(--on-accent);
+    color: var(--accent);
+  }
+  .k-pill {
+    display: inline-flex;
+    height: 24px;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0 9px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .k-up {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .k-neu {
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-sunken);
+    color: var(--ink-secondary);
+  }
+  .k-h {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .k-meta {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--ink-tertiary);
+  }
+  .k-btn,
+  .k-btn2 {
+    display: inline-flex;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 0 18px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .k-btn {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-sm-value);
+  }
+  .k-btn:hover {
+    filter: brightness(1.06);
+  }
+  .k-btn2 {
+    border-color: var(--border);
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-xs-value);
+    font-weight: 500;
+  }
+  .k-btn2:hover {
+    background: var(--surface-hover);
+  }
+  .ds-chip {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    border: 1px solid var(--border-control);
+    border-radius: 9999px;
+    background: var(--surface-raised);
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .ds-chip[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .ds-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* The Light / Dark / System switch: one bordered group, the chosen one filled. */
+  .theme-switch {
+    display: inline-flex;
+    gap: 2px;
+    border: 1px solid var(--border-control);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    padding: 3px;
+  }
+  .theme-switch button {
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+  .theme-switch button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  /* On the tint, #848b98 reaches only 2.86 to 1. */
+  .hero-ground .theme-switch {
+    border-color: var(--ink-tertiary);
+  }
+
+  /* The home page's tint behind the hero. */
+  .hero-ground {
+    background-color: var(--hero-middle);
+    background-image:
+      radial-gradient(ellipse 45% 40% at 15% 10%, rgba(167, 139, 250, 0.22), rgba(167, 139, 250, 0) 70%),
+      radial-gradient(ellipse 45% 40% at 88% 18%, rgba(244, 114, 182, 0.1), rgba(244, 114, 182, 0) 70%),
+      linear-gradient(180deg, var(--hero-top) 0%, var(--hero-middle) 45%, var(--hero-end) 100%);
   }
 }
