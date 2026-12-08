@@ -1,6 +1,6 @@
 # PQ-00 report
 
-**Status: STOPPED.** Every part is built and both checks pass. One line of the round file cannot be met as written, so the reviewer must decide it (question 1).
+**Status: CLOSED by the reviewer in PQ-01** (both questions answered in docs/DECISIONS.md). It was STOPPED on the T5 question.
 
 The round file expects "T5 score 3". Its own table gives T5 as minor, with C2 and C3, and the formula (distinct customers × mean weight) gives 2 × 1 = **2**. The key follows the table, and the test asserts 2. Nothing was added to the key to force a 3. AUTOPILOT says to stop on a contradiction; I finished the parts that do not depend on the answer first, then stopped here.
 

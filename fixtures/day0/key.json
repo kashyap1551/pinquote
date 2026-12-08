@@ -40,7 +40,7 @@
       "customer": "Sophie",
       "tags": { "plan": "Business", "size": "15", "country": "GB", "role": "bookkeeping firm partner" },
       "planted": [
-        { "theme": "T4", "kind": "churn_risk", "severity": "major", "lines": ["L18", "L19"] },
+        { "theme": "T4", "kind": "churn_risk", "severity": "blocker", "lines": ["L18", "L19"] },
         { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L25", "L27"] },
         { "theme": "T5", "kind": "request", "severity": "minor", "lines": ["L35", "L37"] }
       ]
@@ -75,7 +75,7 @@
       "planted": [
         { "theme": "T1", "kind": "pain", "severity": "blocker", "lines": ["L18", "L20"] },
         { "theme": "T3", "kind": "request", "severity": "major", "lines": ["L30", "L31"] },
-        { "theme": "T4", "kind": "churn_risk", "severity": "major", "lines": ["L35", "L37"] }
+        { "theme": "T4", "kind": "churn_risk", "severity": "blocker", "lines": ["L35", "L37"] }
       ]
     },
     {
