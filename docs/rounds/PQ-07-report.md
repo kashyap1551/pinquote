@@ -70,3 +70,45 @@ None.
 - **One failure that would surprise a junior engineer:** a bar's width in percent is a share of its own row's track. Each row is its own grid, so a wider label in one row would shorten that track, and two equal scores would draw two lengths while every percentage in the markup stayed right.
 - **Predicted against actual:** the round file predicted no number.
 - **Did we solve the right problem?** The bars now agree with the ranking, which was the fault; whether a reader knows that a bar means score is not tested.
+
+## PQ-07b: one track for every row
+
+**Status:** DONE; GitHub's checks are recorded below.
+
+### What changed
+- Side by side, the third column of a theme row (the customer count) has a fixed width, `7.5em`, in place of `auto`. Every row's bar now gets the same track.
+- A long theme name wraps inside its column (`wrap-anywhere`). Before, a long word ran out of it.
+- A new browser test; PQ-07's test is unchanged. One dated line in `docs/DECISIONS.md`.
+- The home page's picture is drawn live from the same component, so there was no image to remake. Looked at on the screenshot: it is right.
+
+### Which fix, and why
+A column whose width does not depend on its text, not one grid with subgrid rows. The rows sit in two lists under two headings ("Top three themes" and "More themes"), so one shared grid would have to pass through each section and list. A fixed column is one class and holds in both. Its cost: a count too wide for `7.5em` goes onto a second line.
+
+### The cause was the customer count, not the theme name
+The round file expected a very long theme name to fail on any font. It changes no track: the name's column was already capped at 220 px. The column sized by its words was the count's, and the first row's count is bold. So the test does both: the long name (wraps, stays in its column, tracks unchanged) and a long customer count (the one that moves a track on any font).
+
+### The new test, before and after
+| Computer, no filter and Pro | Before | After |
+|---|---|---|
+| As it is (widest less narrowest track) | fails, 0.72 px | passes |
+| One very long theme name | tracks as above; the name runs 465 px out of its column | passes |
+| One very long customer count | fails, 60 px | passes |
+
+On the phone the tracks were already equal (the bar has the whole width under the words); before the fix it failed only because the long name ran out of its column.
+
+- **Break check** (the first row given its own `auto` column again): seen red on this Mac, tracks 20 px apart, then restored. The phone passes it, as above.
+- `npm run verify`: exit 0, 325 tests passed, 0 skipped.
+- `npm run e2e`: exit 0, 26 passed, 0 skipped.
+
+### Leftover edits found at the start
+The working tree already held uncommitted changes to `Overview.tsx` and `look.e2e.ts`, made seconds after the round file was written. One added a line to PQ-07's test, which this round keeps unchanged. They are not in this branch: they are kept in a stash on the owner's computer (`git stash list`), and the work was done again test first.
+
+### The 4D lines
+- **Measured:** AI metrics: none, no AI call. User metrics: none, the product is not online. Code checks only: the track widths above.
+- **Cut, and why:** nothing.
+- **Left for Deploy** (feedback, monitoring, improvement): live mode brings theme names the AI writes, so long names need a look there with real lengths.
+
+### Closing lines
+- **Out of scope:** the Editorial look (PQ-08), any new words, live mode.
+- **One failure that would surprise a junior engineer:** `auto` in one row's grid knows nothing about the next row's grid. The Mac drew the first track 0.72 px narrower all along, and the old test's 1 px limit let it pass until Linux fonts made the gap wider.
+- **Did we solve the right problem?** Yes: the layout was wrong, and equal scores now draw equal lengths whatever the font.
