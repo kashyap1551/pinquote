@@ -2,6 +2,11 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: Set B's calls are 39 to 47 lines, shorter than the first twelve's brief: the reviewer accepts them as written, since the input gate accepts them and length is not a scored rule.
+- 2026-12-08: The reviewer accepts the builder's two readings: a trap or the interviewer's suggestion taken as a finding fails set B's precision bar whatever the share; set B's bars are written at the head of the results by the code that writes the file.
+- 2026-12-08: The reviewer's answer 2 to PQ-05b, the token cap: `TOKEN_CAP` goes from 90,000 to 110,000 for the run with set B. The planned worst case is 94,019; run 2 used 29,158; the free plan allows 200,000 a day. Cost stays $0.
+- 2026-12-08: The reviewer's answer 1 to PQ-05b, the line limit: the key's schema allows up to three lines for a planted finding. The first twelve calls keep their one or two lines. Trimming the key instead would narrow what counts as found, after the fact.
+- 2026-12-08: The reviewer's mistake, recorded: set B's key was written with three lines for three findings, beyond the schema's two. The key is kept as written, before any run.
 - 2026-12-08: The reviewer's answer to PQ-05's question 3: in a tie in the key's ranking, either of the tied themes counts.
 - 2026-12-08: The reviewer's answer to PQ-05's question 2: severity agreement is read on pains, requests and churn risks only. Praise has no severity and leaves the count, in both sets.
 - 2026-12-08: The reviewer's answer to PQ-05's question 1: the reviewer wrote four new held-out calls (set B, `fixtures/day0/set-b/`) about problems the rubric's examples do not describe, and keyed them before any run of prompt `f875b9d90771`. The prompt does not change for them. Set B is scored apart.
