@@ -1,11 +1,15 @@
 # The new direction: depth, glow and glass
 
-Approved by the owner on 2026-12-08. These mockups (Career Co-pilot) show the direction for all four products. Each product uses its own accent from `product-family-tokens.css`. The words, names and numbers in the mockups are sample content.
+Approved by the owner on 2026-12-08. Every product has its own mockups in its own accent, made from one recipe. The words, names and numbers in them are sample content: a page keeps its approved words, and new words stay DRAFT until the owner approves them.
 
-- `career-copilot-site-v2.html` and `.png`: the website, dark, with the full effect.
-- `career-copilot-app-v2-light.html` and `-dark.html` (and `.png`): the app, calmer, with depth.
+| Product | Website (dark, full effect) | App (calmer, light and dark) |
+|---|---|---|
+| Career Co-pilot | `career-copilot-site-v2.html` | `career-copilot-app-v2-light.html`, `-dark.html` |
+| Pipefinch | `pipefinch-site-v2.html` | `pipefinch-app-v2-light.html`, `-dark.html` |
+| Rival Radar | `rival-radar-site-v2.html` | `rival-radar-app-v2-light.html`, `-dark.html` |
+| Pinquote | `pinquote-site-v2.html` | `pinquote-app-v2-light.html`, `-dark.html` |
 
-Open the `.html` files in a browser to see the motion.
+Each `.html` file has a `.png` beside it. Open the `.html` files in a browser to see the motion.
 
 ## The owner's choices (2026-12-08)
 
