@@ -1,0 +1,71 @@
+# PQ-07 report: each theme's bar shows the score that ranks it; the new direction is cut
+
+**Status:** DONE for parts A and B. Part C is CUT on the reviewer's word, given in chat during the round: the owner wants a different design for each product, and it comes in the next round.
+
+## Decide before merging
+
+1. **The home page's floating "Top theme" card keeps its bar.** It measures customers ("5 of 12 customers", written under it), not score. By score the top theme's bar would always be full, beside words that say 5 of 12. Keep it, or take the bar away?
+2. **Under "More themes", nothing says what the bar measures.** The label is the customer count, as part B asks, and only the top three show their score beside the bar. With the Pro filter, three themes tie at score 6 and draw three equal full bars for 3, 3 and 2 customers. Should each row also say its score? That needs no new words ("Score 6" is approved).
+3. **A second set of mockups arrived during the round** (`pinquote-*-v2.*` and a changed `DEPTH.md`). I committed them unchanged in their own commit (`11c5525`) before the change of plan came. Keep them, or remove them in the next round?
+4. **The owner's full name is in two committed mockups** (the footer of `career-copilot-site-v2.html` and of `pinquote-site-v2.html`, and in their pictures). No other file in the repository has it, and the repository is public. Keep it?
+5. **Part C was built, then undone.** The branch holds the commit (`867c770`) and its revert (`6597389`); the branch's changes against `main` hold none of it. Its checks (contrast over see-through surfaces, reduced motion, a count of blurred layers) can be read with `git show 867c770` if the next design wants them.
+
+## What changed
+
+- A theme's bar is its score as a share of the top score. The customer count stays as its label. The home page's picture of the demo is the same component, so its bars changed too.
+- `tests/bars.test.ts` draws the demo's first screen for every set of plan chips with every set of country chips (32,768 filters) and reads the bars from the markup: ranking order, longest first, each as long as its score.
+- A browser test measures the bars' real lengths on a computer and a phone.
+- The records of part A, the change of plan, and the mockups the round file named.
+
+## Parts
+| Part | Done | Files changed | Note |
+|---|---|---|---|
+| A. Records | yes | `docs/DECISIONS.md`, `docs/design/new-direction/`, the round file | The folder was committed first, unchanged (`acb8908`). One more line records the change of plan. |
+| B. The bars | yes | `src/app/demo/Overview.tsx`, `tests/bars.test.ts`, `e2e/look.e2e.ts` | The test was seen red against the old length before the change. |
+| C. The new direction | **CUT** | none, against `main` | The reviewer's change of plan: a different design for each product, next round. |
+| D. Checks | the parts that apply | `e2e/look.e2e.ts` | Break check 1 and the screenshots. Contrast on glass, reduced motion and break checks 2 and 3 belong to part C and are cut with it. |
+| E. Report and handoff | yes | this file, `docs/HANDOFF.md` | |
+
+Of the round's "Done when", two lines no longer apply: the new direction on the home page and the demo, and motion stopping for visitors who ask for less.
+
+## Checks
+- `npm run verify`: exit 0, 325 tests passed, 0 skipped. The bar test takes about 14 seconds of it.
+- `npm run e2e`: exit 0, 24 passed, 0 skipped.
+- **Break check 1** (a bar's length made the customer count again): seen red, then restored. The markup test failed 2 of 2 (it drew 100, 80, 80, 60, 60, 60, 60 where the scores give 100, 62, 62, 52, 46, 23, 23); the browser test failed on computer and phone.
+- GitHub's checks: see the end of this report.
+
+## Screenshots
+`screenshots/pq-07/` (not committed): the home page and the demo, the demo also with the Pro filter, on a computer and a phone, in light and dark. They show PQ-06's look with the new bars. They are not compared with the new mockups, because part C is cut.
+
+## Checker
+Not run yet.
+
+## Live runs
+None. The prompt is unchanged, hash `f875b9d90771`.
+
+## New wording (DRAFT)
+None.
+
+## Assumptions made
+- "Every filter in the demo" means every combination the chips can make, not only one chip at a time.
+- The browser measurement is extra: each row is its own grid, so the markup alone cannot show that equal scores draw equal lengths.
+- The home page has no filter, so its screenshots are taken once for each size and setting.
+- A comment in `Overview.tsx` still gives live mode the number PQ-07 ("add colours when live calls can bring their own plans"). Named here, not changed.
+
+## Questions
+- For the reviewer:
+  1. The five under "Decide before merging".
+  2. The records give PQ-08 to live mode "in this look" and PQ-09 to going online. With the new design in the next round, which number is which?
+- For the owner, one step at a time:
+  1. Say whether your full name stays in the two mockups (point 4 above).
+
+## The 4D lines
+- **Measured:** AI metrics: none, since no AI call was made. User metrics: none, since the product is not online and nothing is tracked. Code checks only: 32,768 filters for the bars.
+- **Cut, and why:** part C and its checks, on the reviewer's word: the owner wants a different design for each product.
+- **Left for Deploy** (feedback, monitoring, improvement): ask a first user what they think a bar's length means (point 2 above). Nothing watches the live site yet, because there is none.
+
+## Closing lines
+- **Out of scope this round:** live mode, any AI call, the access code, the privacy page, "Ask your customers", "This is wrong", and now the new design.
+- **One failure that would surprise a junior engineer:** a bar's width in percent is a share of its own row's track. Each row is its own grid, so a wider label in one row would shorten that track, and two equal scores would draw two lengths while every percentage in the markup stayed right.
+- **Predicted against actual:** the round file predicted no number.
+- **Did we solve the right problem?** The bars now agree with the ranking, which was the fault; whether a reader knows that a bar means score is not tested.
