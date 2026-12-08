@@ -156,13 +156,16 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
         <span data-bar={theme.name} className={`block h-3.5 rounded bg-accent ${first ? "" : "opacity-40"}`} style={{ width: `${(100 * theme.score) / topScore}%` }} />
       </span>
       <p className={`col-start-2 row-start-1 min-w-[84px] text-right tabular-nums @lg:col-start-3 ${first ? "font-semibold text-ink" : "text-ink-2"}`}>{DEMO.customers(theme.customers)}</p>
-      {detail && (
-        <p className="k-meta col-span-full flex flex-wrap gap-x-3">
-          <span>{DEMO.findings(theme.findings)}</span>
-          <span>{mixText(theme.mix)}</span>
-          <span className="font-semibold text-ink tabular-nums">{DEMO.score(scoreText(theme.score))}</span>
-        </p>
-      )}
+      {/* Every row says its score, the number its bar draws. */}
+      <p className="k-meta col-span-full flex flex-wrap gap-x-3">
+        {detail && (
+          <>
+            <span>{DEMO.findings(theme.findings)}</span>
+            <span>{mixText(theme.mix)}</span>
+          </>
+        )}
+        <span className="font-semibold text-ink tabular-nums">{DEMO.score(scoreText(theme.score))}</span>
+      </p>
     </li>
   );
 }
