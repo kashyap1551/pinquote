@@ -60,6 +60,7 @@
 
 ## Checker
 - **First run: NOT READY.** One item PARTLY: the table of differences left out the retinted palette, the header link and secondary pill, "+3 this week" and the checker's size. Fixed: three rows added, and the checker now has the mockup's 12 px. It also found a `catch` with no reason (one comment added) and that no test held the home page's picture to the data (one test added). The CLAUDE.md sentence stays with the owner.
+- **Second run: READY,** with the sentence still for the owner. Small notes left as they are: the new picture test checks that the frame holds the demo, so words typed beside it inside the frame would pass; the mockups' checker also has a 6 px corner radius, not applied.
 
 ## Live runs
 None. The prompt is unchanged, hash `f875b9d90771`.
