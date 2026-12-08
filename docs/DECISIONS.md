@@ -2,6 +2,10 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer's plan from here: PQ-08 builds live mode in the new look (add calls, the gate, the pipeline behind an access code and a daily cap, the privacy page). PQ-09 puts it online. This replaces the line below that gave live mode to PQ-07.
+- 2026-12-08: The owner chose the new direction (`docs/design/new-direction/DEPTH.md`): the website is dark, with glow, glass and fades; the app is calmer, with depth, and follows the visitor's setting. It is a layer on top of PQ-06's structure.
+- 2026-12-08: The owner approved all of PQ-06's new words.
+- 2026-12-08: The reviewer merged PQ-06 (pull request #9). Answers to its report: (1) themes stay ranked by score, the product's ranking, and the bars show that score; (2) the answer-first heading is accepted; (3) the darker border on the violet tint is accepted; (4) the changed browser-test assertions are accepted.
 - 2026-12-08: The reviewer's plan from here. PQ-06 is the new look, on the pages that exist. PQ-07 builds live mode in that look: add calls, the gate, the pipeline behind an access code and a daily cap, and the privacy page. PQ-08 puts it online.
 - 2026-12-08: The reviewer merged PQ-05d and PQ-05e (pull request #8). Answers to PQ-05e: (1) the owner approved all of PQ-05d's new lines on 2026-12-08, the five terminal and results-file lines included; (2) fonts: Inter through `next/font/google`, as the other three products do: it is fetched when the site is built and served from our own domain, so a visitor's browser never asks Google; (3) the "her" rule's remaining misreads are a known limit, and summaries the gate rewrote stay listed for reading.
 - 2026-12-08: The reviewer accepts PQ-05d's explanation of the top three: the model rated two customers' churn risk "major" where the key says "blocker". The counting code is right, and nothing changes (record 6 of PQ-05d).
