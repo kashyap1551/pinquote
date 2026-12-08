@@ -103,6 +103,9 @@ time: up to about 13 minutes, as 8000 tokens a minute allows about one call a mi
 `screenshots/pq-00/` (4 files, rewritten by `npm run e2e`, not committed). No page changed.
 
 ## Checker
+- **First run: NOT READY**, 1 item PARTLY (E.1) and 1 quiet shortcut, both about one thing. The test meant to prove that held-out grouping is judged against the themes of all calls could not fail: it put both held-out findings in one theme, so only one could count either way. The report's example for the rule was wrong too. It was right on both. It also noted that nothing showed the gate "shown quotes not in their transcript" could still fail after my change. Fixed in `ca86ac3`: the test now swaps two held-out findings (9 of 11, against 11 of 11 without the rule), the gate has a failing case, and the example is corrected.
+- **Second run: READY.** No quiet shortcut. Nothing open.
+- The guard stopped two harmless commands (question 5): one of the checker's, a read-only `git merge-base`, and one of mine, which was writing this report from the shell and quoted that name. Neither merged anything. I wrote the text with the file editor instead.
 
 ## Live runs
 None. No AI call was made, 0 tokens, cost $0. Prompt hash `7bdb6ab0055f` (dry run).
@@ -131,6 +134,7 @@ The four invented calls are test material. Their sentences would need approval b
   2. Should a part be allowed to run over two named lines that follow one another? Today such a quote is kept only if it is found whole, with no mark.
   3. `tests/fixtures/day0-answers.json`, the hand-written "perfect" answers, still calls C3's and C6's price findings major, while the key has said blocker since PQ-01. So that test's T4 scores 7, not 9. I noted it in the test and left it.
   4. The injection is in C8 only, so that bar cannot fail on the held-out calls.
+  5. The guard's merge rule also stops the read-only `git merge-base`, and any shell command whose text only quotes it. Narrow it, or leave it? The file is yours, so I did not touch it.
 - For the owner, one step at a time (after the reviewer merges):
   1. Run `PINQUOTE_LIVE_GO=yes npm run day0` (free on Groq, 13 calls, up to about 13 minutes).
 
