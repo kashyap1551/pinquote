@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EXTRACT_SYSTEM, extractUser, GROUP_SYSTEM, groupUser, PROMPT_HASH } from "@/lib/ai/prompts";
 import { readFixtures, readSetB } from "@/lib/day0/key";
@@ -40,8 +41,8 @@ describe("the prompts and the held-out calls", () => {
 });
 
 describe("the prompts and set B", () => {
-  // Every text of ours that goes to the model, without a call's own words.
-  const prompts = words([EXTRACT_SYSTEM, GROUP_SYSTEM, extractUser([]), groupUser([])].join("\n")).join(" ");
+  // Every text of ours that goes to the model, without a call's own words. The client's file holds the sentence sent when it asks once more.
+  const prompts = words([EXTRACT_SYSTEM, GROUP_SYSTEM, extractUser([]), groupUser([]), readFileSync("src/lib/ai/groq.ts", "utf8")].join("\n")).join(" ");
   // shortcut: a line of one or two words ("Yes.") stands in any English text, so only lines of three words or more are looked for.
   const lines = setB.flatMap(({ id, transcript }) => transcript.lines.map((l) => ({ id, line: words(l.text) })).filter((l) => l.line.length >= 3));
   const found = (text: string) => lines.filter((l) => ` ${text} `.includes(` ${l.line.join(" ")} `)).map((l) => `${l.id}: ${l.line.join(" ")}`);

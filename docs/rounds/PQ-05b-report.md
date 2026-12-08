@@ -93,7 +93,9 @@ Free model (`openai/gpt-oss-120b` on Groq), cost $0, 17 calls, up to about 17 mi
 None: no page changed.
 
 ## Checker
-Not run yet.
+- **First run (asked as PQ-05c, over both round files): READY.** No item MISSED or PARTLY, no quiet shortcut. It noted two limits of the set B guard: lines of one or two words are not looked for (declared; it searched for them by hand and found none), and the sentence sent when the model is asked once more was not read.
+- The second limit is closed: the guard now reads the file that holds that sentence (`src/lib/ai/groq.ts`). `npm run verify` exit 0, 233 passed, after the change.
+- **No second run:** nothing was MISSED or PARTLY, and the change is to that one test.
 
 ## Live runs
 None. No AI call, 0 tokens, $0. The prompt is unchanged, hash `f875b9d90771`. On this computer `day0/raw/` holds no run of it, so set B is still keyed before any run.
