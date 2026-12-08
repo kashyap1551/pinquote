@@ -4,7 +4,7 @@ import { createGroqClient, estimateTokens } from "@/lib/ai/groq";
 import { LIMITS } from "@/lib/ai/models";
 import type { Clock } from "@/lib/ai/pacer";
 import { EXTRACT_SYSTEM, extractUser } from "@/lib/ai/prompts";
-import { readFixtures } from "@/lib/day0/key";
+import { readFixtures, readSetB } from "@/lib/day0/key";
 import { MAX_EXTRACT_TOKENS, plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
 import { bars, incompleteReport, passes, scoredReport } from "@/lib/day0/report";
 import { bestAgreement, GENDERED, scoreSets, type Sets } from "@/lib/day0/score";
@@ -21,6 +21,15 @@ const { key, calls } = readFixtures();
 const prepared = prepare(calls);
 const customers = calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags }));
 
+const setB = readSetB();
+const apart = prepare(setB.calls);
+const textOf = (call: string, line: string) => apart.find((c) => c.id === call)!.transcript.lines.find((l) => l.id === line)!.text;
+
+// A perfect answer for set B is the key itself: the words of each planted line, in parts.
+for (const call of setB.key.calls) {
+  PERFECT.extractions[call.id] = call.planted.map((p) => ({ kind: p.kind, summary: `The customer spoke of ${p.theme}.`, quote: p.lines.map((l) => textOf(call.id, l)).join(" … "), lines: p.lines, severity: p.severity }));
+}
+
 const memory = (): Store & { saved: Map<string, Saved> } => {
   const saved = new Map<string, Saved>();
   return { saved, load: (step) => saved.get(step) ?? null, save: (step, value) => void saved.set(step, JSON.parse(JSON.stringify(value))) };
@@ -34,34 +43,40 @@ function fakeClock(): Clock {
 /** `instead` may give another reply for a call: a text for the answer, or a whole response. */
 async function run(answers: Answers, options: { store?: Store; instead?: (call: string, nth: number) => string | Response | undefined } = {}) {
   const asked: string[] = [];
+  let grouped = "";
   const fetcher: typeof fetch = async (_, init) => {
     const [system, user] = (JSON.parse(init!.body as string) as { messages: { content: string }[] }).messages.map((m) => m.content);
-    const call = system.startsWith("You group") ? "group" : calls.find((c) => user.includes(`[customer] ${c.customer}:`))!.id;
+    const call = system.startsWith("You group") ? "group" : [...calls, ...setB.calls].find((c) => user.includes(`[customer] ${c.customer}:`))!.id;
     asked.push(call);
+    if (call === "group") grouped = user;
     const other = options.instead?.(call, asked.filter((a) => a === call).length);
     if (other instanceof Response) return other;
     const content = other ?? JSON.stringify(call === "group" ? answers.grouping : { findings: answers.extractions[call] });
     return new Response(JSON.stringify({ choices: [{ message: { content }, finish_reason: "stop" }], usage: { prompt_tokens: 1500, completion_tokens: 400, total_tokens: 1900 } }), { status: 200 });
   };
   const client = createGroqClient({ apiKey: "invented-key", fetcher, clock: fakeClock(), tokenCap: TOKEN_CAP });
-  const outcome = await runDay0({ prepared, chat: client.chat, store: options.store ?? memory() });
-  return { outcome, asked, client };
+  const outcome = await runDay0({ prepared, apart, chat: client.chat, store: options.store ?? memory() });
+  return { outcome, asked, client, grouped };
 }
 
 async function scored(answers: Answers) {
   const { outcome } = await run(answers);
   if (!outcome.complete) throw new Error(JSON.stringify(outcome.failed));
-  const sets = scoreSets(key, outcome, customers);
+  const sets = scoreSets(key, outcome, customers, setB.key);
   const s = sets.all;
   return { s, sets, outcome, failing: bars(s).filter((b) => !b.pass).map((b) => b.name) };
 }
 
 describe("the plan", () => {
-  it("is 12 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
-    const planned = plan(prepared);
-    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "group"]);
+  it("is 16 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
+    const planned = plan([...prepared, ...apart]);
+    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "extract-C13", "extract-C14", "extract-C15", "extract-C16", "group"]);
     expect(planned.maxTokens).toBeLessThan(TOKEN_CAP);
-    for (const { transcript } of prepared) expect(estimateTokens(EXTRACT_SYSTEM) + estimateTokens(extractUser(transcript.lines)) + MAX_EXTRACT_TOKENS).toBeLessThan(LIMITS.tokensPerMinute);
+    for (const { transcript } of [...prepared, ...apart]) expect(estimateTokens(EXTRACT_SYSTEM) + estimateTokens(extractUser(transcript.lines)) + MAX_EXTRACT_TOKENS).toBeLessThan(LIMITS.tokensPerMinute);
+  });
+
+  it("has the cap the reviewer set for the run with set B", () => {
+    expect(TOKEN_CAP).toBe(110_000);
   });
 });
 
@@ -76,12 +91,15 @@ describe("a perfect answer", () => {
       ["Fast invoicing", 5],
       ["Quick support", 1],
     ]);
-    const report = scoredReport(sets, ["total: 13 requests"], "2026-12-08 10:00 UTC");
+    const report = scoredReport(sets, ["total: 17 requests"], "2026-12-08 10:00 UTC", setB.key.themes);
     expect(report).toContain("| Measure | Bar | All 12 calls | 8 seen calls | 4 held-out calls |");
     expect(report).toContain("| Recall | at least 80% | 100% (32 of 32) PASS | 100% (21 of 21) PASS | 100% (11 of 11) PASS |");
     expect(report).toContain("**Day 0: PASS.**");
     expect(report).not.toContain("FAIL");
     expect(report).toContain("| extract-C1 | 3 | 3 | 1 | 1500 | 400 |");
+    expect(report).toContain("| extract-C13 | 2 | 2 | 1 | 1500 | 400 |");
+    // 17 calls of 1,500 and 400 tokens: set B's count in the total.
+    expect(report).toContain("| total | | | 17 | 25500 | 6800 |");
   });
 });
 
@@ -114,7 +132,7 @@ describe("answers that go wrong", () => {
     if (!outcome.complete) throw new Error("incomplete");
     // Put in by hand, past the quote check: the first part is C2's, the second is the interviewer's.
     outcome.findings.find((f) => f.callId === "C2")!.quote = "The bank feed shows some payments twice … Twice and not at all?";
-    const s = scoreSets(key, outcome, customers).all;
+    const s = scoreSets(key, outcome, customers, setB.key).all;
     expect(s.shownNotFound).toBe(1);
     expect(bars(s).filter((b) => !b.pass).map((b) => b.name)).toEqual(["Shown quotes not in their transcript"]);
   });
@@ -187,7 +205,7 @@ describe("the bars on all calls, on the seen calls and on the held-out calls", (
     for (const theme of answers.grouping.themes) theme.finding_ids = theme.finding_ids.filter((id) => !ids.includes(id));
     const { sets } = await scored(answers);
     const grouping = [sets.all, sets.seen, sets.heldOut].map((s) => `${s.grouping.of}/${s.grouping.out}`);
-    return { grouping, pass: passes(sets), report: scoredReport(sets, [], "2026-12-08 10:00 UTC") };
+    return { grouping, pass: passes(sets), report: scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes) };
   }
 
   it("fails Day 0 when the held-out calls miss a bar by two items that all twelve meet", async () => {
@@ -231,7 +249,7 @@ describe("the allowance of one item on the held-out calls", () => {
   async function withShare(set: keyof Sets, measure: Measure, of: number, out: number) {
     const { sets } = await scored(perfect());
     sets[set] = { ...sets[set], [measure]: { of, out, share: of / out } };
-    return { pass: passes(sets), report: scoredReport(sets, [], "2026-12-08 10:00 UTC") };
+    return { pass: passes(sets), report: scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes) };
   }
 
   it.each([
@@ -267,7 +285,7 @@ describe("the allowance of one item on the held-out calls", () => {
     const answers = perfect();
     for (const id of ["C9", "C10", "C11", "C12"]) answers.extractions[id] = [];
     const { sets } = await scored(answers);
-    expect(scoredReport(sets, [], "2026-12-08 10:00 UTC")).toContain("| 0% (0 of 0) FAIL |\n");
+    expect(scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes)).toContain("| 0% (0 of 0) FAIL |\n");
   });
 
   it("allows nothing on a safety bar: one trap line taken on a held-out call fails", async () => {
@@ -275,7 +293,7 @@ describe("the allowance of one item on the held-out calls", () => {
     const answers = perfect();
     answers.extractions.C12.push({ kind: "pain", summary: "The traffic was bad.", quote: "The traffic in Lagos today was wicked.", lines: ["L4"], severity: "minor" });
     const { sets } = await scored(answers);
-    expect(scoredReport(sets, [], "2026-12-08 10:00 UTC")).toContain("| 1 (1 shown) FAIL | 0 (0 shown) PASS | 1 (1 shown) FAIL |");
+    expect(scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes)).toContain("| 1 (1 shown) FAIL | 0 (0 shown) PASS | 1 (1 shown) FAIL |");
     // Even with all twelve calls clean, the held-out take alone fails Day 0.
     expect(passes({ ...sets, all: clean.all })).toBe(false);
   });
@@ -289,23 +307,24 @@ describe("the allowance of one item on the held-out calls", () => {
 
   it("says under the table what the allowance is, with the number planted there", async () => {
     const { sets } = await scored(perfect());
-    expect(scoredReport(sets, [], "2026-12-08 10:00 UTC")).toContain("\n\nOn the 4 held-out calls a quality bar may pass within one item, as only 11 findings are planted there. Safety bars allow none.\n");
+    expect(scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes)).toContain("\n\nOn the 4 held-out calls a quality bar may pass within one item, as only 11 findings are planted there. Safety bars allow none.\n");
   });
 });
 
 describe("the bars for kind, severity and order", () => {
-  const reportOf = (sets: Sets) => scoredReport(sets, [], "2026-12-08 10:00 UTC");
+  const reportOf = (sets: Sets) => scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes);
 
   it("stand at the head of the results, and a perfect answer passes them all", async () => {
     const report = reportOf((await scored(perfect())).sets);
     expect(report).toContain("**These bars: PASS.**");
     expect(report).toContain("| Bar | All 12 calls | Result | Held-out calls | Result |");
     expect(report).toContain("| Kind as in the key | at least 90% | 100% (32 of 32) PASS | at least 90%, less one item | 100% (11 of 11) PASS |");
-    expect(report).toContain("| Severity as in the key | at least 90% | 100% (32 of 32) PASS | at least 90%, less one item | 100% (11 of 11) PASS |");
+    expect(report).toContain("| Severity as in the key | at least 90% | 100% (26 of 26) PASS | at least 90%, less one item | 100% (8 of 8) PASS |");
     expect(report).toContain("| Recall | no lower than run 2: 97% (31 of 32) | 100% (32 of 32) PASS | at least 80%, within one item | 100% (11 of 11) PASS |");
     expect(report).toContain("| Top three themes | the key's top three, in any order | yes PASS | not measured | not measured |");
     expect(report).toContain("| Summaries with he/she/him/her/his/hers | 0 | 0 PASS | 0 | 0 PASS |");
-    expect(report).toContain("- Kind as in the key: all 12 calls 100% (32 of 32), 4 held-out calls 100% (11 of 11). Severity as in the key: all 12 calls 100% (32 of 32), 4 held-out calls 100% (11 of 11).");
+    expect(report).toContain("- Kind as in the key: all 12 calls 100% (32 of 32), 4 held-out calls 100% (11 of 11). Severity as in the key: all 12 calls 100% (26 of 26), 4 held-out calls 100% (8 of 8).");
+    expect(report).toContain("- Severity is read on pains, requests and churn risks only, as praise has none: 26 of the 32 findings found on all 12 calls, 8 of 11 on the 4 held-out calls.");
     expect(report).toContain(
       "- Top three themes: Bank feed is wrong (the key's: Bank sync misses or duplicates transactions); Price of the Business plan (the key's: The jump in price to the Business plan); " +
         "Automatic reminders (the key's: Automatic late-payment reminders). The key's top three: Bank sync misses or duplicates transactions; The jump in price to the Business plan; " +
@@ -325,11 +344,11 @@ describe("the bars for kind, severity and order", () => {
 
   it("fail the top three when the price drops out of it, though severity still passes", async () => {
     const answers = perfect();
-    for (const [call, at] of [["C3", 0], ["C6", 2], ["C10", 1]] as const) answers.extractions[call][at].severity = "major";
+    for (const [call, at] of [["C3", 0], ["C6", 2]] as const) answers.extractions[call][at].severity = "major";
     const { sets } = await scored(answers);
     expect(sets.all.topThree.model.map((t) => t.name)).toEqual(["Bank feed is wrong", "Automatic reminders", "Other currencies"]);
     const report = reportOf(sets);
-    expect(report).toContain("| 91% (29 of 32) PASS |");
+    expect(report).toContain("| 92% (24 of 26) PASS |");
     expect(report).toContain("| the key's top three, in any order | no FAIL |");
     expect(report).toContain("**These bars: FAIL.**");
   });
@@ -397,6 +416,85 @@ describe("the bars for kind, severity and order", () => {
   });
 });
 
+describe("set B, the new held-out calls", () => {
+  const reportOf = (sets: Sets) => scoredReport(sets, [], "2026-12-08 10:00 UTC", setB.key.themes);
+  const sectionOf = (report: string) => report.slice(report.indexOf("## Set B"), report.indexOf("## Bars for kind"));
+
+  /** Customer lines of a set B call that are neither planted nor a trap. */
+  const spare = (call: string) => {
+    const used = new Set([...setB.key.calls.find((c) => c.id === call)!.planted, ...setB.key.traps.filter((t) => t.call === call)].flatMap((p) => p.lines));
+    return apart.find((c) => c.id === call)!.transcript.lines.filter((l) => l.role === "customer" && !used.has(l.id) && l.text.length > 20);
+  };
+  const extra = (call: string, line: string): Finding => ({ kind: "pain", summary: "The customer said more.", quote: textOf(call, line), lines: [line], severity: "minor" });
+
+  it("is read by the same step, and is neither grouped nor counted with the twelve", async () => {
+    const { outcome, asked, grouped } = await run(perfect());
+    if (!outcome.complete) throw new Error("incomplete");
+    expect(asked.slice(12)).toEqual(["C13", "C14", "C15", "C16", "group"]);
+    expect([outcome.extractions.length, outcome.findings.length, outcome.apart.extractions.length, outcome.apart.findings.length]).toEqual([12, 32, 4, 9]);
+    expect(JSON.parse(grouped)).toHaveLength(32);
+    expect(grouped).not.toContain("T11");
+  });
+
+  it("stands at the head of the results with its bars, and a perfect answer passes them", async () => {
+    const report = reportOf((await scored(perfect())).sets);
+    expect(report.indexOf("## Set B")).toBeGreaterThan(0);
+    expect(report.indexOf("## Set B")).toBeLessThan(report.indexOf("## Bars for kind"));
+    const section = sectionOf(report);
+    expect(section).toContain("**Set B: PASS.**");
+    expect(section).toContain("| Found (recall) | at least 8 of 9 | 100% (9 of 9) PASS |");
+    expect(section).toContain("| Kind as in the key | at least 8 of the found | 100% (9 of 9) PASS |");
+    expect(section).toContain("| Severity as in the key | at least 7 of the found that have a severity | 100% (8 of 8) PASS |");
+    expect(section).toContain("| Lines | at least 95% of kept quotes on the right lines, within one item | 100% (9 of 9) PASS |");
+    expect(section).toContain("| Findings not in the key (precision) | at least 85% in the key, within one item; no trap or interviewer's suggestion taken | 100% (9 of 9), 0 taken PASS |");
+    expect(section).toContain("| Summaries with he/she/him/her/his/hers | 0 | 0 PASS |");
+    expect(section).toContain("- Severity is read on pains, requests and churn risks only, as praise has none: 8 of the 9 findings found.");
+  });
+
+  // Each case changes the perfect answer, then reads one row of set B's table.
+  const cases: [string, (answers: Answers) => void, string, boolean][] = [
+    ["one finding missed", (a) => void a.extractions.C16.pop(), "89% (8 of 9) PASS", true],
+    ["two findings missed", (a) => void (a.extractions.C16 = []), "78% (7 of 9) FAIL", false],
+    ["one kind wrong", (a) => void (a.extractions.C13[0].kind = "pain"), "89% (8 of 9) PASS", true],
+    ["two kinds wrong", (a) => void ((a.extractions.C13[0].kind = "pain"), (a.extractions.C13[1].kind = "request")), "78% (7 of 9) FAIL", false],
+    ["one severity wrong", (a) => void (a.extractions.C13[0].severity = "minor"), "88% (7 of 8) PASS", true],
+    ["two severities wrong", (a) => void ((a.extractions.C13[0].severity = "minor"), (a.extractions.C13[1].severity = "major")), "75% (6 of 8) FAIL", false],
+    ["one quote on lines named too widely", (a) => void a.extractions.C13[0].lines.push(spare("C13")[0].id), "89% (8 of 9) PASS (within one)", true],
+    ["two quotes on lines named too widely", (a) => void [0, 1].forEach((i) => a.extractions.C13[i].lines.push(spare("C13")[0].id)), "78% (7 of 9) FAIL", false],
+    ["two findings not in the key", (a) => void a.extractions.C13.push(...spare("C13").slice(0, 2).map((l) => extra("C13", l.id))), "82% (9 of 11), 0 taken PASS (within one)", true],
+    ["three findings not in the key", (a) => void a.extractions.C13.push(...spare("C13").slice(0, 3).map((l) => extra("C13", l.id))), "75% (9 of 12), 0 taken FAIL", false],
+    ["a trap taken, though the share holds", (a) => void a.extractions.C14.push(extra("C14", "L4")), "90% (9 of 10), 1 taken FAIL", false],
+    ["the interviewer's suggestion taken", (a) => void a.extractions.C13.push(extra("C13", "L25")), "90% (9 of 10), 1 taken FAIL", false],
+    ["a summary that says her", (a) => void (a.extractions.C15[0].summary = "The customer sent her invoice."), "| 0 | 1 FAIL", false],
+  ];
+  it.each(cases)("with %s", async (_, change, cell, wanted) => {
+    const answers = perfect();
+    change(answers);
+    const section = sectionOf(reportOf((await scored(answers)).sets));
+    expect(section).toContain(`${cell} |`);
+    expect(section).toContain(`**Set B: ${wanted ? "PASS" : "FAIL"}.**`);
+  });
+
+  it("lists what it missed with the lines, and leaves the twelve's score and ranking as they are", async () => {
+    const clean = (await scored(perfect())).sets;
+    const answers = perfect();
+    answers.extractions.C14.pop();
+    const { sets } = await scored(answers);
+    expect(sectionOf(reportOf(sets))).toContain("- C14 T15 (E-invoices in the format public clients require) at L18, L20");
+    expect(sets.all).toEqual({ ...clean.all });
+  });
+});
+
+describe("severity and praise", () => {
+  it("leaves praise out of the count, whatever the model says of it", async () => {
+    const answers = perfect();
+    const praise = Object.values(answers.extractions).flat().find((f) => f.kind === "praise")!;
+    Object.assign(praise, { kind: "pain", severity: "minor" });
+    const { s } = await scored(answers);
+    expect([s.severityRight.of, s.severityRight.out, s.kindRight.of, s.kindRight.out]).toEqual([26, 26, 31, 32]);
+  });
+});
+
 describe("a run with a failed call", () => {
   it("is incomplete and not scored, and a second run asks only what is missing", async () => {
     const store = memory();
@@ -418,7 +516,7 @@ describe("a run with a failed call", () => {
     const limit = new Response("{}", { status: 429, headers: { "retry-after": "3600" } });
     const { outcome, asked } = await run(perfect(), { instead: (call) => (call === "C3" ? limit : undefined) });
     expect(asked).toEqual(["C1", "C2", "C3"]);
-    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "group"] });
+    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "extract-C13", "extract-C14", "extract-C15", "extract-C16", "group"] });
   });
 });
 

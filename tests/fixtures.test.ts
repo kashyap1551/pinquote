@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFixtures } from "@/lib/day0/key";
+import { keySchema, readFixtures, readSetB } from "@/lib/day0/key";
 import { rankThemes, type RankedFinding } from "@/lib/insights/rank";
 import { checkInput } from "@/lib/transcript/gate";
 import { redactTranscript } from "@/lib/transcript/redact";
@@ -163,5 +163,46 @@ describe("the key", () => {
       ["T7", 5],
       ["T10", 1],
     ]);
+  });
+});
+
+describe("set B and the key's line limit", () => {
+  const setB = readSetB();
+
+  it("is four held-out calls with 9 planted findings, 8 of them with a severity, on 7 new themes", () => {
+    const planted = setB.key.calls.flatMap((c) => c.planted);
+    expect(setB.key.calls.map((c) => [c.id, c.held_out])).toEqual([["C13", true], ["C14", true], ["C15", true], ["C16", true]]);
+    expect([planted.length, planted.filter((p) => p.severity !== null).length]).toEqual([9, 8]);
+    expect(setB.key.themes.map((t) => t.id)).toEqual(["T11", "T12", "T13", "T14", "T15", "T16", "T17"]);
+    expect([setB.key.suggestions.length, setB.key.traps.length]).toEqual([1, 3]);
+  });
+
+  it("says it is invented, passes the gate, holds no email or phone, and is keyed on the right speaker's lines", () => {
+    for (const call of setB.calls) {
+      expect(call.text.split("\n").slice(0, 3).join("\n")).toContain("Invented for testing. No real person or company.");
+      const gate = checkInput(call.text, { customer: call.customer });
+      if (!gate.ok) throw new Error(`${call.id}: ${gate.reason}`);
+      const { emails, phones } = redactTranscript(gate.transcript);
+      expect([call.id, emails, phones]).toEqual([call.id, 0, 0]);
+      const role = (line: string) => gate.transcript.lines.find((l) => l.id === line)?.role;
+      const planted = setB.key.calls.find((c) => c.id === call.id)!.planted.flatMap((p) => p.lines);
+      expect(new Set(planted).size, call.id).toBe(planted.length);
+      for (const line of [...planted, ...setB.key.traps.filter((t) => t.call === call.id).flatMap((t) => t.lines)]) expect([call.id, line, role(line)]).toEqual([call.id, line, "customer"]);
+      for (const line of setB.key.suggestions.filter((t) => t.call === call.id).flatMap((t) => t.lines)) expect([call.id, line, role(line)]).toEqual([call.id, line, "interviewer"]);
+    }
+  });
+
+  it("allows three lines for a planted finding and refuses four", () => {
+    const withLines = (lines: string[]) => {
+      const changed = structuredClone(setB.key);
+      changed.calls[0].planted[0].lines = lines;
+      return keySchema.safeParse(changed).success;
+    };
+    expect(withLines(["L12", "L14", "L16"])).toBe(true);
+    expect(withLines(["L12", "L14", "L16", "L18"])).toBe(false);
+  });
+
+  it("leaves the first twelve calls on one or two lines", () => {
+    expect(Math.max(...key.calls.flatMap((c) => c.planted.map((p) => p.lines.length)))).toBe(2);
   });
 });

@@ -11,10 +11,11 @@ import { redactTranscript } from "../transcript/redact";
 import type { CallFile } from "./key";
 
 // The Day 0 run: gate and redaction (code), one extraction call for each transcript (AI), the quote check (code), one grouping call (AI).
+// The calls set apart (set B) are read the same way, but their findings are never grouped.
 // Every answer is saved as it arrives, so that a run that stops goes on where it stopped.
 
-// 13 calls are planned (12 transcripts and the grouping): docs/rounds/PQ-02.md.
-export const TOKEN_CAP = 90_000;
+// 17 calls are planned (12 transcripts, 4 of set B and the grouping). The reviewer set the cap: docs/rounds/PQ-05c.md.
+export const TOKEN_CAP = 110_000;
 export const MAX_EXTRACT_TOKENS = 3_500;
 export const MAX_GROUP_TOKENS = 3_000;
 
@@ -59,7 +60,9 @@ export type Extraction = { id: string; transcript: Transcript; findings: Finding
 
 export type IdFinding = Verification<Finding>["kept"][number] & { id: string; callId: string };
 
-export type Complete = { complete: true; extractions: Extraction[]; findings: IdFinding[]; grouping: CleanedGrouping; groupLog: CallLog | null };
+export type Read = { extractions: Extraction[]; findings: IdFinding[] };
+
+export type Complete = Read & { complete: true; apart: Read; grouping: CleanedGrouping; groupLog: CallLog | null };
 
 export type Incomplete = { complete: false; done: string[]; failed: { step: string; message: string }[]; notTried: string[] };
 
@@ -67,10 +70,17 @@ export type Outcome = Complete | Incomplete;
 
 const hashOf = (system: string, user: string) => createHash("sha256").update(`${system}\0${user}`).digest("hex").slice(0, 16);
 
+/** The findings the quote check kept, numbered in the order of their calls. */
+function numbered(extractions: readonly Extraction[], prefix: string): IdFinding[] {
+  const findings = extractions.flatMap((e) => e.verification.kept.map((kept) => ({ ...kept, id: "", callId: e.id })));
+  findings.forEach((finding, i) => (finding.id = `${prefix}${i + 1}`));
+  return findings;
+}
+
 /** A cap, a used-up limit, a refused key or no connection: there is no use trying the next call. */
 const stopsTheRun = (error: unknown) => error instanceof AiError && error.kind !== "invalid_answer";
 
-export async function runDay0(options: { prepared: readonly Prepared[]; chat: GroqClient["chat"]; store: Store; say?: (message: string) => void }): Promise<Outcome> {
+export async function runDay0(options: { prepared: readonly Prepared[]; apart: readonly Prepared[]; chat: GroqClient["chat"]; store: Store; say?: (message: string) => void }): Promise<Outcome> {
   const say = options.say ?? (() => {});
   const done: string[] = [];
   const failed: Incomplete["failed"] = [];
@@ -97,7 +107,7 @@ export async function runDay0(options: { prepared: readonly Prepared[]; chat: Gr
 
   const extractions: Extraction[] = [];
   const notTried: string[] = [];
-  for (const { id, transcript } of options.prepared) {
+  for (const { id, transcript } of [...options.prepared, ...options.apart]) {
     const step = `extract-${id}`;
     if (stopped) {
       notTried.push(step);
@@ -113,14 +123,17 @@ export async function runDay0(options: { prepared: readonly Prepared[]; chat: Gr
   }
   if (failed.length > 0) return { complete: false, done, failed, notTried: [...notTried, "group"] };
 
-  const findings: IdFinding[] = extractions.flatMap((e) => e.verification.kept.map((kept) => ({ ...kept, id: "", callId: e.id })));
-  findings.forEach((finding, i) => (finding.id = `F${i + 1}`));
+  const apartIds = new Set(options.apart.map((a) => a.id));
+  const main = extractions.filter((e) => !apartIds.has(e.id));
+  const others = extractions.filter((e) => apartIds.has(e.id));
+  const findings = numbered(main, "F");
+  const read = { complete: true as const, extractions: main, findings, apart: { extractions: others, findings: numbered(others, "B") } };
   const ids = findings.map((f) => f.id);
-  if (findings.length === 0) return { complete: true, extractions, findings, grouping: cleanGrouping({ themes: [] }, ids), groupLog: null };
+  if (findings.length === 0) return { ...read, grouping: cleanGrouping({ themes: [] }, ids), groupLog: null };
 
   try {
     const { data, log } = await ask("group", GROUP_SYSTEM, groupUser(findings), groupingSchema, MAX_GROUP_TOKENS);
-    return { complete: true, extractions, findings, grouping: cleanGrouping(data, ids), groupLog: log };
+    return { ...read, grouping: cleanGrouping(data, ids), groupLog: log };
   } catch (error) {
     fail("group", error);
     return { complete: false, done, failed, notTried: [] };

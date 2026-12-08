@@ -1,0 +1,41 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Buongiorno Marco, thanks for joining.
+Marco: Buongiorno. Give me one second, I close the door. The printer is very loud.
+Sam (Billow PM): Of course.
+Marco: Okay. Better.
+Sam (Billow PM): Tell me about your studio.
+Marco: We are three architects in Bologna. Houses, small shops, some restoration.
+Sam (Billow PM): And you're on Pro?
+Marco: Yes, for two years now.
+Sam (Billow PM): How do your clients pay you?
+Marco: Many pay by card from the link in the invoice. And sometimes the card is declined at the last step.
+Sam (Billow PM): How often?
+Marco: Maybe one in ten. So now I put our bank details in every invoice by hand as well, just in case. It costs me a few minutes each time.
+Sam (Billow PM): Every invoice?
+Marco: Every one. It is a habit now, but a stupid one.
+Sam (Billow PM): Understood. What else?
+Marco: On the tablet the app logs me out a lot. I am on site, I want to check something, and I have to log in again.
+Sam (Billow PM): How much does that bother you?
+Marco: A little. It is a small thing.
+Sam (Billow PM): Do you use other tools next to Billow?
+Marco: A friend's studio uses a tool that does project budgets for architects. I don't need that, I have my spreadsheet.
+Sam (Billow PM): So budgets stay in the spreadsheet.
+Marco: Yes, forever. I trust it.
+Sam (Billow PM): What are you working on now?
+Marco: An old bakery we are turning into a small library. Very nice building.
+Sam (Billow PM): That sounds lovely.
+Marco: The ovens stay. The children will read next to them.
+Sam (Billow PM): Not hot ones, I hope.
+Marco: No, no. Cold and painted green.
+Sam (Billow PM): How's business this year?
+Marco: Good. People fix old houses instead of buying new ones.
+Sam (Billow PM): Is there anything you'd like to ask me?
+Marco: When the card payment fails, can Billow tell me why?
+Sam (Billow PM): I'll find out and write to you.
+Marco: Grazie.
+Sam (Billow PM): Anything else before we finish?
+Marco: No, that is all.
+Sam (Billow PM): Thank you, Marco. Good luck with the library.
+Marco: Thank you. Ciao.
+Sam (Billow PM): Ciao.

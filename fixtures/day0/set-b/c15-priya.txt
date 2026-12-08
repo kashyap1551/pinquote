@@ -1,0 +1,43 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hello Priya, thanks for taking the call.
+Priya: Hello! Happy to. I have twenty minutes before a deadline.
+Sam (Billow PM): Then I'll be quick. What do you write?
+Priya: Website copy and newsletters, mostly for small brands in the UK and the US.
+Sam (Billow PM): Freelance?
+Priya: Yes, just me, from my kitchen table in Bristol.
+Sam (Billow PM): Which Billow plan are you on?
+Priya: The free one, for now.
+Sam (Billow PM): What do you like about it?
+Priya: The invoices look really professional. Two clients asked me which tool I use for them.
+Sam (Billow PM): That's nice to hear.
+Priya: It made me look bigger than I am, which helps.
+Sam (Billow PM): How do your clients pay?
+Priya: That's the problem. The card payment link fails for my clients abroad.
+Sam (Billow PM): Fails how?
+Priya: Two clients in the US tried last month and the page said the payment was declined. Both times.
+Sam (Billow PM): What happened then?
+Priya: One paid three weeks late by bank transfer, and I had to cover my rent from savings. I simply can't get paid from abroad with it.
+Sam (Billow PM): I'm really sorry. That's serious.
+Priya: It is. Half my clients are in the US.
+Sam (Billow PM): Anything else on your mind?
+Priya: A small thing. A dark mode would be nice. I work late and the white screen is very bright.
+Sam (Billow PM): Is that a big problem?
+Priya: No, I can live with it. I turn the brightness down.
+Sam (Billow PM): Got it. How did you find Billow?
+Priya: A podcast about freelancing. The host used it.
+Sam (Billow PM): Do you listen to a lot of podcasts?
+Priya: Too many. I listen while I cook.
+Sam (Billow PM): What are you cooking these days?
+Priya: Dal, every week. It's the only thing I can't ruin.
+Sam (Billow PM): A good one to master.
+Priya: My mum would disagree with how I make it.
+Sam (Billow PM): Is there anything you'd like to ask me?
+Priya: Will the card payments be fixed soon?
+Sam (Billow PM): I'll pass it to the team today.
+Priya: Thank you. That's the one that hurts.
+Sam (Billow PM): Anything else before you go back to your deadline?
+Priya: No, that's everything.
+Sam (Billow PM): Thanks, Priya. Good luck with the deadline.
+Priya: Thanks! Bye.
+Sam (Billow PM): Bye.

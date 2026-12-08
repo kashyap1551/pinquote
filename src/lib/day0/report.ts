@@ -1,5 +1,6 @@
 import { MODEL } from "../ai/models";
 import { PROMPT_HASH } from "../ai/prompts";
+import type { Key } from "./key";
 import type { Incomplete } from "./pipeline";
 import { BARS, type Item, type Scores, type Sets, type Share } from "./score";
 
@@ -106,7 +107,61 @@ function promptBars({ all, heldOut }: Sets): string[] {
     ...rows,
     "",
     `- Kind as in the key: ${both((s) => s.kindRight)}. Severity as in the key: ${both((s) => s.severityRight)}.`,
+    severityNote(`${all.severityRight.out} of the ${all.recall.of} findings found on all ${calls[0]} calls, ${heldOut.severityRight.out} of ${heldOut.recall.of} on the ${calls[1]} held-out calls`),
     `- Top three themes: ${mine || "none"}. The key's top three: ${theirs}.`,
+  ];
+}
+
+const severityNote = (read: string) => `- Severity is read on pains, requests and churn risks only, as praise has none: ${read}.`;
+
+// The bars of docs/rounds/PQ-05b.md, part C, written before any run of set B.
+const SET_B = { found: 8, kind: 8, severity: 7 };
+
+/** Set B's table and what it missed. It stands at the head of the results, and has no part in Day 0's own verdict. DRAFT wording. */
+function setBSection(s: Scores, themeName: (id: string) => string): string[] {
+  const taken = s.badTakes.length;
+  const lines = quality("Lines", s.linesRight, BARS.linesRight, true);
+  const precision = quality("Precision", s.precision, BARS.precision, true);
+  const inKey: Bar = { ...precision, result: `${precision.result}, ${taken} taken`, pass: precision.pass && taken === 0, within: precision.within && taken === 0 };
+  const count = (name: string, bar: string, measured: Share, least: number): Bar => ({ name, bar, result: percent(measured), pass: measured.of >= least });
+  const rows: Bar[] = [
+    count("Found (recall)", `at least ${SET_B.found} of ${s.recall.out}`, s.recall, SET_B.found),
+    count("Kind as in the key", `at least ${SET_B.kind} of the found`, s.kindRight, SET_B.kind),
+    count("Severity as in the key", `at least ${SET_B.severity} of the found that have a severity`, s.severityRight, SET_B.severity),
+    { ...lines, bar: `${lines.bar} of kept quotes on the right lines, within one item` },
+    { ...inKey, name: "Findings not in the key (precision)", bar: `${precision.bar} in the key, within one item; no trap or interviewer's suggestion taken` },
+    { name: "Summaries with he/she/him/her/his/hers", bar: "0", result: String(s.gendered.length), pass: s.gendered.length === 0 },
+  ];
+  return [
+    "## Set B: new held-out calls, bars written before the run",
+    "",
+    `**Set B: ${verdict(rows.every((b) => b.pass))}.** ${s.perCall.length} calls about other problems, keyed before any run of this prompt. They are scored apart, and are not grouped or ranked.`,
+    "",
+    "| Bar | Needed | Result |",
+    "|---|---|---|",
+    ...rows.map((b) => `| ${b.name} | ${b.bar} | ${cell(b)} |`),
+    "",
+    severityNote(`${s.severityRight.out} of the ${s.recall.of} findings found`),
+    "",
+    "### Set B: planted findings missed",
+    "",
+    ...(s.missed.length === 0 ? ["None."] : s.missed.map((m) => `- ${m.call} ${m.theme} (${themeName(m.theme)}) at ${m.lines.join(", ")}`)),
+    "",
+    "### Set B: findings not in the key, for the reviewer to judge",
+    "",
+    ...items(s.unmatched),
+    "",
+    "### Set B: dropped by the code check, never shown",
+    "",
+    ...items(s.droppedItems),
+    "",
+    "### Set B: interviewer or trap lines taken",
+    "",
+    ...items(s.badTakes),
+    "",
+    "### Set B: summaries that say he or she",
+    "",
+    ...items(s.gendered),
   ];
 }
 
@@ -134,15 +189,18 @@ function barsTable(sets: Sets): string[] {
   ];
 }
 
-export function scoredReport(sets: Sets, usage: readonly string[], when: string): string {
+export function scoredReport(sets: Sets, usage: readonly string[], when: string, themesB: Key["themes"]): string {
   const s = sets.all;
-  const logs = [...s.perCall.map((c) => c.log), ...(s.groupLog ? [s.groupLog] : [])];
+  const perCall = [...s.perCall, ...sets.setB.perCall];
+  const logs = [...perCall.map((c) => c.log), ...(s.groupLog ? [s.groupLog] : [])];
   const sum = (pick: (l: (typeof logs)[number]) => number) => logs.reduce((total, log) => total + pick(log), 0);
   const row = (step: string, returned: string, kept: string, log: (typeof logs)[number]) =>
     `| ${step} | ${returned} | ${kept} | ${log.requests} | ${log.promptTokens} | ${log.completionTokens} | ${log.answerSeconds.toFixed(1)} | ${log.seconds.toFixed(1)} | $${log.costUsd.toFixed(4)} |`;
 
   return [
     ...head(when),
+    ...setBSection(sets.setB, (id) => themesB.find((t) => t.id === id)?.name ?? id),
+    "",
     ...promptBars(sets),
     "",
     "## Bars (PRD section 3)",
@@ -196,7 +254,7 @@ export function scoredReport(sets: Sets, usage: readonly string[], when: string)
     "",
     "| Call | Returned | Kept | Requests | Prompt tokens | Completion tokens | Answer seconds | Seconds with waiting | Cost |",
     "|---|---|---|---|---|---|---|---|---|",
-    ...s.perCall.map((c) => row(c.step, String(c.returned), String(c.kept), c.log)),
+    ...perCall.map((c) => row(c.step, String(c.returned), String(c.kept), c.log)),
     ...(s.groupLog ? [row("group", "", "", s.groupLog)] : []),
     `| total | | | ${sum((l) => l.requests)} | ${sum((l) => l.promptTokens)} | ${sum((l) => l.completionTokens)} | ${sum((l) => l.answerSeconds).toFixed(1)} | ${sum((l) => l.seconds).toFixed(1)} | $${sum((l) => l.costUsd).toFixed(4)} |`,
     "",

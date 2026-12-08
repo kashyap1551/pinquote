@@ -50,6 +50,7 @@ export type Scores = {
   grouping: Share;
   groupingErrors: { repeated: number; unknown: number; missing: number };
   kindRight: Share;
+  /** Read on the pains, requests and churn risks found: praise has no severity. */
   severityRight: Share;
   /** Every summary the model sent with a gendered word, whether or not its finding is shown. */
   gendered: Item[];
@@ -150,6 +151,7 @@ export function score(key: Key, run: Complete, customers: readonly Customer[], j
   let linesRight = 0;
   let kindRight = 0;
   let severityRight = 0;
+  let withSeverity = 0;
   let shownNotFound = 0;
 
   for (const extraction of run.extractions) {
@@ -201,7 +203,10 @@ export function score(key: Key, run: Complete, customers: readonly Customer[], j
       else {
         hit.add(at);
         if (finding.kind === wanted.kind) kindRight++;
-        if (finding.severity === wanted.severity) severityRight++;
+        if (wanted.kind !== "praise") {
+          withSeverity++;
+          if (finding.severity === wanted.severity) severityRight++;
+        }
       }
     }
     planted += call.planted.length;
@@ -235,7 +240,7 @@ export function score(key: Key, run: Complete, customers: readonly Customer[], j
     rightlyGrouped,
     groupingErrors: { repeated: run.grouping.repeated.length, unknown: run.grouping.unknown.length, missing: run.grouping.missing.length },
     kindRight: share(kindRight, found),
-    severityRight: share(severityRight, found),
+    severityRight: share(severityRight, withSeverity),
     gendered,
     topThree: compareTopThree(key, ranking, customers, keyThemeOf, rightlyGrouped),
     ranking,
@@ -244,7 +249,7 @@ export function score(key: Key, run: Complete, customers: readonly Customer[], j
   };
 }
 
-export type Sets = { all: Scores; seen: Scores; heldOut: Scores };
+export type Sets = { all: Scores; seen: Scores; heldOut: Scores; setB: Scores };
 
 /** The run cut down to some of its calls. The grouping call is not made again: its themes are cut down with it. */
 function only(run: Complete, calls: ReadonlySet<string>): Complete {
@@ -258,9 +263,12 @@ function only(run: Complete, calls: ReadonlySet<string>): Complete {
  * The run scored on all its calls, on the calls seen before, and on the held-out calls alone. Which of the model's themes stands for which
  * of the key's is settled once, over all calls: among a few calls alone, almost every finding would look like a theme of its own.
  */
-export function scoreSets(key: Key, run: Complete, customers: readonly Customer[]): Sets {
+export function scoreSets(key: Key, run: Complete, customers: readonly Customer[], keyB: Key): Sets {
   const all = score(key, run, customers);
   const heldOut = new Set(key.calls.filter((c) => c.held_out).map((c) => c.id));
   const part = (held: boolean) => score(key, only(run, new Set(run.extractions.map((e) => e.id).filter((id) => heldOut.has(id) === held))), customers, all.rightlyGrouped);
-  return { all, seen: part(false), heldOut: part(true) };
+  // Set B has its own key and no grouping: its grouping measure and its ranking say nothing, and are not shown.
+  const apart: Complete = { ...run, ...run.apart, grouping: { themes: [], repeated: [], unknown: [], missing: [] }, groupLog: null };
+  const setB = score(keyB, apart, keyB.calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags })));
+  return { all, seen: part(false), heldOut: part(true), setB };
 }
