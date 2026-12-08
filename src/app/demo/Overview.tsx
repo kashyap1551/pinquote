@@ -44,7 +44,12 @@ export function Brand() {
   );
 }
 
-function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen?: boolean; hasThemes: boolean }) {
+function Sidebar({ actions, menuOpen, hasThemes, live }: { actions?: Actions; menuOpen?: boolean; hasThemes: boolean; live: boolean }) {
+  // The ways off this page. Live results are already on the page that adds calls.
+  const pages: { href: string; icon: IconName; label: string }[] = [
+    ...(live ? [] : [{ href: "/add", icon: "plus" as const, label: DEMO.nav.add }]),
+    { href: "/privacy", icon: "shield", label: DEMO.nav.privacy },
+  ];
   const links: { href: string; icon: IconName; label: string }[] = [
     { href: "#themes", icon: "layers", label: DEMO.nav.themes },
     // A link is shown only when the place it leads to is on the page.
@@ -92,6 +97,19 @@ function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen
               </span>
             );
           })}
+          {pages.map(({ href, icon, label }) =>
+            actions ? (
+              <Link key={href} href={href} prefetch={false} className="k-navi">
+                <Icon name={icon} />
+                {label}
+              </Link>
+            ) : (
+              <span key={href} className="k-navi">
+                <Icon name={icon} />
+                {label}
+              </span>
+            ),
+          )}
         </nav>
         <div className="k-card mt-3 rounded-2xl! p-4! @4xl:mt-auto">
           <p className="font-semibold text-ink">{DEMO.exactTitle}</p>
@@ -127,12 +145,15 @@ function Chips({ tag, model, filter, actions }: { tag: Tag; model: DemoModel; fi
       : Object.entries(model.countries)
           .map(([value, label]) => ({ value, label }))
           .sort((a, b) => a.label.localeCompare(b.label, "en"));
+  // Live calls may leave out a plan or a country: then there is nothing to filter by.
+  const named = options.filter(({ value }) => value);
+  if (named.length === 0) return null;
   return (
     <div role="group" aria-label={DEMO[tag]} className="flex flex-wrap gap-1.5">
       <button type="button" className="ds-chip" aria-pressed={filter[tag].length === 0} onClick={actions && (() => actions.clear(tag))}>
         {tag === "plan" ? DEMO.allPlans : DEMO.allCountries}
       </button>
-      {options.map(({ value, label }) => (
+      {named.map(({ value, label }) => (
         <button key={value} type="button" className="ds-chip" aria-pressed={filter[tag].includes(value)} onClick={actions && (() => actions.toggle(tag, value))}>
           {label}
         </button>
@@ -173,8 +194,9 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
 function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
   const shares = planSplit(model, theme);
   const round = 2 * Math.PI * 34;
-  // shortcut: three colours, so a fourth plan would repeat the first; add colours when live calls can bring their own plans (PQ-07).
-  const colour = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
+  // Three colours, then paler shades of them: a call can bring a plan of its own, and there are at most twelve.
+  const base = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
+  const colour = (i: number) => (i < 3 ? base[i] : `color-mix(in oklab, ${base[i % 3]} ${100 - 22 * Math.floor(i / 3)}%, var(--surface-raised))`);
   const gap = shares.length > 1 ? 2 : 0;
   return (
     <section aria-labelledby="who" className="k-card flex flex-[1_1_300px] flex-wrap items-center gap-5">
@@ -192,7 +214,7 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
               transform="rotate(-90 42 42)"
               fill="none"
               strokeWidth="12"
-              stroke={colour[i % colour.length]}
+              stroke={colour(i)}
               strokeDasharray={`${length - gap} ${round - length + gap}`}
               strokeDashoffset={-before}
             />
@@ -209,7 +231,7 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
         <ul className="mt-2.5 space-y-2">
           {shares.map((share, i) => (
             <li key={share.plan} className="flex items-center gap-2">
-              <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: colour[i % colour.length] }} />
+              <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: colour(i) }} />
               {DEMO.planName(share.plan)}
               <span className="ml-auto font-semibold tabular-nums">{share.customers}</span>
             </li>
@@ -261,15 +283,17 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
     <div className="app-ground">
       <div className="@container">
         <div className="flex flex-col @4xl:min-h-dvh @4xl:flex-row">
-          <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} />
+          <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} live={model.label !== undefined} />
           <Main className="@container flex min-w-0 flex-1 flex-col gap-[22px] px-4 pt-3 pb-8 @4xl:pt-[18px] @4xl:pr-7 @4xl:pl-5">
             {topBar}
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="min-w-0 flex-[1_1_420px]">
-                <Title className="font-serif text-[32px] leading-9 tracking-[-0.01em] text-ink @2xl:text-[40px] @2xl:leading-[44px]">
+                {model.label && <p className="k-pill k-neu mb-2">{model.label}</p>}
+                {/* Live mode moves the focus here when its results arrive. */}
+                <Title tabIndex={actions ? -1 : undefined} className="font-serif text-[32px] leading-9 tracking-[-0.01em] text-ink @2xl:text-[40px] @2xl:leading-[44px]">
                   {top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading}
                 </Title>
-                <p className="mt-1 text-ink-2">{DEMO.note(model.customers.length)}</p>
+                <p className="mt-1 text-ink-2">{model.note ?? DEMO.note(model.customers.length)}</p>
               </div>
               {!empty && (
                 <button type="button" className="k-btn" onClick={actions?.download}>
@@ -322,7 +346,7 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                     </div>
                     <Chips tag="plan" model={model} filter={filter} actions={actions} />
                   </div>
-                  {empty ? (
+                  {empty && filter.plan.length + filter.country.length > 0 ? (
                     <p className="mt-4 text-ink">{DEMO.empty}</p>
                   ) : !top ? (
                     <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
@@ -379,7 +403,8 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
                           </blockquote>
                           <div className="mt-2 flex flex-wrap items-center gap-2">
                             <p id={`said-${finding.id}`} className="k-meta">
-                              <span className="font-medium text-ink">{customer.name}</span>, {customer.tags.plan}, {model.countries[customer.tags.country]}
+                              <span className="font-medium text-ink">{customer.name}</span>
+                              {[customer.tags.plan, model.countries[customer.tags.country]].filter(Boolean).map((tag) => `, ${tag}`)}
                             </p>
                             <span className="k-pill k-up h-5!">{DEMO.verified}</span>
                             <button type="button" className="ds-link ml-auto" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.show(finding))}>

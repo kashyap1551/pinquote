@@ -45,14 +45,14 @@ export function brief(model: DemoModel, filter: Filter = {}): string {
   return [
     `# ${DEMO.brief.title}`,
     "",
-    DEMO.note(model.customers.length),
+    model.note ?? DEMO.note(model.customers.length),
     "",
     DEMO.brief.filters(filters),
     DEMO.counting(view.calls, model.customers.length),
     "",
     `## ${DEMO.brief.topThree}`,
     "",
-    ...(themes.length > 0 ? [...themes, scoreLine()] : [view.problems.length === 0 && view.praise.length > 0 ? DEMO.noProblems : DEMO.empty]),
+    ...(themes.length > 0 ? [...themes, scoreLine()] : [(view.problems.length === 0 && view.praise.length > 0) || filters.length === 0 ? DEMO.noProblems : DEMO.empty]),
     "",
   ].join("\n");
 }

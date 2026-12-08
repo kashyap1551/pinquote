@@ -123,6 +123,11 @@ export function Site({ model }: { model: DemoModel }) {
           </ul>
         </section>
       </main>
+      <footer className="mx-auto mt-16 max-w-[1200px] px-4 sm:px-6">
+        <Link href="/privacy" prefetch={false} className="ds-link">
+          {DEMO.nav.privacy}
+        </Link>
+      </footer>
     </div>
   );
 }

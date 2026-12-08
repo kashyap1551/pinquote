@@ -10,7 +10,8 @@ import { NONE, Overview, type Actions, type Selected } from "./Overview";
 // The demo, in the browser: filtering recounts by code, the brief is made here and saved from here. Nothing is sent anywhere.
 // Overview.tsx draws the first screen; here are its handlers, every theme with all its findings, and the call.
 
-export function Demo({ model }: { model: DemoModel }) {
+/** `extra`: what stands beside the theme switch. Live results put "Delete everything" there. */
+export function Demo({ model, extra }: { model: DemoModel; extra?: ReactNode }) {
   const [filter, setFilter] = useState<Selected>(NONE);
   const [shown, setShown] = useState<DemoFinding | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,7 +58,8 @@ export function Demo({ model }: { model: DemoModel }) {
         <figure className="mt-3 border-l-2 border-accent pl-4">
           <blockquote className="text-base leading-[26px] text-ink">“{f.quote}”</blockquote>
           <figcaption id={`who-${f.id}`} className="k-meta mt-2">
-            <span className="font-medium text-ink">{customer.name}</span> · {customer.tags.plan} · {model.countries[customer.tags.country]} · {DEMO.lines(f.lines)}
+            <span className="font-medium text-ink">{customer.name}</span>
+            {[customer.tags.plan, model.countries[customer.tags.country], DEMO.lines(f.lines)].filter(Boolean).map((part) => ` · ${part}`)}
           </figcaption>
         </figure>
         <button type="button" className="k-btn2 mt-3" aria-describedby={`who-${f.id}`} onClick={() => setShown(f)}>
@@ -93,7 +95,8 @@ export function Demo({ model }: { model: DemoModel }) {
         actions={actions}
         menuOpen={menuOpen}
         topBar={
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {extra}
             <ThemeSwitch />
           </div>
         }
