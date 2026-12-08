@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* One set of tokens for colour: near-monochrome with one accent (docs/PRD.md section 2). The colours are variables so that light and dark swap in one place. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #fafafa;
+  --ink: #17181a;
+  --muted: #55585f;
+  --surface: #ffffff;
+  --edge: #e4e5e8;
+  --accent: #4338ca;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0f1011;
+    --ink: #ececee;
+    --muted: #a5a8b0;
+    --surface: #17181a;
+    --edge: #2a2c30;
+    --accent: #a5b4fc;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    /* Inter when the visitor has it; loading the font itself is left for the design round. */
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
+  }
+  /* A visible ring for keyboard users, on every control. */
+  :where(a, button, input, textarea, summary):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

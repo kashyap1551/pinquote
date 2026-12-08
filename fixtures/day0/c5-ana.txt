@@ -1,0 +1,64 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hello Ana, thanks for joining.
+Ana: Hello. Sorry if you hear drilling, my neighbour is putting up shelves.
+Sam (Billow PM): I can't hear a thing so far.
+Ana: Good. He stops for lunch at two, but who knows.
+Sam (Billow PM): Where are you calling from?
+Ana: Valencia. I have the window open, it is nineteen degrees.
+Sam (Billow PM): I'm trying not to be jealous.
+Ana: You should be a little.
+Sam (Billow PM): Tell me what you do.
+Ana: I am a translator. German and English into Spanish, mostly technical manuals.
+Sam (Billow PM): Freelance?
+Ana: Yes, since six years. Only me and the cat.
+Sam (Billow PM): Does the cat help?
+Ana: She deletes paragraphs. So, no.
+Sam (Billow PM): And which Billow plan are you on?
+Ana: The free one.
+Sam (Billow PM): How did you find us?
+Ana: Another translator mentioned it in a group.
+Sam (Billow PM): Do you remember your first day with it?
+Ana: Yes, because of the VAT. The setup asks about VAT regimes in words I did not understand, and I speak three languages.
+Sam (Billow PM): What did you do?
+Ana: I guessed, and my first invoices went out with the wrong tax. Every week I still open them to check the rate before I send.
+Sam (Billow PM): I'm sorry about that. How do you bill your clients?
+Ana: Per word, usually. Some agencies, some direct.
+Sam (Billow PM): And making the invoice itself?
+Ana: That is very quick, I must say. I copy the last one, change the word count and it is done.
+Sam (Billow PM): How quick?
+Ana: Less than two minutes. I used to give it a whole evening at the end of the month.
+Sam (Billow PM): Nice. Do you record expenses?
+Ana: Yes. Dictionaries, software, the coworking day pass sometimes.
+Sam (Billow PM): How do they get in?
+Ana: I photograph the ticket with the phone.
+Sam (Billow PM): And how is that?
+Ana: Slow. Between taking the photo and seeing the amount I can make a coffee.
+Sam (Billow PM): Really?
+Ana: Maybe not a whole coffee. But I put the phone down and wait, and it annoys me.
+Sam (Billow PM): Noted. Do you work with an accountant?
+Ana: A gestor, yes. He handles the quarterly forms.
+Sam (Billow PM): Anything about that part I should hear?
+Ana: No, I give him a total and he does his magic.
+Sam (Billow PM): How is work this season?
+Ana: Busy. Everybody wants their manuals before the holidays.
+Sam (Billow PM): What's the strangest manual lately?
+Ana: An industrial machine for peeling garlic. Ninety pages.
+Sam (Billow PM): Ninety pages on garlic?
+Ana: Safety, mostly. It is a very serious machine.
+Sam (Billow PM): I had no idea.
+Ana: Neither did I. Now I know too much.
+Sam (Billow PM): Will you take a break over the holidays?
+Ana: A week in Granada with my sister.
+Sam (Billow PM): Lovely.
+Ana: If the garlic lets me.
+Sam (Billow PM): Is there anything you wanted to ask me?
+Ana: Is the call recorded?
+Sam (Billow PM): Only my notes, no recording.
+Ana: Okay, perfect.
+Sam (Billow PM): Anything else before we finish?
+Ana: No, I think that is everything from me.
+Sam (Billow PM): Thank you, Ana. Enjoy Granada.
+Ana: Thank you. Goodbye.
+Sam (Billow PM): Bye.
+Ana: Adiós.

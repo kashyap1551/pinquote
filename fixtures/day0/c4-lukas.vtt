@@ -1,0 +1,275 @@
+WEBVTT
+
+NOTE Invented for testing. No real person or company.
+
+1
+00:00:02.000 --> 00:00:06.000
+Sam (Billow PM): Hi Lukas, is the sound okay for you?
+
+2
+00:00:07.000 --> 00:00:11.000
+Lukas: Yes, I hear you well. I have the good headset today.
+
+3
+00:00:12.000 --> 00:00:16.000
+Sam (Billow PM): There's a good one and a bad one?
+
+4
+00:00:17.000 --> 00:00:21.000
+Lukas: The bad one makes me sound like I'm in a submarine.
+
+5
+00:00:22.000 --> 00:00:25.000
+Sam (Billow PM): Glad you picked well. How's Hamburg?
+
+6
+00:00:26.000 --> 00:00:28.000
+Lukas: Grey and wet. So, completely normal.
+
+7
+00:00:29.000 --> 00:00:33.000
+Sam (Billow PM): Could you tell me a bit about your team?
+
+8
+00:00:34.000 --> 00:00:38.000
+Lukas: We're a small development agency. Six people, mostly building internal tools
+
+9
+00:00:38.000 --> 00:00:40.000
+for logistics companies.
+
+10
+00:00:41.000 --> 00:00:44.000
+Sam (Billow PM): And you lead the team?
+
+11
+00:00:45.000 --> 00:00:49.000
+Lukas: I lead the developers, and somehow the invoicing became mine too.
+
+12
+00:00:50.000 --> 00:00:52.000
+Sam (Billow PM): Somehow?
+
+13
+00:00:53.000 --> 00:00:58.000
+Lukas: I said once that I could look at it. That was the mistake.
+
+14
+00:00:59.000 --> 00:01:02.000
+Sam (Billow PM): Ha. When did you start with Billow?
+
+15
+00:01:03.000 --> 00:01:06.000
+Lukas: January of this year. We took the Pro plan.
+
+16
+00:01:07.000 --> 00:01:10.000
+Sam (Billow PM): How was getting set up?
+
+17
+00:01:11.000 --> 00:01:16.000
+Lukas: The tax settings lost me completely. There are three places that mention VAT
+
+18
+00:01:16.000 --> 00:01:20.000
+and I could not tell which one actually applies to the invoice.
+
+19
+00:01:21.000 --> 00:01:25.000
+Sam (Billow PM): Did you get it sorted in the end?
+
+20
+00:01:26.000 --> 00:01:32.000
+Lukas: Not really. For EU clients with reverse charge I still correct the rate by hand, every week.
+
+21
+00:01:33.000 --> 00:01:37.000
+Sam (Billow PM): That's useful, thank you. What's your invoicing rhythm?
+
+22
+00:01:38.000 --> 00:01:42.000
+Lukas: Monthly retainers on the first, project work when it's delivered.
+
+23
+00:01:43.000 --> 00:01:46.000
+Sam (Billow PM): How many invoices in a month, roughly?
+
+24
+00:01:47.000 --> 00:01:49.000
+Lukas: Around thirty.
+
+25
+00:01:50.000 --> 00:01:52.000
+Sam (Billow PM): And once they're sent?
+
+26
+00:01:53.000 --> 00:01:57.000
+Lukas: Then some are paid and some are forgotten by the client.
+
+27
+00:01:58.000 --> 00:02:02.000
+Sam (Billow PM): What do you do about the forgotten ones?
+
+28
+00:02:03.000 --> 00:02:08.000
+Lukas: I write the emails myself. I want Billow to chase overdue invoices automatically,
+
+29
+00:02:08.000 --> 00:02:11.000
+because I'm a developer and not a debt collector.
+
+30
+00:02:12.000 --> 00:02:15.000
+Sam (Billow PM): How much time goes into that?
+
+31
+00:02:16.000 --> 00:02:20.000
+Lukas: Two or three hours a week. And it is awkward every time.
+
+32
+00:02:21.000 --> 00:02:25.000
+Sam (Billow PM): Understood. How do you match the payments when they arrive?
+
+33
+00:02:26.000 --> 00:02:28.000
+Lukas: Through the bank connection, in theory.
+
+34
+00:02:29.000 --> 00:02:31.000
+Sam (Billow PM): In theory?
+
+35
+00:02:32.000 --> 00:02:37.000
+Lukas: The sync silently drops transactions. I only find out when a client says they paid
+
+36
+00:02:37.000 --> 00:02:40.000
+and we have just sent them a rude email.
+
+37
+00:02:41.000 --> 00:02:43.000
+Sam (Billow PM): Ouch.
+
+38
+00:02:44.000 --> 00:02:50.000
+Lukas: Yes. Until it is reliable I cannot close the month, so for me it is a blocker.
+
+39
+00:02:51.000 --> 00:02:55.000
+Sam (Billow PM): I hear you. Which bank, if you don't mind?
+
+40
+00:02:56.000 --> 00:03:00.000
+Lukas: A regional savings bank. I can send the name to support.
+
+41
+00:03:01.000 --> 00:03:05.000
+Sam (Billow PM): That would help. Do your developers use Billow too?
+
+42
+00:03:06.000 --> 00:03:10.000
+Lukas: Only to submit expenses. Train tickets and the occasional keyboard.
+
+43
+00:03:11.000 --> 00:03:13.000
+Sam (Billow PM): Occasional?
+
+44
+00:03:14.000 --> 00:03:19.000
+Lukas: One of them has bought four this year. We are having a conversation about it.
+
+45
+00:03:20.000 --> 00:03:23.000
+Sam (Billow PM): Is he looking for the perfect one?
+
+46
+00:03:24.000 --> 00:03:29.000
+Lukas: He says each is quieter than the last. None of them are quiet.
+
+47
+00:03:30.000 --> 00:03:34.000
+Sam (Billow PM): What are the logistics tools you build, roughly?
+
+48
+00:03:35.000 --> 00:03:39.000
+Lukas: Dashboards for warehouses, mostly. Where the pallets are, which truck is late.
+
+49
+00:03:40.000 --> 00:03:43.000
+Sam (Billow PM): Is a truck often late?
+
+50
+00:03:44.000 --> 00:03:48.000
+Lukas: There is always one. We have given it a nickname.
+
+51
+00:03:49.000 --> 00:03:52.000
+Sam (Billow PM): Do you take on new clients much?
+
+52
+00:03:53.000 --> 00:03:58.000
+Lukas: Two or three a year. We prefer to keep the ones we have.
+
+53
+00:03:59.000 --> 00:04:02.000
+Sam (Billow PM): Are they all in Germany?
+
+54
+00:04:03.000 --> 00:04:08.000
+Lukas: Most are. There are two in Austria and one in Denmark, all paying in euros.
+
+55
+00:04:09.000 --> 00:04:12.000
+Sam (Billow PM): Anything planned for the new year?
+
+56
+00:04:13.000 --> 00:04:16.000
+Lukas: We move offices in February. Same street, bigger kitchen.
+
+57
+00:04:17.000 --> 00:04:19.000
+Sam (Billow PM): The important things.
+
+58
+00:04:20.000 --> 00:04:24.000
+Lukas: The coffee machine already has its own spot on the plan.
+
+59
+00:04:25.000 --> 00:04:28.000
+Sam (Billow PM): Who decides on tools like Billow there?
+
+60
+00:04:29.000 --> 00:04:32.000
+Lukas: Me and the managing director, Jana. Mostly me.
+
+61
+00:04:33.000 --> 00:04:37.000
+Sam (Billow PM): Is there anything else I should know about?
+
+62
+00:04:38.000 --> 00:04:44.000
+Lukas: No, that covers it. I made a short list before the call and it is done.
+
+63
+00:04:45.000 --> 00:04:47.000
+Sam (Billow PM): Very organised.
+
+64
+00:04:48.000 --> 00:04:51.000
+Lukas: My father was an accountant. Something rubbed off.
+
+65
+00:04:52.000 --> 00:04:56.000
+Sam (Billow PM): Thank you, Lukas. I'll follow up by email.
+
+66
+00:04:57.000 --> 00:04:59.000
+Lukas: Good. Greetings to your team.
+
+67
+00:05:00.000 --> 00:05:03.000
+Sam (Billow PM): I'll pass them on. Bye.
+
+68
+00:05:04.000 --> 00:05:06.000
+Lukas: Tschüss.

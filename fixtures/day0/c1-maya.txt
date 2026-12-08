@@ -1,0 +1,65 @@
+Invented for testing. No real person or company.
+
+Sam (Billow PM): Hi Maya, can you hear me alright?
+Maya: Yes, loud and clear. Sorry, one second, my dog is at the door.
+Sam (Billow PM): No rush at all.
+Maya: Okay, she's settled. She thinks every video call is for her.
+Sam (Billow PM): Ha. What's her name?
+Maya: Biscuit. She's a beagle, so she has opinions.
+Sam (Billow PM): Fair enough. Thanks for making the time today.
+Maya: Sure. I had a gap between two projects, so it worked out.
+Sam (Billow PM): Quick note before we start, I'm taking notes and nothing you say will upset me.
+Maya: Noted. I'll try to be useful.
+Sam (Billow PM): Can you tell me a bit about your work?
+Maya: I'm a freelance designer. Mostly brand identity and packaging.
+Sam (Billow PM): What sort of clients?
+Maya: Small food companies, a couple of breweries, one candle maker who keeps coming back.
+Sam (Billow PM): And you work alone?
+Maya: Just me. I bring in an illustrator now and then, but they bill me directly.
+Sam (Billow PM): How long have you been freelancing?
+Maya: Four years in March. Before that I was at an agency in Portland.
+Sam (Billow PM): Do you miss it?
+Maya: I miss the lunches. I don't miss the timesheets.
+Sam (Billow PM): Understandable. Where does Billow fit into a normal week?
+Maya: Usually at the end of a project, and once on Fridays when I tidy up.
+Sam (Billow PM): Walk me through the end of a project.
+Maya: I send the final files, then I make the invoice right away while it's fresh.
+Sam (Billow PM): How does that part go for you?
+Maya: That's the bit I love. I can get an invoice out in about a minute.
+Maya: I pick the client, type two lines, hit send, and I'm back to drawing before my coffee cools.
+Sam (Billow PM): Good to hear. Do you bill hourly or per project?
+Maya: Per project, with half up front.
+Sam (Billow PM): And your clients, are they mostly local?
+Maya: They used to be. Last year I picked up two in Canada and one in the Netherlands.
+Sam (Billow PM): Oh nice, how did that happen?
+Maya: The candle maker has a friend in Rotterdam. Word of mouth.
+Sam (Billow PM): What happens when you invoice those ones?
+Maya: Honestly it's a mess. The invoice only comes out in dollars, and the Dutch client wants to pay in euros.
+Sam (Billow PM): So what do you do?
+Maya: I need to be able to bill in the client's own currency. Right now I look up the rate, do the math, and type the euro amount into the notes field.
+Sam (Billow PM): How often is that?
+Maya: Most weeks, with three of them.
+Sam (Billow PM): Got it. You mentioned Fridays. What do you do then?
+Maya: Expenses, mostly. Fonts, software, printing samples.
+Sam (Billow PM): How do those get into Billow?
+Maya: Paper receipts, I photograph them with my phone.
+Sam (Billow PM): Tell me what that's like.
+Maya: The camera thing takes forever. I snap the receipt and then watch a spinner for ages.
+Sam (Billow PM): Ages meaning?
+Maya: Twenty seconds, maybe thirty. It's not the end of the world, it's just irritating when I have six of them.
+Sam (Billow PM): Understood. Do you share any of this with an accountant?
+Maya: My aunt does my taxes. I send her a folder once a year.
+Sam (Billow PM): Is there anything you do outside Billow that touches money?
+Maya: I write proposals in a document. That's before any money exists, really.
+Sam (Billow PM): And how do you find new clients, out of curiosity?
+Maya: Referrals and the odd design market. I had a stall at one in October.
+Sam (Billow PM): Did it go well?
+Maya: It rained sideways, but I met a cider company, so yes.
+Sam (Billow PM): Worth getting wet for.
+Maya: My shoes disagree.
+Sam (Billow PM): Last one from me. Anything you expected me to ask?
+Maya: Not really. I think you got the things on my mind.
+Sam (Billow PM): Thank you, this was very helpful. Say hi to Biscuit.
+Maya: I will. She's asleep on my charger, as usual.
+Sam (Billow PM): Bye, Maya.
+Maya: Bye, Sam. Have a good one.

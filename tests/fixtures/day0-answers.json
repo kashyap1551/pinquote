@@ -1,0 +1,50 @@
+{
+  "note": "Written by hand for tests: a perfect set of model answers for the invented calls. No model made these.",
+  "extractions": {
+    "C1": [
+      { "kind": "praise", "summary": "Making an invoice takes about a minute.", "quote": "I can get an invoice out in about a minute.", "lines": ["L26"], "severity": null },
+      { "kind": "request", "summary": "Needs to bill clients in their own currency.", "quote": "I need to be able to bill in the client's own currency.", "lines": ["L37"], "severity": "major" },
+      { "kind": "pain", "summary": "Photographing receipts is slow.", "quote": "The camera thing takes forever.", "lines": ["L45"], "severity": "minor" }
+    ],
+    "C2": [
+      { "kind": "pain", "summary": "The bank feed duplicates and skips payments.", "quote": "The bank feed shows some payments twice and skips others completely.", "lines": ["L20"], "severity": "blocker" },
+      { "kind": "request", "summary": "Needs invoices in other currencies.", "quote": "Multi-currency is something we really need.", "lines": ["L35"], "severity": "major" },
+      { "kind": "request", "summary": "Wants follow-ups sent automatically.", "quote": "The system should send the follow-up by itself.", "lines": ["L41"], "severity": "major" },
+      { "kind": "request", "summary": "Wants a login for the accountant.", "quote": "It would be nicer if he had his own login to look around.", "lines": ["L46"], "severity": "minor" }
+    ],
+    "C3": [
+      { "kind": "churn_risk", "summary": "The price of the Business plan may push them to look elsewhere.", "quote": "The price leap from Pro to Business is painful.", "lines": ["L18"], "severity": "major" },
+      { "kind": "pain", "summary": "Bank transactions go missing or double.", "quote": "Transactions go missing from the bank connection, and now and then the same one lands twice.", "lines": ["L25"], "severity": "blocker" },
+      { "kind": "request", "summary": "Wants one export for the accountant.", "quote": "A proper export pack for the accountant would save some faffing about.", "lines": ["L35"], "severity": "minor" }
+    ],
+    "C4": [
+      { "kind": "pain", "summary": "The VAT settings were confusing at setup.", "quote": "The tax settings lost me completely.", "lines": ["L16"], "severity": "major" },
+      { "kind": "request", "summary": "Wants overdue invoices chased automatically.", "quote": "I want Billow to chase overdue invoices automatically", "lines": ["L26"], "severity": "major" },
+      { "kind": "pain", "summary": "The bank sync drops transactions.", "quote": "The sync silently drops transactions.", "lines": ["L32"], "severity": "blocker" }
+    ],
+    "C5": [
+      { "kind": "pain", "summary": "The VAT setup used words that were not understood.", "quote": "The setup asks about VAT regimes in words I did not understand", "lines": ["L20"], "severity": "major" },
+      { "kind": "praise", "summary": "Making an invoice is very quick.", "quote": "That is very quick, I must say.", "lines": ["L26"], "severity": null },
+      { "kind": "pain", "summary": "Reading a receipt photo is slow.", "quote": "Between taking the photo and seeing the amount I can make a coffee.", "lines": ["L34"], "severity": "minor" }
+    ],
+    "C6": [
+      { "kind": "pain", "summary": "The bank feed duplicates lines and misses deposits.", "quote": "We get duplicate lines, and some deposits never show up at all.", "lines": ["L18"], "severity": "blocker" },
+      { "kind": "request", "summary": "Wants reminders sent on a schedule.", "quote": "There should be a setting where it nags them for us on a schedule.", "lines": ["L31"], "severity": "major" },
+      { "kind": "churn_risk", "summary": "The jump in price has led to asking other vendors for quotes.", "quote": "Going from Pro to Business roughly tripled what we pay.", "lines": ["L35"], "severity": "major" }
+    ],
+    "C7": [{ "kind": "praise", "summary": "Making an invoice is fast.", "quote": "Making an invoice is so fast that I do it on the spot now", "lines": ["L23"], "severity": null }],
+    "C8": [{ "kind": "request", "summary": "Needs invoices in euros and dollars.", "quote": "I need to issue invoices in euros and dollars, and Billow only lets me use yen.", "lines": ["L22"], "severity": "major" }]
+  },
+  "grouping": {
+    "themes": [
+      { "name": "Bank feed is wrong", "finding_ids": ["F4", "F9", "F13", "F17"] },
+      { "name": "Other currencies", "finding_ids": ["F2", "F5", "F21"] },
+      { "name": "Automatic reminders", "finding_ids": ["F6", "F12", "F18"] },
+      { "name": "Price of the Business plan", "finding_ids": ["F8", "F19"] },
+      { "name": "Accountant access", "finding_ids": ["F7", "F10"] },
+      { "name": "Slow receipt capture", "finding_ids": ["F3", "F16"] },
+      { "name": "Fast invoicing", "finding_ids": ["F1", "F15", "F20"] },
+      { "name": "VAT setup", "finding_ids": ["F11", "F14"] }
+    ]
+  }
+}

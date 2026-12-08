@@ -1,0 +1,37 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+import { KINDS, SEVERITIES } from "../insights/types";
+
+// The reviewer's key for the invented calls (fixtures/day0/key.json). It is read only to score answers, and is never sent to a model.
+
+const placed = { call: z.string(), lines: z.array(z.string()).min(1), what: z.string() };
+
+export const keySchema = z.object({
+  note: z.string(),
+  themes: z.array(z.object({ id: z.string(), name: z.string() })),
+  calls: z.array(
+    z.object({
+      id: z.string(),
+      file: z.string(),
+      customer: z.string(),
+      tags: z.record(z.string(), z.string()),
+      planted: z.array(z.object({ theme: z.string(), kind: z.enum(KINDS), severity: z.enum(SEVERITIES).nullable(), lines: z.array(z.string()).min(1).max(2) })),
+    }),
+  ),
+  suggestions: z.array(z.object(placed)),
+  traps: z.array(z.object(placed)),
+});
+
+export type Key = z.infer<typeof keySchema>;
+
+export const FIXTURES = "fixtures/day0";
+
+export type CallFile = { id: string; customer: string; tags: Record<string, string>; text: string };
+
+/** The key and the eight calls, from the folder given. */
+export function readFixtures(dir: string = FIXTURES): { key: Key; calls: CallFile[] } {
+  const key = keySchema.parse(JSON.parse(readFileSync(join(dir, "key.json"), "utf8")));
+  const calls = key.calls.map((c) => ({ id: c.id, customer: c.customer, tags: c.tags, text: readFileSync(join(dir, c.file), "utf8") }));
+  return { key, calls };
+}
