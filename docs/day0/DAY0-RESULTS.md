@@ -4,6 +4,8 @@ The calls are invented for testing. No real person or company.
 
 Run: 2026-12-08 12:14 UTC. Model: openai/gpt-oss-120b. Prompt hash: f875b9d90771.
 
+Scored again from the saved answers of 2026-12-08 12:14 UTC, after PQ-05d's pronoun gate.
+
 ## Set B: new held-out calls, bars written before the run
 
 **Set B: PASS.** 4 calls about other problems, keyed before any run of this prompt. They are scored apart, and are not grouped or ranked.
@@ -18,6 +20,7 @@ Run: 2026-12-08 12:14 UTC. Model: openai/gpt-oss-120b. Prompt hash: f875b9d90771
 | Summaries with he/she/him/her/his/hers | 0 | 0 PASS |
 
 - Severity is read on pains, requests and churn risks only, as praise has none: 8 of the 9 findings found.
+- Summaries the pronoun gate rewrote, of those the model sent: 0 of 11.
 
 ### Set B: planted findings missed
 
@@ -51,12 +54,13 @@ None.
 | Recall | no lower than run 2: 97% (31 of 32) | 94% (30 of 32) FAIL | at least 80%, within one item | 82% (9 of 11) PASS |
 | Precision | no lower than run 2: 100% (35 of 35) | 94% (31 of 33) FAIL | at least 85%, within one item | 90% (9 of 10) PASS |
 | Kept quotes on the right lines | no lower than run 2: 97% (34 of 35) | 100% (32 of 32) PASS | at least 95%, within one item | 100% (9 of 9) PASS |
-| Top three themes | the key's top three, in any order | no FAIL | not measured | not measured |
-| Summaries with he/she/him/her/his/hers | 0 | 2 FAIL | 0 | 2 FAIL |
+| Top three themes | the key's top three, in any order | not the same FAIL | not measured | not measured |
+| Summaries with he/she/him/her/his/hers | 0 | 0 PASS | 0 | 0 PASS |
 
 - Kind as in the key: all 12 calls 90% (27 of 30), 4 held-out calls 78% (7 of 9). Severity as in the key: all 12 calls 88% (22 of 25), 4 held-out calls 86% (6 of 7).
 - Severity is read on pains, requests and churn risks only, as praise has none: 25 of the 30 findings found on all 12 calls, 7 of 9 on the 4 held-out calls.
 - Top three themes: Bank feed reliability (the key's: Bank sync misses or duplicates transactions); Automatic payment reminders (the key's: Automatic late-payment reminders); Multi‑currency invoicing (the key's: Invoices in other currencies). The key's top three: Bank sync misses or duplicates transactions; The jump in price to the Business plan; 1 of these, tied: Invoices in other currencies or Automatic late-payment reminders.
+- Summaries the pronoun gate rewrote, of those the model sent: all 12 calls 2 of 33, 8 seen calls 0 of 23, 4 held-out calls 2 of 10.
 
 ## Bars (PRD section 3)
 
@@ -105,8 +109,7 @@ None.
 
 ## Summaries that say he or she
 
-- C9 L29, L31 (pain, he, she, him, her, his or hers): the customer has to rebuild each invoice in foreign currencies manually, which consumes a large part of her Thursday Quote: "I want to invoice them in riyals and pounds, and Billow keeps me in dirhams … Only dirhams. So I rebuild each of those invoices by hand with the converted figure, and it eats most of my Thursday."
-- C9 L24, L25 (praise, he, she, him, her, his or hers): the customer finds creating bills from her phone quick and not burdensome Quote: "Putting together a bill is the one piece of admin I don't dread. A few taps from the project and it's out of the door, even with plaster dust on my fingers."
+None.
 
 ## Ranking, counted by code
 

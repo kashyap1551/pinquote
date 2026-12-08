@@ -2,6 +2,7 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: PQ-05d, the top three: the price theme ranks fourth (score 7.00, not 9.00) because the model rated C6's and C10's churn risk major where the key says blocker. Its three customers, kinds and grouping match the key, and the code counts correctly, so nothing is changed.
 - 2026-12-08: No more prompt tuning on these 16 calls. The fresh set B passed every bar, and the PQ-05 bars that failed are off by one to three items on calls the prompt has already been tuned on, so chasing them would fit the prompt to this set rather than to real calls. The pronoun gap is closed in code (PQ-05d), where a zero-tolerance rule belongs.
 - 2026-12-08: C9 T9 was dropped by the code check: its quote joined the interviewer's suggestion (L34) to the customer's lines. Dropping it was right, as a missed finding costs less than an interviewer's words shown as the customer's. No change.
 - 2026-12-08: The reviewer's judgement of the three unmatched findings: all are true findings the key does not hold, not errors (C14 L24, praise, "Fine. It does what it should."; C16 L32, request, "can Billow tell me why?"; C7 L53 and L55, praise, the Pro plan kept). The keys stay as written. The judgement is recorded, not scored.
