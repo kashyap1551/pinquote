@@ -57,7 +57,7 @@ function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen
   ];
   return (
     <header
-      className={`flex flex-col gap-1 px-4 pt-4 @4xl:w-[220px] @4xl:shrink-0 @4xl:px-3.5 @4xl:py-[22px] ${actions ? "@4xl:sticky @4xl:top-0 @4xl:h-dvh @4xl:self-start @4xl:overflow-y-auto" : "@4xl:h-[1000px]"}`}
+      className={`glass m-2.5 mb-0 flex flex-col gap-1 p-3 @4xl:m-3.5 @4xl:mr-0 @4xl:w-[220px] @4xl:shrink-0 @4xl:py-[18px] ${actions ? "@4xl:sticky @4xl:top-3.5 @4xl:h-[calc(100dvh-28px)] @4xl:self-start @4xl:overflow-y-auto" : "@4xl:h-[972px]"}`}
     >
       <div className="flex items-center justify-between gap-3 @4xl:px-2.5 @4xl:pb-[22px]">
         {actions ? (
@@ -67,7 +67,7 @@ function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen
         ) : (
           <Brand />
         )}
-        {/* A toggle that stands straight on the canvas takes the control border. */}
+        {/* A toggle that stands on the glass, not on a card, takes the control border. */}
         <button type="button" className="k-btn2 border-control! @4xl:hidden!" aria-expanded={menuOpen ?? false} aria-controls="side" onClick={actions?.menu}>
           <Icon name="menu" />
           {DEMO.nav.menu}
@@ -104,14 +104,14 @@ function Sidebar({ actions, menuOpen, hasThemes }: { actions?: Actions; menuOpen
 
 function NumberCard({ id, icon, aside, figure, label, hero }: { id: string; icon: IconName; aside: ReactNode; figure: string; label: string; hero?: boolean }) {
   return (
-    <div data-card={id} className={`k-card p-4! @2xl:p-5! ${hero ? "k-hero" : ""}`}>
+    <div data-card={id} className={`k-card p-4! @2xl:p-5! ${hero ? "k-hero k-gradient" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="k-tile">
           <Icon name={icon} />
         </span>
         {aside}
       </div>
-      <p data-figure className="mt-4 text-[22px] leading-8 font-semibold tracking-[-0.03em] tabular-nums @2xl:text-3xl @2xl:leading-9">
+      <p data-figure className="mt-4 font-serif text-[28px] leading-8 tabular-nums @2xl:text-[40px] @2xl:leading-[44px]">
         {figure}
       </p>
       <p className={`text-[13px] leading-[18px] ${hero ? "" : "text-ink-2"}`}>{label}</p>
@@ -156,13 +156,16 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
         <span data-bar={theme.name} className={`block h-3.5 rounded bg-accent ${first ? "" : "opacity-40"}`} style={{ width: `${(100 * theme.score) / topScore}%` }} />
       </span>
       <p className={`col-start-2 row-start-1 min-w-[84px] text-right tabular-nums @lg:col-start-3 ${first ? "font-semibold text-ink" : "text-ink-2"}`}>{DEMO.customers(theme.customers)}</p>
-      {detail && (
-        <p className="k-meta col-span-full flex flex-wrap gap-x-3">
-          <span>{DEMO.findings(theme.findings)}</span>
-          <span>{mixText(theme.mix)}</span>
-          <span className="font-semibold text-ink tabular-nums">{DEMO.score(scoreText(theme.score))}</span>
-        </p>
-      )}
+      {/* Every row says its score, the number its bar draws. */}
+      <p className="k-meta col-span-full flex flex-wrap gap-x-3">
+        {detail && (
+          <>
+            <span>{DEMO.findings(theme.findings)}</span>
+            <span>{mixText(theme.mix)}</span>
+          </>
+        )}
+        <span className="font-semibold text-ink tabular-nums">{DEMO.score(scoreText(theme.score))}</span>
+      </p>
     </li>
   );
 }
@@ -255,150 +258,152 @@ export function Overview({ model, filter, actions, menuOpen, topBar, children }:
     themes.map((theme, i) => <ThemeRow key={theme.key} theme={theme} topScore={top.score} first={from + i === 0} detail={from === 0} actions={actions} />);
 
   return (
-    <div className="@container">
-      <div className="flex flex-col @4xl:min-h-dvh @4xl:flex-row">
-        <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} />
-        <Main className="@container flex min-w-0 flex-1 flex-col gap-[22px] px-4 pt-3 pb-8 @4xl:pt-[18px] @4xl:pr-7 @4xl:pl-3">
-          {topBar}
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0 flex-[1_1_420px]">
-              <Title className="text-2xl leading-8 font-semibold tracking-[-0.025em] text-ink @2xl:text-[28px] @2xl:leading-9">
-                {top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading}
-              </Title>
-              <p className="mt-1 text-ink-2">{DEMO.note(model.customers.length)}</p>
-            </div>
-            {!empty && (
-              <button type="button" className="k-btn" onClick={actions?.download}>
-                <Icon name="download" />
-                {DEMO.download}
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 @4xl:grid-cols-4 @4xl:gap-4">
-            <NumberCard
-              hero
-              id="top"
-              icon="layers"
-              aside={<span className="text-[13px] font-medium">{DEMO.topTheme}</span>}
-              figure={DEMO.customers(top?.customers ?? 0)}
-              label={top?.name ?? ""}
-            />
-            <NumberCard id="calls" icon="phone" aside={null} figure={DEMO.callCount(view.calls)} label={DEMO.callsNote} />
-            <NumberCard
-              id="quotes"
-              icon="quote"
-              aside={!empty && <span className="k-pill k-up">{DEMO.allVerified}</span>}
-              figure={DEMO.quoteCount(quotes)}
-              label={DEMO.quotesNote}
-            />
-            <NumberCard
-              id="ungrouped"
-              icon="minus"
-              aside={view.ungrouped.length > 0 && <span className="k-pill k-neu">{DEMO.worthALook}</span>}
-              figure={DEMO.findings(view.ungrouped.length)}
-              label={DEMO.ungrouped}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-stretch gap-4">
-            <div id="themes" className="k-card @container flex-[3_1_520px] scroll-mt-4">
-              <section aria-labelledby="top">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 id="top" className="k-h">
-                      {DEMO.topThree}
-                    </h2>
-                    <p className="k-meta">
-                      {DEMO.counted(
-                        filter.plan,
-                        filter.country.map((code) => model.countries[code]),
-                      )}
-                    </p>
-                  </div>
-                  <Chips tag="plan" model={model} filter={filter} actions={actions} />
-                </div>
-                {empty ? (
-                  <p className="mt-4 text-ink">{DEMO.empty}</p>
-                ) : !top ? (
-                  <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
-                ) : (
-                  <ol className="mt-4 space-y-1">{rows(view.problems.slice(0, 3), 0)}</ol>
-                )}
-              </section>
-              {view.problems.length > 3 && (
-                <section aria-labelledby="more" className="mt-3 border-t border-edge pt-3">
-                  <h2 id="more" className="k-meta font-medium">
-                    {DEMO.moreThemes}
-                  </h2>
-                  <ol start={4} className="mt-1 space-y-1">
-                    {rows(view.problems.slice(3), 3)}
-                  </ol>
-                </section>
+    <div className="app-ground">
+      <div className="@container">
+        <div className="flex flex-col @4xl:min-h-dvh @4xl:flex-row">
+          <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} />
+          <Main className="@container flex min-w-0 flex-1 flex-col gap-[22px] px-4 pt-3 pb-8 @4xl:pt-[18px] @4xl:pr-7 @4xl:pl-5">
+            {topBar}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="min-w-0 flex-[1_1_420px]">
+                <Title className="font-serif text-[32px] leading-9 tracking-[-0.01em] text-ink @2xl:text-[40px] @2xl:leading-[44px]">
+                  {top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading}
+                </Title>
+                <p className="mt-1 text-ink-2">{DEMO.note(model.customers.length)}</p>
+              </div>
+              {!empty && (
+                <button type="button" className="k-btn" onClick={actions?.download}>
+                  <Icon name="download" />
+                  {DEMO.download}
+                </button>
               )}
-              {top && <p className="k-meta mt-3">{scoreLine()}</p>}
-              <div className="mt-4 space-y-2 border-t border-edge pt-4">
-                <Chips tag="country" model={model} filter={filter} actions={actions} />
-                <div className="flex min-h-5 flex-wrap items-center gap-3">
-                  <p role="status" className="k-meta">
-                    {DEMO.counting(view.calls, model.customers.length)}
-                  </p>
-                  {filter.plan.length + filter.country.length > 0 && (
-                    <button type="button" className="ds-link" onClick={actions && (() => actions.clear())}>
-                      {DEMO.clear}
-                    </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 @4xl:grid-cols-4 @4xl:gap-4">
+              <NumberCard
+                hero
+                id="top"
+                icon="layers"
+                aside={<span className="text-[13px] font-medium">{DEMO.topTheme}</span>}
+                figure={DEMO.customers(top?.customers ?? 0)}
+                label={top?.name ?? ""}
+              />
+              <NumberCard id="calls" icon="phone" aside={null} figure={DEMO.callCount(view.calls)} label={DEMO.callsNote} />
+              <NumberCard
+                id="quotes"
+                icon="quote"
+                aside={!empty && <span className="k-pill k-up">{DEMO.allVerified}</span>}
+                figure={DEMO.quoteCount(quotes)}
+                label={DEMO.quotesNote}
+              />
+              <NumberCard
+                id="ungrouped"
+                icon="minus"
+                aside={view.ungrouped.length > 0 && <span className="k-pill k-neu">{DEMO.worthALook}</span>}
+                figure={DEMO.findings(view.ungrouped.length)}
+                label={DEMO.ungrouped}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-stretch gap-4">
+              <div id="themes" className="k-card @container flex-[3_1_520px] scroll-mt-4">
+                <section aria-labelledby="top">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 id="top" className="k-h">
+                        {DEMO.topThree}
+                      </h2>
+                      <p className="k-meta">
+                        {DEMO.counted(
+                          filter.plan,
+                          filter.country.map((code) => model.countries[code]),
+                        )}
+                      </p>
+                    </div>
+                    <Chips tag="plan" model={model} filter={filter} actions={actions} />
+                  </div>
+                  {empty ? (
+                    <p className="mt-4 text-ink">{DEMO.empty}</p>
+                  ) : !top ? (
+                    <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
+                  ) : (
+                    <ol className="mt-4 space-y-1">{rows(view.problems.slice(0, 3), 0)}</ol>
                   )}
+                </section>
+                {view.problems.length > 3 && (
+                  <section aria-labelledby="more" className="mt-3 border-t border-edge pt-3">
+                    <h2 id="more" className="k-meta font-medium">
+                      {DEMO.moreThemes}
+                    </h2>
+                    <ol start={4} className="mt-1 space-y-1">
+                      {rows(view.problems.slice(3), 3)}
+                    </ol>
+                  </section>
+                )}
+                {top && <p className="k-meta mt-3">{scoreLine()}</p>}
+                <div className="mt-4 space-y-2 border-t border-edge pt-4">
+                  <Chips tag="country" model={model} filter={filter} actions={actions} />
+                  <div className="flex min-h-5 flex-wrap items-center gap-3">
+                    <p role="status" className="k-meta">
+                      {DEMO.counting(view.calls, model.customers.length)}
+                    </p>
+                    {filter.plan.length + filter.country.length > 0 && (
+                      <button type="button" className="ds-link" onClick={actions && (() => actions.clear())}>
+                        {DEMO.clear}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
+
+              {top && (
+                <section aria-labelledby="said" className="k-card flex-[2_1_340px]">
+                  <div className="mb-1 flex items-start justify-between gap-3">
+                    <h2 id="said" className="k-h">
+                      {DEMO.saidAbout(top.name)}
+                    </h2>
+                    <button type="button" className="ds-link shrink-0 leading-6" aria-describedby="said" onClick={actions && (() => actions.openTheme(`theme-${top.key}`))}>
+                      {DEMO.allOf(top.items.length)}
+                    </button>
+                  </div>
+                  <ul>
+                    {briefQuotes(top).map((finding) => {
+                      const customer = customers.get(finding.customerId)!;
+                      return (
+                        <li key={finding.id} className="border-t border-edge py-3.5">
+                          <blockquote className="text-[15px] leading-[23px] text-ink">
+                            <span aria-hidden="true" className="font-bold text-accent">
+                              “
+                            </span>
+                            {finding.quote}
+                          </blockquote>
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <p id={`said-${finding.id}`} className="k-meta">
+                              <span className="font-medium text-ink">{customer.name}</span>, {customer.tags.plan}, {model.countries[customer.tags.country]}
+                            </p>
+                            <span className="k-pill k-up h-5!">{DEMO.verified}</span>
+                            <button type="button" className="ds-link ml-auto" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.show(finding))}>
+                              {DEMO.showInCall}
+                            </button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
             </div>
 
             {top && (
-              <section aria-labelledby="said" className="k-card flex-[2_1_340px]">
-                <div className="mb-1 flex items-start justify-between gap-3">
-                  <h2 id="said" className="k-h">
-                    {DEMO.saidAbout(top.name)}
-                  </h2>
-                  <button type="button" className="ds-link shrink-0 leading-6" aria-describedby="said" onClick={actions && (() => actions.openTheme(`theme-${top.key}`))}>
-                    {DEMO.allOf(top.items.length)}
-                  </button>
-                </div>
-                <ul>
-                  {briefQuotes(top).map((finding) => {
-                    const customer = customers.get(finding.customerId)!;
-                    return (
-                      <li key={finding.id} className="border-t border-edge py-3.5">
-                        <blockquote className="text-[15px] leading-[23px] text-ink">
-                          <span aria-hidden="true" className="font-bold text-accent">
-                            “
-                          </span>
-                          {finding.quote}
-                        </blockquote>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <p id={`said-${finding.id}`} className="k-meta">
-                            <span className="font-medium text-ink">{customer.name}</span>, {customer.tags.plan}, {model.countries[customer.tags.country]}
-                          </p>
-                          <span className="k-pill k-up h-5!">{DEMO.verified}</span>
-                          <button type="button" className="ds-link ml-auto" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.show(finding))}>
-                            {DEMO.showInCall}
-                          </button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+              <div className="flex flex-wrap items-stretch gap-4">
+                <PlanRing model={model} theme={top} />
+                <BriefPreview text={brief(model, filter)} />
+              </div>
             )}
-          </div>
 
-          {top && (
-            <div className="flex flex-wrap items-stretch gap-4">
-              <PlanRing model={model} theme={top} />
-              <BriefPreview text={brief(model, filter)} />
-            </div>
-          )}
-
-          {children}
-        </Main>
+            {children}
+          </Main>
+        </div>
       </div>
     </div>
   );
