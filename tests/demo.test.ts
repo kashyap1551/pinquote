@@ -81,10 +81,17 @@ describe("the brief", () => {
     expect(text).toContain("Filters: none.");
     expect([...text.matchAll(/^### (.+)$/gm)].map((m) => m[1])).toEqual(["1. Bank feed reliability issues", "2. Automated overdue reminders", "3. Multi-currency invoicing support"]);
     expect(text).toContain("5 customers · 5 findings · 3 blocker · 2 major · 0 minor · Score 13");
-    // The bank feed's two most severe quotes are Arjun's and Lukas's.
+    // The bank feed's two most severe quotes are Arjun's and Lukas's. Sophie's (major) stands between them in the theme and is passed over.
     expect(text).toContain("> Arjun, Lines L20, L22");
+    expect(text).toContain("> Lukas, Lines L32, L34");
+    expect(text).not.toContain("> Sophie, Line L25");
     expect(text.match(/^> "/gm)).toHaveLength(6);
     for (const theme of viewDemo(model).problems.slice(0, 3)) expect(new Set(briefQuotes(theme).map((f) => f.customerId)).size).toBe(2);
+  });
+
+  it("keeps a name from a model on one line, with no Markdown or HTML of its own", () => {
+    const themes = model.themes.map((t) => (t.name === "Bank feed reliability issues" ? { ...t, name: "Bank *feed*\n## <b>[x](y)</b>" } : t));
+    expect(brief({ ...model, themes })).toContain("### 1. Bank \\*feed\\* \\#\\# \\<b\\>\\[x\\](y)\\</b\\>\n");
   });
 
   it("names the filters in use and recounts", () => {

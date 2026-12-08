@@ -234,7 +234,7 @@ export function Demo({ model }: { model: DemoModel }) {
               </form>
             </div>
             {/* The call scrolls, so it takes the keyboard too. "relative" keeps the hidden "Quoted line" words inside it: without it they make the whole dialog scroll. */}
-            <div role="region" aria-labelledby="call-title" tabIndex={0} className="relative overflow-y-auto">
+            <div role="region" aria-labelledby="call-title" tabIndex={0} className="relative overflow-y-auto focus-visible:-outline-offset-3">
               <ol className="space-y-1 p-3">
                 {call.map((line) => {
                   const marked = shown.lines.includes(line.id);

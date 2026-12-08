@@ -61,6 +61,12 @@ for (const theme of ["light", "dark"] as const) {
     await expect(marked.first().locator("mark")).toContainText("This is my biggest headache.");
     await accessible(page);
     await shot("call");
+    // The call takes the keyboard, and its focus ring is drawn inside it, where the dialog cannot cut it off.
+    await page.keyboard.press("Tab");
+    const scrolling = dialog.getByRole("region");
+    await expect(scrolling).toBeFocused();
+    await expect(scrolling).toHaveCSS("outline-style", "solid");
+    await expect(scrolling).toHaveCSS("outline-offset", "-3px");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(arjun.getByRole("button", { name: DEMO.showInCall })).toBeFocused();
