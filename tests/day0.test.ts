@@ -7,7 +7,7 @@ import { EXTRACT_SYSTEM, extractUser } from "@/lib/ai/prompts";
 import { readFixtures } from "@/lib/day0/key";
 import { MAX_EXTRACT_TOKENS, plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
 import { bars, incompleteReport, passes, scoredReport } from "@/lib/day0/report";
-import { bestAgreement, scoreSets, type Sets } from "@/lib/day0/score";
+import { bestAgreement, GENDERED, scoreSets, type Sets } from "@/lib/day0/score";
 
 // The whole Day 0 run on answers written by hand. No network: fetch is a mock that picks the answer by the call it is shown.
 
@@ -290,6 +290,102 @@ describe("the allowance of one item on the held-out calls", () => {
   it("says under the table what the allowance is, with the number planted there", async () => {
     const { sets } = await scored(perfect());
     expect(scoredReport(sets, [], "2026-12-08 10:00 UTC")).toContain("\n\nOn the 4 held-out calls a quality bar may pass within one item, as only 11 findings are planted there. Safety bars allow none.\n");
+  });
+});
+
+describe("the bars for kind, severity and order", () => {
+  const reportOf = (sets: Sets) => scoredReport(sets, [], "2026-12-08 10:00 UTC");
+
+  it("stand at the head of the results, and a perfect answer passes them all", async () => {
+    const report = reportOf((await scored(perfect())).sets);
+    expect(report).toContain("**These bars: PASS.**");
+    expect(report).toContain("| Bar | All 12 calls | Result | Held-out calls | Result |");
+    expect(report).toContain("| Kind as in the key | at least 90% | 100% (32 of 32) PASS | at least 90%, less one item | 100% (11 of 11) PASS |");
+    expect(report).toContain("| Severity as in the key | at least 90% | 100% (32 of 32) PASS | at least 90%, less one item | 100% (11 of 11) PASS |");
+    expect(report).toContain("| Recall | no lower than run 2: 97% (31 of 32) | 100% (32 of 32) PASS | at least 80%, within one item | 100% (11 of 11) PASS |");
+    expect(report).toContain("| Top three themes | the key's top three, in any order | yes PASS | not measured | not measured |");
+    expect(report).toContain("| Summaries with he/she/him/her/his/hers | 0 | 0 PASS | 0 | 0 PASS |");
+    expect(report).toContain("- Kind as in the key: all 12 calls 100% (32 of 32), 4 held-out calls 100% (11 of 11). Severity as in the key: all 12 calls 100% (32 of 32), 4 held-out calls 100% (11 of 11).");
+    expect(report).toContain(
+      "- Top three themes: Bank feed is wrong (the key's: Bank sync misses or duplicates transactions); Price of the Business plan (the key's: The jump in price to the Business plan); " +
+        "Automatic reminders (the key's: Automatic late-payment reminders). The key's top three: Bank sync misses or duplicates transactions; The jump in price to the Business plan; " +
+        "1 of these, tied: Invoices in other currencies or Automatic late-payment reminders.",
+    );
+    expect(report.indexOf("These bars")).toBeLessThan(report.indexOf("## Bars (PRD section 3)"));
+  });
+
+  it("let either of the two themes tied for third stand there", async () => {
+    const answers = perfect();
+    // The names decide a tie in the ranking, so this puts currencies third.
+    answers.grouping.themes[1].name = "Another currency";
+    const { s } = await scored(answers);
+    expect(s.topThree.model.map((t) => t.name)).toEqual(["Bank feed is wrong", "Price of the Business plan", "Another currency"]);
+    expect(s.topThree.match).toBe(true);
+  });
+
+  it("fail the top three when the price drops out of it, though severity still passes", async () => {
+    const answers = perfect();
+    for (const [call, at] of [["C3", 0], ["C6", 2], ["C10", 1]] as const) answers.extractions[call][at].severity = "major";
+    const { sets } = await scored(answers);
+    expect(sets.all.topThree.model.map((t) => t.name)).toEqual(["Bank feed is wrong", "Automatic reminders", "Other currencies"]);
+    const report = reportOf(sets);
+    expect(report).toContain("| 91% (29 of 32) PASS |");
+    expect(report).toContain("| the key's top three, in any order | no FAIL |");
+    expect(report).toContain("**These bars: FAIL.**");
+  });
+
+  it("fail the top three when one theme is split in two and both halves rank in it", async () => {
+    const answers = perfect();
+    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F13"];
+    // Currencies, reminders and VAT are left out of every theme, so that the second half of the bank theme comes third.
+    answers.grouping.themes[1] = { name: "Bank sync again", finding_ids: ["F17", "F25"] };
+    answers.grouping.themes[2].finding_ids = [];
+    answers.grouping.themes[7].finding_ids = [];
+    const { s } = await scored(answers);
+    expect(s.topThree.model.map((t) => [t.name, t.standsFor])).toEqual([
+      ["Bank feed is wrong", "Bank sync misses or duplicates transactions"],
+      ["Price of the Business plan", "The jump in price to the Business plan"],
+      ["Bank sync again", null],
+    ]);
+    expect(s.topThree.match).toBe(false);
+  });
+
+  it.each([
+    ["all", "kindRight", 29, 32, "91% (29 of 32) PASS", true],
+    ["all", "kindRight", 28, 32, "88% (28 of 32) FAIL", false],
+    ["all", "severityRight", 28, 32, "88% (28 of 32) FAIL", false],
+    // 9 of 11 is 82%: one more is 10 of 11 (91%). 8 of 11: one more is 9 of 11 (82%), still under.
+    ["heldOut", "kindRight", 9, 11, "82% (9 of 11) PASS (within one)", true],
+    ["heldOut", "severityRight", 8, 11, "73% (8 of 11) FAIL", false],
+    // Run 2's own figures pass, and a little under them does not, on all twelve calls.
+    ["all", "recall", 31, 32, "97% (31 of 32) PASS", true],
+    ["all", "recall", 30, 32, "94% (30 of 32) FAIL", false],
+    ["all", "precision", 34, 35, "97% (34 of 35) FAIL", false],
+    ["all", "linesRight", 34, 35, "97% (34 of 35) PASS", true],
+    ["all", "linesRight", 32, 33, "97% (32 of 33) FAIL", false],
+  ] as const)("reads %s %s at %i of %i", async (set, measure, of, out, cell, wanted) => {
+    const { sets } = await scored(perfect());
+    sets[set] = { ...sets[set], [measure]: { of, out, share: of / out } };
+    const report = reportOf(sets);
+    const table = report.slice(report.indexOf("**These bars"), report.indexOf("## Bars (PRD section 3)"));
+    expect(table).toContain(`| ${cell} |`);
+    expect(table).toContain(`**These bars: ${wanted ? "PASS" : "FAIL"}.**`);
+  });
+
+  it('counts a summary with "her" and lists it, dropped findings among them', async () => {
+    const answers = perfect();
+    answers.extractions.C12[1].summary = "Wants her accountant to download the records.";
+    answers.extractions.C2[0] = { ...answers.extractions.C2[0], summary: "He says the feed is wrong.", quote: "Words that are not in the call at all." };
+    const { sets } = await scored(answers);
+    expect([sets.all.gendered.length, sets.seen.gendered.length, sets.heldOut.gendered.length]).toEqual([2, 1, 1]);
+    const report = reportOf(sets);
+    expect(report).toContain("| Summaries with he/she/him/her/his/hers | 0 | 2 FAIL | 0 | 1 FAIL |");
+    expect(report).toMatch(/## Summaries that say he or she\n\n- C2 L20 .*He says the feed is wrong\..*\n- C12 L28 .*Wants her accountant/);
+  });
+
+  it("reads he, she, him, her, his and hers as whole words only", () => {
+    for (const text of ["He left.", "when SHE sends it", "tell him", "The setup confused her.", "his books", "The idea was hers", "he's unsure", "he/she"]) expect(GENDERED.test(text), text).toBe(true);
+    for (const text of ["The customer checks there.", "The heading shows the history.", "They share theirs with others.", "Shelves, hero, whisper, ether", "Lucíahe"]) expect(GENDERED.test(text), text).toBe(false);
   });
 });
 
