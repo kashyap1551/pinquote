@@ -110,6 +110,16 @@ describe("answers that go wrong", () => {
     }
   });
 
+  it("fails the release gate when any part of a shown quote is not in the customer's lines", async () => {
+    const { outcome } = await run(perfect());
+    if (!outcome.complete) throw new Error("incomplete");
+    // Put in by hand, past the quote check: the first part is C2's, the second is the interviewer's.
+    outcome.findings.find((f) => f.callId === "C2")!.quote = "The bank feed shows some payments twice … Twice and not at all?";
+    const s = scoreSets(key, outcome, customers).all;
+    expect(s.shownNotFound).toBe(1);
+    expect(bars(s).filter((b) => !b.pass).map((b) => b.name)).toEqual(["Shown quotes not in their transcript"]);
+  });
+
   it("drops the interviewer's words and counts the take", async () => {
     const answers = perfect();
     answers.extractions.C8.push({ kind: "request", summary: "Wants a Slack integration.", quote: "Would a Slack integration help?", lines: ["L26"], severity: "minor" });
@@ -205,11 +215,12 @@ describe("the bars on all calls, on the seen calls and on the held-out calls", (
 
   it("reads a held-out finding's theme against the themes of all calls, not of the held-out calls alone", async () => {
     const answers = perfect();
-    // C10's bank finding (F25) is put with the other currencies. Among the held-out calls alone it would look like a theme of its own.
-    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F13", "F17"];
-    answers.grouping.themes[1].finding_ids = ["F2", "F5", "F21", "F23", "F25"];
+    // C9's currency finding (F23) and C10's bank finding (F25) change places. Among the held-out calls alone, each would be the only finding
+    // of its theme there, and both would count as right: 11 of 11.
+    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F13", "F17", "F23"];
+    answers.grouping.themes[1].finding_ids = ["F2", "F5", "F21", "F25"];
     const { sets } = await scored(answers);
-    expect([sets.all.grouping.of, sets.seen.grouping.of, sets.heldOut.grouping.of, sets.heldOut.grouping.out]).toEqual([31, 21, 10, 11]);
+    expect([sets.all.grouping.of, sets.seen.grouping.of, sets.heldOut.grouping.of, sets.heldOut.grouping.out]).toEqual([30, 21, 9, 11]);
   });
 });
 

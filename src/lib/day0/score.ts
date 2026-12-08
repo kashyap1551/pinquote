@@ -141,6 +141,7 @@ export function score(key: Key, run: Complete, customers: readonly Customer[], j
     for (const finding of run.findings.filter((f) => f.callId === call.id)) {
       kept++;
       const text = extraction.transcript.lines.filter((l) => l.role === "customer" && finding.lines.includes(l.id)).map((l) => l.text);
+      // shortcut: reads that every part is there, not their order, which the quote check holds and its tests prove; check it here if quotes are ever shown from elsewhere.
       if (!finding.quote.split(PART_JOIN).every((part) => findQuote(text.join("\n"), part))) shownNotFound++;
       if (sameLines(finding.claimed.lines, finding.lines)) linesRight++;
       if (overlaps(finding.lines, trapLines)) badTakes.push({ ...item(finding, "a trap line"), shown: true });

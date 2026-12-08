@@ -14,7 +14,7 @@
 | G. Finish | Yes | this report | Branch `pq-02-day0-read`, not merged |
 
 ## Checks
-- `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 13 test files, 158 passed, 0 skipped; build OK; bundle scan OK (43 files).
+- `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 13 test files, 159 passed, 0 skipped; build OK; bundle scan OK (43 files).
 - `npm run e2e`: exit 0. 4 passed, 0 skipped.
 - CI on GitHub: not checked from here (`gh` is not installed).
 
@@ -68,6 +68,8 @@ One older test changed, as the round changes its behaviour: "does not join lines
 
 Praise, counted apart: T7 by 5 customers, T10 by 1. Break check: with C10's T4 set to major, "ranks as worked out by hand" turned red (T4 scored 8, below T2 and T3); with C11's praise removed, it turned red (T7 had 4 customers).
 
+**The scorer's two guards** (added after the first checker run). Break checks, each restored: with every set of calls judged alone, "reads a held-out finding's theme against the themes of all calls..." turned red; with the gate "shown quotes not in their transcript" switched off, "fails the release gate when any part of a shown quote..." turned red. That gate reads that every part is there, not their order (a `shortcut:` comment says so).
+
 ### `npm run day0 -- --dry` (E.2)
 
 ```text
@@ -117,7 +119,7 @@ The four invented calls are test material. Their sentences would need approval b
 - **Local `main` was behind PR #2**, so `git switch main` would have overwritten the reviewer's uncommitted files. I fast-forwarded it first with `git fetch origin main:main`, then followed the steps.
 - **Quote parts:** a mark is "…" or three or more dots. A part stands in one line, as B.2 says, even where two named lines follow one another. With no mark, a part ends at a space (a `shortcut:` comment says so), and the longest start of a line is taken even if it is then too short.
 - **Scorer:** "quotes exact before the code check" now reads each part of a marked quote, so that a quote written as the prompt asks is not counted inexact.
-- **Grouping on a set of calls:** which of the model's themes stands for which of the key's is settled once over all twelve calls, then read on each set. Scored alone, the held-out calls have 11 findings in 10 themes, so a bank finding filed under currencies would still count as right.
+- **Grouping on a set of calls:** which of the model's themes stands for which of the key's is settled once over all twelve calls, then read on each set. Scored alone, the held-out calls have 11 findings in 10 themes, so a held-out bank finding and a held-out currency finding that had changed places would both count as right.
 - **The key** marks C9 to C12 with `held_out`.
 - **Prompt:** the two new rules follow the competitor rule.
 - **Existing tests** changed with the twelve calls: counts and scores, and the check that traps and suggestions are not planted lines now reads each call's own lines (it compared every call with C8). The 95% lines boundary (19 of 20) is kept by emptying the four new calls in that one test.
@@ -133,7 +135,7 @@ The four invented calls are test material. Their sentences would need approval b
   1. Run `PINQUOTE_LIVE_GO=yes npm run day0` (free on Groq, 13 calls, up to about 13 minutes).
 
 ## The 4D lines
-- **Measured:** AI metrics: no new call; run 1 re-scored post-hoc (above). User metrics: none, as there are no users. Code, apart from both: 158 tests and 4 browser tests.
+- **Measured:** AI metrics: no new call; run 1 re-scored post-hoc (above). User metrics: none, as there are no users. Code, apart from both: 159 tests and 4 browser tests.
 - **Cut, and why:** nothing.
 - **Left for Deploy** (feedback, monitoring, improvement): the "This is wrong" feedback, user metrics and monitoring. The quote check proves the words and their order, not that leaving words out kept the meaning: the faithfulness grader of the Develop stage and the feedback button are what would catch that.
 
