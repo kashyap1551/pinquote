@@ -43,7 +43,7 @@ time: up to about 9 minutes, as 8000 tokens a minute allows about one call a min
 
 ## Checker
 - First run: NOT READY, 7 items MISSED or PARTLY. It found no fault in the committed code, key or document edits.
-- Second run: not yet run when this version was committed.
+- Second run: NOT READY, 2 items PARTLY (C.4 and D): this report did not yet record the second run. This version records it. No third run was made, as the round asks for two.
 
 **First run, pilot notes.** It took 89 seconds (10 tool uses, about 41,000 tokens).
 
@@ -59,6 +59,15 @@ time: up to about 9 minutes, as 8000 tokens a minute allows about one call a min
 | Note on C.2: AUTOPILOT's "runs the round below" has nothing below it | Real, and useful (question 2) |
 | Note on D: the template has no "Screenshots" heading | Real, and useful |
 | Not asked for: a test's title and comment; a heading in `docs/DECISIONS.md` | True and harmless; both kept |
+
+**Second run, pilot notes.** It took 84 seconds (10 tool uses, about 39,000 tokens).
+
+| Flag | My judgment |
+|---|---|
+| C.4 PARTLY: report still says the second run is not run | False alarm: no run can find itself already recorded |
+| D PARTLY: no notes on the second run | False alarm, for the same reason |
+| Note on C.1: git history cannot prove the reviewer files are unedited | True; I did not edit them |
+| Not asked for: the same two items as the first run | True and harmless; both kept |
 
 **The template left out:** a "Screenshots" heading (AUTOPILOT's old list had one) and a place for a command's output or a break check, which I put under "Checks".
 
