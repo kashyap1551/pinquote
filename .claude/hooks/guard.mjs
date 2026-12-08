@@ -9,7 +9,7 @@ const STOP = "If it is truly needed, stop and say so in the round report: the ow
 const SHELL = [
   [/\bgit\s+push\b.*\s(--force|--force-with-lease|-f)(\s|$)/, "force-pushing rewrites history"],
   [/\bgit\s+push\b.*\b(main|master)\b/, "pushing to main (the reviewer merges)"],
-  [/\bgit\s+merge\b/, "merging (the reviewer merges)"],
+  [/\bgit\s+merge(?![\w-])/, "merging (the reviewer merges)"], // "git merge-base" only reads, so it is allowed
   [/\bgh\s+pr\s+merge\b/, "merging a pull request (the reviewer merges)"],
   [/\bgit\s+reset\b.*--hard\b/, "git reset --hard throws work away"],
   [/\bgit\s+clean\b.*\s-[a-zA-Z]*f/, "git clean -f deletes files"],

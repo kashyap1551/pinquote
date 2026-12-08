@@ -15,6 +15,8 @@ describe("the guard blocks", () => {
     ["a push to main", bash("git push origin main")],
     ["a force-push", bash("git push --force origin pq-02-day0-read")],
     ["a merge", bash("git merge pq-02-day0-read")],
+    ["a merge of main", bash("git merge main")],
+    ["a merge with --no-ff", bash("git merge --no-ff x")],
     ["a pull request merge", bash("gh pr merge 3")],
     ["a hard reset", bash("git reset --hard HEAD~1")],
     ["a rebase", bash("git rebase main")],
@@ -36,6 +38,8 @@ describe("the guard allows", () => {
   it.each([
     ["a push of the round branch", bash("git push -u origin pq-02-day0-read")],
     ["a fast-forward pull", bash("git pull --ff-only")],
+    ["reading the merge base", bash("git merge-base main HEAD")],
+    ["a log of the merges", bash("git log --merges")],
     ["the checks", bash("npm run verify")],
     ["printing the example settings file", bash("cat .env.local.example")],
     ["a commit message that mentions the secrets file", bash('git commit -m "PQ-02: say how .env.local is read"')],
