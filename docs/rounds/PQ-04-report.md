@@ -18,6 +18,7 @@
 - `npm run e2e`: exit 0. 12 passed, 0 skipped (desktop and phone).
 - `npm run day0 -- --dry`: prompt hash `7bdb6ab0055f`, 12 extraction calls and 1 grouping call, unchanged.
 - CI on GitHub: not checked from here.
+- **The build now needs the network once:** `next/font` fetches Inter from Google while building (inside `verify` and `e2e` too), unless a copy is cached. A visitor's browser gets the font from our own site. No test calls the network.
 
 ### What the demo's data holds
 - Made once from `day0/raw/7bdb6ab0055f/`, which stays out of git. Each saved answer's input hash matched today's transcript and prompt.
@@ -45,7 +46,7 @@ In the call view the title and "Close" were cut off at the top, while every test
 None. No AI call was made, 0 tokens, cost $0. Prompt hash `7bdb6ab0055f` (dry run).
 
 ## New wording (DRAFT)
-Numbers, names and lines below are examples; code fills them in.
+Numbers, names and lines below are examples; code fills them in. The page also shows the model's 10 theme names and 35 summaries (`src/demo/data.json`), which are not our wording and are visible to anyone who opens the demo; the country names come from the platform.
 
 - Home page: "Try the demo"
 - Tab title: "Pinquote demo"

@@ -79,17 +79,16 @@ export function Demo({ model }: { model: DemoModel }) {
   };
 
   /** One theme that opens to its findings. The browser's own disclosure: it works by keyboard with no code of ours. */
-  const row = (id: string, title: ReactNode, facts: string, score: string | null, items: DemoFinding[]) => (
+  const row = (id: string, title: ReactNode, facts: string, score: string | null, items: DemoFinding[], Heading: "h2" | "h3" = "h3") => (
     <details key={id} id={id} className={`group scroll-mt-4 ${CARD}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-90">
+      {/* A grid, so that the heading is the summary's own child: HTML does not allow one inside a span. */}
+      <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" className="row-span-2 text-muted transition-transform group-open:rotate-90">
           ›
         </span>
-        <span className="min-w-0 flex-1">
-          <h3 className="font-semibold text-ink">{title}</h3>
-          <span className="block text-sm text-muted">{facts}</span>
-        </span>
-        {score && <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">{score}</span>}
+        <Heading className="col-start-2 font-semibold text-ink">{title}</Heading>
+        <span className="col-start-2 row-start-2 text-sm text-muted">{facts}</span>
+        {score && <span className="col-start-3 row-span-2 row-start-1 text-sm font-semibold tabular-nums text-ink">{score}</span>}
       </summary>
       <ul>{items.map(finding)}</ul>
     </details>
@@ -213,7 +212,7 @@ export function Demo({ model }: { model: DemoModel }) {
 
           {/* A checked finding the model's grouping left out is still the customer's words: it is shown, not lost. */}
           {view.ungrouped.length > 0 && (
-            <section className="mt-10">{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped)}</section>
+            <section className="mt-10">{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped, "h2")}</section>
           )}
         </>
       )}

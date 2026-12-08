@@ -64,6 +64,10 @@ for (const theme of ["light", "dark"] as const) {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(arjun.getByRole("button", { name: DEMO.showInCall })).toBeFocused();
+    // A pressed chip is scanned in both themes too.
+    await page.getByRole("button", { name: "Pro", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText(DEMO.counting(6, 12));
+    await accessible(page);
 
     expect(asked, "requests after the page was loaded").toEqual([]);
     expect(seen.outside, "requests to other hosts").toEqual([]);
