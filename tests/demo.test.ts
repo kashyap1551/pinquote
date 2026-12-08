@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DEMO } from "../src/app/wording";
+import { brief, briefQuotes } from "../src/demo/brief";
 import { loadDemo, type Saved } from "../src/demo/load";
 import saved from "../src/demo/data.json";
 import { viewDemo } from "../src/demo/view";
@@ -69,6 +71,29 @@ describe("the demo's data", () => {
     expect(after.findings.map((f) => f.id)).not.toContain("F1");
     const theme = viewDemo(after).problems.find((t) => t.name === "Multi-currency invoicing support")!;
     expect([theme.customers, theme.findings]).toEqual([4, 4]);
+  });
+});
+
+describe("the brief", () => {
+  it("holds the top three with their counts, two quotes each from two customers, and the note", () => {
+    const text = brief(model);
+    expect(text).toContain(DEMO.note(12));
+    expect(text).toContain("Filters: none.");
+    expect([...text.matchAll(/^### (.+)$/gm)].map((m) => m[1])).toEqual(["1. Bank feed reliability issues", "2. Automated overdue reminders", "3. Multi-currency invoicing support"]);
+    expect(text).toContain("5 customers · 5 findings · 3 blocker · 2 major · 0 minor · Score 13");
+    // The bank feed's two most severe quotes are Arjun's and Lukas's.
+    expect(text).toContain("> Arjun, Lines L20, L22");
+    expect(text.match(/^> "/gm)).toHaveLength(6);
+    for (const theme of viewDemo(model).problems.slice(0, 3)) expect(new Set(briefQuotes(theme).map((f) => f.customerId)).size).toBe(2);
+  });
+
+  it("names the filters in use and recounts", () => {
+    const text = brief(model, { plan: ["Pro"], country: ["IN", "DE"] });
+    expect(text).toContain("Filters: Plan: Pro; Country: India, Germany.");
+    expect(text).toContain("Counting 2 of 12 calls.");
+    expect(text).toContain("### 1. Bank feed reliability issues");
+    expect(brief(model, { plan: ["Free"], country: ["IN"] })).toContain(DEMO.empty);
+    expect(brief(model, { plan: ["Pro"], country: ["CA"] })).toContain(DEMO.noProblems);
   });
 });
 

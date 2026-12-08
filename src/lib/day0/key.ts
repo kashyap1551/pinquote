@@ -33,7 +33,8 @@ export type CallFile = { id: string; customer: string; tags: Record<string, stri
 
 /** The key and its calls, from the folder given. */
 export function readFixtures(dir: string = FIXTURES): { key: Key; calls: CallFile[] } {
-  const key = keySchema.parse(JSON.parse(readFileSync(join(dir, "key.json"), "utf8")));
-  const calls = key.calls.map((c) => ({ id: c.id, customer: c.customer, tags: c.tags, text: readFileSync(join(dir, c.file), "utf8") }));
+  // The ignore marks: the demo page reads these while it is built and never afterwards, so the build need not carry the project's files along.
+  const key = keySchema.parse(JSON.parse(readFileSync(join(/*turbopackIgnore: true*/ dir, "key.json"), "utf8")));
+  const calls = key.calls.map((c) => ({ id: c.id, customer: c.customer, tags: c.tags, text: readFileSync(join(/*turbopackIgnore: true*/ dir, c.file), "utf8") }));
   return { key, calls };
 }

@@ -8,6 +8,8 @@
   --color-surface: var(--surface);
   --color-edge: var(--edge);
   --color-accent: var(--accent);
+  --color-mark: var(--mark);
+  --shadow-card: var(--depth);
 }
 
 :root {
@@ -18,6 +20,10 @@
   --surface: #ffffff;
   --edge: #e4e5e8;
   --accent: #4338ca;
+  /* Behind the quoted lines of a call. */
+  --mark: #eeefff;
+  /* Soft depth: one small shadow for everything that sits on the page. */
+  --depth: 0 1px 2px rgb(23 24 26 / 0.05), 0 4px 14px rgb(23 24 26 / 0.04);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,6 +35,8 @@
     --surface: #17181a;
     --edge: #2a2c30;
     --accent: #a5b4fc;
+    --mark: #23264a;
+    --depth: 0 1px 2px rgb(0 0 0 / 0.5);
   }
 }
 
@@ -41,7 +49,7 @@
     line-height: 1.5;
   }
   /* A visible ring for keyboard users, on every control. */
-  :where(a, button, input, textarea, summary):focus-visible {
+  :where(a, button, input, textarea, summary, [tabindex]):focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
   }

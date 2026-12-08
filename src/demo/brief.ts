@@ -1,0 +1,58 @@
+import { DEMO } from "../app/wording";
+import { NO_SEVERITY_WEIGHT, WEIGHTS, type Filter } from "../lib/insights/rank";
+import { viewDemo, type DemoFinding, type DemoModel, type Mix, type ProblemView } from "./view";
+
+// The one-page brief, as Markdown. Made by code from what the page shows: no AI call.
+
+export const mixText = (mix: Mix): string =>
+  (["blocker", "major", "minor", "none"] as const)
+    // "Not rated" is named only when there is one.
+    .filter((severity) => severity !== "none" || mix.none > 0)
+    .map((severity) => `${mix[severity]} ${DEMO.mix[severity]}`)
+    .join(" · ");
+
+/** Whole scores without decimals, others with two at most: 13, 6.75. */
+export const scoreText = (score: number): string => String(Math.round(score * 100) / 100);
+
+export const scoreLine = (): string => DEMO.scoreLine(WEIGHTS.blocker, WEIGHTS.major, WEIGHTS.minor);
+
+const weight = (f: DemoFinding) => (f.severity ? WEIGHTS[f.severity] : NO_SEVERITY_WEIGHT);
+
+/** Two quotes for a theme: the most severe first, and from two different customers when there are two. */
+export function briefQuotes(theme: ProblemView): DemoFinding[] {
+  const sorted = [...theme.items].sort((a, b) => weight(b) - weight(a));
+  const first = sorted.filter((f, i) => sorted.findIndex((g) => g.customerId === f.customerId) === i);
+  return [...first, ...sorted.filter((f) => !first.includes(f))].slice(0, 2);
+}
+
+// Text from a call or a model stays on one line and cannot shape the file.
+const md = (text: string) => text.replace(/\s+/g, " ").trim().replace(/[\\`*_[\]<>#|]/g, "\\$&");
+
+export function brief(model: DemoModel, filter: Filter = {}): string {
+  const view = viewDemo(model, filter);
+  const nameOf = new Map(model.customers.map((c) => [c.id, c.name]));
+  const filters = [
+    ...(filter.plan?.length ? [`${DEMO.plan}: ${filter.plan.join(", ")}`] : []),
+    ...(filter.country?.length ? [`${DEMO.country}: ${filter.country.map((code) => model.countries[code] ?? code).join(", ")}`] : []),
+  ];
+  const themes = view.problems.slice(0, 3).flatMap((theme, i) => [
+    `### ${i + 1}. ${md(theme.name)}`,
+    "",
+    `${DEMO.customers(theme.customers)} · ${DEMO.findings(theme.findings)} · ${mixText(theme.mix)} · ${DEMO.score(scoreText(theme.score))}`,
+    "",
+    ...briefQuotes(theme).flatMap((f) => [`> "${md(f.quote)}"`, ">", `> ${md(nameOf.get(f.customerId)!)}, ${DEMO.lines(f.lines)}`, ""]),
+  ]);
+  return [
+    `# ${DEMO.brief.title}`,
+    "",
+    DEMO.note(model.customers.length),
+    "",
+    DEMO.brief.filters(filters),
+    DEMO.counting(view.calls, model.customers.length),
+    "",
+    `## ${DEMO.brief.topThree}`,
+    "",
+    ...(themes.length > 0 ? [...themes, scoreLine()] : [view.problems.length === 0 && view.praise.length > 0 ? DEMO.noProblems : DEMO.empty]),
+    "",
+  ].join("\n");
+}
