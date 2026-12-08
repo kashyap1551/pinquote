@@ -2,6 +2,7 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer answers PQ-09's and PQ-10's reports in the next round.
 - 2026-12-08: "Ask your customers" is first in the PRD's cut order. PQ-10 builds it behind the same route rules as live mode, and it is cut first if its gate cannot be met.
 - 2026-12-08: The reviewer answers PQ-09's report in the next round.
 - 2026-12-08: The reviewer's answers to PQ-08 (pull request #11): (1) the sentence under CLAUDE.md rule 3: the builder was right not to change its own rules, and the owner adds it themselves if they want it; (2) #10 was merged first, then #11; (3) the owner's name in the mockup is the owner's decision, recorded in PQ-08; (4) a dark home page with no theme switch is accepted; (5) the third big number keeps its approved words, and a "0 quotes shown that are not in the call" line would need the owner's approval, so it is not added; (6) `docs/design/README.md` points to `own-look/` (PQ-10 part B); (7) the quote wall takes four different customers (PQ-10 part B).
