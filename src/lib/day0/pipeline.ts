@@ -13,7 +13,8 @@ import type { CallFile } from "./key";
 // The Day 0 run: gate and redaction (code), one extraction call for each transcript (AI), the quote check (code), one grouping call (AI).
 // Every answer is saved as it arrives, so that a run that stops goes on where it stopped.
 
-export const TOKEN_CAP = 60_000;
+// 13 calls are planned (12 transcripts and the grouping): docs/rounds/PQ-02.md.
+export const TOKEN_CAP = 90_000;
 export const MAX_EXTRACT_TOKENS = 3_500;
 export const MAX_GROUP_TOKENS = 3_000;
 

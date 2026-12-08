@@ -18,14 +18,14 @@ Written by the reviewer. This holds the builder's steps; docs/AUTOPILOT.md descr
 3. A part marked OWNER, a live AI run, or anything that needs a secret: stop at it and leave it for the owner, as CLAUDE.md says.
 4. Where the round file leaves a choice open, choose the plain, reversible option and write it under "Assumptions made" in the report. Stop and ask instead when the choice costs money, can't be undone, or contradicts the PRD.
 
-## 3. Check before reporting
+## 3. Draft the report, then check
 1. Run both checks once more and read each exit status directly.
-2. **Use the round-checker agent** with the round id. It changes nothing and returns a table of every item of the round file and every CLAUDE.md rule, with a verdict and evidence.
-3. Fix every item it marks MISSED or PARTLY (at most 2 attempts each), commit, and use the round-checker once more. Anything still open goes into the report under "Checker", with the reason.
+2. Write `docs/rounds/PQ-xx-report.md` from `docs/templates/ROUND-REPORT.md`. Fill every heading except "Checker"; write "none" rather than deleting one. Commit it.
+3. **Use the round-checker agent** with the round id. It changes nothing and returns a table of every item of the round file and every CLAUDE.md rule, with a verdict and evidence. Steps that by design come after it (the "Checker" heading, the push) are AFTER, not MISSED.
+4. Fix every item it marks MISSED or PARTLY (at most 2 attempts each), commit, and use the round-checker once more. Write both runs under "Checker", with anything still open and why.
 
-## 4. Report and push
-1. Write `docs/rounds/PQ-xx-report.md` from `docs/templates/ROUND-REPORT.md`. Fill every heading; write "none" rather than deleting one.
-2. Commit it and push the branch. Never merge and never push to `main`. The reviewer opens the pull request.
+## 4. Push
+1. Commit the report and push the branch. Never merge and never push to `main`. The reviewer opens the pull request.
 3. **Chain:** if the round file says `Chain: PQ-yy`, both checks are green, the checker says READY and no OWNER step is open, go on to PQ-yy on the same branch and add its report. Never chain more than 2 rounds.
 
 ## Stop, write a report with Status STOPPED, push, and stop when

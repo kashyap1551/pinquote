@@ -21,3 +21,11 @@ Rules that always apply:
 9. Words a user will see are plain English, sentence case, no emoji, and marked DRAFT in the round report until the owner approves them.
 10. A document waiting for the owner's approval lives in `private/` (git ignores it) until he approves it in chat.
 11. Every round report follows the 4D habit: what was measured (AI metrics apart from user metrics), what was cut and why, and what is left for Deploy (feedback, monitoring, improvement).
+12. Never edit `.claude/settings.json`, `.claude/hooks/`, `.claude/skills/` or `.claude/agents/`: the reviewer owns them, and the guard enforces it.
+
+## How to write code here
+1. Before writing code, take the first step that works: does it need to exist at all; is it already in this code; does the platform do it; does an installed package do it; can it be one line; only then the least code that works, with one small test when it has logic.
+2. Touch only what the round asks. Every changed line traces to an item of the round file. Name other problems in the report; do not fix them.
+3. Never cut input checks, data-loss handling, security or accessibility to make code smaller.
+4. A known shortcut gets a comment: `shortcut: <its limit>, <when to upgrade>`.
+5. Every step ends on a check you can run.

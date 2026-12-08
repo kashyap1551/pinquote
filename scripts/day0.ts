@@ -8,7 +8,7 @@ import { requireSetting } from "../src/lib/config";
 import { readFixtures } from "../src/lib/day0/key";
 import { plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "../src/lib/day0/pipeline";
 import { incompleteReport, scoredReport } from "../src/lib/day0/report";
-import { score } from "../src/lib/day0/score";
+import { scoreSets } from "../src/lib/day0/score";
 
 // npm run day0 -- --dry          what would be sent; no call, and no settings file is read
 // PINQUOTE_LIVE_GO=yes npm run day0   the live run, typed by the owner
@@ -80,7 +80,7 @@ async function main(): Promise<number> {
   const when = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
   const customers = calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags }));
   mkdirSync(join("docs", "day0"), { recursive: true });
-  writeFileSync(RESULTS, outcome.complete ? scoredReport(score(key, outcome, customers), ledger.lines(), when) : incompleteReport(outcome, ledger.lines(), when));
+  writeFileSync(RESULTS, outcome.complete ? scoredReport(scoreSets(key, outcome, customers), ledger.lines(), when) : incompleteReport(outcome, ledger.lines(), when));
 
   const total = ledger.total();
   console.log(ledger.lines().join("\n"));

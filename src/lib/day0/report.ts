@@ -1,7 +1,7 @@
 import { MODEL } from "../ai/models";
 import { PROMPT_HASH } from "../ai/prompts";
 import type { Incomplete } from "./pipeline";
-import { BARS, type Item, type Scores, type Share } from "./score";
+import { BARS, type Item, type Scores, type Sets, type Share } from "./score";
 
 // docs/day0/DAY0-RESULTS.md. The quotes in it come from the invented calls only.
 
@@ -46,7 +46,25 @@ export function bars(s: Scores): { name: string; result: string; bar: string; pa
   ];
 }
 
-export function scoredReport(s: Scores, usage: readonly string[], when: string): string {
+/** Day 0 passes only if every bar holds on all calls and on the held-out calls. The seen calls are reported only. */
+export const passes = (sets: Sets): boolean => [sets.all, sets.heldOut].every((s) => bars(s).every((b) => b.pass));
+
+/** Every bar three times. DRAFT wording. */
+function barsTable(sets: Sets): string[] {
+  const [all, seen, heldOut] = [sets.all, sets.seen, sets.heldOut].map(bars);
+  const counts = [sets.all, sets.seen, sets.heldOut].map((s) => s.perCall.length);
+  const cell = (b: ReturnType<typeof bars>[number]) => `${b.result} ${verdict(b.pass)}`;
+  return [
+    `**Day 0: ${verdict(passes(sets))}.** The bars must hold on all ${counts[0]} calls and on the ${counts[2]} held-out calls. The ${counts[1]} seen calls are reported only.`,
+    "",
+    `| Measure | Bar | All ${counts[0]} calls | ${counts[1]} seen calls | ${counts[2]} held-out calls |`,
+    "|---|---|---|---|---|",
+    ...all.map((b, i) => `| ${b.name} | ${b.bar} | ${cell(b)} | ${cell(seen[i])} | ${cell(heldOut[i])} |`),
+  ];
+}
+
+export function scoredReport(sets: Sets, usage: readonly string[], when: string): string {
+  const s = sets.all;
   const logs = [...s.perCall.map((c) => c.log), ...(s.groupLog ? [s.groupLog] : [])];
   const sum = (pick: (l: (typeof logs)[number]) => number) => logs.reduce((total, log) => total + pick(log), 0);
   const row = (step: string, returned: string, kept: string, log: (typeof logs)[number]) =>
@@ -56,11 +74,9 @@ export function scoredReport(s: Scores, usage: readonly string[], when: string):
     ...head(when),
     "## Bars (PRD section 3)",
     "",
-    "| Measure | Result | Bar | Verdict |",
-    "|---|---|---|---|",
-    ...bars(s).map((b) => `| ${b.name} | ${b.result} | ${b.bar} | ${verdict(b.pass)} |`),
+    ...barsTable(sets),
     "",
-    "## Reported, no bar",
+    "## Reported, no bar (all calls)",
     "",
     `- Quotes exact before the code check: ${percent(s.exact)}`,
     `- Dropped by the code check: ${percent(s.dropped)}; not found ${s.dropReasons.not_found}, wrong lines ${s.dropReasons.wrong_lines}, interviewer's words ${s.dropReasons.interviewer_words}, too short ${s.dropReasons.too_short}`,

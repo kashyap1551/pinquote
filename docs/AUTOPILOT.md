@@ -5,7 +5,7 @@ Written by the reviewer, 2026-12-06, on the owner's request: build fast, few int
 ## The loop
 1. The reviewer writes round files into `docs/rounds/` (PQ-00, PQ-01, ...).
 2. The owner types one word to the builder: **next**.
-3. The builder runs the round below, alone, start to finish.
+3. The builder runs the round with the round skill, alone, start to finish.
 4. The builder pushes the branch and writes the round report. The reviewer opens the pull request (`gh` is not installed).
 5. The owner tells the reviewer "done" (or the reviewer checks). The reviewer reads the report, the diff and the checks, does the live check in the browser, merges, and writes the next round.
 

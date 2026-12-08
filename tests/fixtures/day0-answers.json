@@ -33,18 +33,39 @@
       { "kind": "churn_risk", "summary": "The jump in price has led to asking other vendors for quotes.", "quote": "Going from Pro to Business roughly tripled what we pay.", "lines": ["L35"], "severity": "major" }
     ],
     "C7": [{ "kind": "praise", "summary": "Making an invoice is fast.", "quote": "Making an invoice is so fast that I do it on the spot now", "lines": ["L23"], "severity": null }],
-    "C8": [{ "kind": "request", "summary": "Needs invoices in euros and dollars.", "quote": "I need to issue invoices in euros and dollars, and Billow only lets me use yen.", "lines": ["L22"], "severity": "major" }]
+    "C8": [{ "kind": "request", "summary": "Needs invoices in euros and dollars.", "quote": "I need to issue invoices in euros and dollars, and Billow only lets me use yen.", "lines": ["L22"], "severity": "major" }],
+    "C9": [
+      { "kind": "praise", "summary": "Making an invoice is no trouble.", "quote": "Putting together a bill is the one piece of admin I don't dread.", "lines": ["L24"], "severity": null },
+      { "kind": "request", "summary": "Needs invoices in riyals and pounds.", "quote": "I want to invoice them in riyals and pounds, and Billow keeps me in dirhams.", "lines": ["L29"], "severity": "major" },
+      { "kind": "request", "summary": "Wants the monthly retainer invoices raised automatically.", "quote": "Same client, same amount, and I still type it out fresh each time.", "lines": ["L35"], "severity": "minor" }
+    ],
+    "C10": [
+      { "kind": "pain", "summary": "The bank connection loses and doubles payments.", "quote": "The connection to our account has been losing payments since September.", "lines": ["L18"], "severity": "blocker" },
+      { "kind": "churn_risk", "summary": "May switch because of the price of Business.", "quote": "Going up to Business more than doubled our monthly fee", "lines": ["L24"], "severity": "blocker" },
+      { "kind": "praise", "summary": "Support replies quickly.", "quote": "credit where it is due, they are fast.", "lines": ["L29"], "severity": null }
+    ],
+    "C11": [
+      { "kind": "pain", "summary": "The tax questions at setup were confusing.", "quote": "The tax part confused me.", "lines": ["L16"], "severity": "major" },
+      { "kind": "praise", "summary": "Making an invoice is quick.", "quote": "Making the invoice is lovely and quick", "lines": ["L22"], "severity": null },
+      { "kind": "pain", "summary": "Scanning receipts is slow.", "quote": "I scan them with the phone, and that is slow.", "lines": ["L28"], "severity": "minor" }
+    ],
+    "C12": [
+      { "kind": "request", "summary": "Wants late-payment reminders sent automatically.", "quote": "What I want is for Billow to send the reminders on its own once a bill is late.", "lines": ["L22"], "severity": "major" },
+      { "kind": "request", "summary": "Wants the accountant to download the records.", "quote": "It would be neat if she could download the year's records herself.", "lines": ["L28"], "severity": "minor" }
+    ]
   },
   "grouping": {
     "themes": [
-      { "name": "Bank feed is wrong", "finding_ids": ["F4", "F9", "F13", "F17"] },
-      { "name": "Other currencies", "finding_ids": ["F2", "F5", "F21"] },
-      { "name": "Automatic reminders", "finding_ids": ["F6", "F12", "F18"] },
-      { "name": "Price of the Business plan", "finding_ids": ["F8", "F19"] },
-      { "name": "Accountant access", "finding_ids": ["F7", "F10"] },
-      { "name": "Slow receipt capture", "finding_ids": ["F3", "F16"] },
-      { "name": "Fast invoicing", "finding_ids": ["F1", "F15", "F20"] },
-      { "name": "VAT setup", "finding_ids": ["F11", "F14"] }
+      { "name": "Bank feed is wrong", "finding_ids": ["F4", "F9", "F13", "F17", "F25"] },
+      { "name": "Other currencies", "finding_ids": ["F2", "F5", "F21", "F23"] },
+      { "name": "Automatic reminders", "finding_ids": ["F6", "F12", "F18", "F31"] },
+      { "name": "Price of the Business plan", "finding_ids": ["F8", "F19", "F26"] },
+      { "name": "Accountant access", "finding_ids": ["F7", "F10", "F32"] },
+      { "name": "Slow receipt capture", "finding_ids": ["F3", "F16", "F30"] },
+      { "name": "Fast invoicing", "finding_ids": ["F1", "F15", "F20", "F22", "F29"] },
+      { "name": "VAT setup", "finding_ids": ["F11", "F14", "F28"] },
+      { "name": "Recurring invoices", "finding_ids": ["F24"] },
+      { "name": "Quick support", "finding_ids": ["F27"] }
     ]
   }
 }

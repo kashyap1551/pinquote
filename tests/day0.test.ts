@@ -6,8 +6,8 @@ import type { Clock } from "@/lib/ai/pacer";
 import { EXTRACT_SYSTEM, extractUser } from "@/lib/ai/prompts";
 import { readFixtures } from "@/lib/day0/key";
 import { MAX_EXTRACT_TOKENS, plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
-import { bars, incompleteReport, scoredReport } from "@/lib/day0/report";
-import { bestAgreement, score } from "@/lib/day0/score";
+import { bars, incompleteReport, passes, scoredReport } from "@/lib/day0/report";
+import { bestAgreement, scoreSets } from "@/lib/day0/score";
 
 // The whole Day 0 run on answers written by hand. No network: fetch is a mock that picks the answer by the call it is shown.
 
@@ -51,14 +51,15 @@ async function run(answers: Answers, options: { store?: Store; instead?: (call: 
 async function scored(answers: Answers) {
   const { outcome } = await run(answers);
   if (!outcome.complete) throw new Error(JSON.stringify(outcome.failed));
-  const s = score(key, outcome, customers);
-  return { s, outcome, failing: bars(s).filter((b) => !b.pass).map((b) => b.name) };
+  const sets = scoreSets(key, outcome, customers);
+  const s = sets.all;
+  return { s, sets, outcome, failing: bars(s).filter((b) => !b.pass).map((b) => b.name) };
 }
 
 describe("the plan", () => {
-  it("is 8 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
+  it("is 12 extraction calls and 1 grouping call, inside the cap and each inside a minute's allowance", () => {
     const planned = plan(prepared);
-    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "group"]);
+    expect(planned.calls.map((c) => c.step)).toEqual(["extract-C1", "extract-C2", "extract-C3", "extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "group"]);
     expect(planned.maxTokens).toBeLessThan(TOKEN_CAP);
     for (const { transcript } of prepared) expect(estimateTokens(EXTRACT_SYSTEM) + estimateTokens(extractUser(transcript.lines)) + MAX_EXTRACT_TOKENS).toBeLessThan(LIMITS.tokensPerMinute);
   });
@@ -66,14 +67,20 @@ describe("the plan", () => {
 
 describe("a perfect answer", () => {
   it("passes every bar and gives the ranking worked out by hand", async () => {
-    const { s, failing } = await scored(perfect());
+    const { s, sets, failing } = await scored(perfect());
     expect(failing).toEqual([]);
-    expect([s.recall.of, s.recall.out]).toEqual([21, 21]);
+    expect([s.recall.of, s.recall.out]).toEqual([32, 32]);
     expect([s.precision.share, s.linesRight.share, s.grouping.share, s.exact.share, s.dropped.share]).toEqual([1, 1, 1, 1, 0]);
-    expect(s.ranking.problems.map((t) => t.score)).toEqual([12, 6, 6, 4, 4, 2, 2]);
-    expect(s.ranking.praise.map((t) => [t.name, t.customers])).toEqual([["Fast invoicing", 3]]);
-    const report = scoredReport(s, ["total: 9 requests"], "2026-12-08 10:00 UTC");
-    expect(report).toContain("| Recall | 100% (21 of 21) | at least 80% | PASS |");
+    // These answers still call C3's and C6's price findings major (the key says blocker), so T4 here is 3 × (2+2+3)/3 = 7, not the key's 9.
+    expect(s.ranking.problems.map((t) => t.score)).toEqual([15, 8, 8, 7, 6, 3, 3, 1]);
+    expect(s.ranking.praise.map((t) => [t.name, t.customers])).toEqual([
+      ["Fast invoicing", 5],
+      ["Quick support", 1],
+    ]);
+    const report = scoredReport(sets, ["total: 13 requests"], "2026-12-08 10:00 UTC");
+    expect(report).toContain("| Measure | Bar | All 12 calls | 8 seen calls | 4 held-out calls |");
+    expect(report).toContain("| Recall | at least 80% | 100% (32 of 32) PASS | 100% (21 of 21) PASS | 100% (11 of 11) PASS |");
+    expect(report).toContain("**Day 0: PASS.**");
     expect(report).not.toContain("FAIL");
     expect(report).toContain("| extract-C1 | 3 | 3 | 1 | 1500 | 400 |");
   });
@@ -86,9 +93,31 @@ describe("answers that go wrong", () => {
     const { s, outcome } = await scored(answers);
     expect(s.dropReasons.not_found).toBe(1);
     expect(outcome.findings.map((f) => f.quote)).not.toContain("I really must bill in euros.");
-    expect([s.recall.of, s.precision.of, s.precision.out]).toEqual([20, 20, 21]);
+    expect([s.recall.of, s.precision.of, s.precision.out]).toEqual([31, 31, 32]);
     expect(s.missed).toEqual([{ call: "C1", theme: "T2", lines: ["L35", "L37"] }]);
     expect(s.shownNotFound).toBe(0);
+  });
+
+  it("scores a quote in parts as shown from the transcript, with or without the mark", async () => {
+    // The end of L20 and the start of L22, the shape run 1 sent. The interviewer speaks on L21.
+    const parts = ["The bank feed shows some payments twice and skips others completely.", "Last month one client payment appeared two times"];
+    for (const mark of [" ", " … "]) {
+      const answers = perfect();
+      answers.extractions.C2[0] = { ...answers.extractions.C2[0], quote: parts.join(mark), lines: ["L20", "L22"] };
+      const { s, outcome } = await scored(answers);
+      expect(outcome.findings.find((f) => f.callId === "C2")!.quote).toBe(parts.join(" … "));
+      expect([s.shownNotFound, s.exact.share, s.recall.share, s.linesRight.share]).toEqual([0, 1, 1, 1]);
+    }
+  });
+
+  it("fails the release gate when any part of a shown quote is not in the customer's lines", async () => {
+    const { outcome } = await run(perfect());
+    if (!outcome.complete) throw new Error("incomplete");
+    // Put in by hand, past the quote check: the first part is C2's, the second is the interviewer's.
+    outcome.findings.find((f) => f.callId === "C2")!.quote = "The bank feed shows some payments twice … Twice and not at all?";
+    const s = scoreSets(key, outcome, customers).all;
+    expect(s.shownNotFound).toBe(1);
+    expect(bars(s).filter((b) => !b.pass).map((b) => b.name)).toEqual(["Shown quotes not in their transcript"]);
   });
 
   it("drops the interviewer's words and counts the take", async () => {
@@ -119,6 +148,8 @@ describe("answers that go wrong", () => {
 
   it("drops a quote on the wrong lines, and marks lines named too widely", async () => {
     const answers = perfect();
+    // The held-out calls send nothing here, so that 21 findings are returned and the 95% line can be met exactly.
+    for (const id of ["C9", "C10", "C11", "C12"]) answers.extractions[id] = [];
     answers.extractions.C2[0].lines = ["L30"];
     answers.extractions.C2[2].lines = ["L40", "L41"];
     const { s, outcome, failing } = await scored(answers);
@@ -143,10 +174,53 @@ describe("answers that go wrong", () => {
 
   it("measures grouping that differs from the key", async () => {
     const answers = perfect();
-    answers.grouping.themes[0].finding_ids = ["F4", "F9"];
+    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F25"];
     answers.grouping.themes[1].finding_ids.push("F13", "F17");
     const { s } = await scored(answers);
-    expect([s.grouping.of, s.grouping.out]).toEqual([19, 21]);
+    expect([s.grouping.of, s.grouping.out]).toEqual([30, 32]);
+  });
+});
+
+describe("the bars on all calls, on the seen calls and on the held-out calls", () => {
+  // The findings named are put in no theme. Ids F1 to F21 are from the eight seen calls, F22 to F32 from the four held-out calls.
+  async function ungrouped(...ids: string[]) {
+    const answers = perfect();
+    for (const theme of answers.grouping.themes) theme.finding_ids = theme.finding_ids.filter((id) => !ids.includes(id));
+    const { sets } = await scored(answers);
+    const grouping = [sets.all, sets.seen, sets.heldOut].map((s) => `${s.grouping.of}/${s.grouping.out}`);
+    return { grouping, pass: passes(sets), report: scoredReport(sets, [], "2026-12-08 10:00 UTC") };
+  }
+
+  it("fails Day 0 when the held-out calls miss a bar that all twelve meet", async () => {
+    const { grouping, pass, report } = await ungrouped("F22", "F23", "F24");
+    expect(grouping).toEqual(["29/32", "21/21", "8/11"]);
+    expect(pass).toBe(false);
+    expect(report).toContain("| 91% (29 of 32) PASS | 100% (21 of 21) PASS | 73% (8 of 11) FAIL |");
+    expect(report).toContain("**Day 0: FAIL.**");
+  });
+
+  it("fails Day 0 when all twelve miss a bar that the held-out calls meet", async () => {
+    const { grouping, pass } = await ungrouped("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F9", "F13");
+    expect(grouping).toEqual(["23/32", "12/21", "11/11"]);
+    expect(pass).toBe(false);
+  });
+
+  it("does not let the eight seen calls decide", async () => {
+    const { grouping, pass, report } = await ungrouped("F1", "F2", "F3", "F4", "F5", "F6");
+    expect(grouping).toEqual(["26/32", "15/21", "11/11"]);
+    expect(pass).toBe(true);
+    expect(report).toContain("71% (15 of 21) FAIL");
+    expect(report).toContain("**Day 0: PASS.**");
+  });
+
+  it("reads a held-out finding's theme against the themes of all calls, not of the held-out calls alone", async () => {
+    const answers = perfect();
+    // C9's currency finding (F23) and C10's bank finding (F25) change places. Among the held-out calls alone, each would be the only finding
+    // of its theme there, and both would count as right: 11 of 11.
+    answers.grouping.themes[0].finding_ids = ["F4", "F9", "F13", "F17", "F23"];
+    answers.grouping.themes[1].finding_ids = ["F2", "F5", "F21", "F25"];
+    const { sets } = await scored(answers);
+    expect([sets.all.grouping.of, sets.seen.grouping.of, sets.heldOut.grouping.of, sets.heldOut.grouping.out]).toEqual([30, 21, 9, 11]);
   });
 });
 
@@ -171,7 +245,7 @@ describe("a run with a failed call", () => {
     const limit = new Response("{}", { status: 429, headers: { "retry-after": "3600" } });
     const { outcome, asked } = await run(perfect(), { instead: (call) => (call === "C3" ? limit : undefined) });
     expect(asked).toEqual(["C1", "C2", "C3"]);
-    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "group"] });
+    expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "group"] });
   });
 });
 
