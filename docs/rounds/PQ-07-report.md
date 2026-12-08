@@ -103,6 +103,9 @@ On the phone the tracks were already equal (the bar has the whole width under th
 ### Leftover edits found at the start
 The working tree already held uncommitted changes to `Overview.tsx` and `look.e2e.ts`, made seconds after the round file was written. One added a line to PQ-07's test, which this round keeps unchanged. They are not in this branch: they are kept in a stash on the owner's computer (`git stash list`), and the work was done again test first.
 
+### Checker
+One run: **READY**, nothing MISSED or PARTLY. It repeated both checks (325 tests, 26 browser tests) and measured no difference between tracks on `/demo` and `/` at ten widths from 320 to 1920 px, also with Verdana forced. Left for after it: the push and GitHub's checks.
+
 ### The 4D lines
 - **Measured:** AI metrics: none, no AI call. User metrics: none, the product is not online. Code checks only: the track widths above.
 - **Cut, and why:** nothing.
