@@ -16,7 +16,7 @@
 | E. Report | Yes | this report, `docs/HANDOFF.md` (new) | Branch `pq-05-severity`, not merged |
 
 ## Checks
-- `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 16 test files, 208 passed, 0 skipped; build OK; bundle scan OK (57 files).
+- `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 16 test files, 209 passed, 0 skipped; build OK; bundle scan OK (57 files).
 - `npm run e2e`: exit 0. 12 passed, 0 skipped (desktop and phone).
 - `npm run day0 -- --dry`: **prompt hash `f875b9d90771`** (was `7bdb6ab0055f`); 12 extraction calls and 1 grouping call; about 27,905 input tokens, at most 72,905 in all (cap 90,000); no call made.
 - GitHub's checks: see "GitHub" below.
@@ -84,7 +84,8 @@ Not yet pushed.
 None new: no page changed.
 
 ## Checker
-Not yet run.
+- **First run: READY.** No item MISSED or PARTLY, no quiet shortcut. It found that the rubric's examples also fit held-out findings (now in Questions 1), one overstated sentence in this report, one DRAFT string not listed, a shortcut not written in the project's form, and no test telling the held-out precision row from the lines row. All fixed or reported.
+- **Second run, on those fixes: READY.** Open: the new test does not tie the held-out recall row to a value of its own.
 
 ## Live runs
 None. No AI call was made, 0 tokens, cost $0. Prompt hash `f875b9d90771` (dry run).
@@ -124,7 +125,7 @@ No page changed. These are new in the results file of a live run; numbers and th
   1. After the merge, run the two commands under "The owner's live run".
 
 ## The 4D lines
-- **Measured:** AI metrics: none new, as no call was made; run 2 re-read by the new code is above. User metrics: none, as there are no users. Code, apart from both: 208 tests and 12 browser tests.
+- **Measured:** AI metrics: none new, as no call was made; run 2 re-read by the new code is above. User metrics: none, as there are no users. Code, apart from both: 209 tests and 12 browser tests.
 - **Cut, and why:** nothing from this round's list. The separate severity judge waits for a failed bar, as the round says.
 - **Left for Deploy** (feedback, monitoring, improvement): "This is wrong" with the reason "wrong severity" is how a user would test this rubric; the golden set runs before every prompt change, and a change ships only if no gate falls.
 
