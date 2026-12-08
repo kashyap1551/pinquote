@@ -372,6 +372,14 @@ describe("the bars for kind, severity and order", () => {
     expect(table).toContain(`**These bars: ${wanted ? "PASS" : "FAIL"}.**`);
   });
 
+  it("puts each held-out measure in its own row", async () => {
+    const { sets } = await scored(perfect());
+    sets.heldOut = { ...sets.heldOut, precision: { of: 10, out: 11, share: 10 / 11 }, linesRight: { of: 9, out: 11, share: 9 / 11 } };
+    const report = reportOf(sets);
+    expect(report).toContain("| at least 85%, within one item | 91% (10 of 11) PASS |");
+    expect(report).toContain("| at least 95%, within one item | 82% (9 of 11) FAIL |");
+  });
+
   it('counts a summary with "her" and lists it, dropped findings among them', async () => {
     const answers = perfect();
     answers.extractions.C12[1].summary = "Wants her accountant to download the records.";

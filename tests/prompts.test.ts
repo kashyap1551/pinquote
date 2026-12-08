@@ -3,7 +3,8 @@ import { EXTRACT_SYSTEM, GROUP_SYSTEM } from "@/lib/ai/prompts";
 import { readFixtures } from "@/lib/day0/key";
 import { prepare } from "@/lib/day0/pipeline";
 
-// The held-out calls measure the prompt, so none of their words may be in it. Code can tell a copied run of words, not a paraphrase.
+// The held-out calls measure the prompt, so none of their words may be in it.
+// shortcut: finds copied runs of words, not a paraphrase; a reviewer reads each new example until held-out calls share no problem with seen ones.
 
 const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 

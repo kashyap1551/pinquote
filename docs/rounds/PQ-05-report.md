@@ -11,7 +11,7 @@
 | B3. Demo tests | Yes | `tests/demo.test.ts`, `tests/resultsCoupling.test.ts` | The demo's data is unchanged |
 | B4. Two lines | Yes | `src/lib/day0/score.ts`, `src/lib/day0/report.ts`, `tests/day0.test.ts` | |
 | B5. Dry run | Yes | none | No code needed: it already prints the hash and the plan |
-| C. Bars | Yes | `src/lib/day0/report.ts`, `tests/day0.test.ts` | Every run writes them at the head of the results, with PASS or FAIL |
+| C. Bars | Yes | `src/lib/day0/report.ts`, `tests/day0.test.ts` | Every scored run writes them at the head of the results, with PASS or FAIL; an incomplete run is not scored and does not |
 | D. Checks | Yes | none | Below |
 | E. Report | Yes | this report, `docs/HANDOFF.md` (new) | Branch `pq-05-severity`, not merged |
 
@@ -99,6 +99,7 @@ No page changed. These are new in the results file of a live run; numbers and th
 - "Kind as in the key: all 12 calls 81% (25 of 31), 4 held-out calls 80% (8 of 10). Severity as in the key: all 12 calls 81% (25 of 31), 4 held-out calls 80% (8 of 10)."
 - "Top three themes: Bank feed reliability issues (the key's: Bank sync misses or duplicates transactions); … The key's top three: Bank sync misses or duplicates transactions; The jump in price to the Business plan; 1 of these, tied: Invoices in other currencies or Automatic late-payment reminders."
 - "(the key's: none)", when a theme of the model's stands for none of the key's
+- "Top three themes: none.", when the model has no problem theme
 - Heading: "Summaries that say he or she"; the reason on each: "he, she, him, her, his or hers"
 
 ## Assumptions made
@@ -116,7 +117,7 @@ No page changed. These are new in the results file of a live run; numbers and th
 
 ## Questions
 - For the reviewer:
-  1. **The held-out kind and severity bars would not tell the new prompt from the old one:** run 2 already passes both at 8 of 10. And on all 12 calls, 8 are the calls the rubric's examples come from, so those figures are flattered. Is that acceptable, or should the held-out bar be stricter, or a new held-out set be keyed, before the run?
+  1. **The held-out kind and severity bars can say little about the new prompt.** Run 2 already passes both at 8 of 10. And the rubric's examples, though taken from seen calls only, describe problems the held-out calls also raise: the checker counted about 6 of the 8 held-out findings that carry a severity as mirrored by an example. So the held-out figures are flattered as well as the seen ones. Is that acceptable, or should the examples go, the held-out bar be stricter, or new held-out calls with other problems be keyed, before the run? I did not reword the examples after learning this, as that would be tuning on the held-out calls.
   2. **Severity agreement counts praise as right**, as neither side gives it a severity (6 of the 32 planted findings). Should severity be read on problems and requests only?
   3. Is "either of the tied two" right for the key's third place?
 - For the owner, one step at a time:
@@ -133,4 +134,4 @@ No page changed. These are new in the results file of a live run; numbers and th
 - **Predicted against actual** (when the round file predicted a number): none predicted.
 - **Did we solve the right problem?** The order is the right thing to fix, but whether the rubric fixes it is unknown until the owner's run, and the held-out calls can say less about it than the bars suggest.
 
-The rubric was written from the eight seen calls. I did not open the four held-out transcripts while writing it; I had seen their entries in the key and their quotes in the tests' hand-written answers.
+The rubric was written from the eight seen calls. I did not open the four held-out transcripts while writing it; I had seen their entries in the key and their quotes in the tests' hand-written answers. The calls share their problems, so an example from a seen call can still fit a held-out one (Questions, 1).
