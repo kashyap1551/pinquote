@@ -30,7 +30,10 @@
 | "customers said pricing is hard to compare" | "customers" and the theme's name | approved words |
 | The quote card over the squares | over the card's padding only | a hidden square would make the count wrong |
 | Button gradient `#8b5cf6` to `#6366f1` | `#7c3aed` to `#4f46e5` | white text on the mockup's is about 4.2 to 1, under AA |
-| Corner glow 0.55, checker 0.18, quote glass 0.85 | 0.45, 0.08, 0.9 | white and grey text stay at AA at the lightest point |
+| Corner glow 0.55, checker 0.16, quote glass 0.85 | 0.45, 0.08, 0.9 | white and grey text stay at AA at the lightest point |
+| The family greys for borders, hover, chosen and (in dark) text and surfaces, beside the plum canvas and cards | all retinted: plum in dark, lavender in light | grey parts looked foreign on the new ground; the contrast tests hold the new values |
+| A second "Try the demo" in the header, and a see-through secondary pill | one "Try the demo", as the main button | with "Read my calls" gone, the demo is the only action |
+| "+3 this week" on the calls card | left out | the product keeps no dates of calls |
 | A plain first card in the dark mockup | the gradient in dark too | part C asks for it; the mockup's dark card rule covers it up |
 | Search, bell, initials, "Add calls", "Calls", "Account" in the app | left out | features the product does not have |
 
@@ -44,7 +47,7 @@
 | E. Report and handoff | yes | this file, `docs/HANDOFF.md` | |
 
 ## Checks
-- `npm run verify`: exit 0, 333 tests passed, 0 skipped.
+- `npm run verify`: exit 0, 335 tests passed, 0 skipped.
 - `npm run e2e`: exit 0, 36 passed, 0 skipped.
 - **Break checks,** each seen red, then restored:
   1. "5 of 12" typed into the gradient card: `tests/home.test.ts` failed on the altered data (the number was still right for today's data, which is why the page is also drawn from other data).
@@ -56,7 +59,7 @@
 `screenshots/pq-08/` (not committed): the home page, the demo with and without the Pro filter, the open menu and an open call; computer and phone, light and dark. The home page is the same in both settings. Looked at beside the mockups; the differences are the table above.
 
 ## Checker
-To be recorded.
+- **First run: NOT READY.** One item PARTLY: the table of differences left out the retinted palette, the header link and secondary pill, "+3 this week" and the checker's size. Fixed: three rows added, and the checker now has the mockup's 12 px. It also found a `catch` with no reason (one comment added) and that no test held the home page's picture to the data (one test added). The CLAUDE.md sentence stays with the owner.
 
 ## Live runs
 None. The prompt is unchanged, hash `f875b9d90771`.

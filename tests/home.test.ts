@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { NONE, Overview } from "../src/app/demo/Overview";
 import { Site } from "../src/app/Site";
 import { DEMO } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
@@ -94,6 +95,11 @@ describe.each([
           : squash(DEMO.kinds[finding.kind], DEMO.verified, "“", finding.quote, "”", who, ", ", model.countries[customer.tags.country]);
       expect(words(card), finding.id).toBe(expected);
     });
+  });
+
+  // The picture's own numbers and quotes are checked on the demo itself; here, that it is the demo drawn from the same data.
+  it("draws its picture of the demo from the same data", () => {
+    expect(blocks(html, "data-picture")[0]).toContain(renderToStaticMarkup(createElement(Overview, { model, filter: NONE })));
   });
 
   it("types no number in: outside the card, the numbers, the quotes and the picture, only the note has one", () => {

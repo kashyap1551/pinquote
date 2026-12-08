@@ -274,7 +274,7 @@
     width: 46%;
     height: 56%;
     background-image: repeating-conic-gradient(var(--gradient-dot) 0 25%, transparent 0 50%);
-    background-size: 18px 18px;
+    background-size: 12px 12px;
     mask-image: linear-gradient(135deg, transparent 30%, #000);
     pointer-events: none;
   }

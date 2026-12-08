@@ -31,6 +31,7 @@ export async function settled(page: Page) {
       document
         .getAnimations()
         .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity && (a.effect as KeyframeEffect).target?.checkVisibility())
+        // A motion that is cancelled, because its element changed or went, rejects: it has ended all the same.
         .map((a) => a.finished.catch(() => undefined)),
     ),
   );
