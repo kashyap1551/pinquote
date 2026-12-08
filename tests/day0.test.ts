@@ -71,8 +71,7 @@ describe("a perfect answer", () => {
     expect(failing).toEqual([]);
     expect([s.recall.of, s.recall.out]).toEqual([32, 32]);
     expect([s.precision.share, s.linesRight.share, s.grouping.share, s.exact.share, s.dropped.share]).toEqual([1, 1, 1, 1, 0]);
-    // These answers still call C3's and C6's price findings major (the key says blocker), so T4 here is 3 × (2+2+3)/3 = 7, not the key's 9.
-    expect(s.ranking.problems.map((t) => t.score)).toEqual([15, 8, 8, 7, 6, 3, 3, 1]);
+    expect(s.ranking.problems.map((t) => t.score)).toEqual([15, 9, 8, 8, 6, 3, 3, 1]);
     expect(s.ranking.praise.map((t) => [t.name, t.customers])).toEqual([
       ["Fast invoicing", 5],
       ["Quick support", 1],
