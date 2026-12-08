@@ -1,11 +1,11 @@
 # PQ-10 report: "This is wrong", "Ask your customers", and PQ-08's two leftovers
 
-**Status:** DONE. No AI call and no network call was made. GitHub's checks are recorded under "Checks".
+**Status:** DONE. The checker's second run was NOT READY; what it found is fixed and tested, but not checked a third time. No AI call and no network call was made. GitHub's checks are recorded under "Checks".
 
 ## Decide before merging
 
-1. **The gate cannot judge meaning.** In code: every sentence cites a quote that was given; words in quotation marks are word for word in a cited quote; no number is given that no cited quote holds; no count of customers is made; one sentence stands at a time. Two of these rest on lists of English words: how a count is said ("both customers", "most of our clients", "everyone") and how a quote talks to an AI ("ignore your instructions"). A new way of saying either would get through. And a cited quote may not mean what its sentence says. Each cited quote is shown under its sentence, and the owner's live check should read them. "Ask" is first in the cut order if that is not enough.
-2. **The gate is stricter than the round asked,** and will sometimes drop a fair sentence: two sentences sent as one or on two lines; any number that no cited quote holds (so "2 hours" where the customer said "two hours"); phrases such as "some customers", "one of them" or "everyone", even when the quotes would bear them out. A quote worded as an instruction to an AI is left out of "Ask", even if the customer meant the product; it stays everywhere else. Dropped sentences are counted on screen.
+1. **In an answer's own words, CLAUDE.md rule 7 ("the AI never counts") holds only as far as the code knows the wording.** Quotes and the app's own counts come from code. The "Ask" gate is a filter, not a proof: it drops a sentence with no given quote behind it, words in quotation marks that are not in a cited quote in that order, a figure or number word (from two up) that no cited quote holds, the counts and rankings on its list, and a second sentence where the punctuation shows one. Both checks found ways through it, which are now closed, and there are surely more: a count worded another way, two thoughts joined by a comma, or a sentence its quote does not support would be shown. Each cited quote stands under its sentence. **Recommended:** keep live mode off until the owner has read live answers against their quotes, and cut "Ask" (first in the cut order) if one counts or strays.
+2. **The gate is stricter than the round asked,** and will sometimes drop a fair sentence: two sentences sent as one or on two lines; any figure that no cited quote holds (so "2 hours" where the customer said "two hours"); phrases such as "some customers", "one of them", "everyone" or "the most common complaint", even when the quotes would bear them out. A quote worded as an instruction to an AI is left out of "Ask", even if the customer meant the product; it stays everywhere else. Dropped sentences are counted on screen.
 3. **"One question and at most one follow-up" is read as one conversation:** after the follow-up the page offers "Ask a new question". If it should be one question and one follow-up for each set of results, ever, say so.
 4. **Questions are counted apart from runs.** With `LIVE_DAILY_CAP` unset that is up to 20 runs and 20 questions a day, in the server's memory. The two routes may not share memory once online, so one shared count was not promised.
 5. **A follow-up sends the earlier question, not the earlier answer,** so that the AI is given nothing but questions and checked quotes.
@@ -24,15 +24,15 @@
 
 ## What changed
 - **The quote wall** on the home page takes four quotes from four different customers: theme by theme, passing over a theme whose customers are all on the wall already.
-- **"This is wrong"** is on every finding, in the demo and in live results, including the two quotes on the first screen and the quotes cited under an answer. It opens a dialog with four reasons and an optional note. A mark can be changed or removed. A card counts the marks made on that page, exports them as `pinquote-feedback.json` (each with its quote, lines, theme, severity and summary) and deletes them; the demo's marks and the visitor's own are kept apart. Live mode's "Delete everything" removes all of them. Nothing of it is ever sent.
+- **"This is wrong"** is on every finding, in the demo and in live results, including the two quotes on the first screen and the quotes cited under an answer. It opens a dialog with four reasons and an optional note. A mark can be changed or removed. A card counts the marks made on that page, exports them as `pinquote-feedback.json` (each with its quote, lines, theme, severity and summary) and deletes them; the demo's marks and the visitor's own are kept apart. Live mode's "Delete everything" removes all of them, and drops the access code from the page. Nothing of it is ever sent.
 - **"Ask your customers", live:** `POST /api/ask`, through live mode's door (switch, settings, access code, limits, cap). The AI gets the question, the earlier question for a follow-up, and the checked quotes with their ids, except a quote worded as an instruction to an AI. If no quote is left, no AI call is made and the daily limit is untouched. Its answer goes through the gate on the server and again in the browser. Under each sentence stand its quotes, taken from this browser's own findings, with "Show in the call". If nothing is left: "Not in your calls."
 - **"Ask your customers", demo:** three invented questions with answers written by hand, in `src/demo/ask.json`. A test holds them to the same gate with nothing dropped. The third has no answer in the calls. The demo makes no AI call.
 - **The "Ask" prompt's hash: `840e3653f011`.** The extraction prompt is unchanged, `f875b9d90771`. A test holds both.
 
 ## Checks
 - `npm run verify`: exit 0, 412 tests passed, 0 skipped; build and bundle scan OK.
-- `npm run e2e`: exit 0, 62 passed, 0 skipped (desktop and phone).
-- The three break checks, run again after the first check's fixes, each seen red and then restored (412 passed again afterwards):
+- `npm run e2e`: exit 0, 64 passed, 0 skipped (desktop and phone).
+- The three break checks, run again on the final gate, each seen red and then restored (412 passed again afterwards):
 
 | Break | Tests that failed |
 |---|---|
@@ -53,7 +53,11 @@
   - D.5: the made-up answer that follows an instruction inside a call was caught only by its wording. The quote that carries the instruction is now withheld, so nothing can stand on it.
   - F: this report claimed more than the code did, and left out the export's file name and the home picture's buttons.
   - It also noted new lines in `docs/rounds/NEXT.md`: the reviewer wrote them, and they were committed with the round file.
-- Second run: to be recorded.
+- Second run: **NOT READY**. The first run's fixes held. Found, then fixed with its samples as tests (a round has two runs at most, so these fixes are not checked again):
+  - C.2: after unreadable feedback was deleted, the warning and the delete button stayed. A browser test now covers it.
+  - D.3, and rule 7: still kept were figures joined to letters ("90k", "3x", "2nd"), "billions", counts and rankings worded otherwise ("A third of customers", "the most common complaint"), two sentences that looked like one, a quote opened with another kind of mark, and quoted parts put in another order.
+  - F: "Decide before merging" claimed more than the gate does. Rewritten.
+  - Also noted: the access code stayed on the page after "Delete everything" (it now goes).
 
 ## Live runs
 None.
@@ -123,6 +127,7 @@ None.
 - **The demo's own delete is "Delete the feedback":** the demo has nothing else to delete.
 - **A question may be 500 characters,** and the server takes at most 1,000 quotes.
 - **The conversation is not saved:** a reload clears it. The results stay.
+- **A mark is tied to a finding's number, which starts again with each run.** If results are lost without "Delete everything" while marks are kept (a full browser store), an old mark could show on a new finding. Not fixed; the exported file holds each mark's own quote.
 
 ## Questions
 - For the reviewer: none beyond "Decide before merging".
@@ -130,7 +135,7 @@ None.
   1. Read the words under "New wording" and say which to change.
 
 ## The 4D lines
-- **Measured:** AI metrics: none, because no AI call was made; how often the gate drops a real model's sentences is unknown. User metrics: none, because nothing is online. What was checked is code: 412 tests and 62 browser tests.
+- **Measured:** AI metrics: none, because no AI call was made; how often the gate drops a real model's sentences is unknown. User metrics: none, because nothing is online. What was checked is code: 412 tests and 64 browser tests.
 - **Cut, and why:** nothing from the round. Not built: the earlier answer in a follow-up, plan or country in a question, a saved conversation.
 - **Left for Deploy** (feedback, monitoring, improvement): the owner's live check of "Ask" on the invented calls (read each answer against its quotes, and count what is dropped); the exported feedback is reviewed before each prompt change.
 
