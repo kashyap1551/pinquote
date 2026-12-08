@@ -19,7 +19,7 @@
 - `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 16 test files, 209 passed, 0 skipped; build OK; bundle scan OK (57 files).
 - `npm run e2e`: exit 0. 12 passed, 0 skipped (desktop and phone).
 - `npm run day0 -- --dry`: **prompt hash `f875b9d90771`** (was `7bdb6ab0055f`); 12 extraction calls and 1 grouping call; about 27,905 input tokens, at most 72,905 in all (cap 90,000); no call made.
-- GitHub's checks: see "GitHub" below.
+- GitHub's checks: passed (see "GitHub" below).
 
 ### Break checks, each seen red and then restored
 | Change | What turned red |
@@ -78,7 +78,7 @@ In `EXTRACT_SYSTEM`; the grouping prompt is unchanged.
 > Praise has no severity: use null. Every other finding has one.
 
 ## GitHub
-Not yet pushed.
+`verify` and `e2e` both passed on `9046970`, the last commit with code or tests. The commit that adds this line changes only this report.
 
 ## Screenshots
 None new: no page changed.
