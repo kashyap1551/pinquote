@@ -14,8 +14,14 @@ export function Site({ model }: { model: DemoModel }) {
   const lit = new Set(top.customerIds);
   // The shortest quote of the top theme fits the card over the gradient.
   const first = [...top.items].sort((a, b) => a.quote.length - b.quote.length)[0];
-  // The wall: for each of the four first themes, the first quote its brief would give that is not on the card already.
-  const wall = view.problems.slice(0, 4).flatMap((theme) => briefQuotes(theme).filter((f) => f.id !== first.id).slice(0, 1));
+  // The wall: four quotes from four different customers, theme by theme in their order. Each theme gives the first quote, in its brief's
+  // order, that is not on the card already and whose customer is not on the wall; a theme with none is passed over.
+  const wall: DemoFinding[] = [];
+  for (const theme of view.problems) {
+    if (wall.length === 4) break;
+    const next = briefQuotes(theme, theme.items.length).find((f) => f.id !== first.id && !wall.some((other) => other.customerId === f.customerId));
+    if (next) wall.push(next);
+  }
   const numbers = [
     { figure: DEMO.callCount(view.calls), label: DEMO.callsNote },
     { figure: DEMO.quoteCount(quoteCount(view)), label: DEMO.quotesNote },

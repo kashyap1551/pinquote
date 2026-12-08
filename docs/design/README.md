@@ -1,6 +1,10 @@
-# Design reference: the Product Family look
+# Design reference
 
-The owner approved this look on 2026-12-08. It is shared by four products (Pipefinch, Career Co-pilot, Rival Radar and Pinquote); only the accent colour changes from product to product. The files here are the reviewer's export of the approved mockups.
+**Pinquote's approved look is "Editorial", in `own-look/`** (`own-look/DESIGN.md`). The owner chose it on 2026-12-08. It replaces the shared look below for Pinquote; what follows is kept as the record of that look.
+
+## The Product Family look (replaced)
+
+The owner approved this look on 2026-12-08. It was shared by four products (Pipefinch, Career Co-pilot, Rival Radar and Pinquote); only the accent colour changes from product to product. The files here are the reviewer's export of the approved mockups.
 
 ## What is binding
 - **The tokens** in `product-family-tokens.css`: every colour (light and dark), the type sizes, spacing, radii and shadows. Use the exact values.
