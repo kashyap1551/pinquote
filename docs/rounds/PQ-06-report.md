@@ -55,6 +55,7 @@
 ## Checks
 - `npm run verify`: exit 0, 323 tests in 18 files (265 in 17 before).
 - `npm run e2e`: exit 0, 22 passed, 0 skipped (12 before). Both sizes.
+- GitHub's checks on `8cba3ab`, which holds all of this round's code and tests: `verify` and `e2e` both passed.
 - **New browser tests** (`e2e/look.e2e.ts`): every number card against a count made in the test with `rankThemes` and `matches`, for six filter settings; the switch, remembered, and "System" again; storage blocked; both pages at 1440 and 375 in light and dark with no serious accessibility issue and no sideways scroll; the fold.
 - **Contrast** (`tests/contrast.test.ts`): text pairs at 4.5 to 1, control borders and focus ring at 3 to 1, light and dark.
 - **Break check 1:** with `#8a919e` back as the control border, 2 tests failed: 2.88 to 1 on the canvas, and the value itself. Restored.
