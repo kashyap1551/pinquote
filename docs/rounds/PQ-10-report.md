@@ -4,8 +4,8 @@
 
 ## Decide before merging
 
-1. **The gate cannot tell whether a quote supports its sentence.** It holds that every sentence cites a real quote, misquotes nothing, makes no count and is one sentence. An answer could still say something its quote does not mean. Each cited quote is shown under its sentence, and the owner's live check should read them. "Ask" is first in the cut order if that is not enough.
-2. **The gate is stricter than the round asked,** and will sometimes drop a fair sentence: two sentences sent as one, any number that no cited quote holds (so "2 hours" where the customer said "two hours"), and phrases such as "most customers" or "several calls". What is dropped is counted on screen.
+1. **The gate cannot judge meaning.** In code: every sentence cites a quote that was given; words in quotation marks are word for word in a cited quote; no number is given that no cited quote holds; no count of customers is made; one sentence stands at a time. Two of these rest on lists of English words: how a count is said ("both customers", "most of our clients", "everyone") and how a quote talks to an AI ("ignore your instructions"). A new way of saying either would get through. And a cited quote may not mean what its sentence says. Each cited quote is shown under its sentence, and the owner's live check should read them. "Ask" is first in the cut order if that is not enough.
+2. **The gate is stricter than the round asked,** and will sometimes drop a fair sentence: two sentences sent as one or on two lines; any number that no cited quote holds (so "2 hours" where the customer said "two hours"); phrases such as "some customers", "one of them" or "everyone", even when the quotes would bear them out. A quote worded as an instruction to an AI is left out of "Ask", even if the customer meant the product; it stays everywhere else. Dropped sentences are counted on screen.
 3. **"One question and at most one follow-up" is read as one conversation:** after the follow-up the page offers "Ask a new question". If it should be one question and one follow-up for each set of results, ever, say so.
 4. **Questions are counted apart from runs.** With `LIVE_DAILY_CAP` unset that is up to 20 runs and 20 questions a day, in the server's memory. The two routes may not share memory once online, so one shared count was not promised.
 5. **A follow-up sends the earlier question, not the earlier answer,** so that the AI is given nothing but questions and checked quotes.
@@ -24,29 +24,35 @@
 
 ## What changed
 - **The quote wall** on the home page takes four quotes from four different customers: theme by theme, passing over a theme whose customers are all on the wall already.
-- **"This is wrong"** is on every finding, in the demo and in live results, including the two quotes on the first screen. It opens a dialog with four reasons and an optional note. A mark can be changed or removed. A card counts the marks, exports them as `pinquote-feedback.json` (each with its quote, lines, theme, severity and summary) and deletes them. Live mode's "Delete everything" removes them too. Nothing of it is ever sent.
-- **"Ask your customers", live:** `POST /api/ask`, through live mode's door (switch, settings, access code, limits, cap). The AI gets the question, the earlier question for a follow-up, and the checked quotes with their ids. Its answer goes through the gate on the server and again in the browser. Under each sentence stand its quotes, taken from this browser's own findings, with "Show in the call". If nothing is left: "Not in your calls."
+- **"This is wrong"** is on every finding, in the demo and in live results, including the two quotes on the first screen and the quotes cited under an answer. It opens a dialog with four reasons and an optional note. A mark can be changed or removed. A card counts the marks made on that page, exports them as `pinquote-feedback.json` (each with its quote, lines, theme, severity and summary) and deletes them; the demo's marks and the visitor's own are kept apart. Live mode's "Delete everything" removes all of them. Nothing of it is ever sent.
+- **"Ask your customers", live:** `POST /api/ask`, through live mode's door (switch, settings, access code, limits, cap). The AI gets the question, the earlier question for a follow-up, and the checked quotes with their ids, except a quote worded as an instruction to an AI. If no quote is left, no AI call is made and the daily limit is untouched. Its answer goes through the gate on the server and again in the browser. Under each sentence stand its quotes, taken from this browser's own findings, with "Show in the call". If nothing is left: "Not in your calls."
 - **"Ask your customers", demo:** three invented questions with answers written by hand, in `src/demo/ask.json`. A test holds them to the same gate with nothing dropped. The third has no answer in the calls. The demo makes no AI call.
 - **The "Ask" prompt's hash: `840e3653f011`.** The extraction prompt is unchanged, `f875b9d90771`. A test holds both.
 
 ## Checks
-- `npm run verify`: exit 0, 410 tests passed, 0 skipped; build and bundle scan OK.
+- `npm run verify`: exit 0, 412 tests passed, 0 skipped; build and bundle scan OK.
 - `npm run e2e`: exit 0, 62 passed, 0 skipped (desktop and phone).
-- The three break checks, each seen red and then restored (410 passed again afterwards):
+- The three break checks, run again after the first check's fixes, each seen red and then restored (412 passed again afterwards):
 
 | Break | Tests that failed |
 |---|---|
 | 1. An uncited sentence let through | 4: the gate's tests and the browser's second gate |
-| 2. An id that was not given accepted | 2: the gate's and the browser's |
+| 2. An id that was not given accepted | 3: the gate's and the browser's |
 | 3. Feedback sent in a request | 1: "makes no request" |
 
 - GitHub's checks: to be recorded after the push.
 
 ## Screenshots
-`screenshots/pq-10/` (not committed): "This is wrong" open, the feedback card with its export, an answer with citations (the demo's and a live one), and "Not in your calls" (both), each on computer and phone, light and dark.
+`screenshots/pq-10/` (not committed): "This is wrong" open, the feedback card with its export, an answer with citations (the demo's, and live mode's answered by a made-up AI), and "Not in your calls" (both), each on computer and phone, light and dark.
 
 ## Checker
-- First run: to be recorded.
+- First run: **NOT READY**. All fixed:
+  - C.1: the quotes cited under an answer had no "This is wrong". They do now.
+  - C.2: the card counted and exported one page's marks but deleted both pages'. It now deletes what it counts.
+  - D.3, and CLAUDE.md rule 7: the gate let through counts the AI made ("Both customers…"), a count using a number a quote held in another sense, a misquote in single marks, and two sentences joined by a line break. The checker's sentences are now tests.
+  - D.5: the made-up answer that follows an instruction inside a call was caught only by its wording. The quote that carries the instruction is now withheld, so nothing can stand on it.
+  - F: this report claimed more than the code did, and left out the export's file name and the home picture's buttons.
+  - It also noted new lines in `docs/rounds/NEXT.md`: the reviewer wrote them, and they were committed with the round file.
 - Second run: to be recorded.
 
 ## Live runs
@@ -73,7 +79,8 @@ None.
 - 1 finding marked wrong, kept in this browser only. / 2 findings marked wrong, kept in this browser only.
 - Export the feedback
 - Delete the feedback
-- Delete all the feedback kept in this browser?
+- Delete every mark you made on these findings?
+- pinquote-feedback.json (the exported file's name)
 - This browser would not delete the feedback. Clear this site's data in your browser's settings.
 - This browser would not save the mark. It stays only until you leave this page.
 - The feedback kept in this browser could not be read. Delete it to mark findings again.
@@ -111,7 +118,7 @@ None.
 - Privacy page, changed: Press “Delete everything” on your results. This removes your calls, results and feedback from this browser. Clearing this site's data in your browser does the same.
 
 ## Assumptions made
-- **"On every finding"** means every place a finding is shown in the demo and in live results; the home page's quote cards are marketing and have no button.
+- **"On every finding"** means every place a finding is shown in the demo and in live results; the home page's quote cards are marketing and have no button, and its picture of the product draws the buttons but cannot be clicked or reached.
 - **A mark can be removed one at a time,** from its dialog; the round asked only for deleting everything.
 - **The demo's own delete is "Delete the feedback":** the demo has nothing else to delete.
 - **A question may be 500 characters,** and the server takes at most 1,000 quotes.
@@ -123,7 +130,7 @@ None.
   1. Read the words under "New wording" and say which to change.
 
 ## The 4D lines
-- **Measured:** AI metrics: none, because no AI call was made; how often the gate drops a real model's sentences is unknown. User metrics: none, because nothing is online. What was checked is code: 410 tests and 62 browser tests.
+- **Measured:** AI metrics: none, because no AI call was made; how often the gate drops a real model's sentences is unknown. User metrics: none, because nothing is online. What was checked is code: 412 tests and 62 browser tests.
 - **Cut, and why:** nothing from the round. Not built: the earlier answer in a follow-up, plan or country in a question, a saved conversation.
 - **Left for Deploy** (feedback, monitoring, improvement): the owner's live check of "Ask" on the invented calls (read each answer against its quotes, and count what is dropped); the exported feedback is reviewed before each prompt change.
 
