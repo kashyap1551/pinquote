@@ -62,7 +62,8 @@ The 13 lines for the single calls are left out here.
 `screenshots/pq-00/` (4 files, rewritten by `npm run e2e`, not committed). No page changed.
 
 ## Checker
-- First run: not yet run.
+- **First run: READY.** No item MISSED or PARTLY, no quiet shortcut. It reproduced the break checks of parts B and D on a scratch copy, and ran both checks and the dry run itself. Nothing to fix.
+- Second run: not yet run.
 
 ## Live runs
 None. No AI call was made, 0 tokens, cost $0. Prompt hash `7bdb6ab0055f` (dry run).
