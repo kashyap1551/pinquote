@@ -73,7 +73,7 @@ On a computer **and** on a phone:
 - [ ] "This is wrong" marks a finding; "Export the feedback" saves a file; "Delete the feedback" removes the mark.
 - [ ] The privacy page opens.
 - [ ] An address that does not exist (add `/nothing` to the site's address) shows "Page not found".
-- [ ] "Add calls": paste one of the invented calls from `fixtures/day0/`, pick the customer, agree, type anything as the code and press "Find the themes". It says "Live mode is switched off."
+- [ ] "Add calls": type a customer name, paste one of the invented calls from `fixtures/day0/`, pick which speaker is the customer, tick the consent box, type anything as the access code and press "Find the themes". It says "Live mode is switched off."
 
 ## What to check, with live mode on
 

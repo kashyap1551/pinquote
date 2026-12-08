@@ -20,14 +20,18 @@ test("no file of the build holds the value of a secret setting", () => {
 });
 
 test("no page, script or answer the server sends holds the value of a secret setting", async ({ page, request }) => {
-  const sent: Promise<string>[] = [];
-  page.on("response", (response) => sent.push(Promise.all([response.text().catch(() => ""), response.allHeaders()]).then(([body, headers]) => body + JSON.stringify(headers))));
+  const sent: string[] = [];
+  // Each answer is read on its way to the page: the browser drops some bodies before they can be asked for, and unread is not clean.
+  await page.route("**/*", async (route) => {
+    const response = await route.fetch();
+    sent.push(JSON.stringify(response.headers()) + (await response.text()));
+    await route.fulfill({ response });
+  });
   for (const path of ["/", "/demo", "/add", "/privacy", "/no-such-page"]) await page.goto(path, { waitUntil: "networkidle" });
   for (const path of [LIVE_PATH, ASK_PATH]) {
     const refused = await request.post(path, { headers: { [CODE_HEADER]: "a-wrong-code" }, data: {} });
-    sent.push(refused.text().then((body) => body + JSON.stringify(refused.headers())));
+    sent.push(JSON.stringify(refused.headers()) + (await refused.text()));
   }
-  const all = await Promise.all(sent);
-  expect(all.length).toBeGreaterThan(10);
-  expect(all.flatMap(found)).toEqual([]);
+  expect(sent.length).toBeGreaterThan(10);
+  expect(sent.flatMap(found)).toEqual([]);
 });

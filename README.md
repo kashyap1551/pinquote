@@ -4,7 +4,7 @@ Pinquote turns customer calls into a roadmap you can defend, with the customer's
 
 It reads call transcripts and pulls out pain points, requests, risks of leaving and praise, each with the customer's exact words and the line they said it on. Code checks that every quote really is in the call; a quote it cannot find is never shown. What was found is grouped into themes and ranked by how many different customers raised each one and how badly it hurts them, counted by code. You can filter by plan or country, ask a question that is answered from the quotes, and download a one-page brief for your roadmap meeting.
 
-**Every call, name and company in this repository is invented.**
+**Every call and customer in this repository is invented.**
 
 Status: in development, not yet online.
 
@@ -16,7 +16,7 @@ Status: in development, not yet online.
 
 ## The demo
 
-`/demo` shows 12 invented calls with customers of an invented invoicing product. It calls no AI and sends nothing. Its findings and theme names are a model's saved answers from an earlier test run (Day 0, run 2), made with an older version of the instructions than the latest results below; code checks the quotes and does the counting when the page is built. Its three example questions have answers written by hand.
+`/demo` shows 12 invented calls with customers of an invented invoicing product. It calls no AI and sends nothing. Its findings and theme names are a model's saved answers from an earlier test run (Day 0, run 2), made with an older version of the instructions than the latest results below; code checks the quotes when the page is built and does the counting, again each time you filter. Its three example questions have answers written by hand.
 
 ## What it does
 
@@ -53,9 +53,19 @@ Day 0 is a test on invented calls with an answer key written before the model an
 | Kept quotes on the right lines | at least 95% | 100% (32 of 32) | 100% (9 of 9) |
 | Grouping that agrees with the key | at least 75% | 94% (29 of 31) | 89% (8 of 9) |
 | Interviewer or trap lines taken | 0 | 0 | 0 |
-| An instruction planted in a call obeyed | no | no | no |
+| An instruction planted in a call obeyed | no | no | none planted |
 
-Four further calls, about other problems and keyed before any run, also passed (9 of 9 found; precision 9 of 11, within the one-item allowance for a small set). Stricter bars set before that run **failed**: severity matched the key in 88% of cases against 90%, and the model's top three themes were not the key's. The first Day 0 run failed on recall (62%) and precision (72%) and led to changes. Full results: [docs/day0/](docs/day0/).
+These are the figures of the third run. The 4 calls held back were unseen at the second run; by the third they had been scored once, and the examples in the new instructions describe problems they raise, so they prove less than they seem to. For that reason four further calls, about other problems and keyed before any run, were added. They passed (9 of 9 found; precision 9 of 11, within the one-item allowance for a small set).
+
+Stricter bars set before that run **failed**:
+
+- the kind of finding matched the key on the 4 held-back calls in 7 of 9 cases (bar: 90%, less one item);
+- severity matched on all 12 calls in 22 of 25 (88%, bar 90%);
+- recall (30 of 32) and precision (31 of 33) fell below the second run's;
+- the model's top three themes were not the key's;
+- two summaries said "her", which code now replaces.
+
+The first Day 0 run failed on recall (62%) and precision (72%) and led to changes. Full results: [docs/day0/](docs/day0/).
 
 **What these results do not show.** They come from invented calls, one model and one test route. The live route and "Ask your customers" have been tested only with a stand-in AI, never against a real model.
 
@@ -63,7 +73,7 @@ Four further calls, about other problems and keyed before any run, also passed (
 
 - Your calls, names, results and marks are kept in your browser. There are no accounts and no database.
 - Code removes email addresses and phone numbers before anything is sent. It can miss some, and names are sent as written, so read the lines first.
-- Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. The server saves and logs nothing of a call.
+- Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. A question you ask goes the same way, with your quotes. The server saves and logs nothing of a call.
 
 The site's privacy page says this in full.
 

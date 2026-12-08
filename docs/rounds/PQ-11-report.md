@@ -4,7 +4,7 @@
 
 ## Decide before merging
 
-1. **`.env.local.example` was not touched.** The round asks to set it to the names only, and also says never to read `.env*` files (CLAUDE.md rule 1). Changing it means reading it, or overwriting it unseen, and a command of the builder's that read it was refused earlier. The five lines for the owner are under "Questions". Until they are in, the file may lack the live-mode names.
+1. **`.env.local.example` was not touched.** The round asks to set it to the names only, and also says never to read `.env*` files (CLAUDE.md rule 1). Changing it means reading it, or overwriting it unseen, and a command of the builder's that read it was refused earlier. The project's guard, though, does let this one file be read, so the guard and rule 1 disagree; **the reviewer can say which holds.** The five lines for the owner are under "Questions". Until they are in, the file may lack the live-mode names.
 2. **Live mode cannot be switched on yet.** `docs/DEPLOY.md` says it stays off until the live check passes, and **no command for that check exists**: `npm run day0` talks only to Groq, and `npm run eval` names a script that is not there. A round is needed to build it. Stage 1 (the site and the demo) can go online now.
 3. **The README now says less than the PR/FAQ.** The old paragraph promised a company-size filter, which does not exist. The new one lists what is not built, in public. Cut that list if the owner would rather not show it.
 4. **The demo shows run 2's saved answers,** made with an older version of the instructions than the latest results. The README says so. Refreshing it means choosing a newer saved run.
@@ -33,7 +33,7 @@
 ## Checks
 - `npm run verify`: exit 0, 412 tests passed, 0 skipped; build and bundle scan OK.
 - `npm run e2e`: exit 0, 76 passed, 0 skipped (desktop and phone).
-- The new served-secrets test was seen red: with the access code put into the privacy page, both of its tests failed and named the files. Restored.
+- The new served-secrets test was seen red: with the access code put into the privacy page, one of its two tests failed naming the files and the other naming the setting. Restored.
 - `git check-ignore private/CASE-STUDY-DRAFT.md` prints the path: the draft is ignored, and nothing in `private/` is tracked.
 - GitHub's checks: to be recorded after the push.
 
@@ -41,7 +41,12 @@
 `screenshots/pq-11/` (not committed): "Page not found" and "Something went wrong", computer and phone, light and dark. The README's three pictures are committed in `docs/pictures/`.
 
 ## Checker
-- First run: to be recorded.
+- First run: **NOT READY**. All fixed:
+  - B.1: one live-site check left out typing the customer name, without which its button stays off.
+  - B.3, a quiet shortcut: a response the test could not read counted as clean. Removing that showed there were such responses; each is now read on its way to the page.
+  - C: the README said every name and company here is invented (the owner's name is in a mockup); it listed only some of the failed bars; and it did not say that the 4 held-back calls were no longer unseen, or that none of them holds a planted instruction.
+  - D: the case study overstated the checker and the owner's approval of words, said the severity definitions were first written for the third run, and left out three failed bars.
+  - It also noted that the guard exempts `.env.local.example` ("Decide before merging" 1).
 - Second run: to be recorded.
 
 ## Live runs
