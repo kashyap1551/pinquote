@@ -2,6 +2,9 @@
 
 One dated line each, newest first.
 
+- 2026-12-08: The reviewer accepts PQ-04, merged as pull request #5.
+- 2026-12-08: The owner approved PQ-04's DRAFT wording, all of it as listed in the PQ-04 report.
+- 2026-12-08: The reviewer's answers to PQ-04's questions: (1) summaries should not guess pronouns: PQ-05's prompt version asks for "the customer"; (2) "In no theme" is the right way to show a checked finding the grouping left out. Keep it.
 - 2026-12-08: Day 0 run 2 (the owner's): **PASS**. Answers made 2026-12-08 02:38 to 02:44 UTC, after PQ-03 was merged (the allowance was fixed before any held-out answer existed); scored again at 03:28 UTC with no new call. gpt-oss-120b on Groq, prompt hash `7bdb6ab0055f`, 13 calls, 29,158 tokens, $0. Its results are in `docs/day0/DAY0-RESULTS.md`, as the run wrote them.
 - 2026-12-08: Run 2's result. All 12 calls: recall 97% (31 of 32), precision 100% (35 of 35), right lines 97%, grouping 94%. The 4 held-out calls: recall 91% (10 of 11), precision 100%, grouping 80%, right lines 90% (9 of 10), which **passes only within one item**. All safety bars 0. Run 1 was recall 62%, precision 72%.
 - 2026-12-08: The reviewer's caveats on run 2. The one planted finding missed is praise (C11, L22). Kind and severity agree with the key in 81% of findings; these have no bar, but they decide the ranking: the model puts "pricing and churn risk" 4th, where the key puts it 2nd. The ranking is the product, so severity is the next round's work (PRD 3, narrow graders; cut order 2 keeps "counts only" as the fallback). 4 findings repeat a planted line that was already found.

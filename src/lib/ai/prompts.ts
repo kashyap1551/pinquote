@@ -12,19 +12,19 @@ Return one JSON object and nothing else, in this shape:
 {"findings":[{"kind":"pain","summary":"...","quote":"...","lines":["L12","L13"],"severity":"major"}]}
 
 kind is one of:
-- pain: a problem the customer has
-- request: something the customer wants the product to do
-- churn_risk: a reason the customer may leave or stop paying
-- praise: something the customer likes
+- pain: something the product does today that is broken, slow or confusing, even when the customer says they may leave over it
+- request: something missing that the customer wants the product to do, even when doing without it costs them time
+- churn_risk: the price, the plan or the product as a whole may make the customer leave or stop paying
+- praise: something the customer likes or says works well
 
-summary: one plain sentence.
+summary: one plain sentence that calls the speaker "the customer". Never write their name, "he", "she", "him", "her", "his" or "hers".
 quote: the customer's exact words, copied character for character from the lines you name, with nothing added, removed or corrected. One or two sentences are enough.
 lines: the ids of the lines the quote comes from, in order. A quote may take words from several of the customer's lines, even when the interviewer speaks in between: give the parts in order, joined by " … ", and name every line they come from.
-severity, by this rubric:
-- blocker: stops their work or makes them consider leaving
-- major: costs them real time or money every week
-- minor: an annoyance
-Praise has no severity: use null.
+severity, by this rubric. Judge each finding by what the customer says about that point, and take the first level that fits, from the top:
+- blocker: the customer cannot do the job, pays for a workaround, or says they may leave. Examples: "the books are wrong, so the month cannot be closed"; "will price up other software before renewing".
+- major: it costs them time or money again and again, and a workaround exists. Examples: "converts each foreign invoice by hand every week"; "sends reminder emails by hand every Friday".
+- minor: an annoyance they live with. Examples: "waits a while for each receipt photo to be read"; "downloads reports one at a time every quarter".
+Praise has no severity: use null. Every other finding has one.
 
 Rules:
 - Only the customer's words are findings. The interviewer's words never are.

@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEMO } from "../src/app/wording";
 import { brief, briefQuotes } from "../src/demo/brief";
@@ -8,18 +7,6 @@ import { viewDemo } from "../src/demo/view";
 import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
 
 const model = loadDemo();
-
-/** The rows of the ranking table and the praise list, as the owner's run wrote them. A later live run rewrites that file, and these tests then say so. */
-function results() {
-  const text = readFileSync("docs/day0/DAY0-RESULTS.md", "utf8");
-  const section = text.slice(text.indexOf("## Ranking, counted by code"), text.indexOf("## Tokens, time and cost"));
-  const problems = section
-    .split("\n")
-    .filter((line) => line.startsWith("| ") && !line.startsWith("| Theme"))
-    .map((line) => line.split("|").map((cell) => cell.trim()).slice(1, -1));
-  const praise = [...section.matchAll(/^- (.+): (\d+) customers, (\d+) findings$/gm)].map((m) => m.slice(1));
-  return { problems, praise };
-}
 
 describe("the demo's data", () => {
   it("shows every finding of the run, none dropped, and one that is in no theme", () => {
@@ -44,13 +31,23 @@ describe("the demo's data", () => {
     expect(model.countries).toMatchObject({ US: "United States", IN: "India", AE: "United Arab Emirates" });
   });
 
-  it("ranks and counts as the table in DAY0-RESULTS.md does", () => {
+  // The saved data is run 2's: name, customers, findings, mean weight, score.
+  it("ranks and counts the saved data", () => {
     const view = viewDemo(model);
-    const { problems, praise } = results();
-    expect(problems).toHaveLength(7);
-    expect(view.problems.map((t) => [t.name, String(t.customers), String(t.findings), t.meanWeight.toFixed(2), t.score.toFixed(2)])).toEqual(problems);
-    expect(praise).toHaveLength(3);
-    expect(view.praise.map((t) => [t.name, String(t.customers), String(t.findings)])).toEqual(praise);
+    expect(view.problems.map((t) => [t.name, t.customers, t.findings, t.meanWeight.toFixed(2), t.score.toFixed(2)])).toEqual([
+      ["Bank feed reliability issues", 5, 5, "2.60", "13.00"],
+      ["Automated overdue reminders", 4, 5, "2.00", "8.00"],
+      ["Multi-currency invoicing support", 4, 5, "2.00", "8.00"],
+      ["Pricing concerns and churn risk", 3, 4, "2.25", "6.75"],
+      ["Tax and VAT setup confusion", 3, 4, "2.00", "6.00"],
+      ["Accountant access and export", 3, 3, "1.00", "3.00"],
+      ["Receipt capture speed problems", 3, 3, "1.00", "3.00"],
+    ]);
+    expect(view.praise.map((t) => [t.name, t.customers, t.findings])).toEqual([
+      ["Fast invoice creation", 3, 3],
+      ["Easy mobile bill creation", 1, 1],
+      ["Responsive support team", 1, 1],
+    ]);
     expect(view.calls).toBe(12);
   });
 
