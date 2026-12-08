@@ -10,6 +10,9 @@
 - `npm run verify`: exit code, test count
 - `npm run e2e`: exit code, passed and skipped
 
+## Screenshots
+Where they are saved (not committed), or "none".
+
 ## Checker
 - First run: verdict and the items it found
 - Second run: verdict; anything still open, and why
