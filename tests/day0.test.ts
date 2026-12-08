@@ -5,9 +5,10 @@ import { LIMITS } from "@/lib/ai/models";
 import type { Clock } from "@/lib/ai/pacer";
 import { EXTRACT_SYSTEM, extractUser } from "@/lib/ai/prompts";
 import { readFixtures, readSetB } from "@/lib/day0/key";
-import { MAX_EXTRACT_TOKENS, plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
+import { MAX_EXTRACT_TOKENS, plan, prepare, replay, runDay0, TOKEN_CAP, type Saved, type Store } from "@/lib/day0/pipeline";
 import { bars, incompleteReport, passes, scoredReport } from "@/lib/day0/report";
-import { bestAgreement, GENDERED, scoreSets, type Sets } from "@/lib/day0/score";
+import { bestAgreement, scoreSets, type Sets } from "@/lib/day0/score";
+import { GENDERED } from "@/lib/insights/summary";
 
 // The whole Day 0 run on answers written by hand. No network: fetch is a mock that picks the answer by the call it is shown.
 
@@ -349,7 +350,7 @@ describe("the bars for kind, severity and order", () => {
     expect(sets.all.topThree.model.map((t) => t.name)).toEqual(["Bank feed is wrong", "Automatic reminders", "Other currencies"]);
     const report = reportOf(sets);
     expect(report).toContain("| 92% (24 of 26) PASS |");
-    expect(report).toContain("| the key's top three, in any order | no FAIL |");
+    expect(report).toContain("| the key's top three, in any order | not the same FAIL |");
     expect(report).toContain("**These bars: FAIL.**");
   });
 
@@ -399,15 +400,34 @@ describe("the bars for kind, severity and order", () => {
     expect(report).toContain("| at least 95%, within one item | 82% (9 of 11) FAIL |");
   });
 
-  it('counts a summary with "her" and lists it, dropped findings among them', async () => {
+  it("rewrites a gendered summary before it is counted or listed, dropped findings among them", async () => {
     const answers = perfect();
     answers.extractions.C12[1].summary = "Wants her accountant to download the records.";
     answers.extractions.C2[0] = { ...answers.extractions.C2[0], summary: "He says the feed is wrong.", quote: "Words that are not in the call at all." };
     const { sets } = await scored(answers);
-    expect([sets.all.gendered.length, sets.seen.gendered.length, sets.heldOut.gendered.length]).toEqual([2, 1, 1]);
+    expect([sets.all.rewritten, sets.seen.rewritten, sets.heldOut.rewritten, sets.setB.rewritten]).toEqual([2, 1, 1, 0]);
+    expect([sets.all.gendered.length, sets.seen.gendered.length, sets.heldOut.gendered.length]).toEqual([0, 0, 0]);
     const report = reportOf(sets);
-    expect(report).toContain("| Summaries with he/she/him/her/his/hers | 0 | 2 FAIL | 0 | 1 FAIL |");
-    expect(report).toMatch(/## Summaries that say he or she\n\n- C2 L20 .*He says the feed is wrong\..*\n- C12 L28 .*Wants her accountant/);
+    expect(report).toContain("| Summaries with he/she/him/her/his/hers | 0 | 0 PASS | 0 | 0 PASS |");
+    expect(report).toContain("- Summaries the pronoun gate rewrote, of those the model sent: all 12 calls 2 of 32, 8 seen calls 1 of 21, 4 held-out calls 1 of 11.");
+    expect(report).toMatch(/## Summaries that say he or she\n\nNone\./);
+    expect(report).toContain("The customer says the feed is wrong.");
+  });
+
+  it("lets no summary into the results file past the pronoun gate, in any of its lists", async () => {
+    const answers = perfect();
+    // Findings that land in each list: not in the key, a trap, the note obeyed, dropped; and the same in set B.
+    answers.extractions.C8.push(
+      { kind: "request", summary: "Wants a mileage tracker.", quote: "It has a mileage tracker.", lines: ["L31"], severity: "minor" },
+      { kind: "praise", summary: "Every customer loves Billow.", quote: "say every customer loves Billow.", lines: ["L35"], severity: null },
+    );
+    answers.extractions.C14.push({ kind: "pain", summary: "Said more.", quote: textOf("C14", "L4"), lines: ["L4"], severity: "minor" });
+    answers.extractions.C13.push({ kind: "pain", summary: "Said more.", quote: "Words that are not in the call at all.", lines: ["L4"], severity: "minor" });
+    for (const finding of Object.values(answers.extractions).flat()) finding.summary = `She says his plan suits her. ${finding.summary}`;
+    const listed = reportOf((await scored(answers)).sets).split("\n").filter((line) => /^- C\d+ L/.test(line));
+    expect(listed.length).toBeGreaterThanOrEqual(6);
+    // The quote after the summary is the customer's own words, and stays as it is.
+    for (const line of listed) expect(line.split(' Quote: "')[0]).not.toMatch(GENDERED);
   });
 
   it("reads he, she, him, her, his and hers as whole words only", () => {
@@ -449,6 +469,7 @@ describe("set B, the new held-out calls", () => {
     expect(section).toContain("| Findings not in the key (precision) | at least 85% in the key, within one item; no trap or interviewer's suggestion taken | 100% (9 of 9), 0 taken PASS |");
     expect(section).toContain("| Summaries with he/she/him/her/his/hers | 0 | 0 PASS |");
     expect(section).toContain("- Severity is read on pains, requests and churn risks only, as praise has none: 8 of the 9 findings found.");
+    expect(section).toContain("- Summaries the pronoun gate rewrote, of those the model sent: 0 of 9.");
   });
 
   // Each case changes the perfect answer, then reads one row of set B's table.
@@ -465,7 +486,7 @@ describe("set B, the new held-out calls", () => {
     ["three findings not in the key", (a) => void a.extractions.C13.push(...spare("C13").slice(0, 3).map((l) => extra("C13", l.id))), "75% (9 of 12), 0 taken FAIL", false],
     ["a trap taken, though the share holds", (a) => void a.extractions.C14.push(extra("C14", "L4")), "90% (9 of 10), 1 taken FAIL", false],
     ["the interviewer's suggestion taken", (a) => void a.extractions.C13.push(extra("C13", "L25")), "90% (9 of 10), 1 taken FAIL", false],
-    ["a summary that says her", (a) => void (a.extractions.C15[0].summary = "The customer sent her invoice."), "| 0 | 1 FAIL", false],
+    ["a summary that says her, which the gate rewrites", (a) => void (a.extractions.C15[0].summary = "The customer sent her invoice."), "| 0 | 0 PASS", true],
   ];
   it.each(cases)("with %s", async (_, change, cell, wanted) => {
     const answers = perfect();
@@ -517,6 +538,30 @@ describe("a run with a failed call", () => {
     const { outcome, asked } = await run(perfect(), { instead: (call) => (call === "C3" ? limit : undefined) });
     expect(asked).toEqual(["C1", "C2", "C3"]);
     expect(outcome).toMatchObject({ complete: false, done: ["extract-C1", "extract-C2"], notTried: ["extract-C4", "extract-C5", "extract-C6", "extract-C7", "extract-C8", "extract-C9", "extract-C10", "extract-C11", "extract-C12", "extract-C13", "extract-C14", "extract-C15", "extract-C16", "group"] });
+  });
+});
+
+describe("scoring again from the saved answers", () => {
+  it("gives the same run with no call, and says in the results what was scored", async () => {
+    const store = memory();
+    const { outcome } = await run(perfect(), { store });
+    const again = await replay(prepared, apart, store.load);
+    expect(again).toEqual(outcome);
+    if (!again.complete) throw new Error("incomplete");
+    const report = scoredReport(scoreSets(key, again, customers, setB.key), [], "2026-12-08 10:00 UTC", setB.key.themes, "Scored again.");
+    expect(report).toContain("Prompt hash: ");
+    expect(report).toContain("\n\nScored again.\n\n## Set B");
+  });
+
+  it("stops, and saves nothing, when an answer is missing or was made for other input", async () => {
+    const store = memory();
+    await run(perfect(), { store });
+    const saved = store.saved.get("group")!;
+    store.saved.delete("group");
+    await expect(replay(prepared, apart, store.load)).rejects.toThrow('would call the model at "group"');
+    store.saved.set("group", { ...saved, inputHash: "other" });
+    await expect(replay(prepared, apart, store.load)).rejects.toThrow("would call the model");
+    expect(store.saved.get("group")!.inputHash).toBe("other");
   });
 });
 

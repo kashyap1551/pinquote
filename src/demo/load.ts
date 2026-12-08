@@ -2,6 +2,7 @@ import { cleanGrouping, findingSchema, groupingSchema } from "../lib/ai/schemas"
 import { readFixtures } from "../lib/day0/key";
 import { prepare } from "../lib/day0/pipeline";
 import { verifyFindings } from "../lib/evidence/verify";
+import { shownSummary } from "../lib/insights/summary";
 import saved from "./data.json";
 import type { DemoFinding, DemoModel } from "./view";
 
@@ -25,7 +26,7 @@ export function loadDemo(data: Saved = saved): DemoModel & { dropped: string[] }
       own.map((f) => ({ id: f.id, ...findingSchema.parse(f) })),
       transcript.lines,
     );
-    for (const { id, kind, severity, summary, quote, lines } of checked.kept) findings.push({ id, customerId: callId, kind, severity, summary, quote, lines });
+    for (const { id, kind, severity, summary, quote, lines } of checked.kept) findings.push({ id, customerId: callId, kind, severity, summary: shownSummary(summary), quote, lines });
     dropped.push(...checked.dropped.map((d) => d.finding.id));
   }
 
