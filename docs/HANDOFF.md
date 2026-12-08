@@ -15,6 +15,6 @@ Where the project stands and what comes next. Updated by PQ-11, 2026-12-08.
 1. The reviewer opens and merges the pull requests in order: PQ-09's, PQ-10's, then PQ-11's. #10 and #11 are merged.
 2. The owner puts the demo online (stage 1 of `docs/DEPLOY.md`).
 3. **A round is needed before live mode:** a command for the live check on the invented calls through OpenRouter, compared with Day 0's bars, "Ask" included. `npm run eval` names a script that does not exist.
-4. Asked for by the PRD and not built: a PDF of the brief, company-size and role filters, a refusal of other languages, a feedback email link, the narrow graders.
+4. Asked for by the PRD or the PR/FAQ and not built: a PDF of the brief, .vtt and .srt uploads, company-size and role filters, a refusal of other languages, a feedback email link, the user metrics, the narrow graders.
 
 `npm run day0 -- --rescore` scores the saved answers again with no call. It needs `day0/`, which git ignores, so it works only where the run was made.

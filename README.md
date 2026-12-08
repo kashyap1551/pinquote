@@ -12,7 +12,7 @@ Status: in development, not yet online.
 
 ![The demo: the top themes with their customer counts and scores, beside the customers' quotes](docs/pictures/demo.png)
 
-![A quote opened in its call, with the customer's lines marked](docs/pictures/quote-in-call.png)
+![A quote opened in its call, with the quoted lines marked](docs/pictures/quote-in-call.png)
 
 ## The demo
 
@@ -65,7 +65,7 @@ Stricter bars set before that run **failed**:
 - the model's top three themes were not the key's;
 - two summaries said "her", which code now replaces.
 
-The first Day 0 run failed on recall (62%) and precision (72%) and led to changes. Full results: [docs/day0/](docs/day0/).
+The first Day 0 run failed on recall (62%) and precision (72%) and led to changes. The first and third runs' full results are in [docs/day0/](docs/day0/).
 
 **What these results do not show.** They come from invented calls, one model and one test route. The live route and "Ask your customers" have been tested only with a stand-in AI, never against a real model.
 

@@ -33,7 +33,7 @@
 ## Checks
 - `npm run verify`: exit 0, 412 tests passed, 0 skipped; build and bundle scan OK.
 - `npm run e2e`: exit 0, 76 passed, 0 skipped (desktop and phone).
-- The new served-secrets test was seen red: with the access code put into the privacy page, one of its two tests failed naming the files and the other naming the setting. Restored.
+- The new served-secrets test was seen red: with the access code put into the privacy page, one of its two tests failed naming the files and the other naming the setting. Restored. Seen again after the second test was rewritten.
 - `git check-ignore private/CASE-STUDY-DRAFT.md` prints the path: the draft is ignored, and nothing in `private/` is tracked.
 - GitHub's checks: to be recorded after the push.
 
@@ -47,7 +47,10 @@
   - C: the README said every name and company here is invented (the owner's name is in a mockup); it listed only some of the failed bars; and it did not say that the 4 held-back calls were no longer unseen, or that none of them holds a planted instruction.
   - D: the case study overstated the checker and the owner's approval of words, said the severity definitions were first written for the third run, and left out three failed bars.
   - It also noted that the guard exempts `.env.local.example` ("Decide before merging" 1).
-- Second run: to be recorded.
+- Second run: **NOT READY**, on two points of wording, both fixed (a round has two runs at most, so the fixes are not checked again):
+  - C: the third picture's description said the customer's lines are marked; the quoted lines are.
+  - D: the case study gave a reason for the early cuts that the record does not give, and left the .vtt and .srt uploads out of what was not built.
+  - Smaller, also fixed: `docs/day0/` holds only the first and third runs' results, and the list of what is not built now has the user metrics.
 
 ## Live runs
 None.
@@ -76,7 +79,7 @@ None.
 ## Questions
 - For the reviewer:
   1. Build the live check next (see "Decide before merging" 2)?
-  2. The PRD asks for these and no round has built them: PDF export, company-size and role filters, a refusal of other languages, a feedback email link, the narrow graders. Plan them or cut them in the PRD?
+  2. The PRD or the PR/FAQ asks for these and no round has built them: PDF export, .vtt and .srt uploads, company-size and role filters, a refusal of other languages, a feedback email link, the user metrics, the narrow graders. Plan them or cut them?
 - For the owner, one step at a time:
   1. Open `.env.local.example` and make it exactly these lines, with nothing after any `=`:
 
