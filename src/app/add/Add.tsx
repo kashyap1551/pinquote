@@ -2,12 +2,10 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import { z } from "zod";
-import { liveModel, parseSession, prepareCall, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
+import { liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
 import { MAX_CHARACTERS } from "../../lib/transcript/gate";
-import { promptLine } from "../../lib/transcript/parse";
-import { EMAIL_REMOVED, PHONE_REMOVED } from "../../lib/transcript/redact";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
 import { LIVE } from "../wording";
@@ -21,7 +19,7 @@ export function Add() {
   const [done, setDone] = useState<{ kept: boolean } | null>(null);
 
   const deleteButton = (
-    <button type="button" className="k-btn2" onClick={() => window.confirm(LIVE.confirmDelete) && deleteSession()}>
+    <button type="button" className="k-btn2" onClick={() => window.confirm(LIVE.confirmDelete) && !deleteSession() && window.alert(LIVE.notDeleted)}>
       {LIVE.deleteAll}
     </button>
   );
@@ -73,8 +71,6 @@ const blank = (key: number): Draft => ({ key, name: "", plan: "", country: "", t
 const refusalSchema = z.object({ message: z.string(), call: z.number().optional() });
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-
-const REMOVALS = new RegExp(`(${[EMAIL_REMOVED, PHONE_REMOVED].map((mark) => mark.replace(/[[\]]/g, "\\$&")).join("|")})`);
 
 function Form({ onDone }: { onDone: (session: Session) => void }) {
   const [drafts, setDrafts] = useState<Draft[]>([blank(1)]);
@@ -270,17 +266,15 @@ function Form({ onDone }: { onDone: (session: Session) => void }) {
                     <div data-sent role="region" aria-labelledby={`sent-${drafts[i].key}`} tabIndex={0} className="mt-2 max-h-72 overflow-auto rounded-lg bg-sunken px-4 py-3 font-mono text-[13px] leading-[21px] text-ink-2">
                       {call.lines.map((line) => (
                         <p key={line.id} className="wrap-anywhere">
-                          {promptLine(line)
-                            .split(REMOVALS)
-                            .map((part, j) =>
-                              j % 2 ? (
-                                <mark key={j} className="rounded bg-accent-soft px-1 font-semibold text-accent">
-                                  {part}
-                                </mark>
-                              ) : (
-                                part
-                              ),
-                            )}
+                          {previewPieces(line, call.renamed).map((piece, j) =>
+                            j % 2 ? (
+                              <mark key={j} className="rounded bg-accent-soft px-1 font-semibold text-accent">
+                                {piece}
+                              </mark>
+                            ) : (
+                              piece
+                            ),
+                          )}
                         </p>
                       ))}
                     </div>

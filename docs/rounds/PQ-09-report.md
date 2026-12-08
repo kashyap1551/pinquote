@@ -27,11 +27,11 @@
 - **A new page, `/add`.** Up to **12 calls**, each up to **60,000 characters**, pasted or uploaded as `.txt`. Each needs a customer name; plan and country are optional. The visitor says which speaker is the customer (the page guesses and says that it guessed).
 - **Before sending,** code numbers the lines, removes email addresses and phone numbers and shows exactly those lines, with each removal marked. A refused call says why and nothing can be sent while it is on the page. Any change to the calls unticks the consent.
 - **What is sent** is the lines and who the customer is in them. The customer names, plans and countries typed in stay in the browser.
-- **One route, `POST /api/live`.** In this order: the switch, the settings, the access code, the limits and the input gate, the daily cap. Only then does anything go to the AI: one extraction for each call (four at a time), the quote check, one grouping. If a step fails, nothing more is sent.
+- **One route, `POST /api/live`.** In this order: the switch, the settings, the access code, the limits and the input gate, the daily cap. Only then does anything go to the AI: one extraction for each call (four at a time), the quote check, one grouping. If a step fails, no further step is started; extractions already on their way (three at most) end as they would, and the answer waits for them.
 - **The server redacts and checks again,** whatever the browser sent, and also removes addresses and numbers from the model's summaries before they go back to it for grouping.
 - **The browser looks for every quote again** in the lines it holds, counts everything itself and says how many findings were left out.
 - **Results are kept in this browser** (`localStorage`). "Delete everything" asks first. If the browser will not save, the page says so.
-- **The demo's components** now take their own note and label, cope with a missing plan or country, and have enough ring colours for twelve plans. With nothing found and no filter on, they say there are no problems, not that a filter hid them.
+- **The demo's components** now take their own note and label, cope with a missing plan or country, and, when more than three plans raised the top theme, show the two largest and "Other plans" in the ring, so that its three colours stay clear. With nothing found and no filter on, they say there are no problems, not that a filter hid them.
 - **The prompt is unchanged,** hash `f875b9d90771` (a test holds it).
 
 ## Settings the owner must add (by name only; none is set by this round)
@@ -45,9 +45,9 @@
 `LIVE_MODE` and `LIVE_DAILY_CAP` are new. I did not open or change `.env.local.example` (CLAUDE.md rule 1), so the two names are not in it.
 
 ## Checks
-- `npm run verify`: exit 0, 376 tests passed, 0 skipped; build and bundle scan OK.
-- `npm run e2e`: exit 0, 46 passed, 0 skipped (desktop and phone).
-- The four break checks, each seen red and then restored (376 passed again afterwards):
+- `npm run verify`: exit 0, 383 tests passed, 0 skipped; build and bundle scan OK.
+- `npm run e2e`: exit 0, 48 passed, 0 skipped (desktop and phone).
+- The four break checks, each seen red and then restored (all passed again afterwards; run before the checker's fixes, with 376 tests):
 
 | Break | Tests that failed |
 |---|---|
@@ -63,7 +63,13 @@
 `screenshots/pq-09/` (not committed): adding calls, a refused call, the preview, the results and the privacy page, each on computer and phone, light and dark. In full-page pictures the fixed corner glows stop at one screen's height, as in PQ-08.
 
 ## Checker
-- First run: to be recorded.
+- First run: **NOT READY**, four items partly done and one quiet shortcut. All were fixed:
+  - B3: a speaker shown by an email address or a phone number became "Speaker N" with no mark and no count. It is now marked in the preview and counted.
+  - D: the privacy page gave two reasons for sending a step again; the code has more. The sentence now names them.
+  - E, contrast: the paler ring colours for a fourth plan and beyond were too faint. They are gone: the ring keeps three colours and says "Other plans".
+  - F: "If a step fails, nothing more is sent" was too strong and untested. The server now waits for the calls already sent, the sentence is exact, and a test holds it.
+  - Shortcut: a failed delete was ignored. The page now says that the browser would not delete.
+  - Also from its notes: the limit of 5,000 lines is now checked in the browser with its own words, and tested; the server's room for a request went from 2,000,000 to 3,000,000 characters, so that calls within the other limits fit; the 12-call limit has a browser test; a comment that named PQ-10 is corrected.
 - Second run: to be recorded.
 
 ## Live runs
@@ -89,6 +95,7 @@ None.
 - Upload .txt files
 - 1 file was left out: at most 12 calls. / 2 files were left out: at most 12 calls.
 - A file could not be read.
+- This call has over 5,000 lines. Shorten it, for example by leaving out the small talk.
 - What will be sent
 - Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written.
 - Removed: 1 email address and 1 phone number. (the numbers are counted)
@@ -107,13 +114,15 @@ None.
 - Delete your calls and results from this browser?
 - This browser would not save the results. They stay only until you leave this page.
 - The results saved in this browser could not be read.
+- This browser would not delete the saved results. Clear this site's data in your browser's settings.
 - Plan not given
+- Other plans
 
 **The server's refusals**
 - Live mode is switched off.
 - Live mode is not set up on this server.
 - The access code is missing or wrong.
-- These calls are outside the limits: at most 12 calls, each up to 60,000 characters.
+- These calls are outside the limits: at most 12 calls, each up to 60,000 characters and 5,000 lines.
 - One of these calls cannot be read.
 - Today's limit of runs is used up. Try again tomorrow.
 - The AI service did not finish. Your calls are still here. Try again.
@@ -135,7 +144,7 @@ None.
   - Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It finds written forms only: an address or a number spelled out in words is not found. Names and other details are sent as written, so remove what you do not want to share.
 - What is sent, and to whom
   - When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.
-  - Each step is one request: one for each call, and one that groups what was found. A step is sent again only if the service was busy or its answer could not be used.
+  - Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.
   - Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.
 - The server keeps nothing
   - No call, result or name is saved or written to the server's logs. The logs hold only technical figures: the step, the model, the version of its instructions, token counts, the number of requests, the time taken, the cost and whether it worked.
@@ -144,11 +153,19 @@ None.
   - Press “Delete everything” on your results. This removes your calls and results from this browser. Clearing this site's data in your browser does the same.
   - The demo uses invented calls and sends nothing.
 
+**Written in earlier rounds, seen by a visitor for the first time now** (still DRAFT)
+- [email removed]
+- [phone removed]
+- Speaker 1 (and so on)
+- This does not look like a conversation: we need at least two people who each speak more than once, written as "Name: words".
+- This conversation is too short: we need at least 10 turns between the speakers.
+- We took "Sam" to be the customer, because they did not speak first. Check this before reading the findings.
+
 ## Assumptions made
 - **One request for the whole run,** not one for each step from the browser: the cap then counts runs, and the browser never sends a finding.
 - **The kill switch is `LIVE_MODE`,** and it is off unless it says `on`.
 - **The cap counts runs that passed every check,** by the UTC day. A run that then fails still counts. A cap that cannot be read allows nothing.
-- **Beyond the limits the round names,** the server refuses a request over 2,000,000 characters or a call over 5,000 lines.
+- **Beyond the limits the round names,** a call may have at most 5,000 lines, and the server refuses a request over 3,000,000 characters.
 - **The model's settings are Day 0's** (temperature, low reasoning, the same longest answers), in OpenRouter's spelling.
 - **The access code is held only while the page is open.**
 - **The upload button takes `.txt` files;** each file becomes a call of its own, filling empty calls first.
@@ -156,10 +173,10 @@ None.
 ## Questions
 - For the reviewer: none beyond "Decide before merging".
 - For the owner, one step at a time:
-  1. Read the new words above and say which to change.
+  1. Read the words under "New wording", the earlier ones included, and say which to change.
 
 ## The 4D lines
-- **Measured:** AI metrics: none, because no AI call was made; Day 0's numbers were measured on Groq and do not yet speak for this route. User metrics: none, because nothing is online. What was checked is code: 376 tests and 46 browser tests.
+- **Measured:** AI metrics: none, because no AI call was made; Day 0's numbers were measured on Groq and do not yet speak for this route. User metrics: none, because nothing is online. What was checked is code: 383 tests and 48 browser tests.
 - **Cut, and why:** no progress bar for each call (one answer at the end, to keep one request); no retry of only the failed step (a failed run is sent whole again, and counts); no stored cap (no database in this project); no sending of only the calls that pass the gate (the visitor removes or mends a refused one, so that nothing is left out unseen).
 - **Left for Deploy** (feedback, monitoring, improvement): the owner's live check on the invented calls through OpenRouter, compared with Day 0's bars; the OpenRouter key with its credit limit; the access code; then `LIVE_MODE`. Monitoring is the server's one log line for each request; there is no alert on it yet. "This is wrong" is PQ-10.
 

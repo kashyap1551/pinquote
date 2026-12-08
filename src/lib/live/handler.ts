@@ -6,7 +6,7 @@ import { createOpenRouterClient } from "../ai/openrouter";
 import { optionalSetting } from "../config";
 import { checkTranscript, MAX_CHARACTERS, REFUSALS } from "../transcript/gate";
 import type { Transcript } from "../transcript/parse";
-import { CODE_HEADER, MAX_CALLS } from "./limits";
+import { CODE_HEADER, MAX_CALLS, MAX_LINES } from "./limits";
 import { readLive, type Provider } from "./pipeline";
 
 // Live mode's one door. In order: the switch, the settings, the access code, the limits and the input gate, the daily cap; only then does
@@ -14,8 +14,8 @@ import { readLive, type Provider } from "./pipeline";
 
 export const MIN_CODE_LENGTH = 16;
 export const DEFAULT_DAILY_CAP = 20;
-const MAX_BODY_CHARACTERS = 2_000_000;
-const MAX_LINES = 5_000;
+/** Room for the most the other limits allow, with the JSON around each line. */
+const MAX_BODY_CHARACTERS = 3_000_000;
 
 export type LiveError = keyof typeof LIVE.errors;
 
@@ -27,7 +27,7 @@ const bodySchema = z.object({
     .max(MAX_CALLS),
 });
 
-/** Runs counted for one day. shortcut: kept in this server's memory, so a restart or a second instance starts at zero; the OpenRouter key's credit limit is the real ceiling, so keep it in a store when the site has traffic (PQ-10). */
+/** Runs counted for one day. shortcut: kept in this server's memory, so a restart or a second instance starts at zero; the OpenRouter key's credit limit is the real ceiling, so keep it in a store once the site is online and has traffic. */
 export type Counter = { day: string; runs: number };
 const memory: Counter = { day: "", runs: 0 };
 

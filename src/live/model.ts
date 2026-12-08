@@ -5,17 +5,18 @@ import { cleanGrouping } from "../lib/ai/schemas";
 import { verifyFindings } from "../lib/evidence/verify";
 import { shownSummary } from "../lib/insights/summary";
 import { KINDS, SEVERITIES } from "../lib/insights/types";
+import { MAX_LINES } from "../lib/live/limits";
 import type { LiveResult } from "../lib/live/pipeline";
 import { checkInput, checkTranscript } from "../lib/transcript/gate";
-import type { Line } from "../lib/transcript/parse";
-import { redactTranscript } from "../lib/transcript/redact";
+import { promptLine, type Line } from "../lib/transcript/parse";
+import { EMAIL_REMOVED, PHONE_REMOVED, redactText, redactTranscript } from "../lib/transcript/redact";
 
 // Live mode in the browser. Pure code: what a pasted call becomes before it is sent, what is sent, and the page's model made from the answer.
 
 export type Prepared =
   | { ok: false; message: string }
-  /** `speakers` and `speaker` are as written in the pasted text; `lines` are as they will be sent. */
-  | { ok: true; speakers: string[]; speaker: string; guessed: string | null; lines: Line[]; emails: number; phones: number };
+  /** `speakers` and `speaker` are as written in the pasted text; `lines` are as they will be sent. `renamed`: the names put in place of a speaker shown by an address or a number. */
+  | { ok: true; speakers: string[]; speaker: string; guessed: string | null; lines: Line[]; renamed: string[]; emails: number; phones: number };
 
 /** The gate, then redaction. `speaker`: the visitor's choice of customer, when it is still one of the speakers. */
 export function prepareCall(text: string, speaker = ""): Prepared {
@@ -30,7 +31,22 @@ export function prepareCall(text: string, speaker = ""): Prepared {
   const after = checkTranscript(redacted.transcript);
   if (!after.ok) return after;
   const lines = redacted.transcript.lines.map(({ id, speaker, role, text }): Line => ({ id, speaker, role, text }));
-  return { ok: true, speakers, speaker: customer!, guessed: chosen ? null : (warnings[0] ?? null), lines, emails: redacted.emails, phones: redacted.phones };
+  if (lines.length > MAX_LINES) return { ok: false, message: LIVE.tooManyLines };
+  // A speaker's own label can be an address or a number: it is replaced too, and counted with the rest.
+  const labels = speakers.map((label, i) => ({ found: redactText(label), as: redacted.transcript.speakers[i] }));
+  const count = (kind: "emails" | "phones") => redacted[kind] + labels.reduce((sum, label) => sum + label.found[kind], 0);
+  const renamed = labels.filter((label) => label.found.emails + label.found.phones > 0).map((label) => label.as);
+  return { ok: true, speakers, speaker: customer!, guessed: chosen ? null : (warnings[0] ?? null), lines, renamed, emails: count("emails"), phones: count("phones") };
+}
+
+const REMOVALS = new RegExp(`(${[EMAIL_REMOVED, PHONE_REMOVED].map((mark) => mark.replace(/[[\]]/g, "\\$&")).join("|")})`);
+
+/** A line as the visitor sees it before sending: in pieces, every second one being where something was removed. Joined, they are the line itself. */
+export function previewPieces(line: Line, renamed: readonly string[]): string[] {
+  const text = promptLine(line);
+  if (!renamed.includes(line.speaker)) return text.split(REMOVALS);
+  const at = text.indexOf(`${line.speaker}: `);
+  return [text.slice(0, at), line.speaker, ...text.slice(at + line.speaker.length).split(REMOVALS)];
 }
 
 export type LiveCall = { name: string; plan: string; country: string; lines: Line[] };

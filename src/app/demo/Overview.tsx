@@ -192,11 +192,12 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
 }
 
 function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
-  const shares = planSplit(model, theme);
+  const split = planSplit(model, theme);
+  // Three colours that stand out from the card. Live calls can bring more plans than that: then the third share is all the others together.
+  const shares: { plan: string | null; customers: number }[] =
+    split.length > 3 ? [...split.slice(0, 2), { plan: null, customers: split.slice(2).reduce((sum, share) => sum + share.customers, 0) }] : split;
   const round = 2 * Math.PI * 34;
-  // Three colours, then paler shades of them: a call can bring a plan of its own, and there are at most twelve.
-  const base = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
-  const colour = (i: number) => (i < 3 ? base[i] : `color-mix(in oklab, ${base[i % 3]} ${100 - 22 * Math.floor(i / 3)}%, var(--surface-raised))`);
+  const colour = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
   const gap = shares.length > 1 ? 2 : 0;
   return (
     <section aria-labelledby="who" className="k-card flex flex-[1_1_300px] flex-wrap items-center gap-5">
@@ -207,14 +208,14 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
           const before = (shares.slice(0, i).reduce((sum, s) => sum + s.customers, 0) / theme.customers) * round;
           return (
             <circle
-              key={share.plan}
+              key={i}
               cx="42"
               cy="42"
               r="34"
               transform="rotate(-90 42 42)"
               fill="none"
               strokeWidth="12"
-              stroke={colour(i)}
+              stroke={colour[i]}
               strokeDasharray={`${length - gap} ${round - length + gap}`}
               strokeDashoffset={-before}
             />
@@ -230,9 +231,9 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
         </h2>
         <ul className="mt-2.5 space-y-2">
           {shares.map((share, i) => (
-            <li key={share.plan} className="flex items-center gap-2">
-              <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: colour(i) }} />
-              {DEMO.planName(share.plan)}
+            <li key={i} className="flex items-center gap-2">
+              <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: colour[i] }} />
+              {share.plan === null ? DEMO.otherPlans : DEMO.planName(share.plan)}
               <span className="ml-auto font-semibold tabular-nums">{share.customers}</span>
             </li>
           ))}

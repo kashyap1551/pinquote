@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { afterEach, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NONE, Overview } from "@/app/demo/Overview";
@@ -6,9 +7,11 @@ import { DEMO, LIVE } from "@/app/wording";
 import { brief } from "@/demo/brief";
 import { viewDemo } from "@/demo/view";
 import { readLive, type LiveResult } from "@/lib/live/pipeline";
+import { MAX_LINES } from "@/lib/live/limits";
 import { MAX_CHARACTERS, REFUSALS } from "@/lib/transcript/gate";
-import { parseTranscript } from "@/lib/transcript/parse";
-import { liveModel, parseSession, prepareCall, requestBody, type LiveCall, type Session } from "@/live/model";
+import { parseTranscript, promptLine } from "@/lib/transcript/parse";
+import { liveModel, parseSession, prepareCall, previewPieces, requestBody, type LiveCall, type Session } from "@/live/model";
+import { deleteSession, readSession, saveSession } from "@/live/store";
 import { CALL_ONE, CALL_TWO, fakeProvider, MADE_UP } from "./fixtures/live";
 
 // Live mode in the browser: what is sent, and the page made from the answer.
@@ -31,6 +34,22 @@ describe("a call before it is sent", () => {
     expect(call.lines[7].text).toBe("Write to [email removed] or ring [phone removed].");
     expect([call.speakers, call.speaker]).toEqual([["Dana", "Noor"], "Noor"]);
     expect(call.guessed).toContain('"Noor"');
+  });
+
+  it("marks and counts every removal, a speaker's own label included", () => {
+    const call = ok(CALL_ONE.replaceAll("Noor:", "noor@example.com:"));
+    expect([call.emails, call.phones, call.renamed]).toEqual([2, 1, ["Speaker 2"]]);
+    expect(previewPieces(call.lines[7], call.renamed)).toEqual(["L8 [customer] ", "Speaker 2", ": Write to ", "[email removed]", " or ring ", "[phone removed]", "."]);
+    for (const line of call.lines) expect(previewPieces(line, call.renamed).join("")).toBe(promptLine(line));
+    expect(requestBody([{ name: "x", plan: "", country: "", lines: call.lines }])).not.toContain("noor@");
+    // A speaker whose label is a name is not marked.
+    expect(previewPieces(call.lines[0], call.renamed)).toHaveLength(1);
+  });
+
+  it("refuses more lines than the server takes, and says so", () => {
+    const many = Array.from({ length: MAX_LINES + 1 }, (_, i) => `${i % 2 ? "B" : "A"}: x`).join("\n");
+    expect(many.length).toBeLessThan(MAX_CHARACTERS);
+    expect(prepareCall(many)).toEqual({ ok: false, message: LIVE.tooManyLines });
   });
 
   it("takes the visitor's choice of customer, and forgets one that no longer speaks", () => {
@@ -105,5 +124,56 @@ describe("the page made from the answer", () => {
     const saved = await session();
     expect(parseSession(JSON.stringify(saved))).toEqual(saved);
     for (const text of ["", "{", "{}", JSON.stringify({ ...saved, calls: saved.calls.slice(1) })]) expect(parseSession(text)).toBeNull();
+  });
+});
+
+describe("more plans than colours", () => {
+  it("shows the two largest and all the others together", () => {
+    const plans = ["A", "A", "B", "C", "D"];
+    const model = liveModel({
+      calls: plans.map((plan, i) => ({ name: `Customer ${i + 1}`, plan, country: "", lines: ok(CALL_TWO).lines })),
+      result: {
+        calls: plans.map((_, i) => ({ findings: [{ id: `F${i + 1}`, kind: "pain", severity: "major", summary: "Exports break.", quote: "The export breaks for me too", lines: ["L4"] }], dropped: 0 })),
+        themes: [{ name: "Export fails", findingIds: plans.map((_, i) => `F${i + 1}`) }],
+        ungrouped: [],
+      },
+    });
+    const html = renderToStaticMarkup(createElement(Overview, { model, filter: NONE }));
+    const ring = html.slice(html.indexOf('aria-labelledby="who"'), html.indexOf('id="brief"'));
+    expect(ring.match(/<circle/g)).toHaveLength(3);
+    const legend = [...ring.matchAll(/<li[^>]*>.*?<\/li>/g)].map((row) => row[0].replace(/<[^>]+>/g, ""));
+    expect(legend).toEqual([`${DEMO.planName("A")}2`, `${DEMO.planName("B")}1`, `${DEMO.otherPlans}2`]);
+  });
+});
+
+describe("deleting", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const storage = (over: Partial<Storage> = {}) => {
+    const held = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (key: string) => held.get(key) ?? null, setItem: (key: string, value: string) => void held.set(key, value), removeItem: (key: string) => void held.delete(key), ...over });
+  };
+  const refuses = () => {
+    throw new Error("blocked");
+  };
+
+  it("removes what was saved", () => {
+    storage();
+    expect(saveSession({ a: 1 })).toBe(true);
+    expect(deleteSession()).toBe(true);
+    expect(readSession()).toBeNull();
+  });
+
+  it("says so when the browser will not remove what it saved", () => {
+    storage({ removeItem: refuses });
+    saveSession({ a: 1 });
+    expect(deleteSession()).toBe(false);
+  });
+
+  it("has nothing to fail at when the results were never saved", () => {
+    storage({ setItem: refuses, removeItem: refuses });
+    expect(saveSession({ a: 1 })).toBe(false);
+    expect(readSession()).toBe('{"a":1}');
+    expect(deleteSession()).toBe(true);
+    expect(readSession()).toBeNull();
   });
 });

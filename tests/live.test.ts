@@ -4,8 +4,8 @@ import { AiError } from "@/lib/ai/groq";
 import { OPENROUTER_URL } from "@/lib/ai/openrouter";
 import { EXTRACT_SYSTEM, extractUser, PROMPT_HASH } from "@/lib/ai/prompts";
 import { handleLive, type Counter, type Deps } from "@/lib/live/handler";
-import { CODE_HEADER, MAX_CALLS } from "@/lib/live/limits";
-import type { LiveResult } from "@/lib/live/pipeline";
+import { CODE_HEADER, MAX_CALLS, MAX_LINES } from "@/lib/live/limits";
+import { readLive, type LiveResult, type Provider } from "@/lib/live/pipeline";
 import { MAX_CHARACTERS, REFUSALS } from "@/lib/transcript/gate";
 import { parseTranscript } from "@/lib/transcript/parse";
 import { redactText } from "@/lib/transcript/redact";
@@ -109,6 +109,29 @@ describe("zero tolerance, over answers that try to break the rules", () => {
     expect(asked).toHaveLength(3);
     for (const { user } of asked) expect(redactText(user)).toMatchObject({ emails: 0, phones: 0 });
     expect(JSON.stringify(asked)).not.toMatch(/@example\.com|7946/);
+  });
+});
+
+describe("when a step fails", () => {
+  it("starts no further call, and answers only once the calls already sent have ended", async () => {
+    const asked: string[] = [];
+    const waiting: (() => void)[] = [];
+    const provider: Provider = {
+      chat(request) {
+        asked.push(request.step);
+        if (request.step === "extract-1") return Promise.reject(new AiError("unavailable", "no"));
+        return new Promise((_, reject) => waiting.push(() => reject(new AiError("unavailable", "no"))));
+      },
+    };
+    let ended = false;
+    const run = readLive(Array(6).fill(parseTranscript(CALL_ONE)), provider).finally(() => (ended = true));
+    run.catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(asked).toEqual(["extract-1", "extract-2", "extract-3", "extract-4"]);
+    expect(ended).toBe(false);
+    waiting.forEach((end) => end());
+    await expect(run).rejects.toMatchObject({ kind: "unavailable" });
+    expect(asked).toHaveLength(4);
   });
 });
 
@@ -237,7 +260,8 @@ describe("the door: each refusal, and nothing reaches the service", () => {
     await refused(400, "limits", { request: bodyOf(...Array(MAX_CALLS + 1).fill(good)) });
     await refused(400, "limits", { request: request("not JSON") });
     await refused(400, "limits", { request: bodyOf({ ...good, customer: "Nobody" }) });
-    await refused(413, "limits", { request: request(" ".repeat(2_000_001)) });
+    await refused(400, "limits", { request: bodyOf(call(Array.from({ length: MAX_LINES + 1 }, (_, i) => ({ speaker: i % 2 ? "Noor" : "Dana", text: "x" })))) });
+    await refused(413, "limits", { request: request(" ".repeat(3_000_001)) });
   });
 
   it("holds each call to the input gate and says which one failed and why", async () => {

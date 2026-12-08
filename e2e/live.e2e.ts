@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DEMO, LIVE, PRIVACY, THEME } from "../src/app/wording";
 import { handleLive } from "../src/lib/live/handler";
-import { CODE_HEADER, LIVE_PATH } from "../src/lib/live/limits";
+import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../src/lib/live/limits";
 import { REFUSALS } from "../src/lib/transcript/gate";
 import { SESSION_KEY } from "../src/live/store";
 import { CALL_ONE, CALL_TWO, fakeProvider, INTERVIEWERS, MADE_UP } from "../tests/fixtures/live";
@@ -152,6 +152,15 @@ for (const theme of ["light", "dark"] as const) {
     expect(seen.problems, "console errors and page errors").toEqual([]);
   });
 }
+
+test("no more calls than the limit, and the page says what it left out", async ({ page }) => {
+  await page.goto("/add", { waitUntil: "networkidle" });
+  const files = Array.from({ length: MAX_CALLS + 1 }, (_, i) => ({ name: `call-${i}.txt`, mimeType: "text/plain", buffer: Buffer.from(CALL_ONE) }));
+  await page.getByLabel(LIVE.upload).setInputFiles(files);
+  await expect(page.locator("[data-call]")).toHaveCount(MAX_CALLS);
+  await expect(page.getByText(LIVE.leftOut(1))).toBeVisible();
+  await expect(page.getByRole("button", { name: LIVE.add })).toHaveCount(0);
+});
 
 // The server as it is under test: no switch, no key. The real route answers.
 test("the server as built is switched off, and the page says so and keeps the calls", async ({ page, request }) => {

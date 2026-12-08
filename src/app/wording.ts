@@ -1,5 +1,5 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
-import { MAX_CALLS } from "../lib/live/limits";
+import { MAX_CALLS, MAX_LINES } from "../lib/live/limits";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 
 export const UI = {
@@ -71,6 +71,7 @@ export const DEMO = {
   whoRaised: (theme: string) => `Who raised ${theme}`,
   // Live calls may come with no plan.
   planName: (plan: string) => (plan ? `${plan} plan` : "Plan not given"),
+  otherPlans: "Other plans",
   preview: "Brief preview",
   markdown: "Markdown",
   // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
@@ -85,6 +86,7 @@ export const DEMO = {
 } as const;
 
 const characters = MAX_CHARACTERS.toLocaleString("en-US");
+const lines = MAX_LINES.toLocaleString("en-US");
 
 // Live mode (PQ-09).
 export const LIVE = {
@@ -106,6 +108,7 @@ export const LIVE = {
   upload: "Upload .txt files",
   leftOut: (files: number) => `${plural(files, "file was", "files were")} left out: at most ${MAX_CALLS} calls.`,
   unreadable: "A file could not be read.",
+  tooManyLines: `This call has over ${lines} lines. Shorten it, for example by leaving out the small talk.`,
   preview: "What will be sent",
   previewNote: "Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written.",
   removed: (emails: number, phones: number) => `Removed: ${plural(emails, "email address", "email addresses")} and ${plural(phones, "phone number", "phone numbers")}.`,
@@ -117,6 +120,7 @@ export const LIVE = {
   unreachable: "The server could not be reached or did not answer properly. Your calls are still here. Try again.",
   notSaved: "This browser would not save the results. They stay only until you leave this page.",
   broken: "The results saved in this browser could not be read.",
+  notDeleted: "This browser would not delete the saved results. Clear this site's data in your browser's settings.",
   deleteAll: "Delete everything",
   confirmDelete: "Delete your calls and results from this browser?",
   note: (calls: number, dropped: number) =>
@@ -126,7 +130,7 @@ export const LIVE = {
     off: "Live mode is switched off.",
     not_set_up: "Live mode is not set up on this server.",
     access_code: "The access code is missing or wrong.",
-    limits: `These calls are outside the limits: at most ${MAX_CALLS} calls, each up to ${characters} characters.`,
+    limits: `These calls are outside the limits: at most ${MAX_CALLS} calls, each up to ${characters} characters and ${lines} lines.`,
     gate: "One of these calls cannot be read.",
     daily_cap: "Today's limit of runs is used up. Try again tomorrow.",
     failed: "The AI service did not finish. Your calls are still here. Try again.",
@@ -154,7 +158,7 @@ export const PRIVACY = {
       title: "What is sent, and to whom",
       text: [
         "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
-        "Each step is one request: one for each call, and one that groups what was found. A step is sent again only if the service was busy or its answer could not be used.",
+        "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
         "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
       ],
     },

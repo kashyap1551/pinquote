@@ -43,12 +43,17 @@ export function saveSession(session: object): boolean {
   }
 }
 
-export function deleteSession() {
+/** False when what was saved could not be removed: the caller says so. */
+export function deleteSession(): boolean {
+  // Results held in memory were never saved, so there is nothing in storage to fail to remove.
+  const neverSaved = held !== null;
   held = null;
+  let gone = true;
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch {
-    // Storage is blocked: nothing was ever saved.
+    gone = neverSaved;
   }
   changed();
+  return gone;
 }

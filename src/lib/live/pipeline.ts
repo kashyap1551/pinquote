@@ -47,13 +47,16 @@ export async function readLive(transcripts: readonly Transcript[], provider: Pro
         });
         read[i] = verifyFindings(data.findings, calls[i].lines);
       } catch (error) {
-        // No further call is sent once one has failed.
+        // No further call is started once one has failed.
         failed = true;
         throw error;
       }
     }
   }
-  await Promise.all(Array.from({ length: Math.min(EXTRACTS_AT_ONCE, calls.length) }, worker));
+  // Calls already on their way are waited for even when one has failed, so that nothing is still being sent after the answer.
+  const ended = await Promise.allSettled(Array.from({ length: Math.min(EXTRACTS_AT_ONCE, calls.length) }, worker));
+  const failure = ended.find((end) => end.status === "rejected");
+  if (failure) throw failure.reason;
 
   let count = 0;
   const results = read.map(({ kept, dropped }) => ({
