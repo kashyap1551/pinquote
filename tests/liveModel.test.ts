@@ -46,6 +46,16 @@ describe("a call before it is sent", () => {
     expect(previewPieces(call.lines[0], call.renamed)).toHaveLength(1);
   });
 
+  it("never gives a renamed speaker the name of another, so the server reads the roles as they were shown", () => {
+    // "Speaker 3" is already someone, and the customer, third to speak, is shown by an address.
+    const turns = ["Dana", "Speaker 3", "noor@example.com"];
+    const text = Array.from({ length: 12 }, (_, i) => `${turns[i % 3]}: This is turn number ${i + 1}.`).join("\n");
+    const call = ok(text, "noor@example.com");
+    expect(call.renamed).toEqual(["Speaker 4"]);
+    const sent = JSON.parse(requestBody([{ name: "x", plan: "", country: "", lines: call.lines }])).calls[0] as { customer: string; lines: { speaker: string }[] };
+    expect(sent.lines.map((line) => line.speaker === sent.customer)).toEqual(call.lines.map((line) => line.role === "customer"));
+  });
+
   it("refuses more lines than the server takes, and says so", () => {
     const many = Array.from({ length: MAX_LINES + 1 }, (_, i) => `${i % 2 ? "B" : "A"}: x`).join("\n");
     expect(many.length).toBeLessThan(MAX_CHARACTERS);

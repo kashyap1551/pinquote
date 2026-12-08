@@ -110,7 +110,7 @@ export const LIVE = {
   unreadable: "A file could not be read.",
   tooManyLines: `This call has over ${lines} lines. Shorten it, for example by leaving out the small talk.`,
   preview: "What will be sent",
-  previewNote: "Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written.",
+  previewNote: "Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written. Code can miss a number or an address, so read the lines before you send them.",
   removed: (emails: number, phones: number) => `Removed: ${plural(emails, "email address", "email addresses")} and ${plural(phones, "phone number", "phone numbers")}.`,
   consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.",
   privacyLink: "How your calls are handled (opens in a new tab)",
@@ -151,7 +151,7 @@ export const PRIVACY = {
     {
       title: "Emails and phone numbers are removed first",
       text: [
-        "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It finds written forms only: an address or a number spelled out in words is not found. Names and other details are sent as written, so remove what you do not want to share.",
+        "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
       ],
     },
     {

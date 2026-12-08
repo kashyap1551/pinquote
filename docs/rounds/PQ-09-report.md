@@ -8,9 +8,10 @@
 2. **The daily cap is held in the server's memory** (20 runs a day by default). A restart or a second copy of the server starts at zero. The credit limit on the OpenRouter key is the real ceiling.
 3. **One access code, shared.** Wrong tries are not slowed down; a code of 16 characters or more cannot be guessed that way.
 4. **One call for each customer.** Two calls with one customer name are refused, because the ranking counts every call's customer once.
-5. **The privacy page, the consent sentence and the other new words are DRAFT** and need the owner's approval before live mode is switched on.
-6. **The demo and the home page changed a little:** the demo's sidebar has "Add calls" and "Privacy", and the home page has a "Privacy" link at its foot.
-7. **One approved-looking refusal sentence changed.** "Split the call into two parts and add each one" would now be wrong (point 4), so the too-long refusal says to shorten the call.
+5. **The removal of phone numbers misses some forms** (see "Questions"). The pages say so, and the visitor sees every line before it goes.
+6. **The privacy page, the consent sentence and the other new words are DRAFT** and need the owner's approval before live mode is switched on.
+7. **The demo and the home page changed a little:** the demo's sidebar has "Add calls" and "Privacy", and the home page has a "Privacy" link at its foot.
+8. **One approved-looking refusal sentence changed.** "Split the call into two parts and add each one" would now be wrong (point 4), so the too-long refusal says to shorten the call.
 
 ## Parts
 | Part | Done | Files changed | Note |
@@ -45,7 +46,7 @@
 `LIVE_MODE` and `LIVE_DAILY_CAP` are new. I did not open or change `.env.local.example` (CLAUDE.md rule 1), so the two names are not in it.
 
 ## Checks
-- `npm run verify`: exit 0, 383 tests passed, 0 skipped; build and bundle scan OK.
+- `npm run verify`: exit 0, 384 tests passed, 0 skipped; build and bundle scan OK.
 - `npm run e2e`: exit 0, 48 passed, 0 skipped (desktop and phone).
 - The four break checks, each seen red and then restored (all passed again afterwards; run before the checker's fixes, with 376 tests):
 
@@ -70,7 +71,9 @@
   - F: "If a step fails, nothing more is sent" was too strong and untested. The server now waits for the calls already sent, the sentence is exact, and a test holds it.
   - Shortcut: a failed delete was ignored. The page now says that the browser would not delete.
   - Also from its notes: the limit of 5,000 lines is now checked in the browser with its own words, and tested; the server's room for a request went from 2,000,000 to 3,000,000 characters, so that calls within the other limits fit; the 12-call limit has a browser test; a comment that named PQ-10 is corrected.
-- Second run: to be recorded.
+- Second run: **NOT READY**, two new items partly done; the first run's findings were all answered, and no quiet shortcut was left. Both were fixed afterwards and **have not been seen by the checker** (the round allows two runs):
+  - B3: a speaker renamed to "Speaker 3" could take the name of another speaker, and the server would then read the interviewer's lines as the customer's. No quote would have been shown (the browser checks again), but the AI would have been sent the wrong roles. The new name is now no one else's; a test for it was seen to fail on the old naming.
+  - D: the page said more about the removal of numbers than the code does. The privacy page and the preview now say that code can miss some and ask the visitor to read the lines. The code's reach is unchanged (see "Questions").
 
 ## Live runs
 None.
@@ -97,7 +100,7 @@ None.
 - A file could not be read.
 - This call has over 5,000 lines. Shorten it, for example by leaving out the small talk.
 - What will be sent
-- Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written.
+- Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written. Code can miss a number or an address, so read the lines before you send them.
 - Removed: 1 email address and 1 phone number. (the numbers are counted)
 - I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.
 - How your calls are handled (opens in a new tab)
@@ -141,7 +144,7 @@ None.
   - What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.
   - The access code is not saved. Your choice of light or dark is remembered in this browser.
 - Emails and phone numbers are removed first
-  - Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It finds written forms only: an address or a number spelled out in words is not found. Names and other details are sent as written, so remove what you do not want to share.
+  - Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.
 - What is sent, and to whom
   - When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.
   - Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.
@@ -171,12 +174,12 @@ None.
 - **The upload button takes `.txt` files;** each file becomes a call of its own, filling empty calls first.
 
 ## Questions
-- For the reviewer: none beyond "Decide before merging".
+- For the reviewer: should the removal of phone numbers be widened before real calls are taken? It misses numbers of fewer than 8 digits with no "+" (such as "555 0142") and numbers split by "/" (such as "030/7946095"). Widening it risks removing amounts and dates, so it needs its own measured step.
 - For the owner, one step at a time:
   1. Read the words under "New wording", the earlier ones included, and say which to change.
 
 ## The 4D lines
-- **Measured:** AI metrics: none, because no AI call was made; Day 0's numbers were measured on Groq and do not yet speak for this route. User metrics: none, because nothing is online. What was checked is code: 383 tests and 48 browser tests.
+- **Measured:** AI metrics: none, because no AI call was made; Day 0's numbers were measured on Groq and do not yet speak for this route. User metrics: none, because nothing is online. What was checked is code: 384 tests and 48 browser tests.
 - **Cut, and why:** no progress bar for each call (one answer at the end, to keep one request); no retry of only the failed step (a failed run is sent whole again, and counts); no stored cap (no database in this project); no sending of only the calls that pass the gate (the visitor removes or mends a refused one, so that nothing is left out unseen).
 - **Left for Deploy** (feedback, monitoring, improvement): the owner's live check on the invented calls through OpenRouter, compared with Day 0's bars; the OpenRouter key with its credit limit; the access code; then `LIVE_MODE`. Monitoring is the server's one log line for each request; there is no alert on it yet. "This is wrong" is PQ-10.
 
