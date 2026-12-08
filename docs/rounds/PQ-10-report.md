@@ -40,7 +40,7 @@
 | 2. An id that was not given accepted | 3: the gate's and the browser's |
 | 3. Feedback sent in a request | 1: "makes no request" |
 
-- GitHub's checks: to be recorded after the push.
+- GitHub's checks on commit `235ec23`: `verify` and `e2e` both passed (run 48124429600).
 
 ## Screenshots
 `screenshots/pq-10/` (not committed): "This is wrong" open, the feedback card with its export, an answer with citations (the demo's, and live mode's answered by a made-up AI), and "Not in your calls" (both), each on computer and phone, light and dark.
