@@ -58,6 +58,27 @@ test("every number card's figure equals what the code counts for the active filt
   await check({});
 });
 
+test("on the screen, each theme's bar is as long as its score, against one length for the top score", async ({ page }) => {
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  const check = async (filter: Filter) => {
+    const { problems } = rankThemes(model.themes, model.findings, model.customers, filter);
+    await expect(page.locator("[data-bar]")).toHaveCount(problems.length);
+    const bars = await page.locator("[data-bar]").evaluateAll((list) => list.map((bar) => ({ length: bar.getBoundingClientRect().width, track: bar.parentElement!.getBoundingClientRect().width })));
+    // One track for every row: otherwise the same score would draw two lengths.
+    problems.forEach((theme, i) => expect(Math.abs(bars[i].length - (bars[0].track * theme.score) / problems[0].score), `${JSON.stringify(filter)}: ${theme.name}`).toBeLessThan(1));
+  };
+
+  await check({});
+  await chip(page, DEMO.plan, "Pro").click();
+  await check({ plan: ["Pro"] });
+  await chip(page, DEMO.country, "India").click();
+  await check({ plan: ["Pro"], country: ["IN"] });
+  await chip(page, DEMO.plan, DEMO.allPlans).click();
+  await chip(page, DEMO.country, DEMO.allCountries).click();
+  await chip(page, DEMO.plan, "Business").click();
+  await check({ plan: ["Business"] });
+});
+
 test("the switch changes light and dark, the choice is remembered, and System follows the system again", async ({ page, baseURL }) => {
   await page.emulateMedia({ colorScheme: "light" });
   const seen = watch(page, baseURL!);
