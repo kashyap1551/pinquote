@@ -44,8 +44,8 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    /* Inter when the visitor has it; loading the font itself is left for the design round. */
-    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    /* Inter, loaded in layout.tsx; the rest only while it arrives or if it fails. */
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     line-height: 1.5;
   }
   /* A visible ring for keyboard users, on every control. */
