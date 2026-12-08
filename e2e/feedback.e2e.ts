@@ -75,3 +75,17 @@ for (const theme of ["light", "dark"] as const) {
     expect(seen.problems, "console errors and page errors").toEqual([]);
   });
 }
+
+test("feedback that cannot be read is deleted, and its warning goes with it", async ({ page }) => {
+  await page.addInitScript((key) => localStorage.setItem(key, "not what this saves"), FEEDBACK_KEY);
+  await page.goto("/demo", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: FEEDBACK.button }).first().click();
+  await page.getByRole("radio", { name: FEEDBACK.reasons.quote }).check();
+  await page.getByRole("button", { name: FEEDBACK.save }).click();
+  await expect(card(page).getByRole("alert")).toHaveText(FEEDBACK.unreadable);
+
+  page.once("dialog", (confirm) => confirm.accept());
+  await page.getByRole("button", { name: FEEDBACK.deleteAll }).click();
+  await expect(card(page).getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: FEEDBACK.deleteAll })).toHaveCount(0);
+});

@@ -17,26 +17,36 @@ export const askable = (quotes: readonly Quote[]): Quote[] => quotes.filter((quo
 
 /** Words in quotation marks. An apostrophe inside a word is not a mark. */
 const QUOTED = /(“[^“”]*”|"[^"]*"|«[^«»]*»|‘(?:[^‘’]|(?<=\p{L})’(?=\p{L}))*’|(?<![\p{L}\p{N}])'(?:[^']|(?<=\p{L})'(?=\p{L}))+'(?![\p{L}\p{N}]))/u;
-/** A mark left over after the pairs are taken out: what it quotes cannot be checked. */
-const STRAY_MARK = /["“”«»‘„‚‹›`]|(?<![\p{L}\p{N}])'(?=[\p{L}\p{N}])/u;
+/** A quotation mark of any kind left over after the pairs are taken out, other than an apostrophe: what it quotes cannot be checked. */
+const STRAY_MARK = /(?!(?<=\p{L})['’])[\p{Quotation_Mark}`❛❜❝❞]/u;
+/** A second sentence the segmenter does not see: a stop with a space and a small letter after it, or a capital and no space. */
+const RUN_ON = /[.!?…](?:\s+\p{L}|\p{Lu})/u;
+/** "e.g.", "U.S.", "vs." and "etc." end no sentence. */
+const ABBREVIATION = /\b(?:\p{L}\.){2,}|\b(?:vs|etc)\./giu;
 
-const IN_WORDS = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundreds?|thousands?|millions?|dozens?";
-/** Digits, and numbers in words from two up: the AI may repeat a number a customer said, never make one. */
-const NUMBER = new RegExp(`\\b(?:\\d+(?:[.,]\\d+)*%?|${IN_WORDS}|percent)\\b`, "giu");
+const IN_WORDS = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundreds?|thousands?|millions?|billions?|dozens?";
+/** Any word with a digit in it ("90k", "3x", "2nd") and numbers in words from two up: the AI may repeat what a customer said, never make one. */
+const NUMBER = new RegExp(`(?<![\\p{L}\\p{N}])\\p{L}*\\p{N}[\\p{L}\\p{N}]*(?:[.,]\\p{N}[\\p{L}\\p{N}]*)*%?|\\b(?:${IN_WORDS}|twice|thrice|percent)\\b`, "giu");
 
-// A count of customers in the AI's own words is refused whatever the quotes say. shortcut: a list of English words, so a new way of saying
-// "how many" gets through; add it when the live check shows one.
+// A count or ranking of customers in the AI's own words is refused whatever the quotes say. shortcut: a list of English wordings, so a new way
+// of saying "how many" gets through; add it when the live check shows one.
 const HOW_MUCH = `both|all|most|many|several|few|some|every|each|half|couple|handful|numerous|multiple|various|none|lots|plenty|one|${IN_WORDS}|\\d+(?:[.,]\\d+)*%?`;
 const WHO = "customers?|clients?|users?|people|callers?|accounts?|calls?|teams?|companies|firms?|businesses|respondents?|interviewees?";
+const WHOSE = "(?:(?:the|these|those|our|your|their|my)\\s+)?";
 /** Up to two words between, such as "of our paying", but not one that starts another phrase ("no way for users"). */
 const BETWEEN = "(?:(?!(?:for|to|from|with|in|on|by|and|or|when|that|the way)\\b)[\\p{L}'’-]+\\s+){0,2}?";
 const HOW_MANY = new RegExp(
   [
-    "\\b(?:majority|minority|everyone|everybody|anyone|nobody|no one)\\b",
-    `\\b(?:${HOW_MUCH})\\s+(?:of\\s+)?(?:(?:the|these|those|our|your|their|my)\\s+)?${BETWEEN}(?:${WHO})\\b`,
+    "\\b(?:majority|minority|everyone|everybody|anyone|nobody|no one|commonest|widespread|overwhelmingly)\\b",
+    `\\b(?:${HOW_MUCH})\\s+(?:of\\s+)?${WHOSE}${BETWEEN}(?:${WHO})\\b`,
     `\\b(?:${HOW_MUCH})\\s+of\\s+(?:them|us|those|these)\\b`,
+    `\\b(?:thirds?|quarters?|fifths?|lot|number|share|proportion|percentage|fraction|bunch)\\s+of\\s+${WHOSE}${BETWEEN}(?:${WHO}|them|us)\\b`,
     "\\bno\\s+(?:customers?|clients?|users?)\\b",
-    "\\b(?:customers|clients|users|people|teams|companies|businesses|they)\\s+(?:all|both)\\b",
+    "\\b(?:customers|clients|users|people|teams|companies|businesses|they)\\s+(?:all|both|mostly|mainly|largely|universally)\\b",
+    "\\b(?:customers|clients|users)\\s+(?:commonly|typically|usually|generally|often|frequently|widely)\\b",
+    "\\b(?:mostly|mainly|largely|commonly),?\\s+(?:the\\s+)?(?:customers|clients|users)\\b",
+    "\\b(?:most|least)[\\s-]+(?:common(?:ly)?|frequent(?:ly)?|often|requested|mentioned|reported|cited|raised)\\b",
+    "\\b(?:top|number[\\s-]one)\\s+(?:complaint|issue|problem|request|concern)s?\\b",
   ].join("|"),
   "iu",
 );
@@ -65,11 +75,21 @@ export function gateAnswer(raw: readonly Sentence[], quotes: readonly Quote[]): 
     const cited = ids.map((id) => byId.get(id)!);
     const said = (quoted: string) => {
       const pieces = quoted.slice(1, -1).split(ELLIPSIS).map((piece) => piece.trim().replace(/[.,;:!?]+$/, "")).filter(Boolean);
-      return pieces.length > 0 && cited.some((quote) => pieces.every((piece) => findQuote(quote, piece)));
+      // Each part is found after the one before: words put in another order are not what was said.
+      const inOrder = (quote: string) => {
+        let from = 0;
+        return pieces.every((piece) => {
+          const found = findQuote(quote.slice(from), piece);
+          if (found) from += found.end;
+          return found !== null;
+        });
+      };
+      return pieces.length > 0 && cited.some(inOrder);
     };
     const holds =
       ids.length > 0 &&
       count === 1 &&
+      !RUN_ON.test(shape.replace(ABBREVIATION, "x")) &&
       parts.every((part, i) => (i % 2 ? said(part) : !STRAY_MARK.test(part))) &&
       !HOW_MANY.test(own) &&
       (own.match(NUMBER) ?? []).every((number) => cited.some((quote) => findQuote(quote, number)));

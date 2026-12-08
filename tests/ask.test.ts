@@ -77,6 +77,18 @@ describe("the gate, over answers that try to break the rules", () => {
   it("drops a count the AI made, and keeps a number the customer said", () => {
     for (const text of ["Two customers say the export fails.", "It failed 3 times.", "Most customers want this.", "Several of the calls raise it.", "The majority raise it.", "One customer raises it.", "It affects 100% of exports.",
       "Both customers say the export fails.", "All the customers say it fails.", "Most of our customers see it.", "Half the customers see it.", "Many paying customers see it.", "A couple of customers see it.", "Some customers see it.", "Most clients see it.", "Everyone sees it.", "Customers all report it.", "No customer likes it.", "Some of them see it."]) dropped(text);
+    // Digits joined to letters, parts of a whole, and rankings are numbers and counts too.
+    for (const text of ["The files hold 90k rows.", "The export fails 3x a week.", "It has failed since the 2nd.", "It holds billions of rows.", "It fails twice a week.",
+      "A third of customers see it.", "A lot of customers see it.", "A number of customers see it.", "Customers mostly report the export.", "The most common complaint is the export.", "Mostly, customers report it.", "It is the top complaint."]) dropped(text);
+    // Two sentences joined so that they look like one.
+    for (const text of ["The export fails.The price is also too high.", "The export fails. also the price is too high."]) dropped(text);
+    kept("The export fails, e.g. when the report.csv file is large.");
+    // A mark of any kind that opens a quote, and quoted parts put in another order.
+    dropped("The customer says ’it fails every Monday’.");
+    dropped("The customer says ＂it fails every Monday＂.");
+    dropped("The customer says 「it fails every Monday」.");
+    dropped("The customer says “every Friday … The export”.");
+    kept("The customer says “The export … every Friday”.");
     // A number a quote holds in another sense does not let a count of customers through.
     dropped("Forty customers report the failure.", ["F2"]);
     // Ordinary words that only look like counts stay.

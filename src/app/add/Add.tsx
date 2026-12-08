@@ -25,6 +25,8 @@ export function Add() {
   function deleteEverything() {
     if (!window.confirm(LIVE.confirmDelete)) return;
     // Both are tried, whatever the first one says.
+    // The access code was never saved; it is dropped from the page too.
+    setCode("");
     const gone = [deleteSession(), deleteFeedback()];
     if (gone.includes(false)) window.alert(LIVE.notDeleted);
   }

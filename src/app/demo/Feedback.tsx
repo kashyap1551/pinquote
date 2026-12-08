@@ -35,8 +35,15 @@ export function useFeedback(model: DemoModel, scope: Scope) {
     );
   }
 
+  /** The marks of this page's findings. A warning about marks that are gone goes with them. */
+  function deleteAll(): boolean {
+    const gone = deleteMarks(scope);
+    if (gone) setSaved("saved");
+    return gone;
+  }
+
   return {
-    scope,
+    deleteAll,
     marks,
     of,
     marked: new Set(marks.map((mark) => mark.finding)),
@@ -146,7 +153,7 @@ export function FeedbackCard({ feedback }: { feedback: Feedback }) {
             type="button"
             className="k-btn2"
             onClick={() => {
-              if (window.confirm(FEEDBACK.confirmDelete) && !deleteMarks(feedback.scope)) window.alert(FEEDBACK.notDeleted);
+              if (window.confirm(FEEDBACK.confirmDelete) && !feedback.deleteAll()) window.alert(FEEDBACK.notDeleted);
             }}
           >
             {FEEDBACK.deleteAll}
