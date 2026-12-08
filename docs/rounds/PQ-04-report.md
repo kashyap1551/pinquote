@@ -14,7 +14,7 @@
 | G. Finish | Yes | this report | Branch `pq-04-demo`, not merged |
 
 ## Checks
-- `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 14 test files, 186 passed, 0 skipped; build OK; bundle scan OK (57 files).
+- `npm run verify`: exit 0. tsc OK; lint 0 errors, 0 warnings; 14 test files, 187 passed, 0 skipped; build OK; bundle scan OK (57 files).
 - `npm run e2e`: exit 0. 12 passed, 0 skipped (desktop and phone).
 - `npm run day0 -- --dry`: prompt hash `7bdb6ab0055f`, 12 extraction calls and 1 grouping call, unchanged.
 - CI on GitHub: not checked from here.
@@ -31,6 +31,8 @@
 |---|---|
 | One word of one quote changed in `src/demo/data.json` ("dollars" to "pesos") | 3 tests in `tests/demo.test.ts`; the finding was dropped |
 | A request added to the filter chips | the filter test, desktop and phone ("requests after the page was loaded") |
+| The brief's severity sort removed | "holds the top three with their counts, two quotes each..." |
+| The brief's Markdown escaping removed | "keeps a name from a model on one line..." |
 
 ### Found on the screenshots and fixed
 In the call view the title and "Close" were cut off at the top, while every test passed. The hidden "Quoted line:" words made the whole dialog scroll. A new assertion failed (the dialog had scrolled 29 pixels), and passes with the fix.
@@ -46,7 +48,7 @@ In the call view the title and "Close" were cut off at the top, while every test
 None. No AI call was made, 0 tokens, cost $0. Prompt hash `7bdb6ab0055f` (dry run).
 
 ## New wording (DRAFT)
-Numbers, names and lines below are examples; code fills them in. The page also shows the model's 10 theme names and 35 summaries (`src/demo/data.json`), which are not our wording and are visible to anyone who opens the demo; the country names come from the platform.
+Numbers, names and lines below are examples; code fills them in. The page also shows the model's 10 theme names and 35 summaries (`src/demo/data.json`), which are not our wording and are visible to anyone who opens the demo; the plan names "Free", "Pro" and "Business" come from the key, and the country names from the platform.
 
 - Home page: "Try the demo"
 - Tab title: "Pinquote demo"
@@ -81,7 +83,7 @@ Numbers, names and lines below are examples; code fills them in. The page also s
   2. Run `npm run dev`, open `http://localhost:3000/demo`, and try it.
 
 ## The 4D lines
-- **Measured:** AI metrics: none new, as no call was made; run 2's are recorded in `docs/DECISIONS.md`. User metrics: none, as there are no users. Code, apart from both: 186 tests and 12 browser tests.
+- **Measured:** AI metrics: none new, as no call was made; run 2's are recorded in `docs/DECISIONS.md`. User metrics: none, as there are no users. Code, apart from both: 187 tests and 12 browser tests.
 - **Cut, and why:** nothing from this round's list. Print-to-PDF, "This is wrong" and "Ask your customers" are in the PRD but not in this round.
 - **Left for Deploy** (feedback, monitoring, improvement): the "This is wrong" button, user metrics (briefs downloaded among them), the privacy page and the feedback email link. Nothing is published yet.
 
