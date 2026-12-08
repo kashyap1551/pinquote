@@ -13,7 +13,7 @@ Vercel's and OpenRouter's screens and limits could not be checked while this was
 3. Choose **Add New**, then **Project**, and import `kashyap1551/pinquote`.
 4. Keep what Vercel fills in (Next.js and its own build command). Add **no** settings.
 5. Press **Deploy**.
-6. In the project's settings, check that the Node.js version is **24.x**. Leave Analytics and Speed Insights **off**: the privacy page does not describe them.
+6. In the project's settings, check that the Node.js version is **24.x**, and that **Fluid Compute** is on (a live run may take up to 300 seconds). Leave Analytics and Speed Insights **off**: the privacy page does not describe them.
 7. Do the checks under "What to check, with live mode off".
 8. Give the reviewer the site's address, so that the README can link to it.
 
