@@ -1,0 +1,49 @@
+import { matches, rankThemes, type Filter, type PraiseTheme, type ProblemTheme, type Theme } from "../lib/insights/rank";
+import type { Customer, Kind, Severity } from "../lib/insights/types";
+import type { Line } from "../lib/transcript/parse";
+
+// What the demo page shows for a given filter. Pure code that also runs in the browser: every count and score is made here or in rank.ts, none is saved.
+
+export type DemoFinding = { id: string; customerId: string; kind: Kind; severity: Severity | null; summary: string; quote: string; lines: string[] };
+
+export type DemoModel = {
+  /** One for each call; the tags are plan and country only. */
+  customers: Customer[];
+  /** Country code to country name. */
+  countries: Record<string, string>;
+  /** Only the findings whose quote the code found. */
+  findings: DemoFinding[];
+  themes: Theme[];
+  /** Ids of findings the model's grouping put in no theme. */
+  ungrouped: string[];
+  /** The numbered lines of each call, by customer id. */
+  calls: Record<string, Line[]>;
+};
+
+export type Mix = Record<Severity | "none", number>;
+
+/** `key`: the theme's place in the model's list, so that two themes with one name stay two. */
+export type ProblemView = ProblemTheme & { key: number; items: DemoFinding[]; mix: Mix };
+export type PraiseView = PraiseTheme & { key: number; items: DemoFinding[] };
+
+export type DemoView = { calls: number; problems: ProblemView[]; praise: PraiseView[]; ungrouped: DemoFinding[] };
+
+export function viewDemo(model: DemoModel, filter: Filter = {}): DemoView {
+  const ranking = rankThemes(model.themes, model.findings, model.customers, filter);
+  const byId = new Map(model.findings.map((f) => [f.id, f]));
+  const themeOf = new Map(model.themes.flatMap((theme, key) => theme.findingIds.map((id) => [id, key] as const)));
+  const shown = <T extends PraiseTheme>(theme: T) => ({ ...theme, key: themeOf.get(theme.findingIds[0])!, items: theme.findingIds.map((id) => byId.get(id)!) });
+  // Every customer who passes the filter has one call.
+  const passing = new Set(model.customers.filter((c) => matches(c, filter)).map((c) => c.id));
+  return {
+    calls: passing.size,
+    problems: ranking.problems.map((theme) => {
+      const view = shown(theme);
+      const mix: Mix = { blocker: 0, major: 0, minor: 0, none: 0 };
+      for (const finding of view.items) mix[finding.severity ?? "none"]++;
+      return { ...view, mix };
+    }),
+    praise: ranking.praise.map(shown),
+    ungrouped: model.ungrouped.map((id) => byId.get(id)!).filter((f) => passing.has(f.customerId)),
+  };
+}

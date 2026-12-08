@@ -1,0 +1,523 @@
+{
+  "note": "Invented for testing. No real person or company. The model's findings and theme names from Day 0 run 2 (prompt hash 7bdb6ab0055f), as it sent them. Code checks every quote and does every count when the page is built.",
+  "calls": [
+    {
+      "id": "C1",
+      "findings": [
+        {
+          "id": "F1",
+          "kind": "pain",
+          "summary": "Invoicing international clients is a mess because invoices are only generated in dollars.",
+          "quote": "Honestly it's a mess. The invoice only comes out in dollars, and the Dutch client wants to pay in euros.",
+          "lines": [
+            "L35"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F2",
+          "kind": "request",
+          "summary": "The customer wants to be able to bill in the client’s own currency.",
+          "quote": "I need to be able to bill in the client's own currency. Right now I look up the rate, do the math, and type the euro amount into the notes field.",
+          "lines": [
+            "L37"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F3",
+          "kind": "pain",
+          "summary": "Uploading receipt photos is slow and irritating.",
+          "quote": "The camera thing takes forever. I snap the receipt and then watch a spinner for ages… Twenty seconds, maybe thirty. It's not the end of the world, it's just irritating when I have six of them.",
+          "lines": [
+            "L45",
+            "L47"
+          ],
+          "severity": "minor"
+        },
+        {
+          "id": "F4",
+          "kind": "praise",
+          "summary": "Creating invoices is fast and easy.",
+          "quote": "That's the bit I love. I can get an invoice out in about a minute. I pick the client, type two lines, hit send, and I'm back to drawing before my coffee cools.",
+          "lines": [
+            "L26",
+            "L27"
+          ],
+          "severity": null
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "findings": [
+        {
+          "id": "F5",
+          "kind": "pain",
+          "summary": "Bank feed shows duplicate payments and misses others, risking the move of their books elsewhere.",
+          "quote": "This is my biggest headache. The bank feed shows some payments twice and skips others completely … Last month one client payment appeared two times and a vendor debit never appeared. If this continues I will have to move our books somewhere else.",
+          "lines": [
+            "L20",
+            "L22"
+          ],
+          "severity": "blocker"
+        },
+        {
+          "id": "F6",
+          "kind": "pain",
+          "summary": "Cannot raise invoices in dollars or pounds, requiring external spreadsheets and extra work.",
+          "quote": "We make those in a spreadsheet, outside Billow, because we cannot raise an invoice in dollars or pounds. Multi-currency is something we really need. Priti spends half a day every week on those spreadsheet invoices.",
+          "lines": [
+            "L34",
+            "L35"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F7",
+          "kind": "request",
+          "summary": "The system should automatically send payment follow‑up reminders after due dates.",
+          "quote": "The system should send the follow-up by itself. Say three days after the due date, then again after ten. I lose hours to it each week, and some clients only pay after the third nudge.",
+          "lines": [
+            "L41",
+            "L42"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F8",
+          "kind": "request",
+          "summary": "Provide a read‑only login for the accountant to view data directly.",
+          "quote": "It would be nicer if he had his own login to look around. Read only is enough.",
+          "lines": [
+            "L46",
+            "L48"
+          ],
+          "severity": "minor"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "findings": [
+        {
+          "id": "F9",
+          "kind": "pain",
+          "summary": "The price increase from Pro to Business is painful.",
+          "quote": "The price leap from Pro to Business is painful. We went from a modest monthly line to something my partner queries every single month.",
+          "lines": [
+            "L18"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F10",
+          "kind": "pain",
+          "summary": "Transactions disappear from the bank connection and sometimes appear twice.",
+          "quote": "Transactions go missing from the bank connection, and now and then the same one lands twice.",
+          "lines": [
+            "L25"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F11",
+          "kind": "request",
+          "summary": "A proper export pack for the accountant would save some faffing about.",
+          "quote": "A proper export pack for the accountant would save some faffing about.",
+          "lines": [
+            "L35"
+          ],
+          "severity": null
+        },
+        {
+          "id": "F12",
+          "kind": "churn_risk",
+          "summary": "If the renewal price stays the same they will consider other software.",
+          "quote": "If the renewal in April looks the same, we'll be pricing up other software before we sign anything.",
+          "lines": [
+            "L19"
+          ],
+          "severity": "blocker"
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "findings": [
+        {
+          "id": "F13",
+          "kind": "pain",
+          "summary": "The tax settings are confusing with multiple VAT mentions, making it unclear which applies.",
+          "quote": "The tax settings lost me completely. There are three places that mention VAT and I could not tell which one actually applies to the invoice.",
+          "lines": [
+            "L16"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F14",
+          "kind": "pain",
+          "summary": "EU reverse‑charge invoices have to be corrected manually every week.",
+          "quote": "For EU clients with reverse charge I still correct the rate by hand, every week.",
+          "lines": [
+            "L18"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F15",
+          "kind": "request",
+          "summary": "Wants Billow to automatically chase overdue invoices.",
+          "quote": "I want Billow to chase overdue invoices automatically, because I'm a developer and not a debt collector.",
+          "lines": [
+            "L26"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F16",
+          "kind": "pain",
+          "summary": "Spends two to three hours each week writing reminder emails, which feels awkward.",
+          "quote": "Two or three hours a week. And it is awkward every time.",
+          "lines": [
+            "L28"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F17",
+          "kind": "pain",
+          "summary": "Bank sync silently drops transactions, preventing month‑end closing and acting as a blocker.",
+          "quote": "The sync silently drops transactions. I only find out when a client says they paid and we have just sent them a rude email. … Until it is reliable I cannot close the month, so for me it is a blocker.",
+          "lines": [
+            "L32",
+            "L34"
+          ],
+          "severity": "blocker"
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "findings": [
+        {
+          "id": "F18",
+          "kind": "pain",
+          "summary": "The VAT setup was confusing, causing wrong tax on first invoices and requiring weekly checks.",
+          "quote": "The setup asks about VAT regimes in words I did not understand, and I speak three languages … I guessed, and my first invoices went out with the wrong tax. Every week I still open them to check the rate before I send.",
+          "lines": [
+            "L20",
+            "L22"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F19",
+          "kind": "pain",
+          "summary": "Recording expense receipts with a phone is slow and annoying.",
+          "quote": "Slow. Between taking the photo and seeing the amount I can make a coffee … But I put the phone down and wait, and it annoys me.",
+          "lines": [
+            "L34",
+            "L36"
+          ],
+          "severity": "minor"
+        },
+        {
+          "id": "F20",
+          "kind": "praise",
+          "summary": "Creating invoices is very quick using the copy‑and‑paste method.",
+          "quote": "That is very quick, I must say. I copy the last one, change the word count and it is done.",
+          "lines": [
+            "L26"
+          ],
+          "severity": null
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "findings": [
+        {
+          "id": "F21",
+          "kind": "pain",
+          "summary": "Bank feed provides duplicate lines and missing deposits, causing large accounting errors.",
+          "quote": "The bank feed. We get duplicate lines, and some deposits never show up at all … Last quarter our books were out by several thousand dollars. Finance won't sign off numbers from it, so for us that's a showstopper.",
+          "lines": [
+            "L18",
+            "L20"
+          ],
+          "severity": "blocker"
+        },
+        {
+          "id": "F22",
+          "kind": "request",
+          "summary": "Need an automated reminder feature for overdue invoices on a schedule.",
+          "quote": "There should be a setting where it nags them for us on a schedule. That's the thing the team asks me for most … A week before due, on the day, and a week after.",
+          "lines": [
+            "L31",
+            "L33"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F23",
+          "kind": "churn_risk",
+          "summary": "The cost increase to the Business plan is high and the director wants quotes from other vendors.",
+          "quote": "The cost is the sore point. Going from Pro to Business roughly tripled what we pay … I knew the number, but my director didn't love it. He's asked me to get quotes from two other vendors before July.",
+          "lines": [
+            "L35",
+            "L37"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "findings": [
+        {
+          "id": "F24",
+          "kind": "praise",
+          "summary": "Invoices are fast to create and can be sent immediately",
+          "quote": "Making an invoice is so fast that I do it on the spot now, instead of saving them all up.",
+          "lines": [
+            "L23"
+          ],
+          "severity": null
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "findings": [
+        {
+          "id": "F25",
+          "kind": "pain",
+          "summary": "Kenji has to manually convert invoices to euros and dollars because Billow only supports yen, costing several hours each week.",
+          "quote": "I need to issue invoices in euros and dollars, and Billow only lets me use yen … So I make a second document by hand with the converted amount. With production stages, that is several hours every week.",
+          "lines": [
+            "L22",
+            "L23"
+          ],
+          "severity": "major"
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "findings": [
+        {
+          "id": "F26",
+          "kind": "pain",
+          "summary": "Billow only supports invoicing in dirhams, forcing manual currency conversion.",
+          "quote": "It does. I want to invoice them in riyals and pounds, and Billow keeps me in dirhams. Only dirhams. So I rebuild each of those invoices by hand with the converted figure, and it eats most of my Thursday.",
+          "lines": [
+            "L29",
+            "L30",
+            "L31"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F27",
+          "kind": "request",
+          "summary": "Customer wants Billow to automatically raise retainer invoices on a set day.",
+          "quote": "Oh, yes, I'd take that. Same client, same amount, and I still type it out fresh each time. It's only a few minutes, a small bother, but please do add it.",
+          "lines": [
+            "L35",
+            "L36"
+          ],
+          "severity": "minor"
+        },
+        {
+          "id": "F28",
+          "kind": "praise",
+          "summary": "Customer likes how easy it is to create a bill from the phone.",
+          "quote": "Putting together a bill is the one piece of admin I don't dread. A few taps from the project and it's out of the door, even with plaster dust on my fingers.",
+          "lines": [
+            "L24",
+            "L25"
+          ],
+          "severity": null
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "findings": [
+        {
+          "id": "F29",
+          "kind": "pain",
+          "summary": "Bank connection loses payments and duplicates them, halting month‑end close",
+          "quote": "The connection to our account has been losing payments since September … Some never arrive and others come in two times. We had to halt the October close halfway, because nobody could say which figures were true.",
+          "lines": [
+            "L18",
+            "L20"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F30",
+          "kind": "pain",
+          "summary": "Business plan cost doubled and threatens churn",
+          "quote": "Going up to Business more than doubled our monthly fee, and my partners notice. So this month we are putting two other tools next to Billow, and if one of them is kinder on price we will switch in January.",
+          "lines": [
+            "L24",
+            "L25"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F31",
+          "kind": "praise",
+          "summary": "Support team responded quickly to a Sunday night query",
+          "quote": "they are fast. I asked on a Sunday night how to put a second logo on a quote and had a clear reply within the hour.",
+          "lines": [
+            "L29"
+          ],
+          "severity": null
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "findings": [
+        {
+          "id": "F32",
+          "kind": "pain",
+          "summary": "The tax setup confused her and she now has to redo invoices each week.",
+          "quote": "The tax part confused me. The setup asked about IVA and withholding with names I did not know. I picked wrong, and now every week I redo some invoices because the tax comes out incorrect.",
+          "lines": [
+            "L16"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F33",
+          "kind": "pain",
+          "summary": "Scanning receipts with her phone is slow and annoying.",
+          "quote": "I scan them with the phone, and that is slow. The little circle turns and turns before the total shows … Long enough that I put the phone back in my bag. It is only a small annoyance, but it happens with every parking stub.",
+          "lines": [
+            "L28",
+            "L30"
+          ],
+          "severity": "minor"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "findings": [
+        {
+          "id": "F34",
+          "kind": "request",
+          "summary": "Customer wants Billow to automatically send late‑payment reminders without manual effort",
+          "quote": "I chase by hand. What I want is for Billow to send the reminders on its own once a bill is late … Without me. Writing those polite messages takes my whole Monday morning, every week of the year.",
+          "lines": [
+            "L22",
+            "L24"
+          ],
+          "severity": "major"
+        },
+        {
+          "id": "F35",
+          "kind": "request",
+          "summary": "Customer would like the accountant to download yearly records directly from Billow",
+          "quote": "I copy them out and email her. It would be neat if she could download the year's records herself … Not urgent, just a little thing that would save us some back and forth.",
+          "lines": [
+            "L28",
+            "L29"
+          ],
+          "severity": "minor"
+        }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "name": "Multi-currency invoicing support",
+      "finding_ids": [
+        "F1",
+        "F2",
+        "F6",
+        "F25",
+        "F26"
+      ]
+    },
+    {
+      "name": "Bank feed reliability issues",
+      "finding_ids": [
+        "F5",
+        "F10",
+        "F17",
+        "F21",
+        "F29"
+      ]
+    },
+    {
+      "name": "Automated overdue reminders",
+      "finding_ids": [
+        "F7",
+        "F15",
+        "F16",
+        "F22",
+        "F34"
+      ]
+    },
+    {
+      "name": "Accountant access and export",
+      "finding_ids": [
+        "F8",
+        "F11",
+        "F35"
+      ]
+    },
+    {
+      "name": "Pricing concerns and churn risk",
+      "finding_ids": [
+        "F9",
+        "F12",
+        "F23",
+        "F30"
+      ]
+    },
+    {
+      "name": "Tax and VAT setup confusion",
+      "finding_ids": [
+        "F13",
+        "F14",
+        "F18",
+        "F32"
+      ]
+    },
+    {
+      "name": "Receipt capture speed problems",
+      "finding_ids": [
+        "F3",
+        "F19",
+        "F33"
+      ]
+    },
+    {
+      "name": "Fast invoice creation",
+      "finding_ids": [
+        "F4",
+        "F20",
+        "F24"
+      ]
+    },
+    {
+      "name": "Easy mobile bill creation",
+      "finding_ids": [
+        "F28"
+      ]
+    },
+    {
+      "name": "Responsive support team",
+      "finding_ids": [
+        "F31"
+      ]
+    }
+  ]
+}
