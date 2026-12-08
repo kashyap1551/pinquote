@@ -64,7 +64,7 @@ const KIND_AND_SEVERITY = 0.9;
 const RUN_2 = { recall: 31 / 32, precision: 35 / 35, linesRight: 34 / 35 };
 
 /** The table at the head of the results, its two lines, and whether every one of its bars holds. DRAFT wording. */
-function promptBars({ all, heldOut }: Sets): string[] {
+function promptBars({ all, seen, heldOut }: Sets): string[] {
   const calls = [all.perCall.length, heldOut.perCall.length];
   let pass = true;
   const mark = (holds: boolean, result: string) => {
@@ -87,7 +87,7 @@ function promptBars({ all, heldOut }: Sets): string[] {
     floor("Recall", "recall", "97% (31 of 32)", 0),
     floor("Precision", "precision", "100% (35 of 35)", 1),
     floor("Kept quotes on the right lines", "linesRight", "97% (34 of 35)", 2),
-    `| Top three themes | the key's top three, in any order | ${mark(all.topThree.match, all.topThree.match ? "yes" : "no")} | not measured | not measured |`,
+    `| Top three themes | the key's top three, in any order | ${mark(all.topThree.match, all.topThree.match ? "yes" : "not the same")} | not measured | not measured |`,
     `| Summaries with he/she/him/her/his/hers | 0 | ${mark(all.gendered.length === 0, String(all.gendered.length))} | 0 | ${mark(heldOut.gendered.length === 0, String(heldOut.gendered.length))} |`,
   ];
 
@@ -109,8 +109,12 @@ function promptBars({ all, heldOut }: Sets): string[] {
     `- Kind as in the key: ${both((s) => s.kindRight)}. Severity as in the key: ${both((s) => s.severityRight)}.`,
     severityNote(`${all.severityRight.out} of the ${all.recall.of} findings found on all ${calls[0]} calls, ${heldOut.severityRight.out} of ${heldOut.recall.of} on the ${calls[1]} held-out calls`),
     `- Top three themes: ${mine || "none"}. The key's top three: ${theirs}.`,
+    rewrittenNote(`all ${calls[0]} calls ${rewrote(all)}, ${seen.perCall.length} seen calls ${rewrote(seen)}, ${calls[1]} held-out calls ${rewrote(heldOut)}`),
   ];
 }
+
+const rewrote = (s: Scores) => `${s.rewritten} of ${s.precision.out}`;
+const rewrittenNote = (counts: string) => `- Summaries the pronoun gate rewrote, of those the model sent: ${counts}.`;
 
 const severityNote = (read: string) => `- Severity is read on pains, requests and churn risks only, as praise has none: ${read}.`;
 
@@ -142,6 +146,7 @@ function setBSection(s: Scores, themeName: (id: string) => string): string[] {
     ...rows.map((b) => `| ${b.name} | ${b.bar} | ${cell(b)} |`),
     "",
     severityNote(`${s.severityRight.out} of the ${s.recall.of} findings found`),
+    rewrittenNote(rewrote(s)),
     "",
     "### Set B: planted findings missed",
     "",
@@ -189,7 +194,7 @@ function barsTable(sets: Sets): string[] {
   ];
 }
 
-export function scoredReport(sets: Sets, usage: readonly string[], when: string, themesB: Key["themes"]): string {
+export function scoredReport(sets: Sets, usage: readonly string[], when: string, themesB: Key["themes"], note?: string): string {
   const s = sets.all;
   const perCall = [...s.perCall, ...sets.setB.perCall];
   const logs = [...perCall.map((c) => c.log), ...(s.groupLog ? [s.groupLog] : [])];
@@ -199,6 +204,7 @@ export function scoredReport(sets: Sets, usage: readonly string[], when: string,
 
   return [
     ...head(when),
+    ...(note ? [note, ""] : []),
     ...setBSection(sets.setB, (id) => themesB.find((t) => t.id === id)?.name ?? id),
     "",
     ...promptBars(sets),

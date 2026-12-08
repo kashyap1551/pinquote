@@ -1,10 +1,11 @@
 import { matches, rankThemes, type Filter, type PraiseTheme, type ProblemTheme, type Theme } from "../lib/insights/rank";
+import type { ShownSummary } from "../lib/insights/summary";
 import type { Customer, Kind, Severity } from "../lib/insights/types";
 import type { Line } from "../lib/transcript/parse";
 
 // What the demo page shows for a given filter. Pure code that also runs in the browser: every count and score is made here or in rank.ts, none is saved.
 
-export type DemoFinding = { id: string; customerId: string; kind: Kind; severity: Severity | null; summary: string; quote: string; lines: string[] };
+export type DemoFinding = { id: string; customerId: string; kind: Kind; severity: Severity | null; summary: ShownSummary; quote: string; lines: string[] };
 
 export type DemoModel = {
   /** One for each call; the tags are plan and country only. */

@@ -80,6 +80,14 @@ function numbered(extractions: readonly Extraction[], prefix: string): IdFinding
 /** A cap, a used-up limit, a refused key or no connection: there is no use trying the next call. */
 const stopsTheRun = (error: unknown) => error instanceof AiError && error.kind !== "invalid_answer";
 
+/** The run made again from its saved answers, to score it once more. It saves nothing, and stops where a call would be made. */
+export function replay(prepared: readonly Prepared[], apart: readonly Prepared[], load: Store["load"]): Promise<Outcome> {
+  const chat: GroqClient["chat"] = async ({ step }) => {
+    throw new Error(`A saved answer is missing or was made for other input, so this would call the model at "${step}". Nothing was sent or written.`);
+  };
+  return runDay0({ prepared, apart, chat, store: { load, save: () => {} } });
+}
+
 export async function runDay0(options: { prepared: readonly Prepared[]; apart: readonly Prepared[]; chat: GroqClient["chat"]; store: Store; say?: (message: string) => void }): Promise<Outcome> {
   const say = options.say ?? (() => {});
   const done: string[] = [];

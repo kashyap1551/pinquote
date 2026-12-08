@@ -6,11 +6,12 @@ import { costUsd, LIMITS, MODEL } from "../src/lib/ai/models";
 import { PROMPT_HASH } from "../src/lib/ai/prompts";
 import { requireSetting } from "../src/lib/config";
 import { readFixtures, readSetB } from "../src/lib/day0/key";
-import { plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "../src/lib/day0/pipeline";
+import { plan, prepare, replay, runDay0, TOKEN_CAP, type Saved, type Store } from "../src/lib/day0/pipeline";
 import { incompleteReport, scoredReport } from "../src/lib/day0/report";
 import { scoreSets } from "../src/lib/day0/score";
 
 // npm run day0 -- --dry          what would be sent; no call, and no settings file is read
+// npm run day0 -- --rescore      the saved answers scored again; no call, and no settings file is read
 // PINQUOTE_LIVE_GO=yes npm run day0   the live run, typed by the owner
 
 const RAW = join("day0", "raw", PROMPT_HASH);
@@ -24,10 +25,28 @@ function writeJson(path: string, value: unknown): void {
 
 const readJson = <T>(path: string): T | null => (existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : null);
 
+/** Written by the same code as the live run's file, from what that run saved. The time in its head stays the run's. */
+async function rescore(): Promise<number> {
+  const when = /^Run: (.+? UTC)\./m.exec(readFileSync(RESULTS, "utf8"))?.[1];
+  const usage = readJson<ConstructorParameters<typeof Ledger>[0]>(join(RAW, "ledger.json"));
+  if (!when || !usage) throw new Error(`There is no finished run of prompt ${PROMPT_HASH} to score again. Nothing was written.`);
+  const { key, calls } = readFixtures();
+  const setB = readSetB();
+  const outcome = await replay(prepare(calls), prepare(setB.calls), (step) => readJson<Saved>(join(RAW, `${step}.json`)));
+  if (!outcome.complete) throw new Error("The saved run is not complete. Nothing was written.");
+  const customers = calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags }));
+  // shortcut: the note names PQ-05d's change; reword it when the answers are next scored again.
+  const note = `Scored again from the saved answers of ${when}, after PQ-05d's pronoun gate.`;
+  writeFileSync(RESULTS, scoredReport(scoreSets(key, outcome, customers, setB.key), new Ledger(usage).lines(), when, setB.key.themes, note));
+  console.log(`Scored again with no call: ${RESULTS}`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--rescore") return rescore();
   if (args.some((a) => a !== "--dry")) {
-    console.error(`Unknown argument. Use: npm run day0 -- --dry, or PINQUOTE_LIVE_GO=yes npm run day0`);
+    console.error(`Unknown argument. Use: npm run day0 -- --dry, npm run day0 -- --rescore, or PINQUOTE_LIVE_GO=yes npm run day0`);
     return 1;
   }
   const dry = args.includes("--dry");
