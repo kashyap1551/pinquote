@@ -37,7 +37,8 @@
 - **"3 lines / In no theme yet"** is "1 finding / In no theme": what is counted is findings, not lines.
 - **"Matched to their exact line"** says "lines": a quote can span two.
 - **The themes card** is titled "Top three themes" (an approved line). The top three also show findings, severity mix and score; the others sit under "More themes". The score is explained under the list.
-- **Country filter:** the mockup has none. Its chips are under the bars, so that the bars stay near the top as in the picture. The old page's one "Filters" region is gone with that word; each set of chips is a group named "Plan" or "Country".
+- **Country filter:** the mockup has none. Its chips are under the bars, so that the bars stay near the top as in the picture. The old page's one "Filters" region is gone with that word; each set of chips is a group named "Plan" or "Country" for a screen reader, and those two words are no longer seen: "All plans" and "All countries" stand in their place.
+- **The keyboard focus ring** is 2 px, as in the mockup's kit; it was 3 px.
 - **"Themes" in the sidebar** stays marked as the current page after "Quotes" or "Brief" is followed: all three are places on it.
 - **The brief preview** shows lines of the real file (so "###", not "##"), each cut to one line.
 - **Home page:** the approved headline is longer, so it is 46 px on three lines (the mockup: 64 px on two). "Try the demo" is the filled button, as it is the only one. The floating quote is the top theme's shortest.
@@ -64,7 +65,8 @@
 `screenshots/pq-06/` (not committed): `home-*` and `demo-*` for `desktop` (1440 by 1000) and `phone` (375), light and dark, also full length (`-full-`), the open menu and a call. Compared with the approved pictures; fixed after looking: the sidebar's width and its card's place, the filter chips' place, the headline's size, the floating quote's "Verified", the cut-off picture on the phone, and the "More themes" label.
 
 ## Checker
-(after the check)
+- First run: **NOT READY**, three items partly done and one quiet shortcut: the phone "Menu" button stood on the canvas with the faint border (1.18 to 1); the home page's `overflow-x-clip` meant its sideways-scroll test could not fail; the report said 11 countries where there are 12. All fixed, with break check 3. It also noted a "Filters" region that held only the countries (removed) and a plan ring with three colours (now marked as a shortcut).
+- Second run: **READY**; nothing missed or partly done, no quiet shortcut. It ran both checks itself with the same results.
 
 ## Live runs
 None. No AI call was made and no package was installed.
