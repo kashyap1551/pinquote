@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EXTRACT_SYSTEM, GROUP_SYSTEM } from "@/lib/ai/prompts";
-import { readFixtures } from "@/lib/day0/key";
+import { EXTRACT_SYSTEM, extractUser, GROUP_SYSTEM, groupUser, PROMPT_HASH } from "@/lib/ai/prompts";
+import { readFixtures, readSetB } from "@/lib/day0/key";
 import { prepare } from "@/lib/day0/pipeline";
 
 // The held-out calls measure the prompt, so none of their words may be in it.
@@ -10,7 +10,8 @@ const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [
 
 const { key, calls } = readFixtures();
 const heldOutIds = new Set(key.calls.filter((c) => c.held_out).map((c) => c.id));
-const heldOut = prepare(calls.filter((c) => heldOutIds.has(c.id)));
+const setB = prepare(readSetB().calls);
+const heldOut = [...prepare(calls.filter((c) => heldOutIds.has(c.id))), ...setB];
 
 /** Runs of five words from a held-out call, and its sentences of three or four words, that stand in the text given. */
 function copied(text: string): string[] {
@@ -26,7 +27,7 @@ function copied(text: string): string[] {
 
 describe("the prompts and the held-out calls", () => {
   it("hold none of a held-out call's text", () => {
-    expect(heldOut.map((c) => c.id)).toEqual(["C9", "C10", "C11", "C12"]);
+    expect(heldOut.map((c) => c.id)).toEqual(["C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16"]);
     expect(copied(`${EXTRACT_SYSTEM}\n${GROUP_SYSTEM}`)).toEqual([]);
   });
 
@@ -35,6 +36,24 @@ describe("the prompts and the held-out calls", () => {
       const sentence = transcript.lines.find((l) => l.role === "customer" && words(l.text).length >= 5)!.text;
       expect(copied(`${EXTRACT_SYSTEM}\n- minor: ${sentence}`)).not.toEqual([]);
     }
+  });
+});
+
+describe("the prompts and set B", () => {
+  // Every text of ours that goes to the model, without a call's own words.
+  const prompts = words([EXTRACT_SYSTEM, GROUP_SYSTEM, extractUser([]), groupUser([])].join("\n")).join(" ");
+  // shortcut: a line of one or two words ("Yes.") stands in any English text, so only lines of three words or more are looked for.
+  const lines = setB.flatMap(({ id, transcript }) => transcript.lines.map((l) => ({ id, line: words(l.text) })).filter((l) => l.line.length >= 3));
+  const found = (text: string) => lines.filter((l) => ` ${text} `.includes(` ${l.line.join(" ")} `)).map((l) => `${l.id}: ${l.line.join(" ")}`);
+
+  it("holds no line of a set B call", () => {
+    expect(lines.length).toBeGreaterThan(100);
+    expect(found(prompts)).toEqual([]);
+    expect(found(`${prompts} ${lines[0].line.join(" ")}`)).toHaveLength(1);
+  });
+
+  it("is the prompt set B was keyed before: its hash has not changed", () => {
+    expect(PROMPT_HASH).toBe("f875b9d90771");
   });
 });
 

@@ -5,7 +5,7 @@ import { Ledger, tokensOf } from "../src/lib/ai/ledger";
 import { costUsd, LIMITS, MODEL } from "../src/lib/ai/models";
 import { PROMPT_HASH } from "../src/lib/ai/prompts";
 import { requireSetting } from "../src/lib/config";
-import { readFixtures } from "../src/lib/day0/key";
+import { readFixtures, readSetB } from "../src/lib/day0/key";
 import { plan, prepare, runDay0, TOKEN_CAP, type Saved, type Store } from "../src/lib/day0/pipeline";
 import { incompleteReport, scoredReport } from "../src/lib/day0/report";
 import { scoreSets } from "../src/lib/day0/score";
@@ -36,11 +36,14 @@ async function main(): Promise<number> {
 
   const { key, calls } = readFixtures();
   const prepared = prepare(calls);
-  const planned = plan(prepared);
+  const setB = readSetB();
+  const apart = prepare(setB.calls);
+  const planned = plan([...prepared, ...apart]);
   console.log(`Day 0 ${dry ? "(dry run: nothing is sent)" : go ? "(live)" : "(no live go)"}`);
   console.log(`model ${MODEL}, prompt hash ${PROMPT_HASH}`);
-  console.log(`${prepared.length} calls read, all passed the input gate and redaction`);
-  console.log(`plan: ${prepared.length} extraction calls and 1 grouping call`);
+  const extractions = prepared.length + apart.length;
+  console.log(`${extractions} calls read, all passed the input gate and redaction`);
+  console.log(`plan: ${extractions} extraction calls (${prepared.length}, and ${apart.length} of set B) and 1 grouping call (of the ${prepared.length} only)`);
   for (const c of planned.calls) {
     console.log(`  ${c.step}: ${c.lines ? `${c.lines} lines, ` : ""}about ${c.inputTokens} input tokens, at most ${c.maxOutputTokens} output tokens`);
   }
@@ -76,11 +79,11 @@ async function main(): Promise<number> {
   });
 
   const started = Date.now();
-  const outcome = await runDay0({ prepared, chat: client.chat, store, say: (m) => console.log(m) });
+  const outcome = await runDay0({ prepared, apart, chat: client.chat, store, say: (m) => console.log(m) });
   const when = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
   const customers = calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags }));
   mkdirSync(join("docs", "day0"), { recursive: true });
-  writeFileSync(RESULTS, outcome.complete ? scoredReport(scoreSets(key, outcome, customers), ledger.lines(), when) : incompleteReport(outcome, ledger.lines(), when));
+  writeFileSync(RESULTS, outcome.complete ? scoredReport(scoreSets(key, outcome, customers, setB.key), ledger.lines(), when, setB.key.themes) : incompleteReport(outcome, ledger.lines(), when));
 
   const total = ledger.total();
   console.log(ledger.lines().join("\n"));
