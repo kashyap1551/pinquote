@@ -143,6 +143,15 @@ describe("a real run, answered here", () => {
     expect((await check([], { env: GO })).published).toEqual([]);
   });
 
+  it("sends each summary to be grouped as live mode would: through the pronoun gate and redaction", async () => {
+    const answers = dryAnswers();
+    (answers["extract-C1"] as { findings: { summary: string }[] }).findings[0].summary = "He wants his reply at sam@example.com.";
+    const run = await check([], { env: GO, answers });
+    const grouping = run.sent.find((request) => request.body.messages[0].content.startsWith("You group"))!.body.messages[1].content;
+    expect(grouping).toContain(liveSummary("He wants his reply at sam@example.com."));
+    expect(grouping).not.toContain("sam@example.com");
+  });
+
   it("fails when a finding comes from the interviewer's words", async () => {
     const answers = dryAnswers();
     const { transcript } = prepare(readFixtures().calls)[0];

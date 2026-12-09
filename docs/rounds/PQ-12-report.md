@@ -1,8 +1,10 @@
 # PQ-12 report: one command for the live check, and the words to approve in one list
 
-**Status:** DONE. No AI call and no network call was made by the builder, apart from git's. GitHub's checks are recorded under "Checks".
+**Status:** DONE. No AI call and no network call was made by the builder, apart from git's. A real live check was run on this computer while the round was being checked, and passed: see "Live runs". GitHub's checks are recorded under "Checks".
 
 ## Decide before merging
+
+**First: confirm the live run of 2026-12-09 01:09 UTC was the owner's** (see "Live runs"). Its results file, `docs/day0/LIVE-CHECK-RESULTS.md`, is **not committed**: the round does not ask the builder to, and the repository is public.
 
 1. **What PASS means** (`src/lib/day0/liveCheck.ts`, `judge`):
    - Day 0's bars on all 12 calls, and on the 4 held-out calls within one item.
@@ -24,8 +26,8 @@ After making Pinquote's OpenRouter key and putting it in `.env.local` (`docs/DEP
 PINQUOTE_LIVE_GO=yes npm run live-check -- --publish
 ```
 
-- **What it costs:** it prints "at most $0.19" before sending and stops if that is over $0.50. The real cost should be a cent or two: the last Day 0 run used 38,628 tokens, and this adds one question. That figure is an estimate, not a measurement.
-- **How long:** a few minutes.
+- **What it costs:** it prints "at most $0.19" before sending and stops if that is over $0.50. The run of 01:09 UTC cost $0.0043, as OpenRouter reported it.
+- **How long:** that run took 44 seconds.
 - **Without `--publish`** the results stay in `day0/raw/live-check/`, which git ignores, and nothing is written to `docs/day0/LIVE-CHECK-RESULTS.md`. A second run costs again.
 - **To try it with no key:** `npm run live-check -- --dry`.
 
@@ -39,7 +41,7 @@ PINQUOTE_LIVE_GO=yes npm run live-check -- --publish
 | E. Report and handoff | yes | this file, `docs/HANDOFF.md` | |
 
 ## Checks
-- `npm run verify`: exit 0, 427 tests passed, 0 skipped; build and bundle scan OK.
+- `npm run verify`: exit 0, 428 tests passed, 0 skipped; build and bundle scan OK.
 - `npm run e2e`: exit 0, 76 passed, 0 skipped.
 - `npm run live-check -- --dry`: exit 0, PASS on made-up answers.
 - `npm run day0 -- --rescore` (no call): exit 0, `docs/day0/DAY0-RESULTS.md` unchanged, so Day 0 reads as before.
@@ -48,7 +50,7 @@ PINQUOTE_LIVE_GO=yes npm run live-check -- --publish
   2. `zdr` taken out of the provider options: the dry run stopped before any call and exited 1, and the tests failed.
   3. `--max-usd=0.10`, below the estimate: the command stopped and exited 1. With that guard removed from the code, its test failed.
 - The words test was seen red with a sentence changed in the code, and with words planted in a conditional, a template, a custom prop, a label, an alert and a plain `.ts` file. Restored.
-- The grouping comparison was seen red without the fix. Restored.
+- The two grouping tests were each seen red without the fix, the second with the fix taken out of the command itself. Restored.
 
 ## Screenshots
 None: no page changed.
@@ -60,9 +62,18 @@ None: no page changed.
   - C: the words test missed text in a conditional, a template, an alert, a label or a plain file; it now reads every source file of the site. `[customer]` and `[interviewer]` in the preview were in neither list.
   - Rule 9: the report did not give the new terminal and results-file sentences in full.
   - Smaller: no test held the estimate's arithmetic; one now does.
+- Second run: **READY**. All four findings fixed. It raised two things:
+  - No test failed if the grouping fix was removed from the command itself. One was added after this run, so the checker has not seen it.
+  - A real live check ran while it was checking, which neither it nor the builder started.
 
 ## Live runs
-None.
+**One, not started by the builder.** Neither the builder nor the checker set `PINQUOTE_LIVE_GO`. The results file in `docs/day0/` shows it was run with `--publish`, as the owner's command is written. It ran after the grouping fix was committed.
+
+- 2026-12-09 01:09 UTC, `openai/gpt-oss-120b` through OpenRouter, prompt hashes `f875b9d90771` and `840e3653f011`.
+- 18 requests, 33,629 tokens in and 7,994 out, 44 seconds, $0.0043.
+- **PASS.** All 12 calls: recall 31 of 32, precision 35 of 36, lines 36 of 36, grouping 31 of 35. Held-out: 10 of 11, 11 of 11, 11 of 11, 9 of 11. Set B: recall 9 of 9, precision 11 of 13 (within one item), lines 13 of 13.
+- Zero-tolerance gates: 0 on each set. "Ask": 3 sentences, none left out.
+- With no bar: kind as in the key 26 of 31, severity 24 of 26, and the top three themes are **not** the key's.
 
 ## New wording (DRAFT)
 No page has a new sentence. All of the following is new.
@@ -127,17 +138,17 @@ No page has a new sentence. All of the following is new.
   2. Add `npm run live-check` to CLAUDE.md rule 6?
 - For the owner, one step at a time:
   1. Put the site and the demo online (stage 1 of `docs/DEPLOY.md`).
-  2. Make the OpenRouter key with a credit limit (steps 9 and 10).
-  3. Run the command above (step 11).
+  2. Confirm that you ran the live check, and that the key has a credit limit (steps 9 and 10).
+  3. Read the "Ask" answer in `docs/day0/LIVE-CHECK-RESULTS.md` against its quotes (step 11), and say whether the file should be committed.
   4. Answer `docs/WORDS-TO-APPROVE.md`, the consent and privacy rows first: they must be approved before live mode is switched on.
 
 ## The 4D lines
-- **Measured:** AI metrics: none new, because no AI call was made. User metrics: none, because nothing is online. What was checked is code: 427 tests and 76 browser tests.
+- **Measured:** AI metrics: those of the live run above; the builder made no AI call. User metrics: none, because nothing is online. What the builder checked is code: 428 tests and 76 browser tests.
 - **Cut, and why:** going on where a stopped check left off (a fresh run costs cents); a check over HTTP through `/api/live` (it would need a running server and an access code, for the same requests).
-- **Left for Deploy** (feedback, monitoring, improvement): the owner's run of the live check; going online; a way for a visitor to send feedback; monitoring beyond the host's records and OpenRouter's activity page.
+- **Left for Deploy** (feedback, monitoring, improvement): going online; switching live mode on; the order of the top themes, which differs from the key's; a way for a visitor to send feedback; monitoring beyond the host's records and OpenRouter's activity page.
 
 ## Closing lines
 - **Out of scope this round:** deploying, any key or setting, any real AI call, approving any word.
 - **One failure that would surprise a junior engineer:** two pipelines with the same prompts can still send different requests. The check's grouping was fed the raw summaries, and the test that compared only the extractions stayed green.
 - **Predicted against actual** (when the round file predicted a number): no number was predicted.
-- **Did we solve the right problem?** For the owner's first real check, yes: it is one command. Whether live mode works on OpenRouter is still unknown until it is typed.
+- **Did we solve the right problem?** For the owner's first real check, yes: it was one command, and OpenRouter took the requests as built. The `/api/live` route itself has still met only made-up answers.
