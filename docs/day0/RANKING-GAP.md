@@ -40,7 +40,7 @@ This is the whole gap. The model found all three customers and grouped them toge
 | Tom | C6 L35, L37 | **major** | blocker | "He's asked me to get quotes from two other vendors before July." |
 | Oskar | C10 L24, L25 | **major** | blocker | "…if one of them is kinder on price we will switch in January." |
 
-The model's instructions say a blocker is when "the customer cannot do the job, pays for a workaround, or says they may leave". It listed all three as churn risks, so it read each as someone who may leave, and then did not apply the rubric to two of them.
+The model's instructions say a blocker is when "the customer cannot do the job, pays for a workaround, or says they may leave", and give "will price up other software before renewing" as an example of one. It listed all three as churn risks, so it read each as someone who may leave. Sophie's words are close to that example; Tom's and Oskar's are the same thing said another way, and both were rated major.
 
 One of the two rated blocker would not be enough: the theme would score 8.00 and still come 4th, since the two themes at 8.00 have more customers (4 against 3).
 
@@ -76,6 +76,6 @@ None was built.
 
 No prompt was changed here. These 16 calls are no longer a fair test of a new prompt (`docs/DECISIONS.md`, 2026-12-08), so each of these also needs new held-out calls, keyed before any run.
 
-1. **Severity.** Say that a churn risk is always a blocker, and that pricing up or trying other tools counts as "may leave". This is the one that bears on the gap.
-2. **One point, one finding.** Say that a complaint and the wish that would fix it are one finding.
-3. **Grouping.** Three findings were left in no theme although the instructions ask for every id once.
+1. **Severity.** This is the one that bears on the gap. The instructions already have the rubric line and the pricing-up example, so another example of the same kind may not help. The change to try is a flat rule: "a churn_risk is always a blocker".
+2. **One point, one finding.** The instructions already say "One finding for each distinct point". Add that a complaint and the wish that would fix it are one point.
+3. **Grouping.** The instructions already say "Use every id once", and three findings were still left out. Add that a finding with nothing like it gets a theme of its own.

@@ -4,7 +4,7 @@
 
 ## Decide before merging
 
-1. **Should code weigh every churn risk as a blocker?** Not built. It would close the gap on the live run (the price theme goes from 7.00, 4th, to 9.00, 2nd) and follows the model's own rubric, which calls "says they may leave" a blocker. But it would **not** close it in the demo (6.75 to 7.50, still 4th), it was thought of after seeing the key, and code would overrule a rating the PRD gives to the AI. The builder's advice is to leave it and take the prompt change in a later round with new held-out calls.
+1. **Should code weigh every churn risk as a blocker?** Not built. It would close the gap on the live run (the price theme goes from 7.00, 4th, to 9.00, 2nd) and follows the model's own rubric, which calls "says they may leave" a blocker. But it would **not** close it in the demo (6.75 to 7.50, still 4th), it was thought of after seeing the key, and code would overrule a rating the PRD gives to the AI. The builder's advice is to leave it for now and, in a later round with new held-out calls, try the flat rule "a churn_risk is always a blocker" in the prompt. The prompt already gives "will price up other software before renewing" as a blocker example and that did not hold, so if the flat rule fails too, the code rule is the sure way.
 2. **The words list is renumbered.** Rows 1 to 21 are approved and gone, so old row *n* is now row *n* − 21. The words test needs the numbers to start at 1.
 3. **The README changed in more than the new section.** Lines that had become false were corrected: "not yet online", "never against a real model", "It stays off until a live check passes", and "A command that scores the live route" under "Not built yet".
 4. **The README says the access code is "given on request" and names no way to ask.** No address was added, since none was given for publication.
@@ -75,6 +75,7 @@ None: no command waited for the owner's approval.
 - For the owner, one step at a time:
   1. Look at OpenRouter's activity page for the Pinquote key now and then, to see live use and its cost.
   2. Say how someone should ask for the access code, if the README should name a way.
+  3. If not done yet, read the "Ask" answer in `docs/day0/LIVE-CHECK-RESULTS.md` against its quotes: there is no record that it was read.
 
 ## The 4D lines
 - **Measured:** AI metrics: no new ones; the owner's live check is recorded (all 12 calls: recall 31 of 32, precision 35 of 36, severity as in the key 24 of 26). User metrics: none yet; the only use on record is the owner's own test.
