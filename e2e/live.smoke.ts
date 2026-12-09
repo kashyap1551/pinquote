@@ -214,12 +214,12 @@ test("the live site, read only", async ({ browser, baseURL }, info) => {
       await expect(page.getByRole("heading", { level: 1, name: DEMO.cameUp(top.name, top.customers, view.calls) })).toBeInViewport({ ratio: 1 });
       const answer = seconds();
       const quote = page.locator("blockquote").first();
-      const shown = await expect(quote).toBeInViewport({ timeout: 1_500 }).then(() => true, () => false);
-      if (!shown) {
+      // A computer has the theme's quotes beside the list at once; a phone shows them when the theme is tapped (no wait to find out which).
+      if (!(await quote.isVisible())) {
         await page.locator("#themes li").filter({ hasText: top.name }).getByRole("button").click();
         clicks++;
         await expect(where(top.name).locator("blockquote").first()).toBeInViewport();
-      }
+      } else await expect(quote).toBeInViewport();
       runs.push({ answer, quote: seconds(), clicks });
     }
     const span = (key: "answer" | "quote") => `${Math.min(...runs.map((r) => r[key])).toFixed(2)} to ${Math.max(...runs.map((r) => r[key])).toFixed(2)}`;
