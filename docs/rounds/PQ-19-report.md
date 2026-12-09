@@ -47,7 +47,8 @@ The seven pictures other than the one in the README stay in `docs/pictures/` and
 None taken. The picture is PQ-17's `docs/pictures/demo-theme-light.jpg` (126 KB), made from the local build with the invented demo data; the demo it shows has not changed since. No network was used.
 
 ## Checker
-CHECKER_LINES
+- **First run: NOT READY**, 3 items PARTLY, no MISSED, no quiet shortcut. (1) "through Groq (the tests)" could be read as the unit tests calling an AI: now "(the Day 0 test runs)". (2) The report did not list every new sentence of the three `docs/` files word for word: now it does. (3) The README is 50 lines, under "roughly 60 to 110": kept, and disclosed as decide item 1; the 120 limit holds and is tested.
+- **Second run: READY**, 0 items MISSED or PARTLY; `npm run verify` exit 0 (448 tests). Open: the length, which is the owner's call, and the live-mode claim "on" (rests on PQ-17's dated check; the checker ran no network command).
 
 ## Live runs
 None. No AI call, no paid call, no network use.
