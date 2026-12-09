@@ -17,7 +17,7 @@ Decide before merging:
 | C. Report | yes | this file | |
 
 ## The word count
-The case study, from "# Pinquote" to its end: **847 words** counted by `wc -w` on the raw file, which counts the headings' `##`, the bullets' `-`, the picture's alt text and the two web addresses as words. Counted as prose only (those left out) it is **818**. Both are inside 650 to 850. The top block is not counted. The round's limits held: no date, no emoji, no em dash, none of the four named hype words (searched for), first person, and every sentence short.
+The case study, from "# Pinquote" to its end: **847 words** counted by `wc -w` on the raw file, which counts the headings' `##`, the bullets' `-`, the picture's alt text and the two web addresses as words. Counted as prose only (those left out) it is **816**. Both are inside 650 to 850. The top block is not counted. The round's limits held: no date, no emoji, no em dash, none of the four named hype words (searched for), first person, and every sentence short.
 
 ## The 5 questions, and which sentence each changes
 1. Did anyone outside try it or talk with you about the problem? Changes the last two sentences of "The problem" and the "Feedback" line of "What I would do next".
@@ -41,18 +41,20 @@ From the long draft's 12 questions, these were **merged or dropped** because the
 | 94% found (30 of 32), 94% precision (31 of 33), 32 of 32 quotes on their lines | `docs/EVALUATION.md`, the third run's table, "All 12 calls" |
 | Severity matched 22 of 25; the top three differ from the key; two churn risks "major" where the key says "blocker" | `docs/EVALUATION.md` (stricter bars); `docs/day0/RANKING-GAP.md`; `docs/DECISIONS.md` (2026-12-08, PQ-05d) |
 | Live route: 97% found (31 of 32), 97% precision (35 of 36), 36 of 36 quotes on their lines, $0.0043 | `docs/EVALUATION.md`, "The live check" table and its first line; `docs/day0/LIVE-CHECK-RESULTS.md`. The $0.0043 is the owner's reading of the run, not checked on OpenRouter's page (see below) |
-| 460 unit tests and 152 browser tests passed; none calls an AI or the network | `docs/rounds/PQ-22-report.md`, "Checks"; CLAUDE.md rule 6 |
-| 158 of 158 checks over the live site | `docs/rounds/PQ-21-report.md`, "Is live the latest?" (`npm run smoke:live`) |
+| "Several hundred unit and browser tests pass" (the record shows 460 and 152 at PQ-22); none calls an AI or the network | `docs/rounds/PQ-22-report.md`, "Checks"; CLAUDE.md rule 6 |
+| "Passes every check" over the live site (158 of 158 at PQ-21) | `docs/rounds/PQ-21-report.md`, "Is live the latest?" (`npm run smoke:live`) |
 | One click on a computer, two on a phone; 0.45 to 0.61 seconds on the live site | `docs/rounds/PQ-21-report.md`, "The first minute" (the smoke's best and worst of three starts, desktop live) |
 | One browser test still fails now and then, cause not found | `docs/LIMITS.md` ("Known limits"); the PQ-22 report (it failed once in the checker's full run) |
 | Cut from the start: audio transcription, call-tool integrations, team accounts and a database; scored on impact and ease; lowest on ease | `docs/PRD.md` section 2 (impact × feasibility: feasibility 3, 3 and 4, marked "Out"); `docs/PRFAQ.md` ("What is out of scope") |
 | Planned and not built: the PDF, .vtt and .srt, company-size and role filters, the language check, the feedback link | `docs/LIMITS.md`, "Not built yet" (it also lists "AI judges", which the short version leaves out for length) |
+| An unbounded wait after "too many requests"; answers that open below the fold | `docs/rounds/PQ-16-report.md` ("up to 10 minutes, 8 times, no deadline of its own"); `docs/rounds/PQ-21-report.md`, "Out of view" (the Ask answer is partly below the fold) |
+| "Measuring how people use it" is not built | the long draft only (`private/CASE-STUDY-DRAFT.md`, "What was cut"); no committed record lists it, so the owner confirms it in question 4 |
 | "Ask" cannot tell whether a quote supports its sentence | `docs/EVALUATION.md` ("One limit") |
 | The daily limit is in the server's memory; run the live check after each deploy | `docs/LIMITS.md`; `docs/DECISIONS.md` (2026-12-09, PQ-18) |
 | AI agents wrote much of the code (reviewer, Claude Code as builder, a checker) | `CLAUDE.md`, `docs/AUTOPILOT.md`, README's last line; the owner confirms in question 3 |
 | No user research | the long draft's own sentence ("Priya is a persona"), `docs/PRFAQ.md`; the owner confirms in question 1 |
 
-**Two numbers will age.** "460 unit tests and 152 browser tests" change with every round, and "158 of 158" with every smoke run. The page must not go out of date, so the owner may prefer to say "hundreds of unit tests" and drop the 158; I left the figures the record shows. **One number is the owner's to check:** the $0.0043 (the long draft's question 10): OpenRouter's activity page is not visible to me.
+**The ageing numbers are gone.** The checker flagged 460, 152 and 158 as figures that go false after the next round, so the case study now says "several hundred" and "every check". **One number is the owner's to check:** the $0.0043 (the long draft's question 10): OpenRouter's activity page is not visible to me.
 
 ## The one sentence a recruiter will remember
 "The AI is not allowed to count or to invent a quote, code checks every one against the customer's own words, and the author says plainly where it failed, including a click he shipped that took you away from your result."
@@ -67,7 +69,17 @@ Read as a recruiter with two minutes: the problem and the live link come in the 
 None.
 
 ## Checker
-Not run: the round-checker compares a round with the branch's code changes, and this round has none. The round's own tests are in "Check" above: the word count, the number-by-number sources and the style rules, each done by a command or a read.
+**Run 1: NOT READY, 3 PARTLY, no MISSED.**
+1. The long draft's honest limits were dropped without all being reported: PARTLY. The unbounded wait after "too many requests", the answers that open below the fold, "measuring how people use it", "AI judges" and "measured on a computer, not a real phone" were missing.
+2. Test counts 460, 152 and 158 will go stale against "the page must not go out of date": PARTLY.
+3. The third decision (pronouns) is thin: PARTLY, already disclosed in Assumptions.
+Everything else (the 5 questions, six headings in order, word range, links and picture path, voice, numbers traced, all 13 rules) was DONE or KEPT. It also noted that `NEXT.md`, `PQ-21.md` and `PQ-22.md` are not part of this round's commit; they are the reviewer's files.
+
+**Fixes (attempt 1):** the limits are back in the case study (the "not built" line, the "Improvement" line, and the "not a real phone" note on the timing); the three counts are replaced by "several hundred" and "every check"; the word count stays inside the range (847 raw, 816 as prose) after trimming other sentences. The third decision I kept: the record has no stronger third story, and it ties to the three rules code holds. I name this as a choice, not a fix.
+
+**Run 2: NOT READY, 1 PARTLY, no MISSED.** Items 1 to 3 of run 1 were resolved (the checker accepts the third decision as disclosed). The one gap: four claims had no row in the numbers table (the wait, the below-the-fold answers, "measuring how people use it", "AI judges"; the last was already covered by the LIMITS row).
+
+**Fix (attempt 2):** rows added for the wait and the fold (PQ-16 and PQ-21 reports) and for "measuring how people use it", whose only source is the long draft; it is flagged there for the owner. No word of the case study changed, so 847 and 816 stand. The checker's other findings were DONE or KEPT on every item and all 13 rules. I did not run a third time: the round allows two attempts, and the fix is a table row, not a change to the case study.
 
 ## Live runs
 None. No network use and no AI call.
@@ -82,7 +94,6 @@ The whole of `private/CASE-STUDY-SITE.md` is new and DRAFT until the owner appro
 - The case study keeps "Ask your customers is the first thing I would cut", from the long draft and from the PRD's cut order.
 
 ## Questions
-- For the reviewer: should the two ageing numbers (460 and 152, and 158) stay? They are true now and false after the next round.
 - For the owner, one step at a time: answer the 5 questions at the top of `private/CASE-STUDY-SITE.md`, then say "approved" or what to change.
 
 ## The 4D lines
@@ -92,6 +103,6 @@ The whole of `private/CASE-STUDY-SITE.md` is new and DRAFT until the owner appro
 
 ## Closing lines
 - **Out of scope this round:** putting the case study on the owner's site, any code, README changes, and the long draft (it stays in `private/` as it was).
-- **One failure that would surprise a junior engineer:** a case study of numbers is code that no test holds. The only guard against a stale "460 tests" is a person rereading it, which is why the table of sources is in the report.
-- **Predicted against actual:** the round predicted 650 to 850 words; the file is 847 (818 as prose).
+- **One failure that would surprise a junior engineer:** a case study of numbers is code that no test holds. The only guard against a stale count is a person rereading it, which is why the table of sources is in the report.
+- **Predicted against actual:** the round predicted 650 to 850 words; the file is 847 (816 as prose).
 - **Did we solve the right problem?** Yes: the long draft could not be approved in one sitting, and this one asks 5 questions and fits on one screen of reading.
