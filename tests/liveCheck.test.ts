@@ -5,7 +5,7 @@ import { ASK_SYSTEM, MAX_ASK_TOKENS } from "@/lib/ask/prompt";
 import { readFixtures, readSetB } from "@/lib/day0/key";
 import { costCeiling, DEFAULT_MAX_USD, keepsNothing, liveCheck, providerSent, TOKEN_CAP, type LiveCheck } from "@/lib/day0/liveCheck";
 import { plan, prepare, runDay0 } from "@/lib/day0/pipeline";
-import { readLive, type Provider } from "@/lib/live/pipeline";
+import { liveSummary, readLive, type Provider } from "@/lib/live/pipeline";
 import { dryAnswers } from "./fixtures/dryRun";
 import { fakeProvider } from "./fixtures/live";
 
@@ -119,6 +119,8 @@ describe("what stops a real run before any call", () => {
     const planned = plan([...prepare(readFixtures().calls), ...prepare(readSetB().calls)]);
     expect(planned.maxTokens + 2_500 + MAX_ASK_TOKENS).toBeLessThan(TOKEN_CAP);
     expect(costCeiling(planned.inputTokens)).toBeLessThan(DEFAULT_MAX_USD);
+    // Worked by hand: 40,000 input tokens at $1 a million, and the other 60,000 of 100,000 at $2.
+    expect(costCeiling(40_000, 100_000)).toBeCloseTo(0.16, 10);
   });
 });
 
@@ -169,17 +171,24 @@ describe("a real run, answered here", () => {
 });
 
 describe("the check reads the calls as live mode does", () => {
-  it("sends the same extraction requests", async () => {
+  it("sends the same requests, the grouping's summaries as live mode has changed them", async () => {
+    const prepared = prepare(readFixtures().calls);
+    const answers = dryAnswers();
+    // Live mode names its steps by the call's place. A summary that both gates change shows that they ran before the grouping.
+    prepared.forEach((call, i) => (answers[`extract-${i + 1}`] = answers[`extract-${call.id}`]));
+    (answers["extract-C1"] as { findings: { summary: string }[] }).findings[0].summary = "He wants his reply at sam@example.com.";
+
     const asked = async (read: (provider: Provider) => Promise<unknown>) => {
       const requests: string[] = [];
-      const fake = fakeProvider(new Proxy({}, { get: () => ({ findings: [] }) })).provider;
+      const fake = fakeProvider(answers).provider;
       await read({ chat: (request) => (requests.push(JSON.stringify([request.system, request.user, request.maxCompletionTokens, request.promptHash])), fake.chat(request)) });
       return requests.sort();
     };
-    const prepared = prepare(readFixtures().calls);
-    const checked = await asked((provider) => runDay0({ prepared, apart: [], chat: provider.chat, store: { load: () => null, save: () => {} } }));
+    const checked = await asked((provider) => runDay0({ prepared, apart: [], chat: provider.chat, store: { load: () => null, save: () => {} }, groupSummary: liveSummary }));
     const live = await asked((provider) => readLive(prepared.map((p) => p.transcript), provider));
-    expect(checked).toHaveLength(12);
+    expect(checked).toHaveLength(13);
     expect(checked).toEqual(live);
+    expect(checked.join()).toContain("[email removed]");
+    expect(checked.join()).not.toContain("sam@example.com");
   });
 });

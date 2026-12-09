@@ -8,7 +8,7 @@ import { handleAsk } from "../ask/handler";
 import { ASK_PROMPT_HASH, MAX_ASK_TOKENS } from "../ask/prompt";
 import { requireSetting } from "../config";
 import { CODE_HEADER } from "../live/limits";
-import type { Provider } from "../live/pipeline";
+import { liveSummary, type Provider } from "../live/pipeline";
 import { readFixtures, readSetB } from "./key";
 import { plan, prepare, runDay0, type IdFinding, type Incomplete } from "./pipeline";
 import { bars, cell, flat, items, percent } from "./report";
@@ -258,7 +258,7 @@ export async function liveCheck(deps: LiveCheck): Promise<number> {
 
   const now = deps.clock?.now ?? Date.now;
   const started = now();
-  const outcome = await runDay0({ prepared, apart, chat: provider.chat, store: { load: () => null, save: () => {} } });
+  const outcome = await runDay0({ prepared, apart, chat: provider.chat, store: { load: () => null, save: () => {} }, groupSummary: liveSummary });
 
   let pass = false;
   let body: string[];

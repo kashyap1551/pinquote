@@ -88,7 +88,8 @@ export function replay(prepared: readonly Prepared[], apart: readonly Prepared[]
   return runDay0({ prepared, apart, chat, store: { load, save: () => {} } });
 }
 
-export async function runDay0(options: { prepared: readonly Prepared[]; apart: readonly Prepared[]; chat: GroqClient["chat"]; store: Store; say?: (message: string) => void }): Promise<Outcome> {
+/** `groupSummary`: what a summary becomes before it is grouped. Left out: Day 0's way, as the model wrote it. */
+export async function runDay0(options: { prepared: readonly Prepared[]; apart: readonly Prepared[]; chat: GroqClient["chat"]; store: Store; say?: (message: string) => void; groupSummary?: (summary: string) => string }): Promise<Outcome> {
   const say = options.say ?? (() => {});
   const done: string[] = [];
   const failed: Incomplete["failed"] = [];
@@ -140,7 +141,8 @@ export async function runDay0(options: { prepared: readonly Prepared[]; apart: r
   if (findings.length === 0) return { ...read, grouping: cleanGrouping({ themes: [] }, ids), groupLog: null };
 
   try {
-    const { data, log } = await ask("group", GROUP_SYSTEM, groupUser(findings), groupingSchema, MAX_GROUP_TOKENS);
+    const grouped = options.groupSummary ? findings.map((f) => ({ ...f, summary: options.groupSummary!(f.summary) })) : findings;
+    const { data, log } = await ask("group", GROUP_SYSTEM, groupUser(grouped), groupingSchema, MAX_GROUP_TOKENS);
     return { ...read, grouping: cleanGrouping(data, ids), groupLog: log };
   } catch (error) {
     fail("group", error);

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import * as wording from "@/app/wording";
 import prepared from "@/demo/ask.json";
 import { REFUSALS } from "@/lib/transcript/gate";
-import { defaultCustomerWarning, parseTranscript } from "@/lib/transcript/parse";
+import { defaultCustomerWarning, parseTranscript, promptLine } from "@/lib/transcript/parse";
 import { EMAIL_REMOVED, PHONE_REMOVED, redactTranscript } from "@/lib/transcript/redact";
 import approvedWords from "./fixtures/approved-words.json";
 
@@ -61,7 +61,35 @@ const inCode = new Set([
   EMAIL_REMOVED,
   PHONE_REMOVED,
   renamed,
+  // The word in brackets before each line of "What will be sent".
+  ...(["customer", "interviewer"] as const).map((role) => /\[\w+\]/.exec(promptLine({ id: "L1", speaker: "x", role, text: "y" }))![0]),
   ...prepared.examples.flatMap((example) => [example.question, ...example.sentences.map((s) => s.text)]),
+]);
+
+/** The AI's instructions, the checks run on the owner's computer, the build's scan, the settings and the theme's script: no visitor reads them. */
+const NEVER_SHOWN = /^(lib[\\/](ai|day0|build)[\\/]|lib[\\/]ask[\\/]prompt\.ts|lib[\\/]config\.ts|app[\\/]theme\.ts|app[\\/]wording\.ts)/;
+
+/** What else looks like words in the site's code. Add to it only what a visitor never reads, or a piece of a sentence already listed above. */
+const NOT_A_SENTENCE = new Set([
+  "use client",
+  "Content-Type",
+  "Cache-Control",
+  "live outcome=failed kind=",
+  "Pinquote",
+  // Word lists of the pronoun gate.
+  "and or but nor so yet than that if when whenever because since until while as",
+  "to for with about at by from in into on onto over through after before up out off back",
+  "a an the this these those some any no more",
+  "again too now then here there once",
+  "The",
+  // Pieces of the speaker warning and of "Speaker 1".
+  'We took "',
+  '" to be the customer, because they did not speak first. Check this before reading the findings.',
+  "Speaker",
+  // An error no page can raise: a visitor chooses the customer from the call's own speakers.
+  "UnknownSpeakerError",
+  'No one called "',
+  '" speaks in this call. The speakers are:',
 ]);
 
 const rows = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8")
@@ -87,21 +115,23 @@ describe("the words a visitor can see", () => {
     expect(approved.filter((words) => !inCode.has(words))).toEqual([]);
   });
 
-  it("are written in no page itself, where this test could not see them", () => {
+  // A sentence written outside wording.ts, in a page, an alert, a title or a plain file, is seen where it is written.
+  it("are not written anywhere else in the site's code", () => {
     const found: string[] = [];
-    const files = (readdirSync("src", { recursive: true }) as string[]).filter((file) => file.endsWith(".tsx"));
+    const files = (readdirSync("src", { recursive: true }) as string[]).filter((file) => /\.tsx?$/.test(file) && !NEVER_SHOWN.test(file));
     for (const file of files) {
-      const source = ts.createSourceFile(file, readFileSync(join("src", file), "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-      const note = (words: string) => /\p{L}{2}/u.test(words) && found.push(`${file}: ${words.trim()}`);
+      const source = ts.createSourceFile(file, readFileSync(join("src", file), "utf8"), ts.ScriptTarget.Latest, true);
       const visit = (node: ts.Node) => {
-        if (ts.isJsxText(node)) note(node.text);
-        if (ts.isJsxExpression(node) && node.expression && ts.isStringLiteralLike(node.expression) && !ts.isJsxAttribute(node.parent)) note(node.expression.text);
-        if (ts.isJsxAttribute(node) && /^(aria-label|aria-description|alt|title|placeholder)$/.test(node.name.getText()) && node.initializer && ts.isStringLiteral(node.initializer)) note(node.initializer.text);
+        if (ts.isImportDeclaration(node) || ts.isTypeNode(node)) return;
+        if (ts.isJsxAttribute(node) && /^(className|d|viewBox|href|id|accept|rel)$/.test(node.name.getText())) return;
+        const text = ts.isJsxText(node) || ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) ? node.text.trim() : "";
+        // Sentence case or two words in a row. A text with "\\b" or "\\s" in it is a pattern the code searches with.
+        if (/\p{Lu}\p{Ll}+|\p{Ll}{2,} \p{Ll}{2,}/u.test(text) && !/\\[bs]/.test(text) && !inCode.has(text) && !NOT_A_SENTENCE.has(text)) found.push(`${file}: ${text}`);
         ts.forEachChild(node, visit);
       };
       visit(source);
     }
-    expect(files.length).toBeGreaterThan(10);
+    expect(files.length).toBeGreaterThan(30);
     expect(found).toEqual([]);
   });
 });
