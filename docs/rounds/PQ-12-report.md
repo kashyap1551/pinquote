@@ -1,6 +1,6 @@
 # PQ-12 report: one command for the live check, and the words to approve in one list
 
-**Status:** DONE. No AI call and no network call was made by the builder, apart from git's. A real live check was run on this computer while the round was being checked, and passed: see "Live runs". GitHub's checks are recorded under "Checks".
+**Status:** DONE. No AI call was made by the builder, and no network call but git's and reading GitHub's check results. A real live check was run on this computer while the round was being checked, and passed: see "Live runs". GitHub's checks are recorded under "Checks".
 
 ## Decide before merging
 
@@ -51,6 +51,7 @@ PINQUOTE_LIVE_GO=yes npm run live-check -- --publish
   3. `--max-usd=0.10`, below the estimate: the command stopped and exited 1. With that guard removed from the code, its test failed.
 - The words test was seen red with a sentence changed in the code, and with words planted in a conditional, a template, a custom prop, a label, an alert and a plain `.ts` file. Restored.
 - The two grouping tests were each seen red without the fix, the second with the fix taken out of the command itself. Restored.
+- GitHub's checks on commit `8ed880b`: `verify` and `e2e` both passed (run 48202794179). Read from GitHub's public API, as `gh` is not installed here.
 
 ## Screenshots
 None: no page changed.
