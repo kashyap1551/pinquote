@@ -84,8 +84,9 @@ describe("a summary reaches a page, the results file or an export through the ga
     const sources = ["src", "scripts"].flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f)).map((f) => join(dir, f)));
     const takes = sources.filter((file) => /\.summary\b|[{,]\s*summary\s*[,}:]/.test(readFileSync(file, "utf8")));
     // A new file here is a new way out: send its summaries through shownSummary, then name it. prompts.ts and schemas.ts speak to the model only.
+    // day0/pipeline.ts (PQ-12) speaks to the model too: the live check has it send summaries through the gate, as live mode does.
     // Feedback.tsx and feedback/store.ts (PQ-10) put in the exported file the summary of a finding the page shows, which is a ShownSummary already.
-    expect(takes.sort()).toEqual(["src/app/demo/Demo.tsx", "src/app/demo/Feedback.tsx", "src/demo/load.ts", "src/feedback/store.ts", "src/lib/ai/prompts.ts", "src/lib/ai/schemas.ts", "src/lib/day0/report.ts", "src/lib/day0/score.ts", "src/lib/live/pipeline.ts", "src/live/model.ts"].map((f) => join(f)));
+    expect(takes.sort()).toEqual(["src/app/demo/Demo.tsx", "src/app/demo/Feedback.tsx", "src/demo/load.ts", "src/feedback/store.ts", "src/lib/ai/prompts.ts", "src/lib/ai/schemas.ts", "src/lib/day0/pipeline.ts", "src/lib/day0/report.ts", "src/lib/day0/score.ts", "src/lib/live/pipeline.ts", "src/live/model.ts"].map((f) => join(f)));
   });
 
   // Live mode (PQ-09): the server gates what it returns, and the browser gates what it was given.

@@ -72,7 +72,7 @@ The first Day 0 run failed on recall (62%) and precision (72%) and led to change
 ## Privacy
 
 - Your calls, names, results and marks are kept in your browser. There are no accounts and no database.
-- Code removes email addresses and phone numbers before anything is sent. It can miss some, and names are sent as written, so read the lines first.
+- Code removes email addresses and phone numbers before anything is sent. It can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names are sent as written, so read the lines first.
 - Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. A question you ask goes the same way, with your quotes. The server saves and logs nothing of a call.
 
 The site's privacy page says this in full.

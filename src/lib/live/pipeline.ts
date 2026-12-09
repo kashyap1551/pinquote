@@ -26,6 +26,9 @@ export type LiveResult = {
 
 export const EXTRACTS_AT_ONCE = 4;
 
+/** A summary as live mode shows it and sends it on to be grouped: through the pronoun gate, then redaction. */
+export const liveSummary = (summary: string): string => redactText(shownSummary(summary)).text;
+
 export async function readLive(transcripts: readonly Transcript[], provider: Provider): Promise<LiveResult> {
   // Redacted here too, whatever the caller did: nothing with an address or a number in it can be put in a request.
   const calls = transcripts.map((transcript) => redactTranscript(transcript).transcript);
@@ -61,7 +64,7 @@ export async function readLive(transcripts: readonly Transcript[], provider: Pro
   let count = 0;
   const results = read.map(({ kept, dropped }) => ({
     dropped: dropped.length,
-    findings: kept.map(({ kind, severity, summary, quote, lines }): LiveFinding => ({ id: `F${++count}`, kind, severity, summary: redactText(shownSummary(summary)).text, quote, lines })),
+    findings: kept.map(({ kind, severity, summary, quote, lines }): LiveFinding => ({ id: `F${++count}`, kind, severity, summary: liveSummary(summary), quote, lines })),
   }));
 
   const findings = results.flatMap((call) => call.findings);

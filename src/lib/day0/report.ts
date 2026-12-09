@@ -6,15 +6,15 @@ import { BARS, type Item, type Scores, type Sets, type Share } from "./score";
 
 // docs/day0/DAY0-RESULTS.md. The quotes in it come from the invented calls only.
 
-const percent = (s: Share) => `${(s.share * 100).toFixed(0)}% (${s.of} of ${s.out})`;
+export const percent = (s: Share) => `${(s.share * 100).toFixed(0)}% (${s.of} of ${s.out})`;
 const verdict = (pass: boolean) => (pass ? "PASS" : "FAIL");
 
 const head = (when: string) => [`# Day 0 results`, "", "The calls are invented for testing. No real person or company.", "", `Run: ${when}. Model: ${MODEL}. Prompt hash: ${PROMPT_HASH}.`, ""];
 
 // A quote is the model's own text: it is kept on one line so that it cannot shape the file.
-const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+export const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 
-const items = (list: readonly Item[]) => (list.length === 0 ? ["None."] : list.map((i) => `- ${i.call} ${i.lines.map(flat).join(", ")} (${i.kind}, ${i.why}): ${flat(i.summary)} Quote: "${flat(i.quote)}"`));
+export const items = (list: readonly Item[]) => (list.length === 0 ? ["None."] : list.map((i) => `- ${i.call} ${i.lines.map(flat).join(", ")} (${i.kind}, ${i.why}): ${flat(i.summary)} Quote: "${flat(i.quote)}"`));
 
 export function incompleteReport(outcome: Incomplete, usage: readonly string[], when: string): string {
   return [
@@ -57,7 +57,7 @@ export function bars(s: Scores, allowOne = false): Bar[] {
   ];
 }
 
-const cell = (b: Bar) => `${b.result} ${b.within ? "PASS (within one)" : verdict(b.pass)}`;
+export const cell = (b: Bar) => `${b.result} ${b.within ? "PASS (within one)" : verdict(b.pass)}`;
 
 // The bars of docs/rounds/PQ-05.md, part C, written before any run of its prompt. Run 2's figures are the floor on all calls.
 const KIND_AND_SEVERITY = 0.9;

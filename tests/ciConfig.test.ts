@@ -15,6 +15,6 @@ describe("the CI workflow", () => {
   });
 
   it("never makes a live call", () => {
-    expect(ci).not.toMatch(/npm run (day0|eval)/);
+    expect(ci).not.toMatch(/npm run (day0|eval|live-check)/);
   });
 });
