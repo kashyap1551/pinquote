@@ -30,7 +30,7 @@ The full account is `docs/day0/RANKING-GAP.md`.
 - `npm run e2e`: exit 0, 76 passed.
 - The saved answers put through the check's code again (no call) gave the same bars and gates as `docs/day0/LIVE-CHECK-RESULTS.md`.
 - No test was added: no code changed.
-- GitHub's checks: recorded after the push.
+- GitHub: left to the reviewer (`docs/rounds/NEXT.md`, added during the round, says not to wait for its checks or poll its API; polling had started and was stopped).
 
 ## Screenshots
 None: no page changed.
