@@ -257,6 +257,8 @@ for (const state of STATES) {
 
     const small = all.filter((c) => c.width < 40 || c.height < 40).map((c) => `${c.label}: ${c.width}x${c.height}`);
     const dead: string[] = [];
+    // Clicks that passed only by a way beyond the four: a download, a new tab, the browser's own question or message.
+    const beyond: string[] = [];
     let clicked = 0;
     for (const control of all) {
       if (control.skip) continue;
@@ -274,13 +276,14 @@ for (const state of STATES) {
         if (await page.evaluate(() => document.activeElement?.matches("input:invalid, textarea:invalid, select:invalid") ?? false).catch(() => false)) other = "the browser's own message";
         now = await screen(page).catch(() => now);
       }
+      if (other && !shows(before, now)) beyond.push(`${control.label}: ${other}`);
       if (!other && !shows(before, now)) dead.push(`"${control.label}": ${now.all !== before.all ? "changed only out of view" : "nothing changed"}`);
     }
 
     const size = page.viewportSize()!;
     const where = `${state.name} at ${size.width}x${size.height}`;
     const skipped = all.filter((c) => c.skip);
-    console.log(`SWEEP ${JSON.stringify({ project: info.project.name, state: state.name, found: all.length, clicked, skipped: skipped.map((c) => `${c.label}: ${c.skip}`), dead, small })}`);
+    console.log(`SWEEP ${JSON.stringify({ project: info.project.name, state: state.name, found: all.length, clicked, skipped: skipped.map((c) => `${c.label}: ${c.skip}`), beyond, dead, small })}`);
     expect.soft(dead.map((d) => `${where}: ${d}`), "dead clicks").toEqual([]);
     expect.soft(small.map((s) => `${where}: ${s}`), "smaller than 40 by 40 px").toEqual([]);
     expect.soft(bare.map((path) => `${where}: ${all.find((c) => c.path === path)!.label}`), "no ring when the keyboard reaches it").toEqual([]);
