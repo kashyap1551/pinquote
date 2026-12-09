@@ -18,7 +18,8 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
     "pictures": "playwright test -c playwright.pictures.config.ts",
-    "smoke:live": "tsx scripts/smokeLive.ts"
+    "smoke:live": "tsx scripts/smokeLive.ts",
+    "approve-sheet": "tsx scripts/approveSheet.ts"
   },
   "dependencies": {
     "next": "16.5.0",
