@@ -6,7 +6,7 @@ It reads call transcripts and pulls out pain points, requests, risks of leaving 
 
 **Every call and customer in this repository is invented.**
 
-Status: in development, not yet online.
+**Try the demo: https://pinquote.vercel.app/demo.** It needs no account or code.
 
 ![The home page: "5 of 12" customers raised the top theme, with one of their quotes](docs/pictures/home.png)
 
@@ -67,7 +67,7 @@ Stricter bars set before that run **failed**:
 
 The first Day 0 run failed on recall (62%) and precision (72%) and led to changes. The first and third runs' full results are in [docs/day0/](docs/day0/).
 
-**What these results do not show.** They come from invented calls, one model and one test route. The live route and "Ask your customers" have been tested only with a stand-in AI, never against a real model.
+**What these results do not show.** They come from invented calls, one model and one test route (Groq). The route live mode uses has its own check, under "Live mode" below.
 
 ## Privacy
 
@@ -77,9 +77,24 @@ The first Day 0 run failed on recall (62%) and precision (72%) and led to change
 
 The site's privacy page says this in full.
 
-## What live mode needs
+## Live mode
 
-An OpenRouter key of its own with a credit limit, an access code of 16 characters or more, and the switch turned on. It stays off until a live check passes. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+Live mode reads your own calls. It is on at https://pinquote.vercel.app, behind an access code that is given on request. Read the [privacy page](https://pinquote.vercel.app/privacy) before you send anything.
+
+Before it was switched on, a live check sent the invented calls through OpenRouter, with live mode's prompts and checks (2026-12-09, `openai/gpt-oss-120b`: 18 requests, 44 seconds, $0.0043). It **passed**:
+
+| Measure | Bar | All 12 calls | 4 calls held back | 4 further calls |
+|---|---|---|---|---|
+| Recall | at least 80% | 97% (31 of 32) | 91% (10 of 11) | 100% (9 of 9) |
+| Precision | at least 85% | 97% (35 of 36) | 100% (11 of 11) | 85% (11 of 13), within the one-item allowance |
+| Kept quotes on the right lines | at least 95% | 100% (36 of 36) | 100% (11 of 11) | 100% (13 of 13) |
+| Grouping that agrees with the key | at least 75% | 89% (31 of 35) | 82% (9 of 11) | not grouped |
+
+No interviewer or trap line was taken, no planted instruction was obeyed, no shown quote was missing from its call, and no summary said "he" or "she". "Ask your customers" answered one question with 3 sentences, none dropped.
+
+With no bar: the kind of finding matched the key in 26 of 31 cases and severity in 24 of 26, and the top three themes were not the key's ([why](docs/day0/RANKING-GAP.md)). One run on invented calls does not show how it will do on yours. The full results are in [docs/day0/LIVE-CHECK-RESULTS.md](docs/day0/LIVE-CHECK-RESULTS.md).
+
+To run your own copy, live mode needs an OpenRouter key of its own with a credit limit, an access code of 16 characters or more, and the switch turned on. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Run it
 
@@ -103,7 +118,7 @@ No test calls an AI or the network.
 - A PDF of the brief (Markdown only)
 - Refusing calls in languages other than English
 - A feedback email link
-- A command that scores the live route, and AI judges for summaries, kinds and severity
+- AI judges for summaries, kinds and severity
 
 ## Where the thinking is
 
