@@ -47,6 +47,21 @@ Walked: `/`, `/demo`, `/demo?view=quotes`, `/demo?view=brief`, `/demo?theme=…`
 | 7 | `/add`, both | The consent checkbox is 16 by 16 px | **Left**: it sits inside its label, so the whole sentence is the target (the sweep measures the same) |
 | 8 | `/privacy`, `/add`, `/demo`, both | Nothing wrong: titles, one first-level heading each, no sideways scroll, every control 40 by 40 px or more (a theme row's button is stretched over its row), a focus ring on the first 12 stops of every page, no text under 12 px | pass |
 
+### The nine patterns of the click-path audit
+Step 1, the state map, from reading `Demo.tsx`, `address.ts`, `Overview.tsx`, `Feedback.tsx` and `Ask.tsx`: the address (`?view=`, `?theme=`, `?panel=`) is set by `goTo` (a new step in the history) and closed by `leave` (Back, or taken out of the address); the filter, the opened call and the menu are component state. No action resets state it does not own: `choose` and `go` replace the address and leave the filter alone, and the walk confirmed it (a plan chosen, then the view changed, then back: the count held).
+
+| # | Pattern | How it was checked on the live site | Result |
+|---|---|---|---|
+| 1 | Sequential undo | Read of every handler in `Demo.tsx` for a call that resets what the one before set; walked: theme then Back, panel then Back, view then view | none found |
+| 2 | Async race | The only requests are the two `/api` calls, which were not pressed (the round forbids it). By reading: both set `running` and disable the button, so a second press cannot start | none found; not run |
+| 3 | Stale closure | By reading: filter changes use the functional form of `setState`; `open()` reads the address at press time. Walked: two chips pressed in a row, the count followed both | none found |
+| 4 | Missing transition | Every control of the list above was pressed and its result looked for (a dialog, an address, a download, a marked line) | none found |
+| 5 | Dead path | By reading, each condition that hides a control (`empty`, `view.ungrouped.length`, `hasQuotes`) was met in the walk: the loose-findings card opened its panel, and the Canada filter showed the empty message | none found |
+| 6 | Effect interference | The two effects in `Demo.tsx` that move focus and scroll were watched by Back, by a view change and by a theme press: the page did not move (scrollY 0 on a computer; on a phone Back returned to the row, 541) | none found |
+| 7 | Out of view | Each result's position was measured against the viewport: panel headings, the marked line in a call, the view's heading. Two were partly below the fold: the Ask answer (finding 6) and the feedback card's count after "This is wrong" (the "Marked wrong" tag beside the finding is in view) | none that hides the result |
+| 8 | Long jump | `scrollY` was read before and after every press: 0 on a computer; the phone moves only when a row is tapped, to its own panel | none |
+| 9 | Looks clickable, isn't | Every element with a pointer cursor that is not inside a link, button or label, on the home page and the demo | none |
+
 ## Console and network
 - **Errors and warnings on the live pages: none**, on all 10 pages at both sizes, from the start of the page to 12 key presses. The one console error is the browser's own line for the missing address I opened on purpose (`/no-such-page`, 404), which is that page doing its job.
 - During the click walk at 1280: one aborted request (`/demo?_rsc=…`, `net::ERR_ABORTED`): a page change cancelled a request that was still going. It is not an error and nothing is missing from the page; noted so that nobody chases it.
@@ -73,7 +88,7 @@ Not run yet.
 None. No AI call and no paid call. Network: the live site (GET only), `npm run smoke:live`, GitHub's README page (GET only), and git.
 
 ## New wording (DRAFT)
-- Row 30: "Finding themes in your own calls needs an access code from the site's owner. The demo needs none." The link beside it reuses the approved "Try the demo". The preview's description, title and picture text reuse the approved headline and name; no other new sentence.
+- Row 30: "Finding themes in your own calls needs an access code from the site's owner. The demo needs none." The link beside it reuses the approved "Try the demo". The preview's description, title and picture text reuse the approved headline and name; no other new sentence. The preview picture's alt text (`src/app/opengraph-image.alt.txt`) is the approved headline again, and counts as approved; it is named here so that it can be read.
 
 ## Assumptions made
 - The preview picture is a screenshot of the home page, made from the live site (identical to `main`). The plain, reversible choice: a file in the repository, replaced by running one script.
