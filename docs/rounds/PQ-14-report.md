@@ -29,7 +29,8 @@ The 21 left are: the four sentences of "Ask your customers" from "Looking throug
 None: no page changed.
 
 ## Checker
-To be filled.
+- First run: **NOT READY**, one item PARTLY (B.1: 21 rows not marked). It found the 90 moved sentences exact and in order, and read "90" as 111 less 21 taken off twice, so all rows were probably meant; that is an inference, so they stay DRAFT. Its small points (the file table, a missing "Noticed" note, the handoff's next step) are fixed.
+- Second run: **NOT READY** for the same one item, which only the owner can close. Nothing else was open.
 
 ## Live runs
 None.
