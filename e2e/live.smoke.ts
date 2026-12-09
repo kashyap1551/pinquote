@@ -184,7 +184,9 @@ test("the live site, read only", async ({ browser, baseURL }, info) => {
     for (const place of ["quotes", "brief", "themes"] as const) {
       await menu(DEMO.nav[place]);
       await expect(page).toHaveURL(place === "themes" ? /\/demo$/ : new RegExp(`/demo\\?view=${place}$`));
-      await expect(page.getByRole("heading", { level: 1, name: DEMO.nav[place] })).toBeInViewport();
+      // The Themes view's heading is its answer, and the others' are their names.
+      const name = place === "themes" ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.nav[place];
+      await expect(page.getByRole("heading", { level: 1, name })).toBeInViewport();
     }
   });
   await check("flow: a number card opens what it counts", "blocker", async () => {
