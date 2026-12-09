@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AskExamples } from "@/app/demo/Ask";
+import { Answered, AskExamples } from "@/app/demo/Ask";
 import { ASK, LIVE } from "@/app/wording";
 import prepared from "@/demo/ask.json";
 import { loadDemo } from "@/demo/load";
@@ -180,6 +180,26 @@ describe("what the AI is given and what comes back", () => {
     const server = { sentences: [{ text: "The export fails.", ids: ["F1"] }, { text: "The price is high.", ids: ["F8"] }], dropped: 2 };
     expect(checkAnswer(server, FINDINGS)).toEqual({ sentences: [{ text: "The export fails.", ids: ["F1"] }], dropped: 3 });
     expect(() => checkAnswer({ sentences: "no" }, FINDINGS)).toThrow();
+  });
+});
+
+// An answer the gate emptied is not the same as calls that say nothing (PQ-16).
+describe("an answer of which nothing held", () => {
+  const shown = (dropped: number) =>
+    renderToStaticMarkup(createElement(Answered, { asked: { question: "Why?", answer: { sentences: [], dropped } }, model: loadDemo(), show: () => {}, wrong: () => {}, marked: new Set<string>(), id: "a" }));
+
+  it("says what was left out, and not that the calls do not say", () => {
+    expect(shown(2)).toContain(ASK.dropped(2));
+    expect(shown(2)).not.toContain(ASK.none);
+    expect(shown(0)).toContain(ASK.none);
+  });
+
+  it("is written to the server's log, with no word of the question or the answer", async () => {
+    const { provider } = replying([{ text: "Every customer loves the product.", ids: ["F1"] }]);
+    const lines: string[] = [];
+    const response = await handleAsk(request(good), { env, provider: () => provider, counter: fresh(), log: (line) => lines.push(line) });
+    expect(await response.json()).toEqual({ sentences: [], dropped: 1 });
+    expect(lines).toEqual(["ask outcome=nothing_held dropped=1"]);
   });
 });
 

@@ -38,6 +38,8 @@ export const DEMO = {
   scoreLine: (blocker: number, major: number, minor: number) => `Score: different customers × average severity (blocker ${blocker}, major ${major}, minor ${minor}).`,
   allThemes: "All themes",
   noProblems: "No problems or requests in these calls.",
+  onlyLoose: (n: number) => (n === 1 ? "1 problem or request was found, but it is in no theme." : `${n} problems and requests were found, but none is in a theme.`),
+  noneHeld: "No finding passed the quote check.",
   praise: "Praise, counted apart",
   ungrouped: "In no theme",
   customers: (n: number) => plural(n, "customer", "customers"),

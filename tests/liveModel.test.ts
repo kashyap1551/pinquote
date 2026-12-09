@@ -130,6 +130,27 @@ describe("the page made from the answer", () => {
     expect(brief(model)).toContain(DEMO.noProblems);
   });
 
+  // An AI step that goes wrong must not read as "your customers raised nothing" (PQ-16).
+  it("does not say there are no problems when the grouping left every one of them out of a theme", async () => {
+    const { calls, result } = await session();
+    const ids = result.calls.flatMap((call) => call.findings.map((f) => f.id));
+    const model = liveModel({ calls, result: { ...result, themes: [], ungrouped: ids } });
+    const loose = model.findings.filter((f) => f.kind !== "praise").length;
+    expect(loose).toBeGreaterThan(1);
+    for (const text of [renderToStaticMarkup(createElement(Overview, { model, filter: NONE })), brief(model)]) {
+      expect(text).toContain(DEMO.onlyLoose(loose));
+      expect(text).not.toContain(DEMO.noProblems);
+    }
+  });
+
+  it("does not say there are no problems when the quote check left every finding out", () => {
+    const model = liveModel({ calls: CALLS, result: { calls: [{ findings: [], dropped: 2 }, { findings: [], dropped: 1 }], themes: [], ungrouped: [] } });
+    for (const text of [renderToStaticMarkup(createElement(Overview, { model, filter: NONE })), brief(model)]) {
+      expect(text).toContain(DEMO.noneHeld);
+      expect(text).not.toContain(DEMO.noProblems);
+    }
+  });
+
   it("reads back what it saved, and nothing else", async () => {
     const saved = await session();
     expect(parseSession(JSON.stringify(saved))).toEqual(saved);

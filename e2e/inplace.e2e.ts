@@ -231,9 +231,12 @@ test("Themes, Quotes and Brief are views, each from the top, with their own addr
   await expect(h1).toBeFocused();
   expect(await scrollY(page)).toBe(0);
   await expect(quotes).toBeInViewport();
+  // "Quotes" shows a quote at once: the first theme is open (PQ-16).
+  await expect(page.locator("main blockquote").filter({ visible: true }).first()).toBeInViewport();
   await expect(themes).toBeHidden();
   await expect(brief).toBeHidden();
-  for (const summary of await page.locator("main summary").all()) await summary.click();
+  const closed = page.locator("main details:not([open]) > summary");
+  while ((await closed.count()) > 0) await closed.first().click();
   await quotesAreInTheirCalls(page.getByRole("main"));
 
   await menu(page, project, DEMO.nav.brief);

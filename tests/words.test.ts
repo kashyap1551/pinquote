@@ -27,6 +27,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "DEMO.quoteCount": [[1], ["{n}"]],
   "DEMO.counted": [[[], []]],
   "DEMO.saidAbout": [["{theme}"]],
+  "DEMO.onlyLoose": [[1], ["{n}"]],
   "DEMO.seeAll": [[1], ["{n}"]],
   "DEMO.whoRaised": [["{theme}"]],
   "DEMO.planName": [["{plan}"], [""]],
@@ -75,6 +76,9 @@ const NOT_A_SENTENCE = new Set([
   "Content-Type",
   "Cache-Control",
   "live outcome=failed kind=",
+  // Server log lines (PQ-16).
+  "live outcome=no_theme findings=",
+  "ask outcome=nothing_held dropped=",
   "Pinquote",
   // Word lists of the pronoun gate.
   "and or but nor so yet than that if when whenever because since until while as",
@@ -123,7 +127,7 @@ describe("the words a visitor can see", () => {
       const source = ts.createSourceFile(file, readFileSync(join("src", file), "utf8"), ts.ScriptTarget.Latest, true);
       const visit = (node: ts.Node) => {
         if (ts.isImportDeclaration(node) || ts.isTypeNode(node)) return;
-        if (ts.isJsxAttribute(node) && /^(className|d|viewBox|href|id|accept|rel)$/.test(node.name.getText())) return;
+        if (ts.isJsxAttribute(node) && /^(className|d|viewBox|href|id|accept|rel|data-qa-skip)$/.test(node.name.getText())) return;
         const text = ts.isJsxText(node) || ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) ? node.text.trim() : "";
         // Sentence case or two words in a row. A text with "\\b" or "\\s" in it is a pattern the code searches with.
         if (/\p{Lu}\p{Ll}+|\p{Ll}{2,} \p{Ll}{2,}/u.test(text) && !/\\[bs]/.test(text) && !inCode.has(text) && !NOT_A_SENTENCE.has(text)) found.push(`${file}: ${text}`);

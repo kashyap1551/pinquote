@@ -112,6 +112,26 @@ describe("zero tolerance, over answers that try to break the rules", () => {
   });
 });
 
+// The visitor is told on the page; whoever runs the server can see it too, as counts only (PQ-16).
+describe("an answer that leaves the visitor with no theme", () => {
+  const logged = async (answers: typeof ANSWERS) => {
+    const lines: string[] = [];
+    const { provider } = fakeProvider(answers);
+    const response = await handleLive(request(), { env, provider: () => provider, counter: fresh(), log: (line) => lines.push(line) });
+    return { result: (await response.json()) as LiveResult, lines };
+  };
+
+  it("is written to the server's log when the grouping placed nothing", async () => {
+    const { result, lines } = await logged({ ...ANSWERS, group: { themes: [] } });
+    expect(result.ungrouped.length).toBeGreaterThan(0);
+    expect(lines).toEqual([`live outcome=no_theme findings=${result.ungrouped.length} dropped=${result.calls.reduce((sum, call) => sum + call.dropped, 0)}`]);
+  });
+
+  it("is not written when there are themes", async () => {
+    expect((await logged(ANSWERS)).lines).toEqual([]);
+  });
+});
+
 describe("when a step fails", () => {
   it("starts no further call, and answers only once the calls already sent have ended", async () => {
     const asked: string[] = [];

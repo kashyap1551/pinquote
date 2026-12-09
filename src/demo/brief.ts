@@ -1,6 +1,6 @@
 import { DEMO } from "../app/wording";
 import { NO_SEVERITY_WEIGHT, WEIGHTS, type Filter } from "../lib/insights/rank";
-import { viewDemo, type DemoFinding, type DemoModel, type Mix, type ProblemView } from "./view";
+import { viewDemo, type DemoFinding, type DemoModel, type DemoView, type Mix, type ProblemView } from "./view";
 
 // The one-page brief, as Markdown. Made by code from what the page shows: no AI call.
 
@@ -23,6 +23,13 @@ export function briefQuotes(theme: ProblemView, count = 2): DemoFinding[] {
   const sorted = [...theme.items].sort((a, b) => weight(b) - weight(a));
   const first = sorted.filter((f, i) => sorted.findIndex((g) => g.customerId === f.customerId) === i);
   return [...first, ...sorted.filter((f) => !first.includes(f))].slice(0, count);
+}
+
+/** What stands where the themes would, when there is none. A finding the grouping left out, or the quote check did, is not an absent problem. */
+export function noTheme(model: DemoModel, view: DemoView): string {
+  const loose = view.ungrouped.filter((f) => f.kind !== "praise").length;
+  if (loose > 0) return DEMO.onlyLoose(loose);
+  return model.findings.length === 0 && model.leftOut ? DEMO.noneHeld : DEMO.noProblems;
 }
 
 // Text from a call or a model stays on one line and cannot shape the file.
@@ -52,7 +59,7 @@ export function brief(model: DemoModel, filter: Filter = {}): string {
     "",
     `## ${DEMO.brief.topThree}`,
     "",
-    ...(themes.length > 0 ? [...themes, scoreLine()] : [(view.problems.length === 0 && view.praise.length > 0) || filters.length === 0 ? DEMO.noProblems : DEMO.empty]),
+    ...(themes.length > 0 ? [...themes, scoreLine()] : [view.praise.length > 0 || view.ungrouped.length > 0 || filters.length === 0 ? noTheme(model, view) : DEMO.empty]),
     "",
   ].join("\n");
 }

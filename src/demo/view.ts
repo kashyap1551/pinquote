@@ -22,6 +22,8 @@ export type DemoModel = {
   /** Live results say what they are and carry their label; the demo has neither and says DEMO.note. */
   note?: string;
   label?: string;
+  /** Live results: findings left out because their quote was not found. */
+  leftOut?: number;
 };
 
 export type Mix = Record<Severity | "none", number>;

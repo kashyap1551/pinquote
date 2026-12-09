@@ -153,8 +153,8 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
   };
 
   /** One theme that opens to its findings. The browser's own disclosure: it works by keyboard with no code of ours. */
-  const row = (id: string, title: ReactNode, facts: string, score: string | null, items: DemoFinding[], Heading: "h2" | "h3" = "h3") => (
-    <details key={id} id={id} className="group k-card scroll-mt-4 p-0!">
+  const row = (id: string, title: ReactNode, facts: string, score: string | null, items: DemoFinding[], open = false, Heading: "h2" | "h3" = "h3") => (
+    <details key={id} id={id} open={open} className="group k-card scroll-mt-4 p-0!">
       {/* A grid, so that the heading is the summary's own child: HTML does not allow one inside a span. */}
       <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-3xl px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="row-span-2 text-ink-3 transition-transform group-open:rotate-90 motion-reduce:transition-none">
@@ -177,7 +177,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
           <h2 id="all" className="k-h">
             {DEMO.allThemes}
           </h2>
-          <div className="mt-3 space-y-2">{view.problems.map((theme, i) => row(`theme-${theme.key}`, `${i + 1}. ${theme.name}`, facts(theme), DEMO.score(scoreText(theme.score)), theme.items))}</div>
+          <div className="mt-3 space-y-2">{view.problems.map((theme, i) => row(`theme-${theme.key}`, `${i + 1}. ${theme.name}`, facts(theme), DEMO.score(scoreText(theme.score)), theme.items, i === 0))}</div>
         </section>
       )}
 
@@ -193,7 +193,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
       )}
 
       {/* A checked finding the model's grouping left out is still the customer's words: it is shown, not lost. */}
-      {view.ungrouped.length > 0 && <section>{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped, "h2")}</section>}
+      {view.ungrouped.length > 0 && <section>{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped, view.problems.length === 0, "h2")}</section>}
     </>
   );
 

@@ -30,7 +30,7 @@ export function ThemeSwitch() {
     () => "system",
   );
   return (
-    <div role="group" aria-label={THEME.label} className="theme-switch">
+    <div role="group" aria-label={THEME.label} className="theme-switch" data-qa-skip="changes the colours, not the words">
       {CHOICES.map((choice) => (
         <button key={choice} type="button" aria-pressed={chosen === choice} onClick={() => choose(choice)}>
           {THEME[choice]}
