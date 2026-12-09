@@ -1,22 +1,38 @@
 # Pinquote
 
-Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.
+Pinquote turns customer call transcripts into a roadmap a product manager can defend, with the customer's own words behind every line.
 
-It reads call transcripts and pulls out pain points, requests, risks of leaving and praise, each with the customer's exact words and the line they said it on. Code checks that every quote really is in the call; a quote it cannot find is never shown. What was found is grouped into themes and ranked by how many different customers raised each one and how badly it hurts them, counted by code. You can filter by plan or country, ask a question that is answered from the quotes, and download a one-page brief for your roadmap meeting.
+**Live site: https://pinquote.vercel.app. Try the demo: https://pinquote.vercel.app/demo.** The demo needs no account or code.
 
 **Every call and customer in this repository is invented.**
 
-**Try the demo: https://pinquote.vercel.app/demo.** It needs no account or code.
+![The demo on a computer in light colours: the top themes ranked by how many customers raised them, with the customers' exact quotes for the theme chosen beside them](docs/pictures/demo-theme-light.jpg)
 
-![The home page: "5 of 12" customers raised the top theme, with one of their quotes](docs/pictures/home.png)
+**Time to first value.** From the home page, one click on "Try the demo" shows "Bank feed reliability issues came up in 5 of 12 calls" and a customer's quote, 0.15 to 0.25 seconds after the home page has loaded, on a computer. On a phone the answer is one tap away and the first quote two. These are the best and worst of three starts on a local production build, measured on 2026-12-09 by `e2e/firstvalue.e2e.ts`; a person adds time to read.
 
-![The demo: the top themes with their customer counts and scores, beside the customers' quotes](docs/pictures/demo.png)
+It reads call transcripts and pulls out pain points, requests, risks of leaving and praise, each with the customer's exact words and the line they said it on. Code checks that every quote really is in the call; a quote it cannot find is never shown. What was found is grouped into themes and ranked by how many different customers raised each one and how badly it hurts them, counted by code. You can filter by plan or country, ask a question that is answered from the quotes, and download a one-page brief for your roadmap meeting.
 
-![A quote opened in its call, with the quoted lines marked](docs/pictures/quote-in-call.png)
+Built with Claude Code as the builder and the owner as product manager; the work is in [docs/rounds/](docs/rounds/) and the choices in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## The demo
 
-`/demo` shows 12 invented calls with customers of an invented invoicing product. It calls no AI and sends nothing. Its findings and theme names are a model's saved answers from an earlier test run (Day 0, run 2), made with an older version of the instructions than the latest results below; code checks the quotes when the page is built and does the counting, again each time you filter. Its three example questions have answers written by hand.
+`/demo` shows 12 invented calls with customers of an invented invoicing product. It calls no AI and sends nothing. Everything opens in place: choose a theme and its quotes appear beside it, and "See all" opens every finding of the theme in a panel. Its findings and theme names are a model's saved answers from an earlier test run (Day 0, run 2), made with an older version of the instructions than the latest results below; code checks the quotes when the page is built and does the counting, again each time you filter. Its three example questions have answers written by hand.
+
+![The demo with every finding of a theme open in a panel, each with its quote and the line it came from](docs/pictures/demo-findings-light.jpg)
+
+![A quote opened in its call, with the line it came from marked](docs/pictures/quote-in-call-light.jpg)
+
+![The demo in dark colours on a computer, showing the quotes for a theme](docs/pictures/demo-theme-dark.jpg)
+
+On a phone the same page is one column; light and dark colours both work.
+
+![The demo on a phone in light colours: a theme's quotes in one column](docs/pictures/phone-theme-light.jpg)
+
+![The demo on a phone in dark colours: a theme's quotes in one column](docs/pictures/phone-theme-dark.jpg)
+
+![The home page on a computer in dark colours, with the top theme card and one verified quote](docs/pictures/home-desktop.jpg)
+
+![The home page on a phone](docs/pictures/home-phone.jpg)
 
 ## What it does
 
@@ -44,7 +60,7 @@ The summaries are also passed through a check that replaces "he" or "she" with "
 
 ### Test results
 
-Day 0 is a test on invented calls with an answer key written before the model answered. Model: `openai/gpt-oss-120b`.
+Day 0 is a test on invented calls with an answer key written before the model answered. Model: `openai/gpt-oss-120b`. The figures below are from the third run, 2026-12-08 ([docs/day0/DAY0-RESULTS.md](docs/day0/DAY0-RESULTS.md)).
 
 | Measure | Bar | All 12 calls | 4 calls held back |
 |---|---|---|---|
@@ -79,7 +95,7 @@ The site's privacy page says this in full.
 
 ## Live mode
 
-Live mode reads your own calls. It is on at https://pinquote.vercel.app, behind an access code that is given on request. Read the [privacy page](https://pinquote.vercel.app/privacy) before you send anything.
+Live mode reads your own calls. It is on at https://pinquote.vercel.app (checked 2026-12-09: a request with no code is refused, so it is on), behind an access code that the owner gives out; this page names no way to ask for one. Read the [privacy page](https://pinquote.vercel.app/privacy) before you send anything.
 
 Before it was switched on, a live check sent the invented calls through OpenRouter, with live mode's prompts and checks (2026-12-09, `openai/gpt-oss-120b`: 18 requests, 44 seconds, $0.0043). It **passed**:
 
@@ -107,9 +123,20 @@ npm run verify         # types, lint, tests, build and a scan of what is served
 npm run e2e:install    # once: the test browser
 npm run e2e            # the pages in a real browser
 npm run day0 -- --dry  # what Day 0 would send, without sending it
+npm run pictures       # retakes the pictures in docs/pictures/ from a local build
 ```
 
 No test calls an AI or the network.
+
+## Known limits
+
+- The ranking can differ from a person's: on the invented calls the model's top three themes were not the key's, because it rated two of the price-rise findings "major" where the key says "blocker", so that theme came fourth, not second ([why](docs/day0/RANKING-GAP.md)).
+- The kind and severity of a finding are the model's judgement; on the invented calls they matched the key in 26 of 31 and 24 of 26 cases (live check, 2026-12-09).
+- A quote that is really in the call can still not support the sentence it sits under; code cannot tell, so each quote is shown for you to judge.
+- Code removes email addresses and phone numbers, not names; read the lines before you send them.
+- Live mode's daily limit on runs is kept in the server's memory, so a restart resets it; the credit limit on the OpenRouter key is the real ceiling.
+- Results are kept in one browser: another browser or device does not have them.
+- Every figure above comes from invented calls, one model and two routes. It does not show how the product does on your calls.
 
 ## Not built yet
 

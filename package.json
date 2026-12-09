@@ -16,7 +16,8 @@
     "live-check": "tsx scripts/liveCheck.ts",
     "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
     "e2e": "playwright test",
-    "e2e:install": "playwright install chromium"
+    "e2e:install": "playwright install chromium",
+    "pictures": "playwright test -c playwright.pictures.config.ts"
   },
   "dependencies": {
     "next": "16.5.0",
