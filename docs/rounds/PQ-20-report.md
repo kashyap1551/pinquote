@@ -32,7 +32,8 @@ Decide before merging:
 None.
 
 ## Checker
-CHECKER_LINES
+- **First run: NOT READY by its own count, but no defect found:** 0 MISSED, 2 PARTLY, no quiet shortcut. Both PARTLY items are things a read-only checker cannot do: it could not repeat the break check (the test is seen red in this report and passes now; the file is as the round gives it), and it did not confirm that the upstream branch's content is contained in this branch (`git log --no-merges HEAD..origin/main` is empty; only its merge commits are not in this branch's history). It ran `npm run verify`: exit 0, 449 tests, and found the file exact, the search complete and nothing outside A, C and E.
+- **Second run:** not run: nothing to fix; both items are, by their nature, not closable by a change.
 
 ## Live runs
 None. No network use, apart from `git push`.
