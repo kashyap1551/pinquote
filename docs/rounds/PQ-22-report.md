@@ -31,7 +31,7 @@ Tests: `tests/review.test.ts` (new, 7 tests), `e2e/review.e2e.ts` (new, 3 tests 
 **2. The brief shows raw Markdown.**
 - *Before:* the Brief view showed the first theme as text in a code font, with `### 1. …` and `> "…"`.
 - *After:* the whole brief (all three themes) is formatted: a heading, the note, the filters line, a heading for each theme with its facts, each quote as a quote with its customer and lines, and the score line. The file that "Download the brief" saves is unchanged Markdown (a test compares it with `brief()`).
-- *Test:* `tests/review.test.ts` (headings and quotes are there, no `###`, no `> `, no code font, and every line of the file is in the page); `e2e/review.e2e.ts` (in the browser, and the downloaded file is the Markdown). The reader handles only what `brief()` writes, and says so in a `shortcut:` comment.
+- *Test:* `tests/review.test.ts` (headings and quotes are there, no `###`, no `> `, no code font, and every non-empty line of the file is in the page, whole); `e2e/review.e2e.ts` (in the browser, and the downloaded file is the Markdown). The reader handles only what `brief()` writes, and says so in a `shortcut:` comment.
 
 **3. The picture of the app on the home page has dead items.**
 - *Before:* its sidebar, chips, cards and buttons looked like controls and did nothing.
@@ -56,7 +56,7 @@ Tests: `tests/review.test.ts` (new, 7 tests), `e2e/review.e2e.ts` (new, 3 tests 
 ## Checks
 - `npm run verify`: exit 0 (tsc, lint 0 warnings, 32 test files, 460 tests, 0 skipped, build, bundle 99 files).
 - `npm run e2e`: exit 0, 152 passed, 0 skipped (7.8 minutes; the sweep still finds 0 dead clicks and 0 targets under 40 px, and now meets the picture's link).
-- Fail before, pass after: the unit tests of findings 2, 3, 4 and 6 fail on the code before this round (the old line `3 blocker · 2 major`, the old `6.75`, the code-font preview and the picture with no link). Finding 1's tests are the e2e walk, which at the start of the round asserted the opposite ("Add calls" absent).
+- **Break check, run:** with `src/` put back to its state at the end of PQ-21 (`git checkout cc040dc -- src`), `tests/review.test.ts` failed 7 of 7; with this round's `src/` restored, 7 of 7 pass. Finding 1's browser test fails on the old code too (there is no "Add calls" link over results to press); its old line asserted that it was absent.
 
 ## Screenshots
 `private/pq-22/` (not committed): the brief and the demo on both sizes, from this machine's production build.

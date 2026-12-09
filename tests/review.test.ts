@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NONE, Overview } from "../src/app/demo/Overview";
 import { Site } from "../src/app/Site";
-import { brief, mixText, scoreLine, scoreText } from "../src/demo/brief";
+import { brief, mixText, scoreText } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 import { viewDemo } from "../src/demo/view";
 import { callsAsDrafts, prepareCall, type LiveCall } from "../src/live/model";
@@ -42,11 +42,10 @@ describe("the brief on the page", () => {
   it("holds every line the downloaded file holds, without its marks", () => {
     const text = (markup: string) => markup.replace(/<[^>]+>/g, " ").replace(/&quot;|&#x27;|&amp;/g, (m) => ({ "&quot;": '"', "&#x27;": "'", "&amp;": "&" })[m]!).replace(/\s+/g, " ");
     const words = text(shown);
-    for (const line of brief(model).split("\n").filter((l) => l.replace(/[#> ]/g, "") !== "").slice(0, 12)) {
+    for (const line of brief(model).split("\n").filter((l) => l.replace(/[#> ]/g, "") !== "")) {
       const plain = line.replace(/^#+ |^> ?/, "").replace(/^"|"$/g, "").replace(/\\(.)/g, "$1");
       expect(words, line).toContain(plain);
     }
-    expect(scoreLine()).toBeTruthy();
   });
 });
 

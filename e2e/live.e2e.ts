@@ -123,7 +123,6 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: LIVE.backToResults }).click();
     await expect(page).toHaveURL(/\/add$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
-    // The phone's menu is folded again after a page change.
     await expect(page.locator("body")).not.toContainText(MADE_UP);
     await expect(page.locator("body")).not.toContainText(INTERVIEWERS);
     for (const body of sent) expect(body).not.toMatch(/Northwind|Southbank|Gold|noor@example\.com|7946/);
