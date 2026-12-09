@@ -2,6 +2,10 @@
 
 One dated line each, newest first.
 
+- 2026-12-09: What is merged is not yet proven live: a deploy can lag, fail or use different settings. Before launch, `npm run smoke:live` makes one read-only run of a headless browser over https://pinquote.vercel.app (never an access code, never a call) and ends in SHIP, SHIP WITH FIXES or DO NOT SHIP. Adapted from the browser-qa idea of ECC (MIT licence) (PQ-18).
+
+- 2026-12-09: The README is the first page a hiring manager reads, so every sentence in it is read against the code and the live site, its pictures are retaken from today's in-place demo, and a test fails on a broken link, a picture over 300 KB or a picture with no alt text (PQ-17). The README is still not approved by the owner.
+
 - 2026-12-09: The owner's rule, after Career's "Open" did nothing: a click must show its result where the visitor is looking (PQ-16).
 - 2026-12-09: ECC is not installed: its installer would add 72 agents, 328 skills and about 30 hooks that run on every tool call on the owner's computer, which would change how every builder works two days before the deadline, and our own checks (`verify`, browser tests, break checks, zero-tolerance gates) already cover most of what its hooks do (PQ-16).
 - 2026-12-09: The QA kit in `docs/qa-kit/` is adapted from ECC (github.com/affaan-m/ECC, MIT licence), not installed. We take its ideas for a click-path audit (every click's result is seen), a silent-failure reviewer (errors hidden as empty results) and a polish list (PQ-16).
