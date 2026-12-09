@@ -112,6 +112,17 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByRole("dialog").locator("mark")).toHaveCount(1);
     await page.getByRole("button", { name: DEMO.close }).click();
 
+    // A theme of one's own calls opens in place, as in the demo (PQ-15). The address has its number only, nothing of a call.
+    const phone = info.project.name === "phone";
+    const row = page.locator("#themes li").getByRole("button", { name: "Export fails" });
+    await row.click();
+    await expect(page.getByRole("heading", { name: DEMO.saidAbout("Export fails"), exact: true }).filter({ visible: true }).last()).toBeFocused();
+    await expect(page).toHaveURL(/\/add\?theme=1$/);
+    if (phone) await page.getByRole("button", { name: DEMO.backToThemes }).click();
+    else await page.goBack();
+    await expect(page).toHaveURL(/\/add$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
+
     // The results stay in this browser, without the access code.
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
@@ -123,8 +134,12 @@ for (const theme of ["light", "dark"] as const) {
     page.once("dialog", (dialog) => dialog.dismiss());
     await page.getByRole("button", { name: LIVE.deleteAll }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
+    await row.click();
+    if (phone) await page.getByRole("button", { name: DEMO.backToThemes }).click();
+    else await expect(page).toHaveURL(/\?theme=1$/);
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: LIVE.deleteAll }).click();
+    await expect(page).toHaveURL(/\/add$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(LIVE.heading);
     expect(await page.evaluate((key) => localStorage.getItem(key), SESSION_KEY)).toBeNull();
     await expect(call(page, 1).getByLabel(LIVE.transcript)).toHaveValue("");

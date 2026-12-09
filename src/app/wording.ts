@@ -9,6 +9,9 @@ export const UI = {
 export const HOME = {
   headline: "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
   demo: "Try the demo",
+  // PQ-15: the top bar's two links.
+  how: "How it works",
+  github: "GitHub",
 } as const;
 
 export const THEME = {
@@ -66,7 +69,9 @@ export const DEMO = {
   allCountries: "All countries",
   counted: (plans: readonly string[], countries: readonly string[]) => `${plans.join(", ") || "All plans"}, ${countries.join(", ") || "all countries"}`,
   saidAbout: (theme: string) => `What they said about ${theme}`,
-  allOf: (n: number) => `All ${n}`,
+  // PQ-15: a theme opens beside the list.
+  seeAll: (n: number) => (n === 1 ? "See 1 finding" : `See all ${n} findings`),
+  backToThemes: "Back to the themes",
   verified: "Verified",
   whoRaised: (theme: string) => `Who raised ${theme}`,
   // Live calls may come with no plan.

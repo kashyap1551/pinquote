@@ -149,7 +149,8 @@ describe("more plans than colours", () => {
       },
     });
     const html = renderToStaticMarkup(createElement(Overview, { model, filter: NONE }));
-    const ring = html.slice(html.indexOf('aria-labelledby="who"'), html.indexOf('id="brief"'));
+    const from = html.indexOf('aria-labelledby="panel-ring"');
+    const ring = html.slice(from, html.indexOf("</section>", from));
     expect(ring.match(/<circle/g)).toHaveLength(3);
     const legend = [...ring.matchAll(/<li[^>]*>.*?<\/li>/g)].map((row) => row[0].replace(/<[^>]+>/g, ""));
     expect(legend).toEqual([`${DEMO.planName("A")}2`, `${DEMO.planName("B")}1`, `${DEMO.otherPlans}2`]);

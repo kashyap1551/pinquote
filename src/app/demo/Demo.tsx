@@ -1,18 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { brief, mixText, scoreText } from "../../demo/brief";
-import { viewDemo, type DemoFinding, type DemoModel } from "../../demo/view";
+import { themeSlugs, viewDemo, type DemoFinding, type DemoModel } from "../../demo/view";
 import type { Scope } from "../../feedback/store";
+import { matches } from "../../lib/insights/rank";
 import { saveFile } from "../saveFile";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { DEMO, FEEDBACK } from "../wording";
+import { goTo, leave, useAddress } from "./address";
 import { AskExamples, type Asked, type OnFinding } from "./Ask";
+import { Drawer } from "./Drawer";
 import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
-import { NONE, Overview, type Actions, type Selected } from "./Overview";
+import { NONE, Overview, ThemePanel, type Actions, type Place, type Selected } from "./Overview";
 
 // The demo, in the browser: filtering recounts by code, the brief is made here and saved from here. Nothing is sent anywhere.
-// Overview.tsx draws the first screen; here are its handlers, every theme with all its findings, and the call.
+// Overview.tsx draws the main screen; here are its handlers, where the address says the visitor is, the Quotes view, the side panels and the call.
+
+/** True where the chosen theme stands beside the list, as the style sheet lays it out; false where it follows the list. */
+function useBeside() {
+  return useSyncExternalStore(
+    (changed) => {
+      window.addEventListener("resize", changed);
+      return () => window.removeEventListener("resize", changed);
+    },
+    () => {
+      const panel = document.querySelector("[data-theme-panel]");
+      return !panel || getComputedStyle(panel).getPropertyValue("--beside").trim() !== "0";
+    },
+    () => true,
+  );
+}
+
+/** A call to show, and the lines to mark in it. */
+type Shown = { customerId: string; lines: readonly string[] };
 
 /**
  * `extra`: what stands beside the theme switch. Live results put "Delete everything" there. `scope`: whose findings the feedback is on.
@@ -20,7 +41,7 @@ import { NONE, Overview, type Actions, type Selected } from "./Overview";
  */
 export function Demo({ model, extra, scope = "demo", examples, ask }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (on: OnFinding) => ReactNode }) {
   const [filter, setFilter] = useState<Selected>(NONE);
-  const [shown, setShown] = useState<DemoFinding | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const view = viewDemo(model, filter);
@@ -28,29 +49,80 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
   const feedback = useFeedback(model, scope);
   const onFinding: OnFinding = { show: setShown, wrong: feedback.ask, marked: feedback.marked };
 
+  const params = useAddress();
+  const beside = useBeside();
+  const slugs = themeSlugs(model.themes, scope === "live");
+  const place: Place = params.get("view") === "quotes" ? "quotes" : params.get("view") === "brief" ? "brief" : "themes";
+  const named = view.problems.find((theme) => slugs[theme.key] === params.get("theme"));
+  const selected = named ?? view.problems[0];
+  const panel = params.get("panel");
+  // Where the theme follows the list, naming one opens it full screen.
+  const themeOpen = place === "themes" && Boolean(named) && !beside;
+
+  /** Set by a press that chooses a theme: the focus goes to its heading once it is drawn. */
+  const toHeading = useRef(false);
+  const focusTheme = () => document.getElementById(beside ? "panel-said" : "theme-said")?.focus();
+  useEffect(() => {
+    if (!toHeading.current) return;
+    toHeading.current = false;
+    focusTheme();
+  });
+
+  // Back must not drag the page to where it once was: what is shown changes in place.
+  useEffect(() => {
+    const was = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => void (window.history.scrollRestoration = was);
+  }, []);
+
+  function startOfView() {
+    window.scrollTo(0, 0);
+    document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+  }
+  const drawn = useRef(place);
+  useEffect(() => {
+    if (drawn.current === place) return;
+    drawn.current = place;
+    startOfView();
+  }, [place]);
+
   useEffect(() => {
     if (!shown) return;
     dialog.current?.showModal();
     dialog.current?.querySelector("mark")?.scrollIntoView({ block: "center" });
   }, [shown]);
 
+  /** One step on from here, with one part of the address set. */
+  const open = (name: string, value: string) => {
+    const next = new URLSearchParams(params);
+    next.set(name, value);
+    goTo(next);
+  };
+
   const actions: Actions = {
     toggle: (tag, value) => setFilter((now) => ({ ...now, [tag]: now[tag].includes(value) ? now[tag].filter((v) => v !== value) : [...now[tag], value] })),
     clear: (tag) => setFilter((now) => (tag ? { ...now, [tag]: [] } : NONE)),
-    openTheme(id) {
-      const theme = document.getElementById(id) as HTMLDetailsElement;
-      theme.open = true;
-      theme.querySelector("summary")?.focus();
-      theme.scrollIntoView({ block: "start" });
-    },
     download: () => saveFile(DEMO.brief.file, "text/markdown", brief(model, filter)),
     show: setShown,
     wrong: feedback.ask,
-    menu: () => setMenuOpen((open) => !open),
+    menu: () => setMenuOpen((now) => !now),
+    go(to) {
+      if (to === place) return startOfView();
+      goTo(new URLSearchParams(to === "themes" ? {} : { view: to }));
+    },
+    choose(key) {
+      if (params.get("theme") === slugs[key]) return focusTheme();
+      toHeading.current = true;
+      goTo(new URLSearchParams({ theme: slugs[key] }));
+    },
+    findings: () => open("panel", "findings"),
+    calls: () => open("panel", "calls"),
+    loose: () => open("panel", "loose"),
   };
 
-  const finding = (f: DemoFinding) => {
+  const finding = (f: DemoFinding, where: string) => {
     const customer = customers.get(f.customerId)!;
+    const who = `${where}-who-${f.id}`;
     return (
       <li key={f.id} className="border-t border-edge px-4 py-5 sm:px-5">
         <p className="flex flex-wrap gap-2">
@@ -60,16 +132,18 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
         <p className="mt-2 text-ink-2">{f.summary}</p>
         <figure className="mt-3 border-l-2 border-accent pl-4">
           <blockquote className="text-base leading-[26px] text-ink">“{f.quote}”</blockquote>
-          <figcaption id={`who-${f.id}`} className="k-meta mt-2">
-            <span className="font-medium text-ink">{customer.name}</span>
+          <figcaption id={who} className="k-meta mt-2">
+            <span data-who className="font-medium text-ink">
+              {customer.name}
+            </span>
             {[customer.tags.plan, model.countries[customer.tags.country], DEMO.lines(f.lines)].filter(Boolean).map((part) => ` · ${part}`)}
           </figcaption>
         </figure>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" className="k-btn2" aria-describedby={`who-${f.id}`} onClick={() => setShown(f)}>
+          <button type="button" className="k-btn2" aria-describedby={who} onClick={() => setShown(f)}>
             {DEMO.showInCall}
           </button>
-          <button type="button" className="ds-link" aria-describedby={`who-${f.id}`} onClick={() => feedback.ask(f)}>
+          <button type="button" className="ds-link" aria-describedby={who} onClick={() => feedback.ask(f)}>
             {FEEDBACK.button}
           </button>
           {feedback.of(f.id) && <span className="k-pill k-neu">{FEEDBACK.marked(feedback.of(f.id)!.reason)}</span>}
@@ -90,8 +164,37 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
         <span className="k-meta col-start-2 row-start-2">{facts}</span>
         {score && <span className="col-start-3 row-span-2 row-start-1 font-semibold tabular-nums text-ink">{score}</span>}
       </summary>
-      <ul>{items.map(finding)}</ul>
+      <ul>{items.map((f) => finding(f, "all"))}</ul>
     </details>
+  );
+
+  const facts = (theme: (typeof view.problems)[number]) => `${DEMO.customers(theme.customers)} · ${DEMO.findings(theme.findings)} · ${mixText(theme.mix)}`;
+
+  const quotes = (
+    <>
+      {view.problems.length > 0 && (
+        <section aria-labelledby="all">
+          <h2 id="all" className="k-h">
+            {DEMO.allThemes}
+          </h2>
+          <div className="mt-3 space-y-2">{view.problems.map((theme, i) => row(`theme-${theme.key}`, `${i + 1}. ${theme.name}`, facts(theme), DEMO.score(scoreText(theme.score)), theme.items))}</div>
+        </section>
+      )}
+
+      {view.praise.length > 0 && (
+        <section aria-labelledby="praise">
+          <h2 id="praise" className="k-h">
+            {DEMO.praise}
+          </h2>
+          <div className="mt-3 space-y-2">
+            {view.praise.map((theme) => row(`praise-${theme.key}`, theme.name, `${DEMO.customers(theme.customers)} · ${DEMO.findings(theme.findings)}`, null, theme.items))}
+          </div>
+        </section>
+      )}
+
+      {/* A checked finding the model's grouping left out is still the customer's words: it is shown, not lost. */}
+      {view.ungrouped.length > 0 && <section>{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped, "h2")}</section>}
+    </>
   );
 
   const call = shown ? model.calls[shown.customerId] : [];
@@ -102,6 +205,8 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
         model={model}
         filter={filter}
         actions={actions}
+        place={place}
+        chosen={selected?.key}
         menuOpen={menuOpen}
         marked={feedback.marked}
         topBar={
@@ -110,45 +215,54 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
             <ThemeSwitch />
           </div>
         }
+        under={
+          (examples || ask) && (
+            <>
+              {examples && <AskExamples examples={examples} model={model} {...onFinding} />}
+              {ask?.(onFinding)}
+            </>
+          )
+        }
+        quotes={quotes}
       >
-        {examples && <AskExamples examples={examples} model={model} {...onFinding} />}
-        {ask?.(onFinding)}
-
-        {view.problems.length > 0 && (
-          <section id="all-themes" aria-labelledby="all" className="mt-2 scroll-mt-4">
-            <h2 id="all" className="k-h">
-              {DEMO.allThemes}
-            </h2>
-            <div className="mt-3 space-y-2">
-              {view.problems.map((theme, i) =>
-                row(
-                  `theme-${theme.key}`,
-                  `${i + 1}. ${theme.name}`,
-                  `${DEMO.customers(theme.customers)} · ${DEMO.findings(theme.findings)} · ${mixText(theme.mix)}`,
-                  DEMO.score(scoreText(theme.score)),
-                  theme.items,
-                ),
-              )}
-            </div>
-          </section>
-        )}
-
-        {view.praise.length > 0 && (
-          <section aria-labelledby="praise" className="mt-2">
-            <h2 id="praise" className="k-h">
-              {DEMO.praise}
-            </h2>
-            <div className="mt-3 space-y-2">
-              {view.praise.map((theme) => row(`praise-${theme.key}`, theme.name, `${DEMO.customers(theme.customers)} · ${DEMO.findings(theme.findings)}`, null, theme.items))}
-            </div>
-          </section>
-        )}
-
-        {/* A checked finding the model's grouping left out is still the customer's words: it is shown, not lost. */}
-        {view.ungrouped.length > 0 && <section className="mt-2">{row("ungrouped", DEMO.ungrouped, DEMO.findings(view.ungrouped.length), null, view.ungrouped, "h2")}</section>}
-
         <FeedbackCard feedback={feedback} />
       </Overview>
+
+      <Drawer id="theme" open={themeOpen} title={themeOpen ? DEMO.saidAbout(selected.name) : ""} closeLabel={DEMO.backToThemes} onClose={() => leave("theme", "panel")}>
+        {themeOpen && (
+          <div className="px-4 pb-6">
+            <ThemePanel model={model} theme={selected} actions={actions} marked={feedback.marked} id="theme" />
+          </div>
+        )}
+      </Drawer>
+
+      <Drawer id="findings" open={panel === "findings" && Boolean(selected)} title={selected?.name ?? ""} closeLabel={DEMO.close} onClose={() => leave("panel")}>
+        {selected && (
+          <>
+            <p className="k-meta px-4 py-3 sm:px-5">{`${facts(selected)} · ${DEMO.score(scoreText(selected.score))}`}</p>
+            <ul>{selected.items.map((f) => finding(f, "drawer"))}</ul>
+          </>
+        )}
+      </Drawer>
+
+      <Drawer id="loose" open={panel === "loose" && view.ungrouped.length > 0} title={DEMO.ungrouped} closeLabel={DEMO.close} onClose={() => leave("panel")}>
+        <ul>{view.ungrouped.map((f) => finding(f, "loose"))}</ul>
+      </Drawer>
+
+      <Drawer id="calls" open={panel === "calls"} title={DEMO.callCount(view.calls)} closeLabel={DEMO.close} onClose={() => leave("panel")}>
+        <ul className="px-4 py-2">
+          {model.customers
+            .filter((customer) => matches(customer, filter))
+            .map((customer) => (
+              <li key={customer.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-edge py-3 last:border-0">
+                <button type="button" className="k-btn2" onClick={() => setShown({ customerId: customer.id, lines: [] })}>
+                  {DEMO.callWith(customer.name)}
+                </button>
+                <span className="k-meta">{[customer.tags.plan, model.countries[customer.tags.country]].filter(Boolean).join(", ")}</span>
+              </li>
+            ))}
+        </ul>
+      </Drawer>
 
       <WrongDialog feedback={feedback} />
 

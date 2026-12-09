@@ -172,7 +172,8 @@ for (const theme of ["light", "dark"] as const) {
     await accessible(page);
     await fits();
     // The picture is only a picture: the links on the page are the real ones.
-    await expect(page.getByRole("link")).toHaveText([HOME.demo, DEMO.nav.privacy]);
+    await expect(page.getByRole("link")).toHaveText([HOME.how, HOME.github, HOME.demo, DEMO.nav.privacy]);
+    await expect(page.getByRole("link", { name: HOME.github })).toHaveAttribute("href", "https://github.com/kashyap1551/pinquote");
     await shot("home");
     await shot("home-full", true);
 
@@ -206,14 +207,17 @@ for (const theme of ["light", "dark"] as const) {
       await expect(nav).toBeVisible();
       await nav.getByRole("link", { name: DEMO.nav.brief }).click();
     }
-    await expect(page).toHaveURL(/#brief$/);
+    await expect(page).toHaveURL(/\?view=brief$/);
     await expect(page.locator("#brief")).toBeInViewport();
-
-    // An open theme, and the call, fit as well.
-    await page.getByRole("button", { name: DEMO.allOf(5) }).click();
     await fits();
-    await page.getByRole("button", { name: DEMO.showInCall }).first().click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+
+    // A theme's findings, and the call, fit as well.
+    if (phone) await menu.click();
+    await nav.getByRole("link", { name: DEMO.nav.themes }).click();
+    await page.getByRole("button", { name: DEMO.seeAll(5) }).click();
+    await fits();
+    await page.getByRole("dialog").getByRole("button", { name: DEMO.showInCall }).first().click();
+    await expect(page.getByRole("dialog", { name: /^Call with / })).toBeVisible();
     await fits();
     await shot("call");
   });

@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { brief, briefQuotes, mixText, scoreLine, scoreText } from "../../demo/brief";
 import { planSplit, quoteCount, viewDemo, type DemoFinding, type DemoModel, type ProblemView } from "../../demo/view";
 import { Icon, type IconName } from "../icons";
 import { DEMO, FEEDBACK, UI } from "../wording";
 
-// The demo's first screen, as in the approved mockups: sidebar, answer, number cards, themes, quotes, plan ring and brief preview.
-// The demo gives it handlers; the home page draws it with none, as a picture. It holds no state, so it can be drawn on the server too:
+// The demo's main screen, as in the approved mockups: sidebar, answer, number cards, themes with the chosen one beside them, and the other
+// views. The demo gives it handlers; the home page draws it with none, as a picture. It holds no state, so it can be drawn on the server too:
 // a handler is made only when one was given.
 
 export type Tag = "plan" | "country";
@@ -14,25 +14,44 @@ export type Selected = Record<Tag, string[]>;
 
 export const NONE: Selected = { plan: [], country: [] };
 
+/** The views of the main pane. */
+export type Place = "themes" | "quotes" | "brief";
+
 export type Actions = {
   toggle: (tag: Tag, value: string) => void;
   clear: (tag?: Tag) => void;
   download: () => void;
-  openTheme: (id: string) => void;
   show: (finding: DemoFinding) => void;
   wrong: (finding: DemoFinding) => void;
   menu: () => void;
+  go: (place: Place) => void;
+  /** Show this theme beside the list. */
+  choose: (key: number) => void;
+  /** Open every finding of the theme that is shown. */
+  findings: () => void;
+  /** Open the list of the calls. */
+  calls: () => void;
+  /** Open the findings that are in no theme. */
+  loose: () => void;
 };
 
 type Props = {
   model: DemoModel;
   filter: Selected;
   actions?: Actions;
+  place?: Place;
+  /** The chosen theme's key. Left out, or not among those shown: the top one. */
+  chosen?: number;
   /** The sidebar is unfolded, on a narrow screen. */
   menuOpen?: boolean;
   /** Ids of findings the visitor marked as wrong. */
   marked?: ReadonlySet<string>;
   topBar?: ReactNode;
+  /** Under the list of themes. */
+  under?: ReactNode;
+  /** The Quotes view. */
+  quotes?: ReactNode;
+  /** Under the view, whichever it is. */
   children?: ReactNode;
 };
 
@@ -47,22 +66,29 @@ export function Brand() {
   );
 }
 
-function Sidebar({ actions, menuOpen, hasThemes, live }: { actions?: Actions; menuOpen?: boolean; hasThemes: boolean; live: boolean }) {
+function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Actions; menuOpen?: boolean; place: Place; hasQuotes: boolean; live: boolean }) {
   // The ways off this page. Live results are already on the page that adds calls.
   const pages: { href: string; icon: IconName; label: string }[] = [
     ...(live ? [] : [{ href: "/add", icon: "plus" as const, label: DEMO.nav.add }]),
     { href: "/privacy", icon: "shield", label: DEMO.nav.privacy },
   ];
-  const links: { href: string; icon: IconName; label: string }[] = [
-    { href: "#themes", icon: "layers", label: DEMO.nav.themes },
-    // A link is shown only when the place it leads to is on the page.
-    ...(hasThemes
+  const views: { to: Place; icon: IconName }[] = [
+    { to: "themes", icon: "layers" },
+    // A view is offered only when there is something in it.
+    ...(hasQuotes
       ? [
-          { href: "#all-themes", icon: "quote" as const, label: DEMO.nav.quotes },
-          { href: "#brief", icon: "file" as const, label: DEMO.nav.brief },
+          { to: "quotes" as const, icon: "quote" as const },
+          { to: "brief" as const, icon: "file" as const },
         ]
       : []),
   ];
+  function follow(event: MouseEvent, to: Place) {
+    // A press that asks for a new tab or window is the browser's.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    actions!.go(to);
+    if (menuOpen) actions!.menu();
+  }
   return (
     <header
       className={`glass m-2.5 mb-0 flex flex-col gap-1 p-3 @4xl:m-3.5 @4xl:mr-0 @4xl:w-[220px] @4xl:shrink-0 @4xl:py-[18px] ${actions ? "@4xl:sticky @4xl:top-3.5 @4xl:h-[calc(100dvh-28px)] @4xl:self-start @4xl:overflow-y-auto" : "@4xl:h-[972px]"}`}
@@ -83,19 +109,19 @@ function Sidebar({ actions, menuOpen, hasThemes, live }: { actions?: Actions; me
       </div>
       <div id="side" className={`${menuOpen ? "flex" : "hidden"} flex-1 flex-col gap-1 pt-3 @4xl:flex @4xl:pt-0`}>
         <nav aria-label={DEMO.nav.label} className="flex flex-col gap-1">
-          {links.map(({ href, icon, label }, i) => {
+          {views.map(({ to, icon }) => {
             const inside = (
               <>
                 <Icon name={icon} />
-                {label}
+                {DEMO.nav[to]}
               </>
             );
             return actions ? (
-              <a key={href} href={href} className="k-navi" aria-current={i === 0 ? "page" : undefined} onClick={menuOpen ? actions.menu : undefined}>
+              <a key={to} href={to === "themes" ? "?" : `?view=${to}`} className="k-navi" aria-current={to === place ? "page" : undefined} onClick={(event) => follow(event, to)}>
                 {inside}
               </a>
             ) : (
-              <span key={href} className="k-navi" aria-current={i === 0 ? "page" : undefined}>
+              <span key={to} className="k-navi" aria-current={to === place ? "page" : undefined}>
                 {inside}
               </span>
             );
@@ -123,19 +149,24 @@ function Sidebar({ actions, menuOpen, hasThemes, live }: { actions?: Actions; me
   );
 }
 
-function NumberCard({ id, icon, aside, figure, label, hero }: { id: string; icon: IconName; aside: ReactNode; figure: string; label: string; hero?: boolean }) {
+/** One number. With `open`, the whole card is a button that opens what it counts; with nothing to open, it is only a card. */
+function NumberCard({ id, icon, aside, figure, label, hero, open }: { id: string; icon: IconName; aside: ReactNode; figure: string; label: string; hero?: boolean; open?: () => void }) {
+  const [figureId, labelId] = [`card-${id}-figure`, `card-${id}-label`];
   return (
-    <div data-card={id} className={`k-card p-4! @2xl:p-5! ${hero ? "k-hero k-gradient" : ""}`}>
+    <div data-card={id} className={`k-card relative p-4! @2xl:p-5! ${hero ? "k-hero k-gradient" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="k-tile">
           <Icon name={icon} />
         </span>
         {aside}
       </div>
-      <p data-figure className="mt-4 font-serif text-[28px] leading-8 tabular-nums @2xl:text-[40px] @2xl:leading-[44px]">
+      <p id={figureId} data-figure className="mt-4 font-serif text-[28px] leading-8 tabular-nums @2xl:text-[40px] @2xl:leading-[44px]">
         {figure}
       </p>
-      <p className={`text-[13px] leading-[18px] ${hero ? "" : "text-ink-2"}`}>{label}</p>
+      <p id={labelId} className={`text-[13px] leading-[18px] ${hero ? "" : "text-ink-2"}`}>
+        {label}
+      </p>
+      {open && <button type="button" className="absolute inset-0 rounded-3xl focus-visible:-outline-offset-3" aria-labelledby={[figureId, labelId].join(" ")} onClick={open} />}
     </div>
   );
 }
@@ -165,14 +196,30 @@ function Chips({ tag, model, filter, actions }: { tag: Tag; model: DemoModel; fi
   );
 }
 
-/** One theme: its name, a bar and the number of customers. The top three say more. */
-function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemView; topScore: number; first: boolean; detail: boolean; actions?: Actions }) {
+/** How many calls are counted under the filters, and the way back to all of them. */
+function Counting({ model, filter, calls, actions }: { model: DemoModel; filter: Selected; calls: number; actions?: Actions }) {
+  return (
+    <div className="flex min-h-5 flex-wrap items-center gap-3">
+      <p role="status" className="k-meta">
+        {DEMO.counting(calls, model.customers.length)}
+      </p>
+      {filter.plan.length + filter.country.length > 0 && (
+        <button type="button" className="ds-link" onClick={actions && (() => actions.clear())}>
+          {DEMO.clear}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** One theme: its name, a bar and the number of customers. The top three say more. A press shows the theme beside the list. */
+function ThemeRow({ theme, topScore, first, detail, chosen, actions }: { theme: ProblemView; topScore: number; first: boolean; detail: boolean; chosen: boolean; actions?: Actions }) {
   return (
     // Each row is its own grid, so side by side no column may take its width from its words: every row's bar gets the same track. Long words wrap.
-    <li className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_7.5em]">
+    <li className={`relative -mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md px-2 py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_7.5em] ${chosen ? "bg-accent-soft" : ""}`}>
       <h3 className={`col-start-1 row-start-1 wrap-anywhere ${first ? "font-semibold" : ""} text-ink`}>
         {/* The whole row is the target: the button's box is stretched over it. */}
-        <button type="button" className="text-left after:absolute after:inset-0" onClick={actions && (() => actions.openTheme(`theme-${theme.key}`))}>
+        <button type="button" className="text-left after:absolute after:inset-0" aria-current={chosen ? "true" : undefined} onClick={actions && (() => actions.choose(theme.key))}>
           {theme.name}
         </button>
       </h3>
@@ -181,7 +228,7 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
       </span>
       <p className={`col-start-2 row-start-1 min-w-[84px] text-right tabular-nums @lg:col-start-3 ${first ? "font-semibold text-ink" : "text-ink-2"}`}>{DEMO.customers(theme.customers)}</p>
       {/* Every row says its score, the number its bar draws. */}
-      <p className="k-meta col-span-full flex flex-wrap gap-x-3">
+      <p className={`col-span-full flex flex-wrap gap-x-3 ${chosen ? "text-[13px] leading-[18px] text-ink" : "k-meta"}`}>
         {detail && (
           <>
             <span>{DEMO.findings(theme.findings)}</span>
@@ -194,7 +241,7 @@ function ThemeRow({ theme, topScore, first, detail, actions }: { theme: ProblemV
   );
 }
 
-function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
+function PlanRing({ model, theme, id }: { model: DemoModel; theme: ProblemView; id: string }) {
   const split = planSplit(model, theme);
   // Three colours that stand out from the card. Live calls can bring more plans than that: then the third share is all the others together.
   const shares: { plan: string | null; customers: number }[] =
@@ -203,9 +250,9 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
   const colour = ["var(--accent)", "var(--ink-tertiary)", "var(--border-control)"];
   const gap = shares.length > 1 ? 2 : 0;
   return (
-    <section aria-labelledby="who" className="k-card flex flex-[1_1_300px] flex-wrap items-center gap-5">
+    <section aria-labelledby={id} className="flex flex-wrap items-center gap-5 border-t border-edge pt-4">
       {/* The list beside it says the same in words. */}
-      <svg viewBox="0 0 84 84" className="size-[110px] shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 84 84" className="size-[96px] shrink-0" aria-hidden="true">
         {shares.map((share, i) => {
           const length = (share.customers / theme.customers) * round;
           const before = (shares.slice(0, i).reduce((sum, s) => sum + s.customers, 0) / theme.customers) * round;
@@ -229,7 +276,7 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
         </text>
       </svg>
       <div className="min-w-0 flex-[1_1_150px]">
-        <h2 id="who" className="k-h">
+        <h2 id={id} className="k-h">
           {DEMO.whoRaised(theme.name)}
         </h2>
         <ul className="mt-2.5 space-y-2">
@@ -246,6 +293,51 @@ function PlanRing({ model, theme }: { model: DemoModel; theme: ProblemView }) {
   );
 }
 
+/** One theme under its heading: its two quotes, who raised it, and the way to all its findings. `id` keeps two of these apart on one page. */
+export function ThemePanel({ model, theme, actions, marked, id }: { model: DemoModel; theme: ProblemView; actions?: Actions; marked?: ReadonlySet<string>; id: string }) {
+  const customers = new Map(model.customers.map((c) => [c.id, c]));
+  return (
+    <>
+      <ul>
+        {briefQuotes(theme).map((finding) => {
+          const customer = customers.get(finding.customerId)!;
+          const who = `${id}-who-${finding.id}`;
+          return (
+            <li key={finding.id} className="border-t border-edge py-3.5">
+              <blockquote className="text-[15px] leading-[23px] text-ink">
+                <span aria-hidden="true" className="font-bold text-accent">
+                  “
+                </span>
+                {finding.quote}
+              </blockquote>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <p id={who} className="k-meta">
+                  <span data-who className="font-medium text-ink">
+                    {customer.name}
+                  </span>
+                  {[customer.tags.plan, model.countries[customer.tags.country]].filter(Boolean).map((tag) => `, ${tag}`)}
+                </p>
+                <span className="k-pill k-up h-5!">{DEMO.verified}</span>
+                {marked?.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
+                <button type="button" className="ds-link ml-auto" aria-describedby={who} onClick={actions && (() => actions.show(finding))}>
+                  {DEMO.showInCall}
+                </button>
+                <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.wrong(finding))}>
+                  {FEEDBACK.button}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <PlanRing model={model} theme={theme} id={`${id}-ring`} />
+      <button type="button" className="k-btn2 mt-4 w-full justify-center" onClick={actions && (() => actions.findings())}>
+        {DEMO.seeAll(theme.items.length)}
+      </button>
+    </>
+  );
+}
+
 /** The start of the very file "Download the brief" saves: the first theme, and the next one's heading. Each line is cut to one line of the page. */
 function BriefPreview({ text }: { text: string }) {
   const lines = text.split("\n");
@@ -253,7 +345,7 @@ function BriefPreview({ text }: { text: string }) {
   const next = lines.findIndex((line, i) => i > from && line.startsWith("### "));
   const shown = lines.slice(from, next < 0 ? undefined : next + 1).filter((line) => line !== "" && line !== ">");
   return (
-    <section id="brief" aria-labelledby="preview" className="k-card flex-[2_1_480px] scroll-mt-4">
+    <section id="brief" aria-labelledby="preview" className="k-card">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="preview" className="k-h">
           {DEMO.preview}
@@ -271,31 +363,37 @@ function BriefPreview({ text }: { text: string }) {
   );
 }
 
-export function Overview({ model, filter, actions, menuOpen, marked, topBar, children }: Props) {
+export function Overview({ model, filter, actions, place = "themes", chosen, menuOpen, marked, topBar, under, quotes: quotesView, children }: Props) {
   const view = viewDemo(model, filter);
-  const customers = new Map(model.customers.map((c) => [c.id, c]));
   const [top] = view.problems;
+  const selected = view.problems.find((theme) => theme.key === chosen) ?? top;
   const quotes = quoteCount(view);
   const empty = quotes === 0;
+  const filtered = filter.plan.length + filter.country.length > 0;
   // The home page's picture adds no second "main" landmark and no second first-level heading to that page.
   const Main = actions ? "main" : "div";
   const Title = actions ? "h1" : "p";
   const rows = (themes: ProblemView[], from: number) =>
-    themes.map((theme, i) => <ThemeRow key={theme.key} theme={theme} topScore={top.score} first={from + i === 0} detail={from === 0} actions={actions} />);
+    themes.map((theme, i) => (
+      <ThemeRow key={theme.key} theme={theme} topScore={top.score} first={from + i === 0} detail={from === 0} chosen={theme.key === selected.key} actions={actions} />
+    ));
+  const heading = place !== "themes" ? DEMO.nav[place] : top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading;
+  // What a view with nothing to show says.
+  const nothing = <p className="text-ink">{filtered ? DEMO.empty : DEMO.noProblems}</p>;
 
   return (
     <div className="app-ground">
       <div className="@container">
         <div className="flex flex-col @4xl:min-h-dvh @4xl:flex-row">
-          <Sidebar actions={actions} menuOpen={menuOpen} hasThemes={Boolean(top)} live={model.label !== undefined} />
+          <Sidebar actions={actions} menuOpen={menuOpen} place={place} hasQuotes={!empty} live={model.label !== undefined} />
           <Main className="@container flex min-w-0 flex-1 flex-col gap-[22px] px-4 pt-3 pb-8 @4xl:pt-[18px] @4xl:pr-7 @4xl:pl-5">
             {topBar}
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="min-w-0 flex-[1_1_420px]">
                 {model.label && <p className="k-pill k-neu mb-2">{model.label}</p>}
-                {/* Live mode moves the focus here when its results arrive. */}
+                {/* Live mode moves the focus here when its results arrive, and so does each change of view. */}
                 <Title tabIndex={actions ? -1 : undefined} className="font-serif text-[32px] leading-9 tracking-[-0.01em] text-ink @2xl:text-[40px] @2xl:leading-[44px]">
-                  {top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading}
+                  {heading}
                 </Title>
                 <p className="mt-1 text-ink-2">{model.note ?? DEMO.note(model.customers.length)}</p>
               </div>
@@ -307,134 +405,104 @@ export function Overview({ model, filter, actions, menuOpen, marked, topBar, chi
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 @4xl:grid-cols-4 @4xl:gap-4">
-              <NumberCard
-                hero
-                id="top"
-                icon="layers"
-                aside={<span className="text-[13px] font-medium">{DEMO.topTheme}</span>}
-                figure={DEMO.customers(top?.customers ?? 0)}
-                label={top?.name ?? ""}
-              />
-              <NumberCard id="calls" icon="phone" aside={null} figure={DEMO.callCount(view.calls)} label={DEMO.callsNote} />
-              <NumberCard
-                id="quotes"
-                icon="quote"
-                aside={!empty && <span className="k-pill k-up">{DEMO.allVerified}</span>}
-                figure={DEMO.quoteCount(quotes)}
-                label={DEMO.quotesNote}
-              />
-              <NumberCard
-                id="ungrouped"
-                icon="minus"
-                aside={view.ungrouped.length > 0 && <span className="k-pill k-neu">{DEMO.worthALook}</span>}
-                figure={DEMO.findings(view.ungrouped.length)}
-                label={DEMO.ungrouped}
-              />
-            </div>
+            <div hidden={place !== "themes"} className="flex flex-col gap-[22px]">
+              <div className="grid grid-cols-2 gap-3 @4xl:grid-cols-4 @4xl:gap-4">
+                <NumberCard
+                  hero
+                  id="top"
+                  icon="layers"
+                  aside={<span className="text-[13px] font-medium">{DEMO.topTheme}</span>}
+                  figure={DEMO.customers(top?.customers ?? 0)}
+                  label={top?.name ?? ""}
+                  open={actions && top ? () => actions.choose(top.key) : undefined}
+                />
+                <NumberCard id="calls" icon="phone" aside={null} figure={DEMO.callCount(view.calls)} label={DEMO.callsNote} open={actions && view.calls > 0 ? actions.calls : undefined} />
+                <NumberCard
+                  id="quotes"
+                  icon="quote"
+                  aside={!empty && <span className="k-pill k-up">{DEMO.allVerified}</span>}
+                  figure={DEMO.quoteCount(quotes)}
+                  label={DEMO.quotesNote}
+                  open={actions && !empty ? () => actions.go("quotes") : undefined}
+                />
+                <NumberCard
+                  id="ungrouped"
+                  icon="minus"
+                  aside={view.ungrouped.length > 0 && <span className="k-pill k-neu">{DEMO.worthALook}</span>}
+                  figure={DEMO.findings(view.ungrouped.length)}
+                  label={DEMO.ungrouped}
+                  open={actions && view.ungrouped.length > 0 ? actions.loose : undefined}
+                />
+              </div>
 
-            <div className="flex flex-wrap items-stretch gap-4">
-              <div id="themes" className="k-card @container flex-[3_1_520px] scroll-mt-4">
-                <section aria-labelledby="top">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h2 id="top" className="k-h">
-                        {DEMO.topThree}
-                      </h2>
-                      <p className="k-meta">
-                        {DEMO.counted(
-                          filter.plan,
-                          filter.country.map((code) => model.countries[code]),
-                        )}
-                      </p>
+              {/* Wide enough, the chosen theme stands beside the list and stays in sight while the page scrolls. Narrower, it follows the list. */}
+              <div className="grid items-start gap-4 @min-[876px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @min-[876px]:grid-rows-[auto_1fr]">
+                <div id="themes" className="k-card @container">
+                  <section aria-labelledby="top">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h2 id="top" className="k-h">
+                          {DEMO.topThree}
+                        </h2>
+                        <p className="k-meta">
+                          {DEMO.counted(
+                            filter.plan,
+                            filter.country.map((code) => model.countries[code]),
+                          )}
+                        </p>
+                      </div>
+                      <Chips tag="plan" model={model} filter={filter} actions={actions} />
                     </div>
-                    <Chips tag="plan" model={model} filter={filter} actions={actions} />
-                  </div>
-                  {empty && filter.plan.length + filter.country.length > 0 ? (
-                    <p className="mt-4 text-ink">{DEMO.empty}</p>
-                  ) : !top ? (
-                    <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
-                  ) : (
-                    <ol className="mt-4 space-y-1">{rows(view.problems.slice(0, 3), 0)}</ol>
-                  )}
-                </section>
-                {view.problems.length > 3 && (
-                  <section aria-labelledby="more" className="mt-3 border-t border-edge pt-3">
-                    <h2 id="more" className="k-meta font-medium">
-                      {DEMO.moreThemes}
-                    </h2>
-                    <ol start={4} className="mt-1 space-y-1">
-                      {rows(view.problems.slice(3), 3)}
-                    </ol>
-                  </section>
-                )}
-                {top && <p className="k-meta mt-3">{scoreLine()}</p>}
-                <div className="mt-4 space-y-2 border-t border-edge pt-4">
-                  <Chips tag="country" model={model} filter={filter} actions={actions} />
-                  <div className="flex min-h-5 flex-wrap items-center gap-3">
-                    <p role="status" className="k-meta">
-                      {DEMO.counting(view.calls, model.customers.length)}
-                    </p>
-                    {filter.plan.length + filter.country.length > 0 && (
-                      <button type="button" className="ds-link" onClick={actions && (() => actions.clear())}>
-                        {DEMO.clear}
-                      </button>
+                    {empty && filtered ? (
+                      <p className="mt-4 text-ink">{DEMO.empty}</p>
+                    ) : !top ? (
+                      <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
+                    ) : (
+                      <ol className="mt-4 space-y-1">{rows(view.problems.slice(0, 3), 0)}</ol>
                     )}
+                  </section>
+                  {view.problems.length > 3 && (
+                    <section aria-labelledby="more" className="mt-3 border-t border-edge pt-3">
+                      <h2 id="more" className="k-meta font-medium">
+                        {DEMO.moreThemes}
+                      </h2>
+                      <ol start={4} className="mt-1 space-y-1">
+                        {rows(view.problems.slice(3), 3)}
+                      </ol>
+                    </section>
+                  )}
+                  {top && <p className="k-meta mt-3">{scoreLine()}</p>}
+                  <div className="mt-4 space-y-2 border-t border-edge pt-4">
+                    <Chips tag="country" model={model} filter={filter} actions={actions} />
+                    <Counting model={model} filter={filter} calls={view.calls} actions={actions} />
                   </div>
                 </div>
-              </div>
 
-              {top && (
-                <section aria-labelledby="said" className="k-card flex-[2_1_340px]">
-                  <div className="mb-1 flex items-start justify-between gap-3">
-                    <h2 id="said" className="k-h">
-                      {DEMO.saidAbout(top.name)}
+                {selected && (
+                  <section
+                    // A new theme starts at the panel's top.
+                    key={selected.key}
+                    data-theme-panel
+                    data-scrolls
+                    aria-labelledby="panel-said"
+                    className={`k-card [--beside:0] @min-[876px]:col-start-2 @min-[876px]:row-span-2 @min-[876px]:row-start-1 @min-[876px]:[--beside:1] ${actions ? "@min-[876px]:sticky @min-[876px]:top-3.5 @min-[876px]:max-h-[calc(100dvh-28px)] @min-[876px]:overflow-y-auto" : ""}`}
+                  >
+                    <h2 id="panel-said" tabIndex={-1} className="k-h mb-1">
+                      {DEMO.saidAbout(selected.name)}
                     </h2>
-                    <button type="button" className="ds-link shrink-0 leading-6" aria-describedby="said" onClick={actions && (() => actions.openTheme(`theme-${top.key}`))}>
-                      {DEMO.allOf(top.items.length)}
-                    </button>
-                  </div>
-                  <ul>
-                    {briefQuotes(top).map((finding) => {
-                      const customer = customers.get(finding.customerId)!;
-                      return (
-                        <li key={finding.id} className="border-t border-edge py-3.5">
-                          <blockquote className="text-[15px] leading-[23px] text-ink">
-                            <span aria-hidden="true" className="font-bold text-accent">
-                              “
-                            </span>
-                            {finding.quote}
-                          </blockquote>
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <p id={`said-${finding.id}`} className="k-meta">
-                              <span className="font-medium text-ink">{customer.name}</span>
-                              {[customer.tags.plan, model.countries[customer.tags.country]].filter(Boolean).map((tag) => `, ${tag}`)}
-                            </p>
-                            <span className="k-pill k-up h-5!">{DEMO.verified}</span>
-                            {marked?.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
-                            <button type="button" className="ds-link ml-auto" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.show(finding))}>
-                              {DEMO.showInCall}
-                            </button>
-                            <button type="button" className="ds-link" aria-describedby={`said-${finding.id}`} onClick={actions && (() => actions.wrong(finding))}>
-                              {FEEDBACK.button}
-                            </button>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              )}
+                    <ThemePanel model={model} theme={selected} actions={actions} marked={marked} id="panel" />
+                  </section>
+                )}
+
+                {under && <div className="min-w-0 @min-[876px]:col-start-1 @min-[876px]:row-start-2">{under}</div>}
+              </div>
             </div>
 
-            {top && (
-              <div className="flex flex-wrap items-stretch gap-4">
-                <PlanRing model={model} theme={top} />
-                <BriefPreview text={brief(model, filter)} />
-              </div>
-            )}
+            {place !== "themes" && <Counting model={model} filter={filter} calls={view.calls} actions={actions} />}
+            {place === "quotes" && (empty ? nothing : quotesView)}
+            {place === "brief" && (top ? <BriefPreview text={brief(model, filter)} /> : nothing)}
 
-            {children}
+            {place !== "brief" && children}
           </Main>
         </div>
       </div>

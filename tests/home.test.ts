@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NONE, Overview } from "../src/app/demo/Overview";
 import { Site } from "../src/app/Site";
-import { DEMO } from "../src/app/wording";
+import { DEMO, HOME, LIVE } from "../src/app/wording";
+import { scoreLine } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 import type { DemoModel } from "../src/demo/view";
 import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
@@ -111,8 +112,12 @@ describe.each([
     expect(blocks(html, "data-picture")[0]).toContain(renderToStaticMarkup(createElement(Overview, { model, filter: NONE })));
   });
 
-  it("types no number in: outside the card, the numbers, the quotes and the picture, only the note has one", () => {
-    const rest = ["data-picture", "data-hero", "data-numbers", "data-quote"].flatMap((attribute) => blocks(html, attribute)).reduce((page, block) => page.replace(block, ""), html);
+  it("says how it works in sentences the product says elsewhere, the weights read from the ranking", () => {
+    expect(words(blocks(html, "data-method")[0])).toBe(squash(HOME.how, LIVE.speakerNote, DEMO.exactText, scoreLine()));
+  });
+
+  it("types no number in: outside the card, the numbers, the quotes, the picture and the method, only the note has one", () => {
+    const rest = ["data-picture", "data-hero", "data-numbers", "data-quote", "data-method"].flatMap((attribute) => blocks(html, attribute)).reduce((page, block) => page.replace(block, ""), html);
     expect(words(rest).replace(squash(DEMO.note(model.customers.length)), "")).not.toMatch(/\d/);
   });
 });

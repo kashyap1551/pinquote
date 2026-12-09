@@ -32,6 +32,21 @@ export type PraiseView = PraiseTheme & { key: number; items: DemoFinding[] };
 
 export type DemoView = { calls: number; problems: ProblemView[]; praise: PraiseView[]; ungrouped: DemoFinding[] };
 
+/**
+ * What each theme is called in the address, in the model's own order. `numbered`, for live results: their themes are named from the visitor's
+ * calls, and an address can end up in the host's records, so it holds a number and no words.
+ */
+export function themeSlugs(themes: readonly Theme[], numbered = false): string[] {
+  const taken = new Set<string>();
+  return themes.map((theme, i) => {
+    const words = theme.name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    let slug = (!numbered && words) || String(i + 1);
+    while (taken.has(slug)) slug = `${slug}-${i + 1}`;
+    taken.add(slug);
+    return slug;
+  });
+}
+
 /** Every quote the view shows: each finding is in one problem theme, in one praise theme, or in none. */
 export const quoteCount = (view: DemoView): number => [...view.problems, ...view.praise].reduce((sum, theme) => sum + theme.items.length, view.ungrouped.length);
 

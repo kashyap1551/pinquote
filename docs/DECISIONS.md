@@ -2,6 +2,7 @@
 
 One dated line each, newest first.
 
+- 2026-12-09: The reviewer's walk through the demo: "Show in the call" works well (it opens the call in a dialog with the line marked); the dead end is that a click on a theme in "Top three themes" jumped about 1,600 px down to "All themes" while "What they said about…" beside it stayed on the first theme, and the side menu is three jumps within one page. The owner's rule from the Career demo, the same day: something must open in place, and a visitor must not have to scroll and search (PQ-15).
 - 2026-12-09: The owner approved every remaining row of `docs/WORDS-TO-APPROVE.md` as written, in chat with the reviewer; `README.md` (PQ-11 and PQ-13) is not approved yet. The PQ-14 round file numbers the rows "1 to 90", but the list held 111: 1 to 90 are marked approved, and 91 to 111 stay DRAFT until the owner says whether they were meant too.
 - 2026-12-09: The reviewer's answers to PQ-12: (1) the PASS rules are the ones meant; (2) the route was tested live (the owner's test on the live site, below); (3) to (6) accepted. `docs/day0/LIVE-CHECK-RESULTS.md` is committed: the calls are invented and say so. CLAUDE.md rules 3 and 6 are the owner's own edits.
 - 2026-12-09: The owner's test on the live site went through `/api/live`: one invented call (Maya, from `fixtures/day0/`) gave two themes, "Bill in client's own currency" (major) and "Receipt photo upload speed" (minor), with 3 quotes, all verified.
