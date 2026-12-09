@@ -40,3 +40,13 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | 19 | Try again | A broken page: a button | PQ-11 |
 | 20 | Go to the home page | Both pages: a link | PQ-11 |
 | 21 | Open the demo | No such page: a link | PQ-11 |
+
+## A theme beside the list, and the home page's top bar
+
+| # | Words | Where it shows | Added |
+|---|---|---|---|
+| 22 | See 1 finding | Under a theme's two quotes: the button that opens its findings, when there is one | PQ-15 |
+| 23 | See all {n} findings | The same button, for more than one | PQ-15 |
+| 24 | Back to the themes | A theme opened full screen on a phone: the button that closes it | PQ-15 |
+| 25 | How it works | The home page: a link in the top bar, and the heading it leads to | PQ-15 |
+| 26 | GitHub | The home page: a link in the top bar, to the public code | PQ-15 |

@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { briefQuotes } from "../demo/brief";
+import { briefQuotes, scoreLine } from "../demo/brief";
 import { quoteCount, viewDemo, type DemoFinding, type DemoModel } from "../demo/view";
 import { Brand, NONE, Overview } from "./demo/Overview";
-import { DEMO, HOME } from "./wording";
+import { DEMO, HOME, LIVE, PRIVACY } from "./wording";
 
 // The home page, in the "Editorial" look (docs/design/own-look/): always dark. Every number and quote on it is read from the model it is
 // given; tests/home.test.ts holds it to that.
+
+const REPOSITORY = "https://github.com/kashyap1551/pinquote";
 
 export function Site({ model }: { model: DemoModel }) {
   const view = viewDemo(model);
@@ -32,8 +34,16 @@ export function Site({ model }: { model: DemoModel }) {
 
   return (
     <div data-theme="dark" className="site min-h-dvh pb-24">
-      <header className="mx-auto flex max-w-[1200px] items-center px-4 py-6 sm:px-6">
+      <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6">
         <Brand />
+        <nav className="flex items-center gap-1 text-[15px]">
+          <a href="#how" className="inline-flex h-10 items-center rounded-lg px-3 text-ink-2 hover:text-ink">
+            {HOME.how}
+          </a>
+          <a href={REPOSITORY} rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-lg px-3 text-ink-2 hover:text-ink">
+            {HOME.github}
+          </a>
+        </nav>
       </header>
       <main>
         <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-16 lg:pt-12">
@@ -127,6 +137,20 @@ export function Site({ model }: { model: DemoModel }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* The method, in sentences the product already says elsewhere. */}
+        <section id="how" aria-labelledby="how-title" data-method className="mx-auto mt-28 max-w-[1200px] scroll-mt-6 px-4 sm:px-6">
+          <h2 id="how-title" className="font-serif text-[44px] leading-[46px] text-ink">
+            {HOME.how}
+          </h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[PRIVACY.sections[1].title, LIVE.speakerNote, DEMO.exactText, scoreLine()].map((step) => (
+              <li key={step} className="rounded-[26px] border border-white/10 bg-white/[0.03] p-6 text-[17px] leading-[27px] text-ink-2">
+                {step}
+              </li>
+            ))}
+          </ol>
         </section>
       </main>
       <footer className="mx-auto mt-16 max-w-[1200px] px-4 sm:px-6">

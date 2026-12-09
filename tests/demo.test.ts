@@ -3,7 +3,7 @@ import { DEMO } from "../src/app/wording";
 import { brief, briefQuotes } from "../src/demo/brief";
 import { loadDemo, type Saved } from "../src/demo/load";
 import saved from "../src/demo/data.json";
-import { planSplit, quoteCount, viewDemo } from "../src/demo/view";
+import { planSplit, quoteCount, themeSlugs, viewDemo } from "../src/demo/view";
 import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
 
 const model = loadDemo();
@@ -68,6 +68,19 @@ describe("the demo's data", () => {
     expect(after.findings.map((f) => f.id)).not.toContain("F1");
     const theme = viewDemo(after).problems.find((t) => t.name === "Multi-currency invoicing support")!;
     expect([theme.customers, theme.findings]).toEqual([4, 4]);
+  });
+});
+
+describe("a theme's name in the address", () => {
+  const themes = ["Bank feed: issues", "Bank feed issues", "Café, naïve & more", "¡¡!!"].map((name) => ({ name, findingIds: [] }));
+
+  it("is made of its words, and no two are the same", () => {
+    expect(themeSlugs(themes)).toEqual(["bank-feed-issues", "bank-feed-issues-2", "cafe-naive-more", "4"]);
+  });
+
+  // Live themes are named from the visitor's calls, and an address can end up in the host's records.
+  it("is a number for live results, so that nothing from a call is in the address", () => {
+    expect(themeSlugs(themes, true)).toEqual(["1", "2", "3", "4"]);
   });
 });
 

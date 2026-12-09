@@ -46,13 +46,15 @@ test("for a visitor who asks for less motion, nothing moves on either page", asy
   // A lifted card and an opening theme would be transitions: there are none either.
   await page.locator("[data-card]").first().hover();
   await page.getByRole("button", { name: THEME.dark, exact: true }).click();
-  await page.getByRole("button", { name: DEMO.allOf(top.items.length) }).click();
-  // "Ask your customers" and "This is wrong" (PQ-10).
+  // "Ask your customers" and "This is wrong" (PQ-10), and the theme's side panel (PQ-15).
   await page.locator("#ask .ds-chip").first().click();
-  await page.getByRole("button", { name: FEEDBACK.button }).first().click();
+  await page.getByRole("button", { name: DEMO.seeAll(top.items.length) }).click();
+  await page.getByRole("dialog").getByRole("button", { name: FEEDBACK.button }).first().click();
   expect(await animations(page)).toEqual([]);
   expect(await started(page)).toEqual([]);
   await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.locator("[data-card]").first()).toHaveCSS("transform", "none");
 
   // Live mode's pages (PQ-09).
@@ -77,9 +79,9 @@ test("no more than two blurred layers on a page", async ({ page }) => {
   await page.goto("/demo", { waitUntil: "networkidle" });
   // The sidebar.
   expect(await blurred()).toBe(1);
-  await page.getByRole("button", { name: DEMO.allOf(top.items.length) }).click();
-  await page.getByRole("button", { name: DEMO.showInCall }).first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: DEMO.seeAll(top.items.length) }).click();
+  await page.getByRole("dialog", { name: top.name, exact: true }).getByRole("button", { name: DEMO.showInCall }).first().click();
+  await expect(page.getByRole("dialog", { name: /^Call with / })).toBeVisible();
   expect(await blurred()).toBe(1);
 });
 

@@ -30,10 +30,16 @@ for (const theme of ["light", "dark"] as const) {
     await expect(card(page).locator("[data-kept]")).toHaveText(FEEDBACK.kept(0));
     await expect(page.getByRole("button", { name: FEEDBACK.export })).toHaveCount(0);
 
-    // Every finding has the button: the two quotes of the first screen and every finding of every theme.
-    const findings = await page.locator("li").filter({ hasText: DEMO.showInCall }).count();
-    await expect(page.locator("li").filter({ hasText: FEEDBACK.button })).toHaveCount(findings);
-    expect(findings).toBeGreaterThan(35);
+    // Every finding has the button: the two quotes beside the list, and every finding of every theme in the Quotes view.
+    const withCall = page.locator("li").filter({ hasText: DEMO.showInCall });
+    await expect(page.locator("li").filter({ hasText: FEEDBACK.button })).toHaveCount(await withCall.count());
+    expect(await withCall.count()).toBe(2);
+    await page.goto("/demo?view=quotes", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.nav.quotes);
+    const inQuotes = page.locator("main section:not([data-theme-panel]) li").filter({ hasText: DEMO.showInCall });
+    expect(await inQuotes.count()).toBe(35);
+    await expect(inQuotes.filter({ hasText: FEEDBACK.button })).toHaveCount(35);
+    await page.goto("/demo", { waitUntil: "networkidle" });
 
     await page.getByRole("button", { name: FEEDBACK.button }).first().click();
     const dialog = page.getByRole("dialog", { name: FEEDBACK.title });

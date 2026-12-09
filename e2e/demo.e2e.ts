@@ -37,11 +37,13 @@ for (const theme of ["light", "dark"] as const) {
     await accessible(page);
     await shot("top");
 
-    // By keyboard: a card opens its theme in the list below and puts the focus there.
+    // By keyboard: a row shows its theme and puts the focus on its heading; "See all" there opens every finding of it.
     await first.getByRole("button", { name: BANK }).press("Enter");
-    const bank = page.locator("details", { has: page.getByRole("heading", { name: `1. ${BANK}` }) });
-    await expect(bank).toHaveAttribute("open", "");
-    await expect(bank.locator("summary")).toBeFocused();
+    const said = page.getByRole("heading", { name: DEMO.saidAbout(BANK), exact: true }).filter({ visible: true }).last();
+    await expect(said).toBeFocused();
+    const where = info.project.name === "phone" ? page.getByRole("dialog", { name: DEMO.saidAbout(BANK), exact: true }) : page.locator("main [data-theme-panel]");
+    await where.getByRole("button", { name: DEMO.seeAll(5) }).press("Enter");
+    const bank = page.getByRole("dialog", { name: BANK, exact: true });
     await expect(bank.getByRole("button", { name: DEMO.showInCall })).toHaveCount(5);
     const arjun = bank.getByRole("listitem").filter({ hasText: "Arjun" });
     await expect(arjun.getByRole("blockquote")).toContainText("This is my biggest headache.");
@@ -70,6 +72,11 @@ for (const theme of ["light", "dark"] as const) {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(arjun.getByRole("button", { name: DEMO.showInCall })).toBeFocused();
+    // Back out to the list: the findings, and on a phone the theme under them.
+    await page.keyboard.press("Escape");
+    await expect(bank).toBeHidden();
+    if (info.project.name === "phone") await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
     // A pressed chip is scanned in both themes too.
     await page.getByRole("button", { name: "Pro", exact: true }).click();
     await expect(page.locator("#themes").getByRole("status")).toHaveText(DEMO.counting(6, 12));

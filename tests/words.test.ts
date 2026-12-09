@@ -27,7 +27,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "DEMO.quoteCount": [[1], ["{n}"]],
   "DEMO.counted": [[[], []]],
   "DEMO.saidAbout": [["{theme}"]],
-  "DEMO.allOf": [["{n}"]],
+  "DEMO.seeAll": [[1], ["{n}"]],
   "DEMO.whoRaised": [["{theme}"]],
   "DEMO.planName": [["{plan}"], [""]],
   "DEMO.ofAll": [["{n}", "{all}"]],

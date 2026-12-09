@@ -27,6 +27,8 @@ export function Add() {
     // Both are tried, whatever the first one says.
     // The access code was never saved; it is dropped from the page too.
     setCode("");
+    // Where the results stood in the address goes too: the next run starts at its top.
+    window.history.replaceState(null, "", window.location.pathname);
     const gone = [deleteSession(), deleteFeedback()];
     if (gone.includes(false)) window.alert(LIVE.notDeleted);
   }
