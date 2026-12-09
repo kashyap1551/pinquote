@@ -6,15 +6,30 @@ import { buildSheet, draftRows, escapeHtml, parseQuestions } from "../scripts/ap
 // The approval sheet (PQ-24): one HTML file that shows every DRAFT sentence of docs/WORDS-TO-APPROVE.md, for the owner to approve or change.
 // What the page does in a browser is scripts/approveSheetClient.js, loaded here as it is.
 
-const list = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8");
-// Every row of the list is DRAFT: an approved row moves to tests/fixtures/approved-words.json (see the list's first lines).
-const listed = list
-  .split("\n")
-  .filter((line) => /^\| \d+ \|/.test(line))
-  .map((line) => {
-    const [number, text] = line.slice(2, -2).split(" | ");
-    return { number: Number(number), text };
-  });
+const realList = readFileSync("docs/WORDS-TO-APPROVE.md", "utf8");
+// Every row of the real list is DRAFT: an approved row moves to tests/fixtures/approved-words.json (see the list's first lines), and once all are
+// approved the list holds no row (PQ-25). So the tests of the sheet's behaviour read this list of invented rows, which never changes.
+const list = [
+  "## First group",
+  "",
+  "| # | Words | Where it shows | Added |",
+  "|---|---|---|---|",
+  ...[1, 2, 3].map((n) => `| ${n} | Words number ${n}. | Here ${n} | PQ-0${n} |`),
+  "",
+  "## Second group",
+  "",
+  ...[4, 5, 6].map((n) => `| ${n} | Words number ${n}. | There ${n} | PQ-0${n} |`),
+  "",
+].join("\n");
+const rowsOf = (markdown: string) =>
+  markdown
+    .split("\n")
+    .filter((line) => /^\| \d+ \|/.test(line))
+    .map((line) => {
+      const [number, text] = line.slice(2, -2).split(" | ");
+      return { number: Number(number), text };
+    });
+const listed = rowsOf(list);
 
 type State = Record<string, { s: "a" | "c"; t?: string }>;
 const client = new Function(`${readFileSync("scripts/approveSheetClient.js", "utf8")}\nreturn { copyText, restore, hash, ranges };`)() as {
@@ -43,10 +58,12 @@ describe("the rows", () => {
     }
   });
 
-  it("has no approved sentence as a row, nor as a neighbour in grey", () => {
+  it("has no approved sentence as a row, nor as a neighbour in grey, and shows every row of the real list (none, once all are approved)", () => {
+    const real = buildSheet(realList, []);
+    expect(real.rows.map((r) => r.n)).toEqual(rowsOf(realList).map((r) => r.number));
     for (const text of approvedWords.approved) {
-      expect(sheet.html, text).not.toContain(`<p class="sentence">${escapeHtml(text)}</p>`);
-      expect(sheet.html, text).not.toContain(`<p class="ctx">${escapeHtml(text)}</p>`);
+      expect(real.html, text).not.toContain(`<p class="sentence">${escapeHtml(text)}</p>`);
+      expect(real.html, text).not.toContain(`<p class="ctx">${escapeHtml(text)}</p>`);
     }
   });
 

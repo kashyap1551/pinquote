@@ -2,9 +2,10 @@
 
 One dated line each, newest first.
 
+- 2026-12-09, owner, approval sheet (15:32): APPROVED rows 1 to 32 of `docs/WORDS-TO-APPROVE.md` as written, and `README.md` as it is on main (PQ-25). The list is now empty and the words are in `tests/fixtures/approved-words.json`. His answers on the case study: no outside testers or PM conversations (keep the honest sentences); not yet felt the problem at work (add nothing); no paragraph on how it was built with AI agents (his rule for every case study on his site; no replacement); the unbuilt features are the next version, not cuts; the real answers of "Ask your customers" are not read and the ranking gap stays open (keep those lines). The case study stays in `private/` until he reads the final text.
 - 2026-12-09: What is merged is not yet proven live: a deploy can lag, fail or use different settings. Before launch, `npm run smoke:live` makes one read-only run of a headless browser over https://pinquote.vercel.app (never an access code, never a call) and ends in SHIP, SHIP WITH FIXES or DO NOT SHIP. Adapted from the browser-qa idea of ECC (MIT licence) (PQ-18).
 
-- 2026-12-09: The README is the first page a hiring manager reads, so every sentence in it is read against the code and the live site, its pictures are retaken from today's in-place demo, and a test fails on a broken link, a picture over 300 KB or a picture with no alt text (PQ-17). The README is still not approved by the owner.
+- 2026-12-09: The README is the first page a hiring manager reads, so every sentence in it is read against the code and the live site, its pictures are retaken from today's in-place demo, and a test fails on a broken link, a picture over 300 KB or a picture with no alt text (PQ-17). The README was approved on 2026-12-09 (PQ-25).
 
 - 2026-12-09: The owner's rule, after Career's "Open" did nothing: a click must show its result where the visitor is looking (PQ-16).
 - 2026-12-09: ECC is not installed: its installer would add 72 agents, 328 skills and about 30 hooks that run on every tool call on the owner's computer, which would change how every builder works two days before the deadline, and our own checks (`verify`, browser tests, break checks, zero-tolerance gates) already cover most of what its hooks do (PQ-16).
