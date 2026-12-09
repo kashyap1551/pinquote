@@ -13,6 +13,9 @@ Where the project stands and what comes next. Updated by PQ-15, 2026-12-09.
 - The owner's live run of 2026-12-08 on Groq is recorded. Set B **passed** every bar and the PRD's Day 0 bars **passed**; PQ-05's stricter bars **failed**. See `docs/day0/DAY0-RESULTS.md`. The demo still holds run 2's saved answers.
 - One sentence of PQ-08's part A, under CLAUDE.md rule 3, was refused by the permission check; the owner adds it themselves if they want it.
 
+## Before a push that touches the interface
+Follow `docs/qa-kit/click-path-audit.md` for the pages you changed (PQ-16).
+
 ## Next
 About 36 hours remain from 2026-12-09 (docs/DECISIONS.md).
 1. The reviewer opens and merges the pull requests, PQ-13, PQ-14 and then PQ-15, and decides whether code should weigh a churn risk as a blocker (`docs/day0/RANKING-GAP.md`).

@@ -126,3 +126,7 @@ No test calls an AI or the network.
 - [docs/PRD.md](docs/PRD.md): the requirements and the quality bars
 - [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why
 - [docs/rounds/](docs/rounds/): the work, round by round, with each report
+
+## Credits
+
+- The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa). ECC itself is not installed.
