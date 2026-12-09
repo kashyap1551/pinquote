@@ -213,13 +213,21 @@ test("the live site, read only", async ({ browser, baseURL }, info) => {
       clicks++;
       await expect(page.getByRole("heading", { level: 1, name: DEMO.cameUp(top.name, top.customers, view.calls) })).toBeInViewport({ ratio: 1 });
       const answer = seconds();
-      const quote = page.locator("blockquote").first();
-      // A computer has the theme's quotes beside the list at once; a phone shows them when the theme is tapped (no wait to find out which).
-      if (!(await quote.isVisible())) {
+      // A computer has the theme's quotes beside the list at once; a phone shows them when the theme is tapped. A customer's quote is
+      // on the screen when it is inside the viewport and nothing covers it.
+      const quoteOnScreen = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("blockquote")].some((el) => {
+            const box = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.x + box.width / 2, Math.min(box.y + box.height / 2, innerHeight - 1));
+            return el.checkVisibility() && box.top >= 0 && box.top < innerHeight && hit !== null && el.contains(hit);
+          }),
+        );
+      if (!(await quoteOnScreen())) {
         await page.locator("#themes li").filter({ hasText: top.name }).getByRole("button").click();
         clicks++;
-        await expect(where(top.name).locator("blockquote").first()).toBeInViewport();
-      } else await expect(quote).toBeInViewport();
+        await expect.poll(quoteOnScreen).toBe(true);
+      }
       runs.push({ answer, quote: seconds(), clicks });
     }
     const span = (key: "answer" | "quote") => `${Math.min(...runs.map((r) => r[key])).toFixed(2)} to ${Math.max(...runs.map((r) => r[key])).toFixed(2)}`;
