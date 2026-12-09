@@ -14,7 +14,7 @@ Where the project stands and what comes next. Updated by PQ-14, 2026-12-09.
 
 ## Next
 About 36 hours remain from 2026-12-09 (docs/DECISIONS.md).
-1. The reviewer opens and merges PQ-13's pull request, and decides whether code should weigh a churn risk as a blocker (`docs/day0/RANKING-GAP.md`).
+1. The reviewer opens and merges the pull requests, PQ-13 first and then PQ-14, and decides whether code should weigh a churn risk as a blocker (`docs/day0/RANKING-GAP.md`).
 2. The owner watches OpenRouter's activity page for live use, and, if not done yet, reads the live check's "Ask" answer against its quotes.
 3. The owner answers `docs/WORDS-TO-APPROVE.md` (21 rows left) and reads the README.
 4. Asked for by the PRD or the PR/FAQ and not built: a PDF of the brief, .vtt and .srt uploads, company-size and role filters, a refusal of other languages, a feedback email link, the user metrics, the narrow graders. `npm run eval` names a script that does not exist.

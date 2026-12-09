@@ -11,7 +11,7 @@ The 21 left are: the four sentences of "Ask your customers" from "Looking throug
 ## What changed
 | Part | Done | Files changed | Note |
 |---|---|---|---|
-| A. The approvals | yes | `docs/DECISIONS.md` | One dated line, which also records the numbering gap. |
+| A. The approvals | yes | `docs/DECISIONS.md`, with `docs/rounds/PQ-14.md` and `docs/rounds/NEXT.md` (the reviewer's) | One dated line, which also records the numbering gap. `NEXT.md` names PQ-15 and PQ-16, whose files are committed in their own rounds. |
 | B. Apply them | partly, by choice | `docs/WORDS-TO-APPROVE.md`, `tests/fixtures/approved-words.json` | 90 sentences copied exactly by a script; 21 rows left, renumbered from 1 as the words test needs. |
 | C. Checks and report | yes | this file, `docs/HANDOFF.md` | |
 
@@ -40,6 +40,9 @@ None on any page.
 ## Assumptions made
 - **Rows 1 to 90 only** (see above): the reversible choice, and it claims no approval that may not have been given.
 - **`git merge --no-edit origin/main` was not run:** the project's guard blocks merging. `origin/main` was at `55a0682`, which `pq-13-live-on` already holds, so the merge would have changed nothing.
+
+## Noticed, not fixed
+- Comments that say "DRAFT wording" still sit above some sentences that are now approved (`src/lib/transcript/gate.ts`, `parse.ts`, `redact.ts`). The record of approval is the fixture and `docs/DECISIONS.md`.
 
 ## Commands skipped
 - `git merge --no-edit origin/main`, blocked by the guard, with nothing to merge.
