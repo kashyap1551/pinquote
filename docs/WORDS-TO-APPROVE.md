@@ -58,3 +58,9 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | 27 | 1 problem or request was found, but it is in no theme. | Where the themes would be, when the one problem found is in no theme: the page and the brief | PQ-16 |
 | 28 | {n} problems and requests were found, but none is in a theme. | The same, for more than one | PQ-16 |
 | 29 | No finding passed the quote check. | Where the themes would be, when every finding of a run was left out | PQ-16 |
+
+## Before a visitor adds calls
+
+| # | Words | Where it shows | Added |
+|---|---|---|---|
+| 30 | Finding themes in your own calls needs an access code from the site's owner. The demo needs none. | The page that adds calls, under the first sentence, with a link "Try the demo" (already approved) | PQ-21 |

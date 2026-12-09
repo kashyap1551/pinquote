@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
+import Link from "next/link";
 import { z } from "zod";
 import { deleteFeedback } from "../../feedback/store";
 import { liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
@@ -10,7 +11,7 @@ import { MAX_CHARACTERS } from "../../lib/transcript/gate";
 import { AskLive } from "../demo/Ask";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
-import { LIVE } from "../wording";
+import { HOME, LIVE } from "../wording";
 
 // Live mode's page: add calls, see what would be sent, agree, send; then the results, in the demo's own components.
 
@@ -174,6 +175,13 @@ function Form({ onDone, code, setCode }: { onDone: (session: Session) => void } 
   return (
     <form onSubmit={send} noValidate>
       <p className="text-ink-2">{LIVE.intro}</p>
+      {/* Said before anything is typed: the access code is asked for last, and a visitor without one would have typed for nothing. */}
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 text-ink-2">
+        {LIVE.codeNote}
+        <Link href="/demo" prefetch={false} className="ds-link">
+          {HOME.demo}
+        </Link>
+      </p>
       <fieldset disabled={running} className="mt-4 min-w-0 space-y-4">
         {drafts.map((draft, i) => {
           const call = prepared[i];

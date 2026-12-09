@@ -140,6 +140,7 @@ export const LIVE = {
   label: "Your calls",
   heading: "Add your calls",
   intro: `Up to ${MAX_CALLS} calls, each up to ${characters} characters, one customer for each call. Nothing is sent until you say so.`,
+  codeNote: "Finding themes in your own calls needs an access code from the site's owner. The demo needs none.",
   call: (n: number) => `Call ${n}`,
   name: "Customer name",
   nameTaken: "Another call has this name. Use one call for each customer.",
