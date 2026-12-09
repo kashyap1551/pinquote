@@ -128,6 +128,8 @@ npm run pictures       # retakes the pictures in docs/pictures/ from a local bui
 
 No test calls an AI or the network.
 
+Checks run on 2026-12-09, on this computer: `npm run verify` passed (28 test files, 443 tests, no skips); `npm run e2e` passed 142 of 142 on its second run, and 141 of 142 on its first (see Known limits); the click sweep found 921 controls, pressed 793 and found 0 clicks with no result and 0 targets under 40 px.
+
 ## Known limits
 
 - The ranking can differ from a person's: on the invented calls the model's top three themes were not the key's, because it rated two of the price-rise findings "major" where the key says "blocker", so that theme came fourth, not second ([why](docs/day0/RANKING-GAP.md)).
@@ -135,6 +137,7 @@ No test calls an AI or the network.
 - A quote that is really in the call can still not support the sentence it sits under; code cannot tell, so each quote is shown for you to judge.
 - Code removes email addresses and phone numbers, not names; read the lines before you send them.
 - Live mode's daily limit on runs is kept in the server's memory, so a restart resets it; the credit limit on the OpenRouter key is the real ceiling.
+- One browser test, that a click on a theme must not move the page, failed once in its first run on 2026-12-09 and 7 of 35 of its repeats, with the page jumping to the bottom; it passed in the full run after that. The cause is not found. The test and the page are from PQ-15.
 - Results are kept in one browser: another browser or device does not have them.
 - Every figure above comes from invented calls, one model and two routes. It does not show how the product does on your calls.
 
