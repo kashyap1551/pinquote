@@ -2,6 +2,8 @@
 
 One dated line each, newest first.
 
+- 2026-12-09: What is merged is not yet proven live: a deploy can lag, fail or use different settings. Before launch, `npm run smoke:live` makes one read-only run of a headless browser over https://pinquote.vercel.app (never an access code, never a call) and ends in SHIP, SHIP WITH FIXES or DO NOT SHIP. Adapted from the browser-qa idea of ECC (MIT licence) (PQ-18).
+
 - 2026-12-09: The README is the first page a hiring manager reads, so every sentence in it is read against the code and the live site, its pictures are retaken from today's in-place demo, and a test fails on a broken link, a picture over 300 KB or a picture with no alt text (PQ-17). The README is still not approved by the owner.
 
 - 2026-12-09: The owner's rule, after Career's "Open" did nothing: a click must show its result where the visitor is looking (PQ-16).
