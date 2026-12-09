@@ -50,3 +50,11 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | 24 | Back to the themes | A theme opened full screen on a phone: the button that closes it | PQ-15 |
 | 25 | How it works | The home page: a link in the top bar, and the heading it leads to | PQ-15 |
 | 26 | GitHub | The home page: a link in the top bar, to the public code | PQ-15 |
+
+## When something went wrong, instead of "no problems"
+
+| # | Words | Where it shows | Added |
+|---|---|---|---|
+| 27 | 1 problem or request was found, but it is in no theme. | Where the themes would be, when the one problem found is in no theme: the page and the brief | PQ-16 |
+| 28 | {n} problems and requests were found, but none is in a theme. | The same, for more than one | PQ-16 |
+| 29 | No finding passed the quote check. | Where the themes would be, when every finding of a run was left out | PQ-16 |

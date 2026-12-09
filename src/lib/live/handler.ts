@@ -116,7 +116,11 @@ export async function handleLive(request: Request, deps: Deps = {}): Promise<Res
   if (!takeRun(open.env, deps.counter ?? memory, deps.now?.() ?? new Date())) return refuse(429, "daily_cap");
 
   try {
-    return answer(200, await readLive(transcripts, open.provider()));
+    const result = await readLive(transcripts, open.provider());
+    const dropped = result.calls.reduce((sum, call) => sum + call.dropped, 0);
+    // The page says so to the visitor; the log says so to whoever runs the server, in counts only.
+    if (result.themes.length === 0 && result.ungrouped.length + dropped > 0) open.log(`live outcome=no_theme findings=${result.ungrouped.length} dropped=${dropped}`);
+    return answer(200, result);
   } catch (error) {
     return aiFailed(open.log, error);
   }

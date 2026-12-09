@@ -48,7 +48,10 @@ export async function handleAsk(request: Request, deps: Deps = {}): Promise<Resp
       schema: askAnswerSchema,
       maxCompletionTokens: MAX_ASK_TOKENS,
     });
-    return answer(200, gateAnswer(data.sentences, quotes));
+    const gated = gateAnswer(data.sentences, quotes);
+    // Counts only: no word of the question or the answer.
+    if (gated.sentences.length === 0 && gated.dropped > 0) open.log(`ask outcome=nothing_held dropped=${gated.dropped}`);
+    return answer(200, gated);
   } catch (error) {
     return aiFailed(open.log, error);
   }

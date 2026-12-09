@@ -18,7 +18,7 @@ type Show = (finding: DemoFinding) => void;
 /** What can be done with a cited finding: the same as with a finding anywhere on the page. */
 export type OnFinding = { show: Show; wrong: Show; marked: ReadonlySet<string> };
 
-function Answered({ asked, model, show, wrong, marked, id }: { asked: Asked; model: DemoModel; id: string } & OnFinding) {
+export function Answered({ asked, model, show, wrong, marked, id }: { asked: Asked; model: DemoModel; id: string } & OnFinding) {
   const findings = new Map(model.findings.map((f) => [f.id, f]));
   const names = new Map(model.customers.map((c) => [c.id, c.name]));
   const { sentences, dropped } = asked.answer;
@@ -26,7 +26,8 @@ function Answered({ asked, model, show, wrong, marked, id }: { asked: Asked; mod
     <div data-answer className="border-t border-edge pt-3">
       <p className="font-semibold text-ink">{asked.question}</p>
       {sentences.length === 0 ? (
-        <p className="mt-2 text-ink">{ASK.none}</p>
+        // When the gate emptied an answer, the line below says so: the calls may well say something.
+        dropped === 0 && <p className="mt-2 text-ink">{ASK.none}</p>
       ) : (
         <ol className="mt-2 space-y-4">
           {sentences.map((sentence, i) => (

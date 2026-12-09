@@ -10,7 +10,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
     <div className="app-ground">
       <div className="mx-auto max-w-3xl px-4 py-5 pb-16 sm:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" prefetch={false} className="rounded-lg">
+          <Link href="/" prefetch={false} className="inline-flex min-h-10 items-center rounded-lg">
             <Brand />
           </Link>
           <ThemeSwitch />

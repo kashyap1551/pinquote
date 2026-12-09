@@ -195,6 +195,12 @@
   summary {
     cursor: pointer;
   }
+  /* A heading's lines are about as long as each other. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }
 
 @layer components {
@@ -322,9 +328,12 @@
     font-weight: 600;
     letter-spacing: -0.01em;
   }
+  /* Small facts, mostly counts: the digits are one width, so that a number that changes does not shift its neighbours. */
   .k-meta {
     font-size: 13px;
     line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
     color: var(--ink-tertiary);
   }
   .k-btn,
@@ -360,7 +369,7 @@
   }
   .ds-chip {
     display: inline-flex;
-    min-height: 28px;
+    min-height: 40px;
     align-items: center;
     border: 1px solid var(--border-control);
     border-radius: 9999px;
@@ -369,6 +378,9 @@
     font-size: 13px;
     font-weight: 500;
     color: var(--ink);
+  }
+  .ds-chip:hover:not([aria-pressed="true"]) {
+    background: var(--surface-hover);
   }
   .ds-chip[aria-pressed="true"] {
     border-color: var(--accent);
@@ -404,13 +416,27 @@
     box-shadow: none;
     filter: none;
   }
+  /* A link-like control is a target of 40 px, like any button. */
   .ds-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
     font-size: 13px;
     font-weight: 500;
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
+  }
+  .ds-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  /* Pressed: a small step in, on every control that has a hover. */
+  :where(.k-btn, .k-btn2, .ds-chip, .k-navi, .theme-switch button):active {
+    transform: scale(0.97);
+  }
+  .ds-link:active {
+    opacity: 0.7;
   }
 
   /* The Light / Dark / System switch: one bordered group, the chosen one filled. */
@@ -423,11 +449,16 @@
     padding: 3px;
   }
   .theme-switch button {
+    min-height: 40px;
+    min-width: 40px;
     border-radius: 9999px;
     padding: 4px 10px;
     font-size: 13px;
     font-weight: 500;
     color: var(--ink-secondary);
+  }
+  .theme-switch button:hover:not([aria-pressed="true"]) {
+    background: var(--surface-hover);
   }
   .theme-switch button[aria-pressed="true"] {
     background: var(--accent-soft);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
-import { brief, briefQuotes, mixText, scoreLine, scoreText } from "../../demo/brief";
+import { brief, briefQuotes, mixText, noTheme, scoreLine, scoreText } from "../../demo/brief";
 import { planSplit, quoteCount, viewDemo, type DemoFinding, type DemoModel, type ProblemView } from "../../demo/view";
 import { Icon, type IconName } from "../icons";
 import { DEMO, FEEDBACK, UI } from "../wording";
@@ -95,7 +95,7 @@ function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Acti
     >
       <div className="flex items-center justify-between gap-3 @4xl:px-2.5 @4xl:pb-[22px]">
         {actions ? (
-          <Link href="/" prefetch={false} className="rounded-lg">
+          <Link href="/" prefetch={false} className="inline-flex min-h-10 items-center rounded-lg">
             <Brand />
           </Link>
         ) : (
@@ -117,7 +117,7 @@ function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Acti
               </>
             );
             return actions ? (
-              <a key={to} href={to === "themes" ? "?" : `?view=${to}`} className="k-navi" aria-current={to === place ? "page" : undefined} onClick={(event) => follow(event, to)}>
+              <a key={to} href={to === "themes" ? "?" : `?view=${to}`} className="k-navi" aria-current={to === place ? "page" : undefined} data-qa-skip={to === place ? "the view already shown" : undefined} onClick={(event) => follow(event, to)}>
                 {inside}
               </a>
             ) : (
@@ -184,7 +184,7 @@ function Chips({ tag, model, filter, actions }: { tag: Tag; model: DemoModel; fi
   if (named.length === 0) return null;
   return (
     <div role="group" aria-label={DEMO[tag]} className="flex flex-wrap gap-1.5">
-      <button type="button" className="ds-chip" aria-pressed={filter[tag].length === 0} onClick={actions && (() => actions.clear(tag))}>
+      <button type="button" className="ds-chip" aria-pressed={filter[tag].length === 0} data-qa-skip={filter[tag].length === 0 ? "already chosen" : undefined} onClick={actions && (() => actions.clear(tag))}>
         {tag === "plan" ? DEMO.allPlans : DEMO.allCountries}
       </button>
       {named.map(({ value, label }) => (
@@ -216,7 +216,7 @@ function Counting({ model, filter, calls, actions }: { model: DemoModel; filter:
 function ThemeRow({ theme, topScore, first, detail, chosen, actions }: { theme: ProblemView; topScore: number; first: boolean; detail: boolean; chosen: boolean; actions?: Actions }) {
   return (
     // Each row is its own grid, so side by side no column may take its width from its words: every row's bar gets the same track. Long words wrap.
-    <li className={`relative -mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md px-2 py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_7.5em] ${chosen ? "bg-accent-soft" : ""}`}>
+    <li className={`relative -mx-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 rounded-md px-2 py-1.5 @lg:grid-cols-[minmax(0,220px)_minmax(0,1fr)_7.5em] ${chosen ? "bg-accent-soft" : "hover:bg-(--surface-hover)"}`}>
       <h3 className={`col-start-1 row-start-1 wrap-anywhere ${first ? "font-semibold" : ""} text-ink`}>
         {/* The whole row is the target: the button's box is stretched over it. */}
         <button type="button" className="text-left after:absolute after:inset-0" aria-current={chosen ? "true" : undefined} onClick={actions && (() => actions.choose(theme.key))}>
@@ -228,7 +228,7 @@ function ThemeRow({ theme, topScore, first, detail, chosen, actions }: { theme: 
       </span>
       <p className={`col-start-2 row-start-1 min-w-[84px] text-right tabular-nums @lg:col-start-3 ${first ? "font-semibold text-ink" : "text-ink-2"}`}>{DEMO.customers(theme.customers)}</p>
       {/* Every row says its score, the number its bar draws. */}
-      <p className={`col-span-full flex flex-wrap gap-x-3 ${chosen ? "text-[13px] leading-[18px] text-ink" : "k-meta"}`}>
+      <p className={`col-span-full flex flex-wrap gap-x-3 ${chosen ? "text-[13px] leading-[18px] tabular-nums text-ink" : "k-meta"}`}>
         {detail && (
           <>
             <span>{DEMO.findings(theme.findings)}</span>
@@ -319,12 +319,14 @@ export function ThemePanel({ model, theme, actions, marked, id }: { model: DemoM
                 </p>
                 <span className="k-pill k-up h-5!">{DEMO.verified}</span>
                 {marked?.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
-                <button type="button" className="ds-link ml-auto" aria-describedby={who} onClick={actions && (() => actions.show(finding))}>
-                  {DEMO.showInCall}
-                </button>
-                <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.wrong(finding))}>
-                  {FEEDBACK.button}
-                </button>
+                <span className="ml-auto flex gap-4">
+                  <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.show(finding))}>
+                    {DEMO.showInCall}
+                  </button>
+                  <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.wrong(finding))}>
+                    {FEEDBACK.button}
+                  </button>
+                </span>
               </div>
             </li>
           );
@@ -379,7 +381,7 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
     ));
   const heading = place !== "themes" ? DEMO.nav[place] : top ? DEMO.cameUp(top.name, top.customers, view.calls) : DEMO.heading;
   // What a view with nothing to show says.
-  const nothing = <p className="text-ink">{filtered ? DEMO.empty : DEMO.noProblems}</p>;
+  const nothing = <p className="text-ink">{filtered && view.ungrouped.length === 0 ? DEMO.empty : noTheme(model, view)}</p>;
 
   return (
     <div className="app-ground">
@@ -456,7 +458,7 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
                     {empty && filtered ? (
                       <p className="mt-4 text-ink">{DEMO.empty}</p>
                     ) : !top ? (
-                      <p className="mt-4 text-ink-2">{DEMO.noProblems}</p>
+                      <p className="mt-4 text-ink-2">{noTheme(model, view)}</p>
                     ) : (
                       <ol className="mt-4 space-y-1">{rows(view.problems.slice(0, 3), 0)}</ol>
                     )}

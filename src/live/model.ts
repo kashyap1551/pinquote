@@ -117,5 +117,6 @@ export function liveModel({ calls, result }: Session): DemoModel {
     calls: Object.fromEntries(calls.map((call, i) => [customers[i].id, call.lines])),
     note: LIVE.note(calls.length, dropped),
     label: LIVE.label,
+    leftOut: dropped,
   };
 }
