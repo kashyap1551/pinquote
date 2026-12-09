@@ -31,6 +31,8 @@ export type Actions = {
   findings: () => void;
   /** Open the list of the calls. */
   calls: () => void;
+  /** Open the form that adds calls, over the results that are kept (live mode). */
+  add: () => void;
   /** Open the findings that are in no theme. */
   loose: () => void;
 };
@@ -67,9 +69,9 @@ export function Brand() {
 }
 
 function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Actions; menuOpen?: boolean; place: Place; hasQuotes: boolean; live: boolean }) {
-  // The ways off this page. Live results are already on the page that adds calls.
+  // The ways off this page, the same on every page. Over live results "Add calls" opens the form on this page, with the calls kept.
   const pages: { href: string; icon: IconName; label: string }[] = [
-    ...(live ? [] : [{ href: "/add", icon: "plus" as const, label: DEMO.nav.add }]),
+    { href: live ? "/add?add=1" : "/add", icon: "plus", label: DEMO.nav.add },
     { href: "/privacy", icon: "shield", label: DEMO.nav.privacy },
   ];
   const views: { to: Place; icon: IconName }[] = [
@@ -127,7 +129,23 @@ function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Acti
             );
           })}
           {pages.map(({ href, icon, label }) =>
-            actions ? (
+            actions && live && href.startsWith("/add") ? (
+              <a
+                key={href}
+                href={href}
+                className="k-navi"
+                onClick={(event) => {
+                  // A press that asks for a new tab or window is the browser's.
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  actions.add();
+                  if (menuOpen) actions.menu();
+                }}
+              >
+                <Icon name={icon} />
+                {label}
+              </a>
+            ) : actions ? (
               <Link key={href} href={href} prefetch={false} className="k-navi">
                 <Icon name={icon} />
                 {label}
@@ -340,12 +358,54 @@ export function ThemePanel({ model, theme, actions, marked, id }: { model: DemoM
   );
 }
 
-/** The start of the very file "Download the brief" saves: the first theme, and the next one's heading. Each line is cut to one line of the page. */
-function BriefPreview({ text }: { text: string }) {
+/** What the brief's escapes (`md()` in brief.ts) stand for: the text as it was written. */
+const unescape = (text: string) => text.replace(/\\([\\`*_[\]<>#|])/g, "$1");
+
+// shortcut: reads only the Markdown that brief() writes (three heading levels, quotes, plain lines), not Markdown in general. Upgrade to a
+// Markdown reader only if the brief gains lists, links or emphasis.
+/** The brief as formatted text: the very words the file "Download the brief" saves, with its marks turned into headings and quotes. */
+function BriefText({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
   const lines = text.split("\n");
-  const from = lines.findIndex((line) => line.startsWith("### "));
-  const next = lines.findIndex((line, i) => i > from && line.startsWith("### "));
-  const shown = lines.slice(from, next < 0 ? undefined : next + 1).filter((line) => line !== "" && line !== ">");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line === "") continue;
+    const heading = /^(#{1,3}) (.*)$/.exec(line);
+    if (heading) {
+      const Level = (["h3", "h4", "h5"] as const)[heading[1].length - 1];
+      blocks.push(
+        <Level key={i} className={heading[1].length === 1 ? "font-serif text-[28px] leading-[32px] text-ink" : "mt-3 font-semibold text-ink"}>
+          {unescape(heading[2])}
+        </Level>,
+      );
+    } else if (line.startsWith(">")) {
+      // A quote runs until the first line that does not start with ">": its paragraphs are split by a bare ">".
+      const run: string[] = [];
+      while (i < lines.length && lines[i].startsWith(">")) run.push(lines[i++].replace(/^> ?/, ""));
+      i--;
+      const [quote, ...rest] = run.filter((part) => part !== "");
+      blocks.push(
+        <blockquote key={i} className="border-l-2 border-accent pl-4">
+          <p className="text-ink">“{unescape(quote.replace(/^"/, "").replace(/"$/, ""))}”</p>
+          {rest.map((part, j) => (
+            <p key={j} className="k-meta mt-1">
+              {unescape(part)}
+            </p>
+          ))}
+        </blockquote>,
+      );
+    } else {
+      blocks.push(
+        <p key={i} className="text-ink-2">
+          {unescape(line)}
+        </p>,
+      );
+    }
+  }
+  return <div data-preview className="space-y-2.5 rounded-lg bg-sunken px-4 py-4 text-[15px] leading-[23px]">{blocks}</div>;
+}
+
+function BriefPreview({ text }: { text: string }) {
   return (
     <section id="brief" aria-labelledby="preview" className="k-card">
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -354,13 +414,7 @@ function BriefPreview({ text }: { text: string }) {
         </h2>
         <span className="k-pill k-neu">{DEMO.markdown}</span>
       </div>
-      <div data-preview className="rounded-lg bg-sunken px-4 py-3.5 font-mono text-[13px] leading-[21px] text-ink-2">
-        {shown.map((line, i) => (
-          <p key={i} className={`truncate ${line.startsWith("#") ? "font-semibold text-ink not-first:mt-1.5" : ""}`}>
-            {line}
-          </p>
-        ))}
-      </div>
+      <BriefText text={text} />
     </section>
   );
 }
@@ -462,6 +516,8 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
                     ) : (
                       <ol className="mt-4 space-y-1">{rows(view.problems.slice(0, 3), 0)}</ol>
                     )}
+                    {/* Under the first scores a visitor reads, not under the last row of a long list. */}
+                    {top && <p className="k-meta mt-3">{scoreLine()}</p>}
                   </section>
                   {view.problems.length > 3 && (
                     <section aria-labelledby="more" className="mt-3 border-t border-edge pt-3">
@@ -473,7 +529,6 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
                       </ol>
                     </section>
                   )}
-                  {top && <p className="k-meta mt-3">{scoreLine()}</p>}
                   <div className="mt-4 space-y-2 border-t border-edge pt-4">
                     <Chips tag="country" model={model} filter={filter} actions={actions} />
                     <Counting model={model} filter={filter} calls={view.calls} actions={actions} />

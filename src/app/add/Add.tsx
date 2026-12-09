@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, t
 import Link from "next/link";
 import { z } from "zod";
 import { deleteFeedback } from "../../feedback/store";
-import { liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
+import { callsAsDrafts, liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
 import { MAX_CHARACTERS } from "../../lib/transcript/gate";
 import { AskLive } from "../demo/Ask";
+import { useAddress, leave } from "../demo/address";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
 import { HOME, LIVE } from "../wording";
@@ -22,6 +23,7 @@ export function Add() {
   const [code, setCode] = useState("");
   /** Set by a run on this visit; results read back from an earlier one have none. */
   const [done, setDone] = useState<{ kept: boolean } | null>(null);
+  const adding = useAddress().get("add") === "1";
 
   function deleteEverything() {
     if (!window.confirm(LIVE.confirmDelete)) return;
@@ -40,11 +42,22 @@ export function Add() {
     </button>
   );
 
-  if (session) return <Results session={session} done={done} deleteButton={deleteButton} code={code} setCode={setCode} />;
+  // "Add calls" in the menu over kept results puts ?add=1 in the address: the form comes back with the kept calls and one more, and Back leaves it.
+  if (session && !adding) return <Results session={session} done={done} deleteButton={deleteButton} code={code} setCode={setCode} />;
   return (
     <Shell title={LIVE.heading}>
-      {saved === null ? (
-        <Form code={code} setCode={setCode} onDone={(session) => setDone({ kept: saveSession(session) })} />
+      {saved === null || session ? (
+        <Form
+          key={session ? "more" : "first"}
+          code={code}
+          setCode={setCode}
+          initial={session ? callsAsDrafts(session.calls) : undefined}
+          back={session ? () => leave("add") : undefined}
+          onDone={(next) => {
+            setDone({ kept: saveSession(next) });
+            if (adding) leave("add");
+          }}
+        />
       ) : (
         <div className="k-card space-y-3">
           <p role="alert">{LIVE.broken}</p>
@@ -92,8 +105,13 @@ const refusalSchema = z.object({ message: z.string(), call: z.number().optional(
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-function Form({ onDone, code, setCode }: { onDone: (session: Session) => void } & Code) {
-  const [drafts, setDrafts] = useState<Draft[]>([blank(1)]);
+function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Session) => void; initial?: Omit<Draft, "key">[]; back?: () => void } & Code) {
+  const [drafts, setDrafts] = useState<Draft[]>(() => {
+    if (!initial) return [blank(1)];
+    // The calls already read, then an empty one to add, up to the most there can be.
+    const kept = initial.map((draft, i) => ({ ...draft, key: i + 1 }));
+    return initial.length < MAX_CALLS ? [...kept, blank(kept.length + 1)] : kept;
+  });
   const [agreed, setAgreed] = useState(false);
   const [running, setRunning] = useState(false);
   const [problem, setProblem] = useState("");
@@ -174,6 +192,13 @@ function Form({ onDone, code, setCode }: { onDone: (session: Session) => void } 
 
   return (
     <form onSubmit={send} noValidate>
+      {back && (
+        <p>
+          <button type="button" className="ds-link" onClick={back}>
+            {LIVE.backToResults}
+          </button>
+        </p>
+      )}
       <p className="text-ink-2">{LIVE.intro}</p>
       {/* Said before anything is typed: the access code is asked for last, and a visitor without one would have typed for nothing. */}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 text-ink-2">

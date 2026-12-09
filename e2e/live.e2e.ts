@@ -47,6 +47,7 @@ for (const theme of ["light", "dark"] as const) {
     };
     await page.emulateMedia({ colorScheme: theme });
     const seen = watch(page, baseURL!);
+    const phone = info.project.name === "phone";
     await seen.start();
     const sent = await answerHere(page);
 
@@ -102,7 +103,26 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByText(LIVE.label, { exact: true })).toBeVisible();
     await expect(page.getByText(LIVE.note(2, 2)).first()).toBeVisible();
     await expect(page.locator("[data-card] [data-figure]")).toHaveText([DEMO.customers(2), DEMO.callCount(2), DEMO.quoteCount(5), DEMO.findings(0)]);
-    await expect(page.getByRole("link", { name: DEMO.nav.add })).toHaveCount(0);
+    // "Add calls" is in the menu here as on every page (PQ-22). It opens the form with the two calls kept and an empty one, and the way back.
+    const menu = async () => {
+      if (phone) await page.getByRole("button", { name: DEMO.nav.menu }).click();
+    };
+    await menu();
+    await expect(page.getByRole("navigation", { name: DEMO.nav.label }).getByRole("link", { name: DEMO.nav.add })).toBeVisible();
+    await page.getByRole("navigation", { name: DEMO.nav.label }).getByRole("link", { name: DEMO.nav.add }).click();
+    await expect(page).toHaveURL(/\/add\?add=1$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(LIVE.heading);
+    await expect(call(page, 1).getByLabel(LIVE.name)).toHaveValue("Northwind Traders");
+    await expect(call(page, 1).getByLabel(LIVE.plan)).toHaveValue("Gold");
+    await expect(call(page, 2).getByLabel(LIVE.name)).toHaveValue("Southbank Studio");
+    await expect(call(page, 3).getByLabel(LIVE.name)).toHaveValue("");
+    await expect(call(page, 3).getByLabel(LIVE.transcript)).toHaveValue("");
+    // The kept call is back as text, one turn to a line, where it can be changed.
+    expect(await call(page, 1).getByLabel(LIVE.transcript).inputValue()).toMatch(/^[^\n:]+: .+\n[^\n:]+: /);
+    await expect(send(page)).toBeDisabled();
+    await page.getByRole("button", { name: LIVE.backToResults }).click();
+    await expect(page).toHaveURL(/\/add$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
     await expect(page.locator("body")).not.toContainText(MADE_UP);
     await expect(page.locator("body")).not.toContainText(INTERVIEWERS);
     for (const body of sent) expect(body).not.toMatch(/Northwind|Southbank|Gold|noor@example\.com|7946/);
@@ -113,7 +133,6 @@ for (const theme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: DEMO.close }).click();
 
     // A theme of one's own calls opens in place, as in the demo (PQ-15). The address has its number only, nothing of a call.
-    const phone = info.project.name === "phone";
     const row = page.locator("#themes li").getByRole("button", { name: "Export fails" });
     await row.click();
     await expect(page.getByRole("heading", { name: DEMO.saidAbout("Export fails"), exact: true }).filter({ visible: true }).last()).toBeFocused();

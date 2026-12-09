@@ -30,7 +30,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByText(DEMO.note(12), { exact: true })).toBeVisible();
     expect(await topNames(page)).toEqual([BANK, REMINDERS, CURRENCY]);
     const first = topSection(page).getByRole("listitem").first();
-    for (const text of [DEMO.customers(5), DEMO.findings(5), "3 blocker · 2 major · 0 minor", DEMO.score("13")]) await expect(first.getByText(text, { exact: true })).toBeVisible();
+    for (const text of [DEMO.customers(5), DEMO.findings(5), "3 blockers, 2 major, 0 minor", DEMO.score("13")]) await expect(first.getByText(text, { exact: true })).toBeVisible();
     await expect(page.getByText(DEMO.scoreLine(3, 2, 1), { exact: true })).toBeVisible();
     // Inter is loaded, not only named.
     expect(await page.evaluate(async () => (await document.fonts.ready, [...document.fonts].some((f) => f.family.includes("Inter") && f.status === "loaded")))).toBe(true);

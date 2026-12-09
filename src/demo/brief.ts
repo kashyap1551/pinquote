@@ -4,15 +4,16 @@ import { viewDemo, type DemoFinding, type DemoModel, type DemoView, type Mix, ty
 
 // The one-page brief, as Markdown. Made by code from what the page shows: no AI call.
 
+/** "3 blockers, 2 major, 0 minor": one separator that reads as a list, and "blocker" in the plural only where it is a count of things. */
 export const mixText = (mix: Mix): string =>
   (["blocker", "major", "minor", "none"] as const)
     // "Not rated" is named only when there is one.
     .filter((severity) => severity !== "none" || mix.none > 0)
-    .map((severity) => `${mix[severity]} ${DEMO.mix[severity]}`)
-    .join(" · ");
+    .map((severity) => `${mix[severity]} ${severity === "blocker" && mix.blocker !== 1 ? DEMO.mix.blockers : DEMO.mix[severity]}`)
+    .join(", ");
 
-/** Whole scores without decimals, others with two at most: 13, 6.75. */
-export const scoreText = (score: number): string => String(Math.round(score * 100) / 100);
+/** Whole scores without a decimal, the others with one: 13, 6.8 (6.75 before it is rounded; the ranking uses the exact score). */
+export const scoreText = (score: number): string => String(Math.round(score * 10) / 10);
 
 export const scoreLine = (): string => DEMO.scoreLine(WEIGHTS.blocker, WEIGHTS.major, WEIGHTS.minor);
 

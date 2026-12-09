@@ -90,7 +90,7 @@ describe("the brief", () => {
     expect(text).toContain(DEMO.note(12));
     expect(text).toContain("Filters: none.");
     expect([...text.matchAll(/^### (.+)$/gm)].map((m) => m[1])).toEqual(["1. Bank feed reliability issues", "2. Automated overdue reminders", "3. Multi-currency invoicing support"]);
-    expect(text).toContain("5 customers · 5 findings · 3 blocker · 2 major · 0 minor · Score 13");
+    expect(text).toContain("5 customers · 5 findings · 3 blockers, 2 major, 0 minor · Score 13");
     // The bank feed's two most severe quotes are Arjun's and Lukas's. Sophie's (major) stands between them in the theme and is passed over.
     expect(text).toContain("> Arjun, Lines L20, L22");
     expect(text).toContain("> Lukas, Lines L32, L34");

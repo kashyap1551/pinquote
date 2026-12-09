@@ -64,3 +64,15 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | # | Words | Where it shows | Added |
 |---|---|---|---|
 | 30 | Finding themes in your own calls needs an access code from the site's owner. The demo needs none. | The page that adds calls, under the first sentence, with a link "Try the demo" (already approved) | PQ-21 |
+
+## Severity, said as a list (PQ-22)
+
+| # | Words | Where it shows | Added |
+|---|---|---|---|
+| 31 | blockers | The line under a theme, as in "3 blockers, 2 major, 0 minor": the word for a count other than one. "blocker", "major" and "minor" are approved; the commas are code | PQ-22 |
+
+## Adding calls over results that are kept (PQ-22)
+
+| # | Words | Where it shows | Added |
+|---|---|---|---|
+| 32 | Back to your results | The form that adds calls, opened from "Add calls" over kept results: the link that leaves it | PQ-22 |

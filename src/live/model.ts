@@ -51,6 +51,16 @@ export function previewPieces(line: Line, renamed: readonly string[]): string[] 
 
 export type LiveCall = { name: string; plan: string; country: string; lines: Line[] };
 
+/** The calls of a saved session, as the form holds a call: its text one turn to a line, and who the customer is. For "Add calls" over results already kept. */
+export const callsAsDrafts = (calls: readonly LiveCall[]) =>
+  calls.map((call) => ({
+    name: call.name,
+    plan: call.plan,
+    country: call.country,
+    text: call.lines.map(({ speaker, text }) => `${speaker}: ${text}`).join("\n"),
+    speaker: call.lines.find((line) => line.role === "customer")?.speaker ?? "",
+  }));
+
 /** What goes to the server: the redacted lines and who the customer is in them. The names, plans and countries typed in do not. */
 export const requestBody = (calls: readonly LiveCall[]): string =>
   JSON.stringify({
