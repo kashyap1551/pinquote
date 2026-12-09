@@ -31,6 +31,8 @@ export type Actions = {
   findings: () => void;
   /** Open the list of the calls. */
   calls: () => void;
+  /** Open the form that adds calls, over the results that are kept (live mode). */
+  add: () => void;
   /** Open the findings that are in no theme. */
   loose: () => void;
 };
@@ -67,9 +69,9 @@ export function Brand() {
 }
 
 function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Actions; menuOpen?: boolean; place: Place; hasQuotes: boolean; live: boolean }) {
-  // The ways off this page. Live results are already on the page that adds calls.
+  // The ways off this page, the same on every page. Over live results "Add calls" opens the form on this page, with the calls kept.
   const pages: { href: string; icon: IconName; label: string }[] = [
-    ...(live ? [] : [{ href: "/add", icon: "plus" as const, label: DEMO.nav.add }]),
+    { href: live ? "/add?add=1" : "/add", icon: "plus", label: DEMO.nav.add },
     { href: "/privacy", icon: "shield", label: DEMO.nav.privacy },
   ];
   const views: { to: Place; icon: IconName }[] = [
@@ -127,7 +129,23 @@ function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Acti
             );
           })}
           {pages.map(({ href, icon, label }) =>
-            actions ? (
+            actions && live && href.startsWith("/add") ? (
+              <a
+                key={href}
+                href={href}
+                className="k-navi"
+                onClick={(event) => {
+                  // A press that asks for a new tab or window is the browser's.
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  actions.add();
+                  if (menuOpen) actions.menu();
+                }}
+              >
+                <Icon name={icon} />
+                {label}
+              </a>
+            ) : actions ? (
               <Link key={href} href={href} prefetch={false} className="k-navi">
                 <Icon name={icon} />
                 {label}

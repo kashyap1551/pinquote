@@ -118,6 +118,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
     findings: () => open("panel", "findings"),
     calls: () => open("panel", "calls"),
     loose: () => open("panel", "loose"),
+    add: () => goTo(new URLSearchParams({ add: "1" })),
   };
 
   const finding = (f: DemoFinding, where: string) => {

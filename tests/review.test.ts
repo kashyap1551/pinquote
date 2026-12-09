@@ -6,6 +6,7 @@ import { Site } from "../src/app/Site";
 import { brief, mixText, scoreLine, scoreText } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 import { viewDemo } from "../src/demo/view";
+import { callsAsDrafts, prepareCall, type LiveCall } from "../src/live/model";
 
 // PQ-22, from the reviewer's walk over the live site: how a severity count, a score and the brief are written. No network.
 
@@ -57,6 +58,31 @@ describe("the picture of the app on the home page", () => {
     const anchor = /<a [^>]*>/.exec(link)?.[0] ?? "";
     for (const part of ['href="/demo"', 'aria-hidden="true"', 'tabindex="-1"']) expect(anchor).toContain(part);
     // The picture's own parts stay inert: nothing in it is a control that does nothing.
-    expect(html).toMatch(/<div data-picture="" aria-hidden="true" inert=""/);
+    expect(html).toMatch(/<div data-picture="true" aria-hidden="true" inert=""/);
+  });
+});
+
+describe("calls kept in a session come back into the form as they were", () => {
+  // Ten turns, the least the gate takes: the interviewer asks, the customer answers, the first answer holding a removed address and a colon.
+  const lines: LiveCall["lines"] = Array.from({ length: 10 }, (_, i) =>
+    i % 2 === 0
+      ? { id: `L${i + 1}`, speaker: "Dana Lee", role: "interviewer" as const, text: `Question ${i / 2 + 1}?` }
+      : { id: `L${i + 1}`, speaker: "Noor", role: "customer" as const, text: i === 1 ? "The export keeps failing. It is [email removed] again: not good." : `Answer ${(i + 1) / 2}.` },
+  );
+  const sample: LiveCall[] = [{ name: "Northwind", plan: "Gold", country: "Spain", lines }];
+
+  it("gives each call's name, plan and country, its lines one to a line, and its customer", () => {
+    const [draft] = callsAsDrafts(sample);
+    expect(draft).toMatchObject({ name: "Northwind", plan: "Gold", country: "Spain", speaker: "Noor" });
+    expect(draft.text.split("\n")).toEqual(lines.map(({ speaker, text }) => `${speaker}: ${text}`));
+  });
+
+  it("reads back, by the same gate the form uses, as the same lines", () => {
+    const [draft] = callsAsDrafts(sample);
+    const again = prepareCall(draft.text, draft.speaker);
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.speaker).toBe("Noor");
+    expect(again.lines.map(({ speaker, role, text }) => ({ speaker, role, text }))).toEqual(sample[0].lines.map(({ speaker, role, text }) => ({ speaker, role, text })));
   });
 });
