@@ -24,11 +24,11 @@ Built with Claude Code as the builder and the owner as product manager; the work
 
 ![The demo in dark colours on a computer, showing the quotes for a theme](docs/pictures/demo-theme-dark.jpg)
 
-On a phone the same page is one column; light and dark colours both work.
+On a phone the page is one column, and a theme's quotes fill the screen with a button back to the themes; light and dark colours both work.
 
-![The demo on a phone in light colours: a theme's quotes in one column](docs/pictures/phone-theme-light.jpg)
+![The demo on a phone in light colours: a theme's quotes filling the screen, with a button back to the themes](docs/pictures/phone-theme-light.jpg)
 
-![The demo on a phone in dark colours: a theme's quotes in one column](docs/pictures/phone-theme-dark.jpg)
+![The demo on a phone in dark colours: a theme's quotes filling the screen, with a button back to the themes](docs/pictures/phone-theme-dark.jpg)
 
 ![The home page on a computer in dark colours, with the top theme card and one verified quote](docs/pictures/home-desktop.jpg)
 

@@ -58,7 +58,8 @@ PQ-17 changed no page code, so this is older, from PQ-15's test and page; it pas
 `docs/pictures/` (committed, invented data only, DRAFT alt text): `demo-theme-light.jpg` 126 KB, `demo-theme-dark.jpg` 121 KB, `demo-findings-light.jpg` 116 KB, `quote-in-call-light.jpg` 98 KB, `phone-theme-light.jpg` 46 KB, `phone-theme-dark.jpg` 44 KB, `home-desktop.jpg` 88 KB, `home-phone.jpg` 46 KB. Retake them with `npm run pictures`.
 
 ## Checker
-CHECKER_LINES
+- **First run: READY.** 0 items MISSED, 2 PARTLY, no quiet shortcut found. (1) B.4, numbers from today's runs: PARTLY only because the checker did not re-run the 7.7-minute browser tests (it re-ran `npm run verify`: exit 0, 443 tests, matches the README). (2) "Full check exits 0": PARTLY because the first full browser run exited 1 on the intermittent test described above, whose cause is not found; the second run passed 142 of 142. Both are disclosed here, in the README and in the handoff, and neither can be fixed inside this round (no product changes), so I did not try a third fix. One nit, fixed: the phone alt texts and the line "On a phone the same page is one column" were loose for a picture of a full-screen panel with a back button; reworded (above).
+- **Second run:** not run: nothing it marked MISSED, and the two PARTLY items are open by design (the intermittent test: for the reviewer). The only change since is the wording of three README phrases, checked by `tests/readme.test.ts` and `npm run verify`.
 
 ## Live runs
 None. No AI call and no paid call. The one network request was an empty POST to the live site's `/api/live` with no access code (answer: 401, before any AI step), and four GETs of its pages.
@@ -70,7 +71,7 @@ The README's new sentences, word for word (it is a public page, not words in the
 - "**Time to first value.** From the home page, one click on "Try the demo" shows "Bank feed reliability issues came up in 5 of 12 calls" and a customer's quote, 0.15 to 0.25 seconds after the home page has loaded, on a computer. On a phone the answer is one tap away and the first quote two. These are the best and worst of three starts on a local production build, measured on 2026-12-09 by `e2e/firstvalue.e2e.ts`; a person adds time to read."
 - "Built with Claude Code as the builder and the owner as product manager; the work is in [docs/rounds/](docs/rounds/) and the choices in [docs/DECISIONS.md](docs/DECISIONS.md)."
 - "Everything opens in place: choose a theme and its quotes appear beside it, and "See all" opens every finding of the theme in a panel."
-- "On a phone the same page is one column; light and dark colours both work."
+- "On a phone the page is one column, and a theme's quotes fill the screen with a button back to the themes; light and dark colours both work." (changed after the checker: it said "the same page is one column", loose for the picture)
 - "Day 0 ... The figures below are from the third run, 2026-12-08 ([docs/day0/DAY0-RESULTS.md](docs/day0/DAY0-RESULTS.md))."
 - "It is on at https://pinquote.vercel.app (checked 2026-12-09: a request with no code is refused, so it is on), behind an access code that the owner gives out; this page names no way to ask for one."
 - "npm run pictures       # retakes the pictures in docs/pictures/ from a local build"
