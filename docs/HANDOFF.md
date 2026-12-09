@@ -1,8 +1,9 @@
 # Handoff
 
-Where the project stands and what comes next. Updated by PQ-13, 2026-12-09.
+Where the project stands and what comes next. Updated by PQ-14, 2026-12-09.
 
 ## Now
+- PQ-14 is on branch `pq-14-approved`, on top of PQ-13: 111 of 132 listed sentences are approved. **21 rows of `docs/WORDS-TO-APPROVE.md` wait for the owner to say whether the approval of 2026-12-09 meant them too** (`docs/rounds/PQ-14-report.md`). The README is not approved yet.
 - Pinquote is **online** at https://pinquote.vercel.app, and live mode is **on**, behind an access code. The owner's test on the site gave themes from one invented call.
 - PQ-09 to PQ-12 are **merged** (#12 and #13).
 - PQ-13 is **done** on branch `pq-13-live-on`: the records, the live results file, why the top three differ, and the README. See `docs/rounds/PQ-13-report.md`.
@@ -13,9 +14,9 @@ Where the project stands and what comes next. Updated by PQ-13, 2026-12-09.
 
 ## Next
 About 36 hours remain from 2026-12-09 (docs/DECISIONS.md).
-1. The reviewer opens and merges PQ-13's pull request, and decides whether code should weigh a churn risk as a blocker (`docs/day0/RANKING-GAP.md`).
+1. The reviewer opens and merges the pull requests, PQ-13 first and then PQ-14, and decides whether code should weigh a churn risk as a blocker (`docs/day0/RANKING-GAP.md`).
 2. The owner watches OpenRouter's activity page for live use, and, if not done yet, reads the live check's "Ask" answer against its quotes.
-3. The owner answers `docs/WORDS-TO-APPROVE.md` (111 rows left; the consent and privacy rows are approved).
+3. The owner answers `docs/WORDS-TO-APPROVE.md` (21 rows left) and reads the README.
 4. Asked for by the PRD or the PR/FAQ and not built: a PDF of the brief, .vtt and .srt uploads, company-size and role filters, a refusal of other languages, a feedback email link, the user metrics, the narrow graders. `npm run eval` names a script that does not exist.
 
 `npm run day0 -- --rescore` scores the saved answers again with no call. It needs `day0/`, which git ignores, so it works only where the run was made.
