@@ -2,6 +2,11 @@
 
 One dated line each, newest first.
 
+- 2026-12-09: The reviewer's answers to PQ-12: (1) the PASS rules are the ones meant; (2) the route was tested live (the owner's test on the live site, below); (3) to (6) accepted. `docs/day0/LIVE-CHECK-RESULTS.md` is committed: the calls are invented and say so. CLAUDE.md rules 3 and 6 are the owner's own edits.
+- 2026-12-09: The owner's test on the live site went through `/api/live`: one invented call (Maya, from `fixtures/day0/`) gave two themes, "Bill in client's own currency" (major) and "Receipt photo upload speed" (minor), with 3 quotes, all verified.
+- 2026-12-09: The owner approved the consent sentence and the privacy page, rows 1 to 21 of `docs/WORDS-TO-APPROVE.md`. Then live mode was switched on.
+- 2026-12-09: Pinquote is online at https://pinquote.vercel.app (Vercel, Hobby, created 2026-12-09). The settings `OPENROUTER_API_KEY` (Pinquote's own key, $1 limit), `ACCESS_CODE` (Production and Preview) and `LIVE_MODE=on` are set, and Fluid Compute is on.
+- 2026-12-09: The live check was the owner's run (01:09 UTC), typed by the owner: PASS, 18 requests, 44 seconds, $0.0043. The reviewer judged the 3 findings not in the key as real.
 - 2026-12-09: The deadline is about 36 hours. Pinquote goes online in two stages: first the site and the demo, with no AI; then live mode, after the live check (`npm run live-check`, PQ-12) passes.
 - 2026-12-09: The reviewer merged PQ-09 to PQ-11 (pull request #12). Answers. PQ-09: (1) the first real request is the owner's live check; (2) to (4) accepted; (5) the phone-number forms it misses are accepted, and listed in the README; (6) the DRAFT words are listed in one place (PQ-12 part C); (7) and (8) accepted. PQ-10: (1) to (7) accepted: the strict "Ask" gate is the right side to err on. PQ-11: (1) the owner writes `.env.local.example`, and the reviewer gives the owner its names from `docs/DEPLOY.md`; (2) the live-check command is PQ-12 part B; (3) and (4) keep them; (5) the reviewer checks `docs/DEPLOY.md` against the real screens while the owner goes through it.
 - 2026-12-08: The reviewer answers PQ-09's and PQ-10's reports in the next round.

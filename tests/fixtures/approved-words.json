@@ -1,5 +1,5 @@
 {
-  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d and PQ-06) and the headline, which the PQ-06 round file calls approved.",
+  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and the consent sentence and the privacy page on 2026-12-09) and the headline, which the PQ-06 round file calls approved.",
   "approved": [
     "Pinquote",
     "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
@@ -82,6 +82,27 @@
     "pinquote-brief.md",
     "Pinquote brief",
     "Filters: none.",
-    "Filters: {filters}."
+    "Filters: {filters}.",
+    "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.",
+    "How your calls are handled (opens in a new tab)",
+    "Pinquote: privacy",
+    "Privacy",
+    "Your calls stay in this browser",
+    "What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.",
+    "The access code is not saved. Your choice of light or dark is remembered in this browser.",
+    "What you mark with “This is wrong”, and your notes, are kept in this browser and are never sent anywhere.",
+    "Emails and phone numbers are removed first",
+    "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+    "What is sent, and to whom",
+    "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
+    "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
+    "When you ask a question about your results, the question and your checked quotes are sent the same way, after emails and phone numbers are removed.",
+    "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
+    "The server keeps nothing",
+    "No call, result or name is saved or written to the server's logs. The logs hold only technical figures: the step, the model, the version of its instructions, token counts, the number of requests, the time taken, the cost and whether it worked.",
+    "The company that hosts the site keeps its usual technical records of a visit, such as its time and your network address.",
+    "How to delete everything",
+    "Press “Delete everything” on your results. This removes your calls, results and feedback from this browser. Clearing this site's data in your browser does the same.",
+    "The demo uses invented calls and sends nothing."
   ]
 }
