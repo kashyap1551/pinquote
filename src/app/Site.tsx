@@ -102,8 +102,11 @@ export function Site({ model }: { model: DemoModel }) {
           ))}
         </section>
 
-        {/* A picture of the product: it cannot be clicked or reached by keyboard, and a screen reader passes it by. */}
-        <div data-picture aria-hidden="true" inert className="mx-auto mt-24 max-w-[1200px] px-4 sm:px-6">
+        {/* A picture of the product: its parts cannot be pressed or reached by keyboard, and a screen reader passes it by. Pressed as a whole it
+            opens the demo, so that nothing in it looks like a control and does nothing; the link above it by the headline is the one for the keyboard. */}
+        <div data-picture-link className="relative mx-auto mt-24 max-w-[1200px] px-4 sm:px-6">
+        <Link href="/demo" prefetch={false} aria-hidden="true" tabIndex={-1} className="absolute inset-x-4 inset-y-0 z-10 rounded-[28px] sm:inset-x-6" />
+        <div data-picture aria-hidden="true" inert>
           <div className="rounded-[28px] border border-white/10 bg-white/[0.03] p-2.5 shadow-[0_60px_120px_-40px_rgba(109,40,217,0.55)]">
             <div className="h-[440px] overflow-hidden rounded-[20px] bg-canvas md:h-[800px]">
               {/* Drawn at the width of a computer, then shrunk. On a phone it starts after the sidebar. */}
@@ -112,6 +115,7 @@ export function Site({ model }: { model: DemoModel }) {
               </div>
             </div>
           </div>
+        </div>
         </div>
 
         <section aria-labelledby="wall" className="mx-auto mt-28 grid max-w-[1200px] gap-10 px-4 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-14">

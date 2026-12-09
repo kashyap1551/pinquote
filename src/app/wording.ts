@@ -45,7 +45,7 @@ export const DEMO = {
   customers: (n: number) => plural(n, "customer", "customers"),
   findings: (n: number) => plural(n, "finding", "findings"),
   score: (score: string) => `Score ${score}`,
-  mix: { blocker: "blocker", major: "major", minor: "minor", none: "not rated" },
+  mix: { blocker: "blocker", blockers: "blockers", major: "major", minor: "minor", none: "not rated" },
   kinds: { pain: "Pain", request: "Request", churn_risk: "Churn risk", praise: "Praise" },
   severities: { blocker: "Blocker", major: "Major", minor: "Minor" },
   notRated: "Not rated",
