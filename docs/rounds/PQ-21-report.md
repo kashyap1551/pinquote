@@ -82,7 +82,9 @@ Files read: `src/lib/live/handler.ts`, `src/lib/ask/handler.ts`, `src/lib/live/p
 `private/live-check/` (not committed): first minute, every page at both sizes, the call and findings panels, the Canada case, the Ask answer, the home page settled, the README on GitHub. The folder also holds the JSON of each walk.
 
 ## Checker
-Not run yet.
+- **First run: NOT READY**, one item PARTLY: B.2, the report did not show that the nine click-path patterns were followed (it named only controls pressed). Everything else DONE; rules 1 to 13 kept; no quiet shortcut. It re-ran `npm run verify` (exit 0, 453 tests) and the new browser tests (4 of 4).
+- **Fix:** a table of the nine patterns, one line each, with how each was checked and the result, and the state map (commit 894da61).
+- **Second run: READY**, 0 MISSED, 0 PARTLY. It left two things unchecked by design: the full browser suite (the report's 146 passed is mine) and the push, which comes after it. Its two small notes: an unused `cold` parameter in `scripts/launchWalk.ts` (kept, harmless), and the unit test finds the order of the note and the form by searching the source text (the browser test checks the real order).
 
 ## Live runs
 None. No AI call and no paid call. Network: the live site (GET only), `npm run smoke:live`, GitHub's README page (GET only), and git.
