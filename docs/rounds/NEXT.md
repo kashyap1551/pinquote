@@ -6,6 +6,8 @@
 4. `docs/rounds/PQ-16.md`. Skip it if `docs/rounds/PQ-16-report.md` exists.
 5. `docs/rounds/PQ-17.md`. Skip it if `docs/rounds/PQ-17-report.md` exists.
 6. `docs/rounds/PQ-18.md`. Skip it if `docs/rounds/PQ-18-report.md` exists.
+7. `docs/rounds/PQ-19.md`. Skip it if `docs/rounds/PQ-19-report.md` exists.
+8. `docs/rounds/PQ-20.md`. Skip it if `docs/rounds/PQ-20-report.md` exists.
 
 **From now on, do not wait for GitHub's checks and do not poll GitHub's API.** It is rate-limited and shared by every builder on this network. Push and go straight on to the next round. Write "GitHub: left to the reviewer" in the report. The reviewer watches the checks and sends a fix round if one fails.
 

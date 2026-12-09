@@ -1,0 +1,24 @@
+# Limits and what is not built
+
+The full list behind the README's "Status and limits". Figures are from invented calls; see [EVALUATION.md](EVALUATION.md).
+
+## Known limits
+
+- The ranking can differ from a person's: on the invented calls the model's top three themes were not the key's, because it rated two of the price-rise findings "major" where the key says "blocker", so that theme came fourth, not second ([why](day0/RANKING-GAP.md)).
+- The kind and severity of a finding are the model's judgement; on the invented calls they matched the key in 26 of 31 and 24 of 26 cases (live check, 2026-12-09).
+- A quote that is really in the call can still not support the sentence it sits under; code cannot tell, so each quote is shown for you to judge.
+- Code removes email addresses and phone numbers, not names; read the lines before you send them.
+- Live mode's daily limit on runs is kept in the server's memory, so a restart resets it; the credit limit on the OpenRouter key is the real ceiling.
+- One browser test, that a click on a theme must not move the page, failed once in its first run on 2026-12-09 and 7 of 35 of its repeats, with the page jumping to the bottom; it passed in the full run after that. The cause is not found. The test and the page are from PQ-15.
+- Results are kept in one browser: another browser or device does not have them.
+- Every figure in this repository comes from invented calls, one model and two routes. It does not show how the product does on your calls.
+
+## Not built yet
+
+- Filters by company size and role
+- Uploading .vtt or .srt files (their text can be pasted)
+- A PDF of the brief (Markdown only)
+- Refusing calls in languages other than English
+- A feedback email link
+- AI judges for summaries, kinds and severity
+
