@@ -24,7 +24,7 @@ Every call and customer shown here is invented.
 
 ## Built with
 
-Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the tests) and OpenRouter (live mode); hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
+Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
 
 ## Run it locally
 
