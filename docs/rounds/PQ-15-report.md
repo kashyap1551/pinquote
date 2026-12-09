@@ -33,6 +33,7 @@
 1. A theme click that scrolls down again: "the page moved".
 2. The panel left on the first theme: the clicked theme's heading is not found.
 3. A quote with two words added: "not in Lukas's call".
+4. After the first check, a 200 ms slide on the side panel: the motion check failed in all four runs.
 
 ## Checks
 - `npm run verify`: exit 0, 432 tests passed, 0 skipped.
@@ -43,7 +44,8 @@
 `screenshots/pq-15/` (not committed): `theme-1`, `theme-4` and `findings`, each for computer and phone, light and dark.
 
 ## Checker
-Left for the checker.
+- First run: **NOT READY**. Two items PARTLY: the calls list and the "In no theme" panel were never scanned for contrast or motion, and motion was counted after waiting for it to end; and "What changed" said a narrow window opens a theme full screen, when it opens a 480 px panel. It also noted that the home page's privacy heading read as a stronger claim there. All fixed.
+- Second run: **READY**. Nothing open.
 
 ## Live runs
 None.
