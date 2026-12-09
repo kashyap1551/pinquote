@@ -62,7 +62,11 @@ Tests: `tests/review.test.ts` (new, 7 tests), `e2e/review.e2e.ts` (new, 3 tests 
 `private/pq-22/` (not committed): the brief and the demo on both sizes, from this machine's production build.
 
 ## Checker
-CHECKER_RESULT
+- **First run: NOT READY**: HANDOFF not updated (MISSED); finding 1 PARTLY (no current-page mark on `/add`, no menu on the one-column pages); the break check had not been run; two weak assertions (a `toBeTruthy` that could not fail, and a test of only the first 12 lines of the brief, which the report called "every line"). It re-ran `npm run verify` (exit 0) and `npm run e2e` (152 passed).
+- **Fixes:** HANDOFF updated; the break check run (7 of 7 new unit tests fail on PQ-21's `src/`, 7 of 7 pass now); the two assertions made real (the whole brief is compared) and a stray comment removed.
+- **Second run: NOT READY in its own words, READY in substance**, 2 items PARTLY, no quiet shortcut:
+  1. Finding 1: "Add calls" is not marked current on `/add`, and the form and privacy pages have no menu. This is the choice stated above and in the questions for the reviewer; I did not build it, because it needs a decision (what is "current" when a page holds the results, and whether the one-column pages should grow a menu).
+  2. **One browser test failed once in the checker's full run and passed when run alone:** `[phone] e2e/inplace.e2e.ts:79`, "the address names the theme". It is the intermittent test recorded since PQ-17 (HANDOFF); this round did not touch that file, and my own full run passed (152). So "e2e exit 0" is true of my run and not guaranteed on every run.
 
 ## Live runs
 None. No AI call, no paid call, no network apart from git.
