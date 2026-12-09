@@ -4,7 +4,7 @@
 
 ## Decide before merging
 
-1. **Should code weigh every churn risk as a blocker?** Not built. It would close the gap on the live run (the price theme goes from 7.00, 4th, to 9.00, 2nd) and follows the model's own rubric, which calls "says they may leave" a blocker. But it would **not** close it in the demo (6.75 to 7.50, still 4th), it was thought of after seeing the key, and code would overrule a rating the PRD gives to the AI. The builder's advice is to leave it for now and, in a later round with new held-out calls, try the flat rule "a churn_risk is always a blocker" in the prompt. The prompt already gives "will price up other software before renewing" as a blocker example and that did not hold, so if the flat rule fails too, the code rule is the sure way.
+1. **Should code weigh every churn risk as a blocker?** Not built. It would close the gap on the live run (the price theme goes from 7.00, 4th, to 9.00, 2nd) and follows the model's own rubric, which calls "says they may leave" a blocker. But it would **not** close it in the demo (6.75 to 7.50, still 4th), it was thought of after seeing the key, and code would overrule a rating the PRD gives to the AI. The builder's advice is to leave it for now and, in a later round with new held-out calls, try the flat rule "a churn_risk is always a blocker" in the prompt. The prompt already gives "will price up other software before renewing" as a blocker example and that did not hold, so if the flat rule fails too, the code rule is the fallback.
 2. **The words list is renumbered.** Rows 1 to 21 are approved and gone, so old row *n* is now row *n* − 21. The words test needs the numbers to start at 1.
 3. **The README changed in more than the new section.** Lines that had become false were corrected: "not yet online", "never against a real model", "It stays off until a live check passes", and "A command that scores the live route" under "Not built yet".
 4. **The README says the access code is "given on request" and names no way to ask.** No address was added, since none was given for publication.
@@ -36,7 +36,8 @@ The full account is `docs/day0/RANKING-GAP.md`.
 None: no page changed.
 
 ## Checker
-To be filled.
+- First run: **NOT READY**, one item PARTLY (C.3): the analysis proposed a prompt change that did not say the prompt already gives pricing up other software as a blocker example, and the grouping item named a problem with no change. Both fixed; the "Ask" reading step the handoff had dropped is back.
+- Second run: **READY**. It noted that the code rule was called "the sure way", which overstated it; now "the fallback".
 
 ## Live runs
 None by the builder. The owner's run of 01:09 UTC is recorded in `docs/DECISIONS.md` and `docs/day0/LIVE-CHECK-RESULTS.md`.
