@@ -37,7 +37,7 @@ Before: 847 words (without the owner-only block). **After: 810 words.** The bloc
 None.
 
 ## Checker
-Run 1 and run 2: not recorded here yet. See the end of this file once the round-checker has run.
+**Run 1: READY.** 0 MISSED, 0 PARTLY, no quiet shortcut; every CLAUDE.md rule KEPT. It ran `npm run verify` (exit 0, 477 tests) and compared the case study with its copy from before. Its notes, not items: (a) I also moved "AI judges for what code cannot check" into the next-version line and dropped "measuring how people use it": disclosed above, for the reviewer to confirm; (b) `NEXT.md` entries 9 to 13 are committed with the round file; (c) the one test that reads the real list is now close to vacuous, since the list is empty: it will check something again when a row is added; (d) "feedback link" appears twice, disclosed. **Run 2:** not needed.
 
 ## Live runs
 None. No network use beyond `git pull`, no AI call, no package installed, no `.env*` read.
