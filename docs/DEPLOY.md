@@ -2,7 +2,7 @@
 
 Do the steps in order, one at a time. This file names the settings. Their secret values never go in a file, a message or the repository.
 
-There are two stages. **Stage 1** puts the site and the demo online with live mode off. You can do it now. **Stage 2** switches live mode on. It cannot start yet: see step 9.
+There are two stages. **Stage 1** puts the site and the demo online with live mode off. You can do it now. **Stage 2** switches live mode on. It waits for the live check to pass: see step 11.
 
 Vercel's and OpenRouter's screens and limits could not be checked while this was written. If a screen differs from a step, follow the screen and tell the reviewer.
 
@@ -19,14 +19,24 @@ Vercel's and OpenRouter's screens and limits could not be checked while this was
 
 ## Stage 2: live mode
 
-### Before live mode is switched on
-
-9. **Wait for the live check.** The invented calls must be read through the live route (OpenRouter, zero data retention) and pass Day 0's bars, and the answers to "Ask your customers" must be read against their quotes. **No command for this check exists yet**: a later round builds it. Until it has passed, do not set `LIVE_MODE`.
-
 ### The key
 
-10. At openrouter.ai, make a **new key for Pinquote only**.
-11. Give that key a **credit limit**. This is the real ceiling on what live mode can cost.
+9. At openrouter.ai, make a **new key for Pinquote only**.
+10. Give that key a **credit limit**. This is the real ceiling on what live mode can cost.
+
+### The live check, before live mode is switched on
+
+11. Run it on your computer. It reads the 12 invented calls and the 4 of set B through OpenRouter, as live mode does, asks one question, and prints PASS or FAIL against Day 0's bars.
+    - In the file `.env.local` in the project folder, add a line that starts `OPENROUTER_API_KEY=`, with the key from step 9 after it. Type it yourself. This file stays on your computer.
+    - In Terminal, in the project folder, run:
+
+      ```
+      PINQUOTE_LIVE_GO=yes npm run live-check -- --publish
+      ```
+
+    - It takes a few minutes. Before it sends anything it prints the most it could cost, about $0.19, and it stops if that is over $0.50. The real cost, which OpenRouter reports, should be far less.
+    - Read the answer under "Ask your customers" against its quotes. Then tell the reviewer, who reads `docs/day0/LIVE-CHECK-RESULTS.md`.
+    - If it says FAIL, do not set `LIVE_MODE`.
 
 ### The settings
 
@@ -34,7 +44,7 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 
 | Name | What it is | Put it in |
 |---|---|---|
-| `OPENROUTER_API_KEY` | Pinquote's own key from step 10 | Production |
+| `OPENROUTER_API_KEY` | Pinquote's own key from step 9 | Production |
 | `ACCESS_CODE` | the code a visitor types before anything is sent | Production **and** Preview, the same code |
 | `LIVE_DAILY_CAP` | how many runs a day, and (counted apart) how many questions a day. 20 if you leave it out; 0 stops both | Production |
 | `LIVE_MODE` | the switch. Live mode runs only when it is the word `on` | Production, added last |
@@ -51,7 +61,7 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 14. Add `ACCESS_CODE`, paste the code, tick **Production** and **Preview**, and mark it **Sensitive**.
 15. Paste the same code into your password manager. You cannot read it back from Vercel.
 16. Add `LIVE_DAILY_CAP` if you want a number other than 20.
-17. Only after step 9: add `LIVE_MODE` with the word `on`.
+17. Only after step 11 has passed: add `LIVE_MODE` with the word `on`.
 18. **Redeploy** (Deployments, the latest one, Redeploy). A changed setting does nothing until then.
 19. Do the checks under "What to check, with live mode on".
 
