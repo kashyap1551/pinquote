@@ -2,6 +2,8 @@
 
 One dated line each, newest first.
 
+- 2026-12-09: The deadline is about 36 hours. Pinquote goes online in two stages: first the site and the demo, with no AI; then live mode, after the live check (`npm run live-check`, PQ-12) passes.
+- 2026-12-09: The reviewer merged PQ-09 to PQ-11 (pull request #12). Answers. PQ-09: (1) the first real request is the owner's live check; (2) to (4) accepted; (5) the phone-number forms it misses are accepted, and listed in the README; (6) the DRAFT words are listed in one place (PQ-12 part C); (7) and (8) accepted. PQ-10: (1) to (7) accepted: the strict "Ask" gate is the right side to err on. PQ-11: (1) the owner writes `.env.local.example`, and the reviewer gives the owner its names from `docs/DEPLOY.md`; (2) the live-check command is PQ-12 part B; (3) and (4) keep them; (5) the reviewer checks `docs/DEPLOY.md` against the real screens while the owner goes through it.
 - 2026-12-08: The reviewer answers PQ-09's and PQ-10's reports in the next round.
 - 2026-12-08: "Ask your customers" is first in the PRD's cut order. PQ-10 builds it behind the same route rules as live mode, and it is cut first if its gate cannot be met.
 - 2026-12-08: The reviewer answers PQ-09's report in the next round.
