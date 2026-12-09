@@ -2,8 +2,8 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// The README is the first page of the repository (PQ-17): every link and picture inside the repository exists, and every picture is
-// small enough to load at once and says what it shows. Links to other sites are not followed: no test calls the network.
+// The README is the first page of the repository (PQ-17, PQ-19): it stays short, every link and picture inside the repository exists, and
+// its one picture is small enough to load at once and says what it shows. Links to other sites are not followed: no test calls the network.
 
 const README = "README.md";
 const MAX_PICTURE_BYTES = 300 * 1024;
@@ -43,11 +43,28 @@ describe("the README's links and pictures", () => {
 
   it("each picture has alt text, and is under 300 KB", () => {
     const pictures = all.filter((link) => link.image);
-    expect(pictures.length).toBeGreaterThan(0);
+    expect(pictures.length, "the style asks for one picture").toBe(1);
     for (const picture of pictures) {
       expect(picture.text.trim().length, `line ${picture.line}: a picture with no alt text`).toBeGreaterThan(10);
       expect(inside(picture.target), `line ${picture.line}: a picture from another site`).toBe(true);
       expect(statSync(fileOf(picture.target)).size, `line ${picture.line}: ${picture.target} is over 300 KB`).toBeLessThanOrEqual(MAX_PICTURE_BYTES);
+    }
+  });
+
+  it("is short, and links the live site and the demo at their real addresses", () => {
+    expect(text.trimEnd().split("\n").length).toBeLessThanOrEqual(120);
+    const targets = all.map((link) => link.target);
+    expect(targets).toContain("https://pinquote.vercel.app");
+    expect(targets).toContain("https://pinquote.vercel.app/demo");
+  });
+
+  it("the files that the long sections moved to have links that hold", () => {
+    // What the README no longer holds lives in these, and their own links inside the repository must hold too.
+    for (const doc of ["docs/EVALUATION.md", "docs/HOW-IT-WORKS.md", "docs/LIMITS.md"]) {
+      const missing = links(readFileSync(doc, "utf8"))
+        .filter((link) => inside(link.target) && !existsSync(join(dirname(doc), decodeURIComponent(link.target.split("#")[0].split("?")[0]))))
+        .map((link) => `${doc} line ${link.line}: ${link.target}`);
+      expect(missing).toEqual([]);
     }
   });
 });
