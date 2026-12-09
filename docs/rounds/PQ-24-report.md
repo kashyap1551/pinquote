@@ -41,13 +41,25 @@ The site's script (`~/Desktop/chinmaykashyap-site/scripts/approve-sheet.ts` and 
 Two, not committed, in the session's scratch folder (light and dark, the phone-size window at the questions). None in the repository.
 
 ## Checker
-Run below.
+**Run 1: READY.** 0 MISSED, 1 PARTLY. It ran `npm run verify` (exit 0), the test file and `npm run approve-sheet` (32 rows, 7 groups, 5 questions), and drove the page in its own browser: Approve all, Change with words, Q1, copy, reload, Start over, no request beyond the file. All 13 rules KEPT, no quiet shortcut.
+- PARTLY: it did not view light and dark itself; the CSS and a test for it exist, and my two screenshots are not in the repository (they are not committed by design). Nothing to change in code.
+- The new-wording list named only some of the sheet's words: fixed above, now every string.
+- Its notes, not items: the in-page code (`start`, `paint`, storage) has no automated test, only `copyText`, `restore`, `hash` and `ranges` do, so the page rests on the by-hand run; a failed save after load is not told to the owner; the "every row once" test reads rows with the same pattern as the code (`tests/words.test.ts` guards the list's shape). All listed, none fixed: the round did not ask.
+**Run 2:** not needed; the only fix was the report's wording list, and the round allows two runs only for MISSED or PARTLY in the work.
 
 ## Live runs
 None. No network use, no AI call.
 
 ## New wording (DRAFT)
-None for a visitor. The sheet's own words (for the owner only, never on the site): "Approve the words of Pinquote", "Approve", "Change", "Approve all N on this page", "Copy for the reviewer", "Start over", "Your own words for No. N", "Your answer to question N", and the first paragraph.
+None for a visitor. The sheet's own words are for the owner only and never on the site. All of them, word for word:
+- Title and heading: "Approve the words"; "Approve the words of Pinquote".
+- First paragraph: "N sentences, about M minutes to read. Each stands among its neighbours, which are in grey. Press Approve, or Change and write your own words. Your ticks stay in this browser, so you can stop and come back. The README is also still a draft: read it where it is."
+- Empty: "No sentence is waiting for approval."; without scripts: "This sheet needs JavaScript to tick."
+- Buttons and labels: "Approve"; "Change"; "Approve all N on this page"; "Copy for the reviewer"; "Start over"; "Your own words for No. N"; "Your answer to question N"; "The line for the reviewer" (read aloud).
+- Under each row: "No. N. {where it shows}. Added in {round}."
+- Headings: each group's heading from the list, then "Questions (N)".
+- The bar: "{a} approved, {c} to change, {r} left, {q} questions left"; "N left" before the page loads.
+- Messages: "Write the new words for No. N first, or press Change again to take it back."; "Copied. Paste it to the reviewer."; "Your browser did not allow copying. The line is selected above: copy it yourself."; "Clear every tick, every new wording and every answer?"; "N earlier ticks were let go, because those sentences have changed since you made them."; "This browser will not remember your ticks. Copy before you close the page."
 
 ## Assumptions made
 - **"The sentence before and after it" is the neighbouring row in the list's own order, in the same group.** The words are in one wording file, not in pages built from files, so the real neighbour on a screen is not known to code. Marked `shortcut:` in the script; upgrade when a group is too big for its order to mean anything.
