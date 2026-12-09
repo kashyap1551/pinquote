@@ -7,7 +7,7 @@
 Decide before merging:
 1. The live site serves `origin/main`, which has PQ-15 but not PQ-16, PQ-17 or PQ-18. The smoke test compares it with a local build of this branch, so it will keep saying SHIP WITH FIXES until PQ-16 is merged and deployed. Merge the pull requests in order, wait for Vercel to deploy `main`, and run `npm run smoke:live` once more from `main` (steps below).
 2. GitHub: left to the reviewer.
-3. The round's `git merge --no-edit origin/main` step was skipped: the guard blocks `git merge` (CLAUDE.md rule 4). `origin/main` is already contained in this branch.
+3. The round's `git merge --no-edit origin/main` step was skipped: the guard blocks `git merge` (CLAUDE.md rule 4). No commit of `origin/main` is missing from this branch (`git log --no-merges HEAD..origin/main` is empty); only its three merge commits are not in this branch's history.
 
 ## Parts
 | Part | Done | Files changed | Note |
@@ -62,7 +62,8 @@ The PQ-17 report names a theme click that sometimes moves the page. The smoke te
 `screenshots/pq-18/` (not committed).
 
 ## Checker
-CHECKER_LINES
+- **First run: READY.** 0 items MISSED, 1 PARTLY, no quiet shortcut found. The PARTLY: the report said `origin/main` is "contained in this branch", true of its content but not of its history (three merge commits are not ancestors); reworded as above. Its other points, all already in this report: the read-only guard has no break check of its own, light colours only, axe with the findings panel open is run for theme 1 only, the comparison is with this branch's build (assumption 1) and the verdict levels are mine (assumption 2). It ran `npm run verify` (exit 0, 446 tests) and read `screenshots/pq-18/verdict.txt` instead of running the smoke test: 158 checks, 156 passed, 2 failed, SHIP WITH FIXES, as reported.
+- **Second run:** not run: nothing MISSED, and the one PARTLY was one sentence of this report.
 
 ## Live runs
 None. No AI call and no paid call. The network use: 4 full runs of the smoke test (a headless browser opening https://pinquote.vercel.app, GET only, 0 requests stopped), after PQ-17's one empty `POST /api/live` with no code and four page GETs (disclosed in PQ-17's report). No access code was entered; no call was sent.
