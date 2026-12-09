@@ -2,7 +2,7 @@ import Link from "next/link";
 import { briefQuotes, scoreLine } from "../demo/brief";
 import { quoteCount, viewDemo, type DemoFinding, type DemoModel } from "../demo/view";
 import { Brand, NONE, Overview } from "./demo/Overview";
-import { DEMO, HOME, LIVE, PRIVACY } from "./wording";
+import { DEMO, HOME, LIVE } from "./wording";
 
 // The home page, in the "Editorial" look (docs/design/own-look/): always dark. Every number and quote on it is read from the model it is
 // given; tests/home.test.ts holds it to that.
@@ -144,8 +144,8 @@ export function Site({ model }: { model: DemoModel }) {
           <h2 id="how-title" className="font-serif text-[44px] leading-[46px] text-ink">
             {HOME.how}
           </h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {[PRIVACY.sections[1].title, LIVE.speakerNote, DEMO.exactText, scoreLine()].map((step) => (
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {[LIVE.speakerNote, DEMO.exactText, scoreLine()].map((step) => (
               <li key={step} className="rounded-[26px] border border-white/10 bg-white/[0.03] p-6 text-[17px] leading-[27px] text-ink-2">
                 {step}
               </li>

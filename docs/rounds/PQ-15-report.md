@@ -6,12 +6,12 @@
 
 1. **"See all {n} findings" is below the screen on a computer.** It is at the end of the panel, as the round says. On a 1280×800 screen that is 80 to 222 px below the screen for 6 of the 7 themes; the visitor scrolls to reach it. On a phone it is on the screen for all 7. If it should be seen at once, it can move up under the panel's heading.
 2. **The brief preview left the first screen.** Brief is its own view now, so the preview shows there only, and no longer in the first screen or in the home page's picture of it.
-3. **"How it works" on the home page** is four sentences that are already approved. The first was a heading on the privacy page, so it has no full stop while the other three do.
+3. **"How it works" on the home page says nothing about removing emails and phone numbers.** It is three approved sentences: only the customer's words become findings, an inexact quote is never shown, and the score. The privacy page's heading "Emails and phone numbers are removed first" was left out, because without the words under it ("can miss some") it claims more than the product does. A new sentence can say it, if wanted.
 
 ## What changed
 - **A theme row** marks itself, puts that theme in the panel beside the list ("What they said about…", "Who raised…"), and moves the focus to the panel's heading. The address becomes `/demo?theme={slug}`; Back and a shared link work.
 - **"See all {n} findings"** opens every finding of the theme in a side panel: 480 px on a computer, full screen on a phone. It closes by its button, Escape and Back, and the focus returns.
-- **Where the panel would follow the list** (a phone, and any window too narrow for two columns) a theme opens full screen, with "Back to the themes".
+- **Where the panel would follow the list** a theme opens over the page, with "Back to the themes": full screen up to 480 px wide (a phone), and as a 480 px side panel in a wider window that is still too narrow for two columns (a tablet, a narrow window).
 - **The number cards** open what they count: the top theme, the list of calls, the Quotes view, the finding in no theme.
 - **Themes, Quotes and Brief** are views with their own address, each starting at the top with the focus on its heading.
 - **The home page** has a top bar with "How it works" and "GitHub".
@@ -36,7 +36,7 @@
 
 ## Checks
 - `npm run verify`: exit 0, 432 tests passed, 0 skipped.
-- `npm run e2e`: exit 0, 90 passed. After that run one browser test file was extended (`e2e/live.e2e.ts`, a theme on one's own results) and run by itself: 12 passed.
+- `npm run e2e`: exit 0, 90 passed.
 - GitHub: left to the reviewer.
 
 ## Screenshots
@@ -61,7 +61,7 @@ The approved button "All {n}" is gone, so it left the approved list.
 ## Assumptions made
 - **One finding** reads "See 1 finding", not "See all 1 findings".
 - **A theme's address on one's own results is its number,** because the privacy page promises that nothing of a call reaches a log.
-- **"Who raised" moved into the panel,** under the quotes, so one click changes both.
+- **"Who raised" moved into the panel,** under the quotes, so one click changes both. Its ring is a little smaller there (96 px, was 110 px).
 - **"Ask your customers" stays under the list** in the Themes view; an answer is kept while another view is shown. The feedback card shows under Themes and Quotes.
 - **"All themes", praise and the finding in no theme** are in the Quotes view.
 - **Back does not restore an old scroll position** in the demo: what is shown changes in place.

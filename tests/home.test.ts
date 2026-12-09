@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NONE, Overview } from "../src/app/demo/Overview";
 import { Site } from "../src/app/Site";
-import { DEMO, HOME, LIVE, PRIVACY } from "../src/app/wording";
+import { DEMO, HOME, LIVE } from "../src/app/wording";
 import { scoreLine } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 import type { DemoModel } from "../src/demo/view";
@@ -113,7 +113,7 @@ describe.each([
   });
 
   it("says how it works in sentences the product says elsewhere, the weights read from the ranking", () => {
-    expect(words(blocks(html, "data-method")[0])).toBe(squash(HOME.how, PRIVACY.sections[1].title, LIVE.speakerNote, DEMO.exactText, scoreLine()));
+    expect(words(blocks(html, "data-method")[0])).toBe(squash(HOME.how, LIVE.speakerNote, DEMO.exactText, scoreLine()));
   });
 
   it("types no number in: outside the card, the numbers, the quotes, the picture and the method, only the note has one", () => {

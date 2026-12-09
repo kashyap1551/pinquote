@@ -123,6 +123,19 @@ test('"See all" opens the findings in a side panel that closes by its button, Es
   const project = info.project.name;
   await open(page);
   await row(page, top.name).click();
+  if (project === "phone") {
+    const over = surface(page, project, top.name);
+    for (const close of ["Escape", "Back"] as const) {
+      await expect(over).toBeVisible();
+      const box = (await over.boundingBox())!;
+      expect([box.x, box.width, box.height]).toEqual([0, page.viewportSize()!.width, page.viewportSize()!.height]);
+      if (close === "Escape") await page.keyboard.press("Escape");
+      else await page.goBack();
+      await expect(over, close).toBeHidden();
+      await expect(row(page, top.name), close).toBeFocused();
+      await row(page, top.name).click();
+    }
+  }
   const seeAll = surface(page, project, top.name).getByRole("button", { name: DEMO.seeAll(top.findings) });
   const panel = page.getByRole("dialog", { name: top.name, exact: true });
 
@@ -255,9 +268,14 @@ for (const theme of ["light", "dark"] as const) {
     const project = info.project.name;
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     const shot = (name: string) => page.screenshot({ path: `screenshots/pq-15/${name}-${project}-${theme}.png`, animations: "disabled" });
+    await page.addInitScript(() => {
+      const seen = window as unknown as { started: string[] };
+      seen.started = [];
+      for (const type of ["animationstart", "transitionrun"]) addEventListener(type, () => seen.started.push(type), true);
+    });
     const still = async () => {
+      expect(await page.evaluate(() => [document.getAnimations().length, ...(window as unknown as { started: string[] }).started])).toEqual([0]);
       await accessible(page);
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     };
     await open(page);
     await still();
@@ -274,6 +292,13 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByRole("dialog", { name: fourth.name, exact: true })).toBeVisible();
     await still();
     await shot("findings");
+
+    for (const [id, name] of [["calls", DEMO.callCount(view.calls)], ["ungrouped", DEMO.ungrouped]] as const) {
+      await open(page);
+      await page.locator(`[data-card="${id}"]`).getByRole("button").click();
+      await expect(page.getByRole("dialog", { name, exact: true })).toBeVisible();
+      await still();
+    }
 
     for (const place of ["quotes", "brief"] as const) {
       await page.goto(`/demo?view=${place}`, { waitUntil: "networkidle" });
