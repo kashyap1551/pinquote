@@ -25,11 +25,12 @@ At 1280×800 and 390×844, light and dark.
 | Off the screen, sideways scroll, overlapping text | 68 visits | 0 faults. The one hit is the home page's large quotation mark, whose box overlaps its quote's box; on screen it sits above the words |
 | Links: the site's and the README's on GitHub | 28 | all open. GitHub answered four with 429 (too many requests) on the first pass; each gave 200 when asked again slowly |
 | Controls clicked (23 page states × 4) | 1,512 clicks | 0 did nothing; 0 smaller than 40×40 px |
+| Buttons that appear only after another action: "Remove call 2", "Export the feedback", "Remove the mark", "Delete the feedback" (4 buttons × 4) | 16 presses | all work |
 | Light, Dark, System buttons (4 pages × 4) | 16 | all change the colours. The home page has none: it is always dark |
 | File upload and consent box on `/add` | 4 each | both work |
 | `npm run smoke:live` | 158 checks | 158 passed, **SHIP** |
 
-The click sweep is the repository's own (`e2e/sweep.e2e.ts`) pointed at the live site, with both `/api` routes answered inside the browser, so no AI was called. It leaves out buttons already chosen, the colour buttons (checked apart) and the link to GitHub (checked with the links). **Not pressed on the live site:** "Find the themes" and "Ask" with a form filled in, because that needs an access code. The local browser tests press them with a made-up service, and pass.
+The click sweep is the repository's own (`e2e/sweep.e2e.ts`) pointed at the live site, with both `/api` routes answered inside the browser, so no AI was called. It leaves out buttons already chosen, the colour buttons (checked apart) and the link to GitHub (checked with the links). **Not pressed on the live site:** what needs an access code or a run made with one: "Find the themes" and "Ask" with a form filled in, "Back to your results", and the follow-up question under an answer. The local browser tests cover these with a made-up service, and pass.
 
 **Deployed:** the words on 13 pages, at the smoke run's two sizes (1440×900 and 390×844), are the same live as in a build of `main`. The last merged round, PQ-25, changed nothing a visitor sees, so it cannot be seen from outside. The last visible changes, PQ-22's, are live: the score formula under the top three, and "3 blockers, 2 major, 0 minor".
 
@@ -48,7 +49,9 @@ In `docs/pictures/pq-26/`, committed as the round asks, taken from the live site
 - `npm run e2e`: exit 0; 152 passed.
 
 ## Checker
-Not run yet.
+- **First run: NOT READY**, 1 PARTLY: four buttons that appear only after another action were not in the sweep and the report did not say so. It pressed them itself and found no fault. Everything else DONE, every CLAUDE.md rule KEPT, no quiet shortcut.
+- Fixed: I pressed the four on the live site at both sizes, light and dark (the table above), and the "Not pressed" list now names what is left.
+- Second run: pending.
 
 ## Live runs
 None. No AI call, no paid call, no access code typed, no `.env*` read.
