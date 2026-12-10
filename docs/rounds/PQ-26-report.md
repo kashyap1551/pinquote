@@ -51,7 +51,7 @@ In `docs/pictures/pq-26/`, committed as the round asks, taken from the live site
 ## Checker
 - **First run: NOT READY**, 1 PARTLY: four buttons that appear only after another action were not in the sweep and the report did not say so. It pressed them itself and found no fault. Everything else DONE, every CLAUDE.md rule KEPT, no quiet shortcut.
 - Fixed: I pressed the four on the live site at both sizes, light and dark (the table above), and the "Not pressed" list now names what is left.
-- Second run: pending.
+- **Second run: READY.** One note, not blocking: "Ask a new question", shown after a follow-up, also needs an access code and was not pressed on the live site; the local browser test only checks that it is there.
 
 ## Live runs
 None. No AI call, no paid call, no access code typed, no `.env*` read.
