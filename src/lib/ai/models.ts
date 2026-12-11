@@ -19,3 +19,44 @@ export const OPENROUTER_CEILING_PER_MILLION_USD = { prompt: 1, completion: 2 } a
 
 /** As little thinking as the model allows, and none of it sent back (https://console.groq.com/docs/reasoning). Thinking is counted in the answer's tokens. */
 export const REASONING = { reasoning_effort: "low", include_reasoning: false } as const;
+
+// Claude (PQ-27), beside the model above. Used only where the setting AI_PROVIDER is "anthropic"; the default is not.
+// Ids, efforts and prices read on 2026-12-11 at https://platform.claude.com/docs/en/about-claude/models/overview and /pricing.
+
+export type ClaudeModel = "claude-haiku-5-5" | "claude-sonnet-5-5";
+export type ClaudeStep = "extract" | "group" | "ask" | "spec";
+export type ClaudeSetting = { model: ClaudeModel; effort: "low" | "medium" | "high"; maxTokens: number };
+
+/**
+ * One entry for each AI step. Severity is judged inside extraction, in the same request. `maxTokens` covers the model's thinking too.
+ * These are the starting choices: Phase B's rematch says which model each step keeps.
+ */
+export const CLAUDE_STEPS: Record<ClaudeStep, ClaudeSetting> = {
+  extract: { model: "claude-haiku-5-5", effort: "medium", maxTokens: 8_000 },
+  group: { model: "claude-sonnet-5-5", effort: "medium", maxTokens: 8_000 },
+  ask: { model: "claude-sonnet-5-5", effort: "low", maxTokens: 4_000 },
+  spec: { model: "claude-sonnet-5-5", effort: "medium", maxTokens: 6_000 },
+};
+
+/** Dollars for a million tokens. Haiku's prices are those for prompts up to 100,000 tokens, and no longer prompt is sent. */
+export const CLAUDE_PRICES: Record<ClaudeModel, { input: number; output: number; cacheWrite: number; cacheRead: number }> = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 },
+  "claude-sonnet-5-5": { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
+};
+
+export type ClaudeUsage = { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null };
+
+/** `batch`: through Message Batches, at half the price. */
+export function claudeCostUsd(model: ClaudeModel, usage: ClaudeUsage, batch = false): number {
+  const price = CLAUDE_PRICES[model];
+  const dollars =
+    (usage.input_tokens * price.input + usage.output_tokens * price.output + (usage.cache_creation_input_tokens ?? 0) * price.cacheWrite + (usage.cache_read_input_tokens ?? 0) * price.cacheRead) / 1_000_000;
+  return batch ? dollars / 2 : dollars;
+}
+
+/** A prompt guessed at this size or more is not sent. */
+export const MAX_PROMPT_TOKENS = 100_000;
+/** Requests to Claude under way at one time, on one server. */
+export const MAX_CALLS_AT_ONCE = 2;
+/** Requests to Claude in one day, unless the setting AI_DAILY_CALL_CAP says otherwise. A full run of 12 calls takes 13. */
+export const DEFAULT_DAILY_CALLS = 200;

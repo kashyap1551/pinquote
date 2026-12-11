@@ -14,7 +14,7 @@
     "verify": "tsx scripts/verify.ts",
     "day0": "tsx scripts/day0.ts",
     "live-check": "tsx scripts/liveCheck.ts",
-    "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
+    "eval": "tsx scripts/eval.ts",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
     "pictures": "playwright test -c playwright.pictures.config.ts",
