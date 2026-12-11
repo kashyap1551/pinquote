@@ -9,6 +9,10 @@ export const CODE_HEADER = "x-access-code";
 
 export const LIVE_PATH = "/api/live";
 
+// The spec drafter.
+export const SPEC_PATH = "/api/spec";
+export const MAX_THEME_NAME = 200;
+
 // "Ask your customers".
 export const ASK_PATH = "/api/ask";
 export const MAX_QUESTION = 500;

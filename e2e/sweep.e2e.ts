@@ -4,8 +4,9 @@ import { loadDemo } from "../src/demo/load";
 import { themeSlugs, viewDemo } from "../src/demo/view";
 import { handleAsk } from "../src/lib/ask/handler";
 import { handleLive } from "../src/lib/live/handler";
-import { ASK_PATH, CODE_HEADER, LIVE_PATH } from "../src/lib/live/limits";
+import { ASK_PATH, CODE_HEADER, LIVE_PATH, SPEC_PATH } from "../src/lib/live/limits";
 import { readLive } from "../src/lib/live/pipeline";
+import { handleSpec } from "../src/lib/spec/handler";
 import { parseTranscript } from "../src/lib/transcript/parse";
 import { redactTranscript } from "../src/lib/transcript/redact";
 import { SESSION_KEY } from "../src/live/store";
@@ -14,7 +15,7 @@ import { watch } from "./helpers";
 
 // The dead-click sweep (PQ-16). Every control a visitor can reach is clicked from a fresh page, and the click must show something where the
 // visitor is looking: a new address, a dialog or panel, the focus on a new heading or region, or other words on the screen. A change below the
-// fold does not count. Every control is also at least 40 by 40 px. No AI call: the two routes are answered here by the product's own handlers
+// fold does not count. Every control is also at least 40 by 40 px. No AI call: the routes are answered here by the product's own handlers
 // with a made-up service.
 
 const CODE = "invented-code-0123456789";
@@ -39,6 +40,8 @@ const STATES: State[] = [
   ...slugs.map((slug, i) => ({ name: `demo, theme ${i + 1}`, path: `/demo?theme=${slug}`, ready: themeShown })),
   { name: "demo, quotes", path: "/demo?view=quotes" },
   { name: "demo, brief", path: "/demo?view=brief" },
+  { name: "demo, revenue", path: "/demo?view=revenue" },
+  { name: "demo, a spec draft", path: "/demo?view=spec" },
   {
     // A phone folds the side menu away: its links are reached by opening it.
     name: "demo, the menu",
@@ -110,16 +113,25 @@ const STATES: State[] = [
       await page.locator("#ask").getByLabel(LIVE.code).fill(CODE);
     },
   },
+  {
+    name: "add calls, a spec to be drafted",
+    path: "/add?view=spec",
+    seeded: true,
+    ready: async (page) => {
+      await page.locator('section[aria-labelledby="spec"]').getByLabel(LIVE.code).fill(CODE);
+    },
+  },
   { name: "privacy", path: "/privacy" },
   { name: "a page that is not there", path: "/no-such-page" },
 ];
 
-/** Both routes, answered as a server with everything set would, with a made-up service. */
+/** The routes, answered as a server with everything set would, with a made-up service. */
 async function stubRoutes(page: Page) {
   const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key" };
   for (const [path, handle, provider] of [
     [LIVE_PATH, handleLive, () => fakeProvider().provider],
     [ASK_PATH, handleAsk, () => ({ chat: async (r: { schema: { parse: (v: unknown) => unknown } }) => ({ data: r.schema.parse({ sentences: [] }), log: {} }) })],
+    [SPEC_PATH, handleSpec, () => ({ chat: async (r: { schema: { parse: (v: unknown) => unknown } }) => ({ data: r.schema.parse({ problem: [], stories: [], metric: [], risks: [], questions: [] }), log: {} }) })],
   ] as const) {
     await page.route(`**${path}`, async (route) => {
       const asked = route.request();

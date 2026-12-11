@@ -4,6 +4,8 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import * as wording from "@/app/wording";
 import prepared from "@/demo/ask.json";
+import drafted from "@/demo/specs.json";
+import { SECTIONS } from "@/lib/spec/gate";
 import { REFUSALS } from "@/lib/transcript/gate";
 import { defaultCustomerWarning, parseTranscript, promptLine } from "@/lib/transcript/parse";
 import { EMAIL_REMOVED, PHONE_REMOVED, redactTranscript } from "@/lib/transcript/redact";
@@ -47,8 +49,12 @@ const SAMPLES: Record<string, unknown[][]> = {
   "REVENUE.problems.bad_value": [["{line}"]],
   "REVENUE.problems.repeated": [["{line}"]],
   "REVENUE.unmatched": [[["{names}"]]],
+  "SPEC.title": [["{theme}"]],
+  "SPEC.asked": [[1], ["{n}"]],
+  "SPEC.dropped": [[1], ["{n}"]],
   "ASK.dropped": [[1], ["{n}"]],
   "FEEDBACK.marked": [["quote"], ["theme"], ["severity"], ["not_real"]],
+  "FEEDBACK.claimsKept": [[1], ["{n}"]],
   "FEEDBACK.kept": [[0], [1], ["{n}"]],
   "LIVE.call": [["{n}"]],
   "LIVE.remove": [["{n}"]],
@@ -78,10 +84,11 @@ const inCode = new Set([
   // The word in brackets before each line of "What will be sent".
   ...(["customer", "interviewer"] as const).map((role) => /\[\w+\]/.exec(promptLine({ id: "L1", speaker: "x", role, text: "y" }))![0]),
   ...prepared.examples.flatMap((example) => [example.question, ...example.sentences.map((s) => s.text)]),
+  ...drafted.specs.flatMap((spec) => SECTIONS.flatMap((section) => spec[section].map((claim) => claim.text))),
 ]);
 
 /** The AI's instructions, the checks run on the owner's computer, the build's scan, the settings and the theme's script: no visitor reads them. */
-const NEVER_SHOWN = /^(lib[\\/](ai|day0|build)[\\/]|lib[\\/]ask[\\/]prompt\.ts|lib[\\/]config\.ts|app[\\/]theme\.ts|app[\\/]wording\.ts)/;
+const NEVER_SHOWN = /^(lib[\\/](ai|day0|build)[\\/]|lib[\\/](ask|spec)[\\/]prompt\.ts|lib[\\/]config\.ts|app[\\/]theme\.ts|app[\\/]wording\.ts)/;
 
 /** What else looks like words in the site's code. Add to it only what a visitor never reads, or a piece of a sentence already listed above. */
 const NOT_A_SENTENCE = new Set([
@@ -92,6 +99,7 @@ const NOT_A_SENTENCE = new Set([
   // Server log lines (PQ-16).
   "live outcome=no_theme findings=",
   "ask outcome=nothing_held dropped=",
+  "spec outcome=claims_dropped dropped=",
   "Pinquote",
   // Word lists of the pronoun gate.
   "and or but nor so yet than that if when whenever because since until while as",

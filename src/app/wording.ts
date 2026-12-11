@@ -55,7 +55,7 @@ export const DEMO = {
   close: "Close",
   quoted: "Quoted line:",
   // The look of PQ-06.
-  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", revenue: "Revenue", add: "Add calls", privacy: "Privacy" },
+  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", revenue: "Revenue", spec: "Spec", add: "Add calls", privacy: "Privacy" },
   exactTitle: "Exact words only",
   exactText: "A quote that is not word for word in its call is never shown.",
   cameUp: (theme: string, customers: number, calls: number) => `${theme} came up in ${customers} of ${plural(calls, "call", "calls")}`,
@@ -124,6 +124,29 @@ export const REVENUE = {
   unreadable: "The table kept in this browser could not be read. Reset it to start again.",
 } as const;
 
+// The spec drafter (PQ-27). DRAFT until the owner approves it.
+export const SPEC = {
+  heading: "Spec draft",
+  draft: "Draft",
+  check: "This is a draft. Check every claim against the quotes under it before you use it.",
+  demoNote: "The demo has drafts, written by hand, for three themes. No AI is called here.",
+  byHand: "Written by hand for the demo. No AI made it.",
+  byAi: "An AI model wrote this draft from your checked quotes. Code left out every claim that cites none of them.",
+  liveNote: "The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go through OpenRouter with zero data retention.",
+  choose: "Theme",
+  notPrepared: "The demo has no draft for this theme. With your own calls you can draft any theme.",
+  button: "Draft the spec",
+  again: "Draft it again",
+  running: "Drafting the spec. This can take up to a minute.",
+  title: (theme: string) => `Draft spec: ${theme}`,
+  sections: { problem: "Problem", who: "Who asked", stories: "User stories", metric: "Success metric", risks: "Risks", questions: "Open questions" },
+  asked: (customers: number) => `${plural(customers, "customer", "customers")} raised this, counted by code.`,
+  nothing: "No checked quote supports a claim here.",
+  dropped: (n: number) => (n === 1 ? "1 claim was left out: it did not hold up against the quotes." : `${n} claims were left out: they did not hold up against the quotes.`),
+  download: "Download the brief with this draft",
+  file: "pinquote-brief-and-spec.md",
+} as const;
+
 // "Ask your customers" (PQ-10).
 export const ASK = {
   heading: "Ask your customers",
@@ -138,7 +161,7 @@ export const ASK = {
   dropped: (n: number) => (n === 1 ? "1 sentence was left out: it did not hold up against the quotes." : `${n} sentences were left out: they did not hold up against the quotes.`),
 } as const;
 
-const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue" } as const;
+const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue", claim: "Wrong claim" } as const;
 
 // "This is wrong" (PQ-10).
 export const FEEDBACK = {
@@ -161,6 +184,10 @@ export const FEEDBACK = {
   notDeleted: "This browser would not delete the feedback. Clear this site's data in your browser's settings.",
   notSaved: "This browser would not save the mark. It stays only until you leave this page.",
   unreadable: "The feedback kept in this browser could not be read. Delete it to mark findings again.",
+  // A claim of a draft spec (PQ-27).
+  claimButton: "This claim is wrong",
+  claimTitle: "What is wrong with this claim?",
+  claimsKept: (n: number) => `${plural(n, "claim", "claims")} of a draft spec marked wrong, kept in this browser only.`,
 } as const;
 
 const characters = MAX_CHARACTERS.toLocaleString("en-US");
@@ -215,6 +242,7 @@ export const LIVE = {
     daily_cap: "Today's limit is used up. Try again tomorrow.",
     question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
     failed: "The AI service did not finish. Your calls are still here. Try again.",
+    spec: "This theme is too large to draft.",
   },
 } as const;
 
@@ -243,6 +271,7 @@ export const PRIVACY = {
         "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
         "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
         "When you ask a question about your results, the question and your checked quotes are sent the same way, after emails and phone numbers are removed.",
+        "When you press “Draft the spec”, the theme's name and its checked quotes are sent the same way, after emails and phone numbers are removed.",
         "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
       ],
     },
