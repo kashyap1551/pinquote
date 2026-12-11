@@ -14,6 +14,10 @@ Pinquote reads your call transcripts and pulls out every pain point, request, ri
 
 Pinquote works for any product and any country. Try the demo with invented calls; with an access code, paste your own.
 
+## Next: from themes to a spec (PQ-27, DRAFT until the owner approves it)
+
+Pick a theme and Pinquote drafts a one-page spec: the problem, who asked, user stories, a success metric, risks and open questions. Every claim stands on a customer's quote that code has found in its call, and a claim without one is left out. Paste in what each customer pays you in a year and Pinquote shows the revenue behind each theme and fills in a RICE score; you give the effort. The AI reads and writes. Code counts, adds up and decides what is shown. The draft is a starting point for your own spec, never a decision.
+
 ## FAQ (customer)
 
 **What do I put in?** Transcripts as text: pasted, or a .txt, .vtt or .srt export from Zoom, Google Meet, Otter or similar. For each call, a customer name and optional tags (plan, company size, country, role).

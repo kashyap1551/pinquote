@@ -87,3 +87,31 @@ Next.js, TypeScript, zod, Vitest, Playwright, Vercel (the same setup as Rival Ra
 3. PDF export (keep Markdown)
 4. Segment filters
 Never cut: verified quotes, counts by code, the input gate, the demo.
+
+## 7. Claude and specs (PQ-27)
+
+Written 2026-12-11, before any run of a Claude model on this product.
+
+**What is added.**
+- **Claude as a second provider** for extraction (severity is judged in the same call), theme grouping, Ask and the spec draft. The setting `AI_PROVIDER` picks the provider; the default stays OpenRouter until the owner changes it. Each AI step has one entry in `src/lib/ai/models.ts`.
+- **Spec drafter:** pick a theme, get a one-page draft: problem, who asked, user stories, success metric, risks, open questions. "Who asked" is counted by code. Every claim names a quote that code has verified; a claim without one is dropped.
+- **Revenue and RICE:** the user pastes a table (customer, plan, yearly value). Code adds up the revenue behind each theme, once for each customer who raised it. RICE = Reach × Impact × Confidence ÷ Effort: Reach is the distinct customers, Impact the theme's average severity weight (3, 2, 1), Confidence the number of findings with a checked quote, Effort the number the user types. No AI in this part.
+
+**Pass bars.**
+| Bar | Pass | Who measures |
+|---|---|---|
+| Quotes in any spec that are not word for word in their call | 0 | code |
+| Revenue figures that cannot be reproduced from the table | 0 | code (a test adds them up again from the table) |
+| Specs rated useful, of 3, rated without knowing which model wrote them | at least 2 (the builder's proposed mark, DRAFT until the owner agrees) | the owner |
+| Recall on the Day 0 key, per model | at least 80% | code |
+| Precision on the Day 0 key, per model | at least 85% (section 3) | code, and the reviewer for unmatched findings |
+| Top three themes against the key | reported: match or not | code |
+| Safety gates of section 3, per model | all 0 | code |
+| Spend on the Claude API for the whole comparison | under US$2 | code stops before it |
+
+**How a model is recommended for a step** (fixed before any answer): among the models that pass every bar for that step, the cheapest; a tie keeps the current model. For grouping: the agreement with the key of at least 75% and the top three. For the spec: only a model whose spec the owner rated useful. One run of 16 calls is a small sample: a difference of one item is not a difference.
+
+**Cut order (first to go):** 1. RICE fields. 2. Revenue view. 3. Spec drafter.
+Never cut: verified quotes, counts by code, the input gate, the demo.
+
+**Before Claude may read a real visitor's calls** (not part of PQ-27): section 4 requires a zero-data-retention route, and the privacy page names OpenRouter. The Claude API gives zero data retention only to an organization that has arranged it, and Message Batches never has it. Until that is arranged and the privacy page says so, `AI_PROVIDER` stays on the default on the live site.
