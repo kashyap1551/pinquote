@@ -114,4 +114,4 @@ Written 2026-12-11, before any run of a Claude model on this product.
 **Cut order (first to go):** 1. RICE fields. 2. Revenue view. 3. Spec drafter.
 Never cut: verified quotes, counts by code, the input gate, the demo.
 
-**Before Claude may read a real visitor's calls** (not part of PQ-27): section 4 requires a zero-data-retention route, and the privacy page names OpenRouter. The Claude API gives zero data retention only to an organization that has arranged it, and Message Batches never has it. Until that is arranged and the privacy page says so, `AI_PROVIDER` stays on the default on the live site.
+**Before Claude may read a real visitor's calls** (not part of PQ-27): section 4 requires a zero-data-retention route, and the privacy page names OpenRouter. The Claude API gives zero data retention only to an organization that has arranged it, through a sales agreement, and Message Batches never has it, so live traffic never uses it. Until zero data retention is arranged and the privacy page says so, `AI_PROVIDER` stays on the default on the live site.

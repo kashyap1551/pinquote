@@ -1,6 +1,6 @@
 // The settings, read from process.env when asked for. Server code and scripts only. Nothing here reads a file, and no message holds a value.
 
-export const SETTING_NAMES = ["GROQ_API_KEY", "OPENROUTER_API_KEY", "ACCESS_CODE", "LIVE_MODE", "LIVE_DAILY_CAP"] as const;
+export const SETTING_NAMES = ["GROQ_API_KEY", "OPENROUTER_API_KEY", "ACCESS_CODE", "LIVE_MODE", "LIVE_DAILY_CAP", "AI_PROVIDER", "ANTHROPIC_API_KEY", "AI_DAILY_CALL_CAP"] as const;
 export type SettingName = (typeof SETTING_NAMES)[number];
 
 type Environment = Record<string, string | undefined>;

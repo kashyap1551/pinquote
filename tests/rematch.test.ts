@@ -76,7 +76,7 @@ describe("the rematch", () => {
     const all = [current, ...contenders];
     expect(recommend(all, "extract")).toBe("claude-haiku-5-5");
     expect(recommend([current], "extract")).toBe(MODEL);
-    const report = rematchReport(all, "2026-12-11 12:00 UTC");
+    const report = rematchReport(all, "2026-12-11 12:00 UTC", { shown: 3, notFound: 0 });
     expect(report).toContain(`|  | ${MODEL} | claude-haiku-5-5 | claude-sonnet-5-5 |`);
     expect(report).toContain("- Extraction (with severity): claude-haiku-5-5");
   });

@@ -4,5 +4,6 @@
 export const CANARIES = {
   GROQ_API_KEY: "invented-canary-groq-key-7b21",
   OPENROUTER_API_KEY: "invented-canary-openrouter-key-7b21",
+  ANTHROPIC_API_KEY: "invented-canary-anthropic-key-7b21",
   ACCESS_CODE: "invented-canary-access-code-7b21",
 };

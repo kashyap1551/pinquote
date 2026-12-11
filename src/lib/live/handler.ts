@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { LIVE } from "../../app/wording";
 import { AiError } from "../ai/groq";
-import { createOpenRouterClient } from "../ai/openrouter";
+import { createProvider, pickProvider } from "../ai/provider";
 import { optionalSetting } from "../config";
 import { checkTranscript, MAX_CHARACTERS, REFUSALS } from "../transcript/gate";
 import type { Transcript } from "../transcript/parse";
@@ -65,10 +65,12 @@ export function door(request: Request, deps: Deps) {
   // Off unless switched on: removing the switch stops every run.
   if (optionalSetting("LIVE_MODE", env) !== "on") return refuse(503, "off");
   const code = optionalSetting("ACCESS_CODE", env);
-  const apiKey = optionalSetting("OPENROUTER_API_KEY", env);
-  if (!code || code.length < MIN_CODE_LENGTH || !apiKey) return refuse(503, "not_set_up");
+  const picked = pickProvider(env);
+  // The server's log says which setting is wrong; the visitor is told only that live mode is not set up.
+  if (typeof picked === "string") log(picked);
+  if (!code || code.length < MIN_CODE_LENGTH || typeof picked === "string") return refuse(503, "not_set_up");
   if (!sameCode(request.headers.get(CODE_HEADER) ?? "", code)) return refuse(401, "access_code");
-  return { env, log, provider: (): Provider => deps.provider?.(apiKey) ?? createOpenRouterClient({ apiKey, onLog: log }) };
+  return { env, log, provider: (): Provider => deps.provider?.(picked.apiKey) ?? createProvider(picked, env, log) };
 }
 
 /** The body, held to its size and shape. A number is the status to refuse it with. */

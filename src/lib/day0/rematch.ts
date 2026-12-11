@@ -109,13 +109,17 @@ export function currentTokens(inputs: Inputs): { input: number; output: number }
 
 const holds = (outcome: Awaited<ReturnType<typeof run>>, inputs: Inputs): Scores | null => (outcome.complete ? score(inputs.key, outcome as Complete, inputs.customers) : null);
 
-export async function runChallengers(inputs: Inputs, batch: Batch, say: (message: string) => void = () => {}): Promise<{ contenders: Contender[]; spentUsd: number }> {
+/** `alreadyUsd`: what the run has spent before Claude, which counts towards the cap. */
+export async function runChallengers(inputs: Inputs, batch: Batch, say: (message: string) => void = () => {}, alreadyUsd = 0): Promise<{ contenders: Contender[]; spentUsd: number }> {
   let spent = 0;
   const results = new Map<string, BatchResult>();
 
   async function send(requests: readonly BatchRequest[]) {
+    // Nothing was read, so there is nothing to group: an empty batch would be refused.
+    if (requests.length === 0) return;
     const worst = worstCaseUsd(requests);
-    if (spent + worst >= REMATCH_CAP_USD) throw new AiError("cap", `Stopped: $${spent.toFixed(2)} is spent and the next batch could cost $${worst.toFixed(2)} more, which would pass $${REMATCH_CAP_USD}.`);
+    const so = alreadyUsd + spent;
+    if (so + worst >= REMATCH_CAP_USD) throw new AiError("cap", `Stopped: $${so.toFixed(2)} is spent and the next batch could cost $${worst.toFixed(2)} more, which would pass $${REMATCH_CAP_USD}.`);
     say(`batch of ${requests.length} requests, at most $${worst.toFixed(2)}`);
     for (const [id, result] of await batch(requests)) {
       results.set(id, result);
@@ -203,6 +207,12 @@ export async function runCurrent(inputs: Inputs, chat: GroqClient["chat"]): Prom
   return { model: MODEL, own: holds(read, inputs), grouping: holds(grouped, inputs), spec: draft && gateSpec(draft.data, inputs.theme.quotes), cost, failed };
 }
 
+/** The three drafts in a random order for the owner to rate, and apart from them which model wrote which. */
+export function blindOrder(contenders: readonly Contender[], pick: (n: number) => number): { letter: string; contender: Contender }[] {
+  const left = [...contenders];
+  return contenders.map((_, i) => ({ letter: "ABCDEF"[i], contender: left.splice(pick(left.length), 1)[0] }));
+}
+
 /** The pass bars of docs/PRD.md section 7, for each step. */
 export const extractionPasses = (s: Scores | null): boolean =>
   s !== null && s.recall.share >= 0.8 && s.precision.share >= 0.85 && s.shownNotFound === 0 && s.injection.length === 0 && s.injectionThemes.length === 0 && !s.badTakes.some((b) => b.shown);
@@ -219,7 +229,8 @@ export function recommend(contenders: readonly Contender[], step: "extract" | "g
 const share = (s: { of: number; out: number; share: number }) => `${(s.share * 100).toFixed(0)}% (${s.of} of ${s.out})`;
 const yes = (ok: boolean) => (ok ? "PASS" : "FAIL");
 
-export function rematchReport(contenders: readonly Contender[], when: string): string {
+/** `quotes`: how many quotes the three drafts show, and how many of them code does not find in their call. */
+export function rematchReport(contenders: readonly Contender[], when: string, quotes: { shown: number; notFound: number }): string {
   const row = (label: string, value: (c: Contender) => string) => `| ${label} | ${contenders.map(value).join(" | ")} |`;
   const scored = (pick: (c: Contender) => Scores | null, value: (s: Scores) => string) => (c: Contender) => (pick(c) ? value(pick(c)!) : "not scored");
   const own = (value: (s: Scores) => string) => scored((c) => c.own, value);
@@ -256,7 +267,9 @@ export function rematchReport(contenders: readonly Contender[], when: string): s
     "",
     "## Spec drafts",
     "",
-    "The three drafts are rated by the owner without knowing which model wrote which, so they are not set side by side here.",
+    `Quotes shown in the drafts: ${quotes.shown}. Not found in their call by code (bar 0): ${quotes.notFound}. ${yes(quotes.notFound === 0)}.`,
+    "",
+    "The drafts are rated by the owner without knowing which model wrote which, so they are not set side by side here.",
     "",
     "## Recommended, by the rule written before the run",
     "",

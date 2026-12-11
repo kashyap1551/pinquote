@@ -1,18 +1,45 @@
+import { createHash, randomInt } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { SPEC } from "../src/app/wording";
 import data from "../src/demo/data.json";
 import { loadDemo } from "../src/demo/load";
+import { specMarkdown } from "../src/demo/specText";
 import { viewDemo } from "../src/demo/view";
+import { anthropicClient } from "../src/lib/ai/anthropic";
+import type { GroqClient } from "../src/lib/ai/groq";
 import { CLAUDE_STEPS, MODEL, OPENROUTER_CEILING_PER_MILLION_USD } from "../src/lib/ai/models";
+import { createOpenRouterClient } from "../src/lib/ai/openrouter";
 import { findingSchema } from "../src/lib/ai/schemas";
+import { requireSetting } from "../src/lib/config";
+import { anthropicBatch } from "../src/lib/day0/batch";
 import { readFixtures } from "../src/lib/day0/key";
 import { prepare } from "../src/lib/day0/pipeline";
-import { CHALLENGERS, currentTokens, firstBatch, plannedUsd, REMATCH_CAP_USD, worstCaseUsd, type Inputs } from "../src/lib/day0/rematch";
+import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
+import { verifyFindings } from "../src/lib/evidence/verify";
+import { SECTIONS } from "../src/lib/spec/gate";
 
-// npm run eval -- --dry          PQ-27's rematch: what would be sent and the most it could cost; no call, and no settings file is read
-// shortcut: only the dry run exists; the live run is added with the Anthropic SDK, before Phase B.
+// PQ-27, Phase B: the rematch, on the invented calls only.
+// npm run eval -- --dry              what would be sent and the most it could cost; no call, and no settings file is read
+// PINQUOTE_LIVE_GO=yes npm run eval  the live run, typed by the owner. Stops before it could pass $2. Safe to run again: nothing is paid twice.
+
+const RAW = join("day0", "raw", "pq-27");
+const RESULTS = join("docs", "day0", "PQ-27-REMATCH.md");
+const PRIVATE = join("private", "pq-27");
+
+/** Written beside the file and moved over it, so that a run cut short leaves no half a file. */
+function writeJson(path: string, value: unknown): void {
+  writeFileSync(`${path}.tmp`, JSON.stringify(value, null, 2));
+  renameSync(`${path}.tmp`, path);
+}
+
+const readJson = <T>(path: string): T | null => (existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : null);
+
+const demo = loadDemo();
+const [top] = viewDemo(demo).problems;
 
 function inputs(): Inputs {
   const { key, calls } = readFixtures();
-  const [top] = viewDemo(loadDemo()).problems;
   return {
     key,
     customers: calls.map((c) => ({ id: c.id, name: c.customer, tags: c.tags })),
@@ -22,26 +49,117 @@ function inputs(): Inputs {
   };
 }
 
+/** The current model's answers are kept as they come, so that a second run does not ask for them again. */
+const kept =
+  (chat: GroqClient["chat"]): GroqClient["chat"] =>
+  async (request) => {
+    const path = join(RAW, `current-${createHash("sha256").update(`${request.step}\0${request.system}\0${request.user}`).digest("hex").slice(0, 16)}.json`);
+    const saved = readJson<Awaited<ReturnType<typeof chat<never>>>>(path);
+    if (saved) return saved;
+    const answer = await chat(request);
+    writeJson(path, answer);
+    return answer;
+  };
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
-  if (args.length !== 1 || args[0] !== "--dry") {
-    console.error("Nothing was sent. Only the dry run exists so far: npm run eval -- --dry");
+  if (args.some((a) => a !== "--dry")) {
+    console.error("Unknown argument. Use: npm run eval -- --dry, or PINQUOTE_LIVE_GO=yes npm run eval");
     return 1;
   }
+  const dry = args.includes("--dry");
+  // Read from the shell before any settings file, so that a file cannot switch the live run on.
+  const go = process.env.PINQUOTE_LIVE_GO === "yes";
+
   const given = inputs();
   const first = await firstBatch(given);
-  console.log("PQ-27 rematch (dry run: nothing is sent)");
+  console.log(`PQ-27 rematch ${dry ? "(dry run: nothing is sent)" : go ? "(live)" : "(no live go)"}`);
   console.log(`${given.calls.length} invented calls, all passed the input gate and redaction; spec theme: ${given.theme.name}`);
   for (const model of CHALLENGERS) {
     const own = first.filter((r) => r.params.model === model);
     console.log(`  ${model}: ${own.length} requests in the first batch and 1 grouping in the second; at most $${worstCaseUsd(own).toFixed(3)} for the first`);
   }
   console.log(`  effort: extraction ${CLAUDE_STEPS.extract.effort}, grouping ${CLAUDE_STEPS.group.effort}, spec ${CLAUDE_STEPS.spec.effort}`);
-  const { input, output } = currentTokens(given);
-  const current = (input * OPENROUTER_CEILING_PER_MILLION_USD.prompt + output * OPENROUTER_CEILING_PER_MILLION_USD.completion) / 1_000_000;
+  const tokens = currentTokens(given);
+  const current = (tokens.input * OPENROUTER_CEILING_PER_MILLION_USD.prompt + tokens.output * OPENROUTER_CEILING_PER_MILLION_USD.completion) / 1_000_000;
   console.log(`  ${MODEL} through OpenRouter: ${given.calls.length + 3} requests; at most about $${current.toFixed(3)} at a ceiling price set high on purpose`);
-  const claude = plannedUsd(first);
-  console.log(`most it could cost: Claude $${claude.toFixed(2)} (batches, half price) + current model $${current.toFixed(2)} = $${(claude + current).toFixed(2)}, cap $${REMATCH_CAP_USD}`);
+  const most = plannedUsd(first) + current;
+  console.log(`most it could cost: Claude $${plannedUsd(first).toFixed(2)} (batches, half price) + current model $${current.toFixed(2)} = $${most.toFixed(2)}, cap $${REMATCH_CAP_USD}`);
+  if (dry) return 0;
+
+  if (!go) {
+    console.error("Nothing was sent. A live run needs PINQUOTE_LIVE_GO=yes, typed by the owner.");
+    return 1;
+  }
+  if (most >= REMATCH_CAP_USD) {
+    console.error(`Nothing was sent: the run could pass $${REMATCH_CAP_USD}.`);
+    return 1;
+  }
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  // Both are asked for before anything is sent.
+  const anthropicKey = requireSetting("ANTHROPIC_API_KEY");
+  const openRouterKey = requireSetting("OPENROUTER_API_KEY");
+  mkdirSync(RAW, { recursive: true });
+
+  const started = Date.now();
+  const used = { input: 0, output: 0 };
+  const openRouter = createOpenRouterClient({ apiKey: openRouterKey, onLog: (line) => console.log(line) });
+  const counted: GroqClient["chat"] = async (request) => {
+    const answer = await kept(openRouter.chat)(request);
+    used.input += answer.log.promptTokens;
+    used.output += answer.log.completionTokens;
+    return answer;
+  };
+  const baseline = await runCurrent(given, counted);
+  if (!baseline.own && !baseline.grouping) {
+    console.error(`The current model could not be run, so nothing was sent to Claude:\n${baseline.failed.join("\n")}`);
+    return 1;
+  }
+  const baselineUsd = baseline.cost.extract + baseline.cost.group + baseline.cost.spec;
+
+  const sentPath = join(RAW, "batches.json");
+  const sent = {
+    load: (name: string) => readJson<Record<string, string>>(sentPath)?.[name] ?? null,
+    save: (name: string, id: string) => writeJson(sentPath, { ...readJson<Record<string, string>>(sentPath), [name]: id }),
+  };
+  const send = anthropicBatch(anthropicClient(anthropicKey), sent, (m) => console.log(m));
+  const batch: Batch = async (requests) => {
+    const results = await send(requests);
+    for (const result of results.values()) {
+      if (!("reply" in result)) continue;
+      const { usage } = result.reply;
+      used.input += usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
+      used.output += usage.output_tokens;
+    }
+    return results;
+  };
+  const claude = await runChallengers(given, batch, (m) => console.log(m), baselineUsd);
+  const contenders = [baseline, ...claude.contenders];
+
+  // The drafts, in a random order, and apart from them who wrote which.
+  mkdirSync(PRIVATE, { recursive: true });
+  const order = blindOrder(contenders, (n) => randomInt(n));
+  const quotes = { shown: 0, notFound: 0 };
+  const drafts = order.map(({ letter, contender }) => {
+    const { spec } = contender;
+    if (!spec) return `# Draft ${letter}\n\nThis draft could not be made.\n`;
+    for (const id of SECTIONS.flatMap((section) => spec.sections[section].flatMap((claim) => claim.ids))) {
+      const finding = top.items.find((f) => f.id === id)!;
+      quotes.shown++;
+      quotes.notFound += verifyFindings([finding], demo.calls[finding.customerId]).dropped.length;
+    }
+    return `# Draft ${letter}\n\n${specMarkdown(demo, top, spec, SPEC.byAi)}`;
+  });
+  const intro = "Three drafts of one theme, each by a different model, in a random order. For each, decide: useful, or not useful. Send your three answers before you open which-model.json.";
+  writeFileSync(join(PRIVATE, "specs-to-rate.md"), `${[intro, ...drafts].join("\n\n---\n\n")}\n`);
+  writeJson(join(PRIVATE, "which-model.json"), Object.fromEntries(order.map(({ letter, contender }) => [letter, contender.model])));
+
+  const when = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  writeFileSync(RESULTS, rematchReport(contenders, when, quotes));
+  console.log(`tokens ${used.input} in, ${used.output} out; time ${((Date.now() - started) / 1000).toFixed(0)} seconds`);
+  console.log(`cost: Claude $${claude.spentUsd.toFixed(4)} + current model $${baselineUsd.toFixed(4)} = $${(claude.spentUsd + baselineUsd).toFixed(4)}`);
+  console.log(`results: ${RESULTS}`);
+  console.log(`to rate: ${join(PRIVATE, "specs-to-rate.md")}`);
   return 0;
 }
 

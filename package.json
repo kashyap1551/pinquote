@@ -22,6 +22,7 @@
     "approve-sheet": "tsx scripts/approveSheet.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -1,15 +1,16 @@
 import { SETTING_NAMES } from "../config";
 
-// What a visitor can download must hold no key. The names of the settings and the shape of a Groq or OpenRouter key are looked for in every file the site serves: the
+// What a visitor can download must hold no key. The names of the settings and the shape of a Groq, OpenRouter or Anthropic key are looked for in every file the site serves: the
 // client bundle, the pages built ahead of time, and public/. A hit names the file, what was found and how many times, and never the value. Pure: the callers read the files.
 
 /** The names of the settings the server reads: none of them may appear in a file that is served. */
 export const SERVER_SETTINGS: readonly string[] = SETTING_NAMES;
 
-/** The shape of a key: Groq's start with `gsk_`, OpenRouter's with `sk-or-`. The lengths are a floor, so that a word that merely starts like one is not a hit. */
+/** The shape of a key: Groq's start with `gsk_`, OpenRouter's with `sk-or-`, Anthropic's with `sk-ant-`. The lengths are a floor, so that a word that merely starts like one is not a hit. */
 export const KEY_SHAPES: readonly { what: string; pattern: RegExp }[] = [
   { what: "the shape of a Groq key", pattern: /gsk_[A-Za-z0-9]{20,}/g },
   { what: "the shape of an OpenRouter key", pattern: /sk-or-[A-Za-z0-9_-]{16,}/g },
+  { what: "the shape of an Anthropic key", pattern: /sk-ant-[A-Za-z0-9_-]{16,}/g },
 ];
 
 export type Hit = { file: string; what: string; count: number };

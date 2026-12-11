@@ -72,6 +72,37 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 
 The daily cap is counted in the server's memory. Online it can start again from zero, or be counted by more than one server, so rely on the key's credit limit, not on the cap.
 
+## Claude as the AI (PQ-27): not for the live site yet
+
+The code can send each AI step to Claude instead of OpenRouter. **Do not set this on the live site yet.** The privacy page and the consent sentence promise OpenRouter with zero data retention, and Claude would make them false. First, both of these:
+
+1. Zero data retention arranged for your Anthropic key. It needs a sales agreement with Anthropic.
+2. New wording for the privacy page, the consent sentence and the two notes on the screen, approved by you and merged.
+
+Live mode never uses Anthropic's Batch API, which keeps what it is sent. Only the rematch on the invented calls does.
+
+| Name | What it is |
+|---|---|
+| `AI_PROVIDER` | `openrouter` (the same as leaving it out) or `anthropic`. Any other word switches live mode off |
+| `ANTHROPIC_API_KEY` | Pinquote's own key from console.anthropic.com, with a spend limit. Needed only when `AI_PROVIDER` is `anthropic`; without it live mode answers "Live mode is not set up on this server." |
+| `AI_DAILY_CALL_CAP` | how many requests to Claude in a day. 200 if you leave it out; 0 stops them all. A run of 12 calls takes 13 |
+
+Which model reads which step is set in one file, `src/lib/ai/models.ts` (`CLAUDE_STEPS`).
+
+### The rematch (PQ-27, Phase B), on your computer
+
+It compares the current model with Claude Haiku 5.5 and Sonnet 5.5 on the 12 invented calls. At most about $0.81; it stops before it could pass $2.
+
+1. In the file `.env.local` in the project folder, add a line that starts `ANTHROPIC_API_KEY=`, with your key after it. `OPENROUTER_API_KEY` is already there from the live check. Type them yourself.
+2. In Terminal, in the project folder, run:
+
+   ```
+   PINQUOTE_LIVE_GO=yes npm run eval
+   ```
+
+3. It usually finishes within an hour. You can stop it and run it again: nothing is paid for twice.
+4. Read `private/pq-27/specs-to-rate.md` and decide for each of the three drafts: useful or not. Only then open `which-model.json` beside it.
+
 ## What to check, with live mode off
 
 On a computer **and** on a phone:
