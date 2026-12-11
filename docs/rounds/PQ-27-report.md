@@ -1,6 +1,37 @@
 # PQ-27 report: Claude as a second provider, a spec draft from a theme, and revenue at stake per theme
 
-**Status:** Phase A DONE. Phase B has not started: it waits for the owner's "go PQ-27-B". No AI was called and nothing was spent. GitHub: left to the reviewer.
+**Status:** Phase A DONE. Phase B RUN by the owner on 2026-12-11 for US$0.0706; the owner's rating of the three spec drafts is still to come. Nothing merged. GitHub: left to the reviewer.
+
+## Where it stands (wrap-up, 2026-12-11)
+
+**Done**
+- Phase A: all four parts, `verify` and `e2e` green, pushed.
+- Phase B run: all three models, no failures, results in `docs/day0/PQ-27-REMATCH.md`. The three drafts are on the owner's computer in `private/pq-27/specs-to-rate.md`.
+
+**Not done**
+- The owner has not rated the three drafts, so no model is recommended for the spec yet.
+- The words in `docs/WORDS-TO-APPROVE.md` and the privacy wording: a later round (the owner).
+- The production model and the `AI_PROVIDER` default are unchanged.
+
+**Exact next step:** the owner reads `private/pq-27/specs-to-rate.md`, answers "useful" or "not useful" for A, B and C in the chat, and only then opens `which-model.json` beside it. After that the builder records the ratings here and recommends a model for the spec.
+
+**Batches:** none running. Both have ended and their results are read: `msgbatch_01V7La4WJuk74jht8LSchgn8` and `msgbatch_01Nrxuw9uCp6kN2sWFx6Vtxv`.
+
+## Phase B results
+
+| | `gpt-oss-120b` (current) | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|---|
+| Recall (bar 80%) | 94% | 100% | 100% |
+| Precision (bar 85%) | 97% | 100% | 100% |
+| Severity right | 88% | 100% | 100% |
+| Extraction cost | $0.0026 | $0.0043 | $0.0478 |
+| Grouping agreement with the key (bar 75%) | 94% | 97% | 97% |
+| Top three, all grouping the same findings | no | no | no |
+| Top three, grouping what it read itself | no | yes | yes |
+
+- **Extraction:** all three pass every bar, so the rule written before the run keeps the current model, the cheapest. Haiku 5.5 found everything and got every severity right for $0.0017 more over 12 calls: the owner may want to weigh that.
+- **Grouping:** the rule says no model passes, so keep the current one. All three miss only the top three on the shared findings. Those are the current model's findings, whose severity ratings are known to push one key theme out of the top three (`docs/day0/RANKING-GAP.md`), so this bar most likely could not be met by any grouping: a flaw in how the builder set up the comparison. The rule is not changed after seeing the results.
+- **Specs:** 43 quotes shown in the three drafts, 0 not found in their call.
 
 ## What a visitor gets
 
@@ -54,7 +85,7 @@ Not run. The project's round skill runs it for a round started with "next"; this
 
 ## Live runs
 
-None. `npm run eval -- --dry` sends nothing.
+One, `npm run eval`, typed by the owner, 2026-12-11 10:41 UTC: `openai/gpt-oss-120b`, `claude-haiku-5-5` and `claude-sonnet-5-5`; US$0.0706 in all; prompt hash f875b9d90771, spec instructions 8091540ccda0. Tokens and seconds were printed in the owner's terminal and are not in the results file.
 
 ## New wording (DRAFT)
 
@@ -80,14 +111,12 @@ None. `npm run eval -- --dry` sends nothing.
 - For the reviewer:
   1. Should "two at once" and "no prompt of 100,000 tokens" also apply to the current provider's path?
 - For the owner, one step at a time:
-  1. In `.env.local`, add a line that starts `ANTHROPIC_API_KEY=` with your key after it. Give the key a spend limit.
-  2. Type "go PQ-27-B" in the chat.
-  3. In Terminal, in the project folder: `PINQUOTE_LIVE_GO=yes npm run eval`
-  4. Rate the three drafts in `private/pq-27/specs-to-rate.md`, then open `which-model.json`.
+  1. Rate the three drafts in `private/pq-27/specs-to-rate.md`: useful or not, for A, B and C.
+  2. Then open `which-model.json` beside it.
 
 ## The 4D lines
 
-- **Measured:** AI metrics: none yet, since no AI was called; Phase B measures them. Code checks: 0 quotes in the demo's drafts that are not in their call; every revenue figure adds up again from the table. User metrics: none; no one outside has used these views.
+- **Measured:** AI metrics: the table under "Phase B results", one run of each model. Code checks: 0 quotes in the demo's drafts that are not in their call; every revenue figure adds up again from the table. User metrics: none; no one outside has used these views.
 - **Cut, and why:** nothing from the cut order. Made smaller, and recorded in `docs/DECISIONS.md`: the demo's drafts are hand-written; a draft from your own calls is not saved over a reload; the table is pasted text, not an uploaded spreadsheet; the daily cap is counted in each server's memory.
 - **Left for Deploy:** *feedback*: marks on claims stay in the visitor's browser until exported. *Monitoring*: one log line per request, and no total across servers. *Improvement*: choose a model per step from the rematch; time a full live run on Claude, never measured; before any live switch, zero data retention (it needs a sales agreement with Anthropic) and new privacy wording.
 
