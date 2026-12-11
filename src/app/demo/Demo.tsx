@@ -13,6 +13,7 @@ import { AskExamples, type Asked, type OnFinding } from "./Ask";
 import { Drawer } from "./Drawer";
 import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
 import { NONE, Overview, ThemePanel, type Actions, type Place, type Selected } from "./Overview";
+import { RevenueView } from "./Revenue";
 
 // The demo, in the browser: filtering recounts by code, the brief is made here and saved from here. Nothing is sent anywhere.
 // Overview.tsx draws the main screen; here are its handlers, where the address says the visitor is, the Quotes view, the side panels and the call.
@@ -31,6 +32,8 @@ function useBeside() {
     () => true,
   );
 }
+
+const PLACES = ["quotes", "brief", "revenue"] as const;
 
 /** A call to show, and the lines to mark in it. */
 type Shown = { customerId: string; lines: readonly string[] };
@@ -52,7 +55,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
   const params = useAddress();
   const beside = useBeside();
   const slugs = themeSlugs(model.themes, scope === "live");
-  const place: Place = params.get("view") === "quotes" ? "quotes" : params.get("view") === "brief" ? "brief" : "themes";
+  const place: Place = PLACES.find((name) => name === params.get("view")) ?? "themes";
   const named = view.problems.find((theme) => slugs[theme.key] === params.get("theme"));
   const selected = named ?? view.problems[0];
   const panel = params.get("panel");
@@ -225,6 +228,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
           )
         }
         quotes={quotes}
+        revenue={<RevenueView model={model} themes={view.problems} scope={scope} />}
       >
         <FeedbackCard feedback={feedback} />
       </Overview>

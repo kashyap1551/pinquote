@@ -55,7 +55,7 @@ export const DEMO = {
   close: "Close",
   quoted: "Quoted line:",
   // The look of PQ-06.
-  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", add: "Add calls", privacy: "Privacy" },
+  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", revenue: "Revenue", add: "Add calls", privacy: "Privacy" },
   exactTitle: "Exact words only",
   exactText: "A quote that is not word for word in its call is never shown.",
   cameUp: (theme: string, customers: number, calls: number) => `${theme} came up in ${customers} of ${plural(calls, "call", "calls")}`,
@@ -90,6 +90,38 @@ export const DEMO = {
     filters: (parts: readonly string[]) => `Filters: ${parts.length === 0 ? "none" : parts.join("; ")}.`,
     topThree: "Top three themes",
   },
+} as const;
+
+// Revenue at stake and RICE (PQ-27). DRAFT.
+export const REVENUE = {
+  heading: "Revenue at stake",
+  how: "Each theme adds up the yearly value of the customers who raised it, each customer once. A customer in two themes counts in both, so do not add the themes together.",
+  perYear: (total: string) => `${total} a year`,
+  noValue: (names: readonly string[]) => `No value in the table for: ${names.join(", ")}.`,
+  reach: (customers: number) => `Reach ${customers}`,
+  impact: (weight: string) => `Impact ${weight}`,
+  confidence: (findings: number) => `Confidence ${findings}`,
+  effort: "Effort",
+  effortFor: (theme: string) => `Effort for ${theme}`,
+  score: (score: string) => `RICE ${score}`,
+  riceLine: (blocker: number, major: number, minor: number) =>
+    `RICE = Reach × Impact × Confidence ÷ Effort. Reach: different customers. Impact: average severity (blocker ${blocker}, major ${major}, minor ${minor}). Confidence: findings with a checked quote. Effort: your number, in the same unit for every theme.`,
+  tableTitle: "Your customer table",
+  demoNote: "These yearly values are invented for the demo. Change them to see the figures move.",
+  liveNote: "Type or paste what each customer pays you in a year. It stays in this browser and is never sent anywhere.",
+  label: "One customer on each line: name, plan, yearly value",
+  columns: "Customer, Plan, Yearly value",
+  matched: (valued: number, all: number) => `${valued} of ${plural(all, "customer", "customers")} in these calls ${valued === 1 ? "has" : "have"} a value.`,
+  problems: {
+    no_name: (line: number) => `Line ${line} was not read: it has no customer name.`,
+    bad_value: (line: number) => `Line ${line} was not read: the yearly value is not a number such as 1200 or 1,200.50.`,
+    repeated: (line: number) => `Line ${line} was not read: this customer is already in the table.`,
+  },
+  unmatched: (names: readonly string[]) => `No call has this name: ${names.join(", ")}.`,
+  reset: "Reset the table",
+  confirmReset: "Put the table and the effort numbers back as they were?",
+  notSaved: "This browser would not save your table. It stays only until you leave this page.",
+  unreadable: "The table kept in this browser could not be read. Reset it to start again.",
 } as const;
 
 // "Ask your customers" (PQ-10).
@@ -196,6 +228,7 @@ export const PRIVACY = {
         "What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.",
         "The access code is not saved. Your choice of light or dark is remembered in this browser.",
         "What you mark with “This is wrong”, and your notes, are kept in this browser and are never sent anywhere.",
+        "A revenue table and effort numbers you type are kept in this browser and are never sent anywhere. “Delete everything” removes them too.",
       ],
     },
     {

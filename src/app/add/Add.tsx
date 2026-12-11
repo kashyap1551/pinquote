@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, t
 import Link from "next/link";
 import { z } from "zod";
 import { deleteFeedback } from "../../feedback/store";
+import { deleteRevenue } from "../../revenue/store";
 import { callsAsDrafts, liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
@@ -27,12 +28,12 @@ export function Add() {
 
   function deleteEverything() {
     if (!window.confirm(LIVE.confirmDelete)) return;
-    // Both are tried, whatever the first one says.
+    // Each is tried, whatever the ones before it say.
     // The access code was never saved; it is dropped from the page too.
     setCode("");
     // Where the results stood in the address goes too: the next run starts at its top.
     window.history.replaceState(null, "", window.location.pathname);
-    const gone = [deleteSession(), deleteFeedback()];
+    const gone = [deleteSession(), deleteFeedback(), deleteRevenue()];
     if (gone.includes(false)) window.alert(LIVE.notDeleted);
   }
 

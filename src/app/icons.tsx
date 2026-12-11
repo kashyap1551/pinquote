@@ -10,6 +10,7 @@ const PATHS = {
   menu: "M4 7h16M4 12h16M4 17h16",
   plus: "M12 5v14M5 12h14",
   shield: "M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z",
+  bars: "M5 20v-8M12 20V4M19 20v-5",
 } as const;
 
 export type IconName = keyof typeof PATHS;
