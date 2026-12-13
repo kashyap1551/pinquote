@@ -35,6 +35,10 @@ export type ChatRequest<T> = {
   user: string;
   schema: z.ZodType<T>;
   maxCompletionTokens: number;
+  /** Another model than the usual one (PQ-29). */
+  model?: string;
+  /** Sound to go with the user's words, in base64 (https://openrouter.ai/docs/guides/overview/multimodal/audio). */
+  audio?: { data: string; format: "wav" };
 };
 
 export type CallLog = {
@@ -191,7 +195,7 @@ export function createGroqClient(options: {
         model: log.model,
         messages: [
           { role: "system", content: request.system },
-          { role: "user", content: user },
+          { role: "user", content: request.audio ? [{ type: "text", text: user }, { type: "input_audio", input_audio: request.audio }] : user },
         ],
         temperature: 0.2,
         [service.maxTokensField]: request.maxCompletionTokens,
@@ -233,7 +237,7 @@ export function createGroqClient(options: {
 
   async function chat<T>(request: ChatRequest<T>): Promise<{ data: T; log: CallLog }> {
     const started = clock.now();
-    const log: CallLog = { step: request.step, promptHash: request.promptHash, model: MODEL, promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: service.reportsCost ? NaN : 0, requests: 0, answerSeconds: 0, outcome: "ok" };
+    const log: CallLog = { step: request.step, promptHash: request.promptHash, model: request.model ?? MODEL, promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: service.reportsCost ? NaN : 0, requests: 0, answerSeconds: 0, outcome: "ok" };
     try {
       return { data: await converse(request, log), log };
     } catch (error) {

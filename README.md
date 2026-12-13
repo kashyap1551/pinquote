@@ -10,7 +10,7 @@ Every call and customer shown here is invented.
 
 ## How it works
 
-- You add up to 12 calls as text, one customer for each. Code takes out email addresses and phone numbers and shows you what will be sent.
+- You add up to 12 calls, one customer for each, as text or as a recording that is transcribed and that you check for who spoke. Code takes out email addresses and phone numbers and shows you what will be sent.
 - An AI model lists what each customer raised, with their exact words and the line they said it on.
 - Code checks every quote against its call (a quote it cannot find is never shown), then counts how many different customers raised each theme and ranks the themes.
 - You can filter by plan or country, open any quote in its call, ask a question that is answered only from the quotes, and download a one-page brief.
@@ -18,17 +18,23 @@ Every call and customer shown here is invented.
 
 ## Your data
 
-Your calls, names, results, revenue table and marks stay in your browser. There are no accounts and no database, and the server keeps and logs nothing of a call. The demo sends nothing. In live mode, code takes out email addresses and phone numbers first (it can miss some, and names are sent as written), and then each step goes to one provider:
+Your calls, names, results, revenue table and marks stay in your browser. There are no accounts and no database, and the server keeps and logs nothing of a call. The demo sends nothing. In live mode, code takes out email addresses and phone numbers from a call's text first (it can miss some, and names are sent as written), and then each step goes to one provider. A recording's sound is sent as it is: nothing can take a spoken name or number out of it.
 
 | Step | Goes to | What is kept there |
 |---|---|---|
+| A recording: its sound | Groq, `whisper-large-v3-turbo` | See below. This site saves no recording |
+| A recording: its written text, to mark who spoke | Anthropic, `claude-haiku-5-5` | **Not zero data retention.** See below |
 | Finding the themes: the lines of your calls | OpenRouter, `openai/gpt-oss-120b` | Every request asks for providers with zero data retention that do not collect your data |
 | "Ask your customers": your question and the checked quotes | OpenRouter, the same model | The same |
 | "Draft the spec": the theme's name and its checked quotes | Anthropic, `claude-haiku-5-5` | **Not zero data retention.** See below |
 
+On Groq, its [page on your data](https://console.groq.com/docs/your-data) says: "By default, Groq does not retain customer data for inference requests." and that it may log inputs and outputs to fix errors or look into abuse: "These logs are retained for up to 30 days, unless legally required to retain longer." Read on 2026-12-13.
+
+On OpenRouter, its [page on zero data retention](https://openrouter.ai/docs/guides/features/zdr) says: "For inference content covered by OpenRouter’s ZDR policy, we do not retain prompts or responses after processing, except when you explicitly choose to have us store them or when retention is needed for CSAM review, reporting, and related legal preservation." Its [page on choosing providers](https://openrouter.ai/docs/guides/routing/provider-selection) says that "Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only." On 2026-12-13 it listed Google, one of the companies that run `openai/gpt-oss-120b`, as one. Read on 2026-12-13.
+
 On Anthropic, its two pages do not say the same thing, so count on the longer time. Its [API documentation on data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) says: "Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention." (Claude Haiku 5.5 is not on its list of Covered Models.) It also says that "if a chat or session is flagged, Anthropic may retain inputs and outputs for up to 2 years." Its [privacy centre](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) says: "For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:" and lists exceptions, among them its Usage Policy and the law. Both were read on 2026-12-13.
 
-The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes to OpenRouter like the others. Live mode never uses a Batch API.
+The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes to OpenRouter like the others, and a recording goes to Mistral's Voxtral Small through OpenRouter, with zero data retention, in place of Groq and Anthropic. Live mode never uses a Batch API.
 
 ## What I'm proud of
 
@@ -38,7 +44,7 @@ The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes 
 
 ## Built with
 
-Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the spec draft; hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
+Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the spec draft and the speaker marks; Whisper through Groq for recordings; hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
 
 ## Run it locally
 
@@ -51,7 +57,7 @@ npm run verify                       # types, lint, tests, build, a scan of what
 npm run e2e:install && npm run e2e   # the pages in a real browser
 ```
 
-Live mode on your own copy needs your own OpenRouter key, an Anthropic key for the spec draft, and an access code, kept in `.env.local` and never committed. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+Live mode on your own copy needs your own OpenRouter key, an Anthropic key for the spec draft, a Groq key for recordings, and an access code, kept in `.env.local` and never committed. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Status and limits
 

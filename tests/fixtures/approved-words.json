@@ -90,7 +90,6 @@
     "The access code is not saved. Your choice of light or dark is remembered in this browser.",
     "What you mark with “This is wrong”, and your notes, are kept in this browser and are never sent anywhere.",
     "Emails and phone numbers are removed first",
-    "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
     "What is sent, and to whom",
     "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
     "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",

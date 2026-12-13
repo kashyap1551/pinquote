@@ -1,0 +1,165 @@
+"use client";
+
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import type { Marked } from "../../lib/audio/units";
+import type { Role } from "../../lib/transcript/parse";
+import { decodeRecording, fileProblem, RecordingProblem, swapRoles, transcribeRecording } from "../../live/recording";
+import { LIVE, RECORDING } from "../wording";
+
+// The two screens of a recording (PQ-29): the upload, and "Check the speakers". The file is never saved: once it is transcribed, the
+// only thing left is its text, on this page.
+
+export function Upload({ code, setCode, onDone }: { code: string; setCode: (code: string) => void; onDone: (units: Marked[]) => void }) {
+  // The fields are made only while the panel is open: closed, the page has one access code field, its own.
+  const [open, setOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [allowed, setAllowed] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [problem, setProblem] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
+
+  function choose(event: ChangeEvent<HTMLInputElement>) {
+    const chosen = event.target.files?.[0] ?? null;
+    const wrong = chosen && fileProblem(chosen);
+    setProblem(wrong ?? "");
+    setFile(wrong ? null : chosen);
+    // The permission was given for the file as it was chosen.
+    setAllowed(false);
+  }
+
+  async function send() {
+    if (!file || !allowed || !code || progress) return;
+    setProblem("");
+    setProgress(RECORDING.reading);
+    try {
+      const units = await transcribeRecording(await decodeRecording(file), { code, say: setProgress });
+      // The page lets go of the file.
+      if (picker.current) picker.current.value = "";
+      setFile(null);
+      setAllowed(false);
+      onDone(units);
+    } catch (error) {
+      setProblem(error instanceof RecordingProblem ? error.message : RECORDING.unreadable);
+    } finally {
+      setProgress("");
+    }
+  }
+
+  return (
+    <details
+      className="k-card"
+      onToggle={(e) => {
+        setOpen(e.currentTarget.open);
+        setFile(null);
+        setAllowed(false);
+        setProblem("");
+      }}
+    >
+      {/* At least 40 px to tap; the margin takes the padding back. */}
+      <summary className="k-h -my-2 cursor-pointer py-2">{RECORDING.open}</summary>
+      {(open || progress) && (
+        <div className="mt-3 space-y-3">
+          <p className="text-ink-2">{RECORDING.limits}</p>
+          <p className="text-ink-2">{RECORDING.where}</p>
+          <p className="text-ink-2">{RECORDING.unredacted}</p>
+          <p>
+            <a href="/privacy" target="_blank" rel="noopener" className="ds-link">
+              {LIVE.privacyLink}
+            </a>
+          </p>
+          <fieldset disabled={progress !== ""} className="min-w-0 space-y-3">
+            <label className="block font-medium">
+              {RECORDING.file}
+              <input ref={picker} type="file" accept=".mp3,.m4a,.wav,.webm" className="k-input" onChange={choose} />
+            </label>
+            <label className="flex items-start gap-3">
+              <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--accent)" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} />
+              <span>{RECORDING.consent}</span>
+            </label>
+            <label className="block font-medium">
+              {RECORDING.code}
+              {/* Enter here sends the recording, not the calls below. */}
+              <input
+                type="password"
+                className="k-input sm:w-80!"
+                value={code}
+                autoComplete="off"
+                onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  void send();
+                }}
+              />
+            </label>
+            <button type="button" className="k-btn2" disabled={!file || !allowed || !code} onClick={() => void send()}>
+              {RECORDING.send}
+            </button>
+          </fieldset>
+          <p role="status">{progress}</p>
+          {problem && (
+            <p role="alert" className="k-problem">
+              {problem}
+            </p>
+          )}
+        </div>
+      )}
+    </details>
+  );
+}
+
+export function SpeakerCheck({ units, change, use, discard, problem }: { units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  // This screen takes the place of the form: start at its top, with the keyboard and a screen reader on its heading.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <section aria-labelledby="speakers-title" className="space-y-4">
+      <div className="k-card space-y-3">
+        <h2 id="speakers-title" ref={heading} tabIndex={-1} className="k-h">
+          {RECORDING.heading}
+        </h2>
+        <p className="text-ink-2">{RECORDING.check}</p>
+        <p className="k-meta">{RECORDING.kept}</p>
+        <button type="button" className="k-btn2" onClick={() => change(swapRoles(units))}>
+          {RECORDING.swap}
+        </button>
+      </div>
+      <ol className="k-card space-y-3">
+        {units.map((unit, i) => (
+          <li key={i} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
+            <select
+              aria-label={RECORDING.who(i + 1)}
+              className="k-input mt-0! w-40! shrink-0"
+              value={unit.role}
+              onChange={(e) => change(units.map((other, j) => (j === i ? { ...other, role: e.target.value as Role } : other)))}
+            >
+              {Object.entries(RECORDING.roles).map(([role, name]) => (
+                <option key={role} value={role}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <p className={`wrap-anywhere ${unit.role === "customer" ? "font-medium" : "text-ink-2"}`}>{unit.text}</p>
+          </li>
+        ))}
+      </ol>
+      {problem && (
+        <p role="alert" className="k-problem">
+          {problem}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="k-btn" onClick={use}>
+          {RECORDING.use}
+        </button>
+        <button type="button" className="k-btn2" onClick={discard}>
+          {RECORDING.discard}
+        </button>
+      </div>
+    </section>
+  );
+}

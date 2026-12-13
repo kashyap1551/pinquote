@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import { Shell } from "../Shell";
 import { PRIVACY } from "../wording";
 
-// What happens to a visitor's calls. Each sentence of ours is held to by code: handler.ts, models.ts, openrouter.ts, redact.ts and store.ts.
+// What happens to a visitor's calls. Each sentence of ours is held to by code: the handlers, models.ts, openrouter.ts, redact.ts and store.ts.
 export const dynamic = "error";
 
 export const metadata: Metadata = { title: PRIVACY.pageTitle };
 
-/** Anthropic's own pages, quoted in wording.ts. Named there by the same keys. */
+/** The providers' own pages, quoted in wording.ts. Named there by the same keys. */
 const PAGES = {
   documentation: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
   centre: "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+  groq: "https://console.groq.com/docs/your-data",
+  openrouter: "https://openrouter.ai/docs/guides/features/zdr",
+  routing: "https://openrouter.ai/docs/guides/routing/provider-selection",
 } as const;
 
 export default function PrivacyPage() {

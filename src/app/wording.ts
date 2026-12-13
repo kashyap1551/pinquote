@@ -1,5 +1,5 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
-import { MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
+import { MAX_AUDIO_FILE_BYTES, MAX_AUDIO_MINUTES, MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 
 export const UI = {
@@ -243,7 +243,41 @@ export const LIVE = {
     question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
     failed: "The AI service did not finish. Your calls are still here. Try again.",
     spec: "This theme is too large to draft.",
+    consent: "Tick the box to say you have permission to upload this recording.",
+    audio: "The server could not read this recording.",
   },
+} as const;
+
+const megabytes = MAX_AUDIO_FILE_BYTES / 1024 / 1024;
+
+// A call recording (PQ-29). DRAFT until the owner approves it.
+export const RECORDING = {
+  open: "Upload a call recording",
+  limits: `mp3, m4a, wav or webm, at most ${megabytes} MB and ${MAX_AUDIO_MINUTES} minutes. Choosing a file sends nothing.`,
+  where: "When you press “Transcribe this recording”, the sound goes to this site's server and to Groq, which writes it down. The text then goes to Anthropic, which marks who spoke. This site does not save the recording. Groq says it does not keep it by default and may log it for up to 30 days, or longer where the law requires. Anthropic may keep the text for up to 30 days, and longer in some cases. The site's owner can switch both steps to Mistral, through OpenRouter.",
+  unredacted: "Names, emails and phone numbers said aloud cannot be taken out of the sound.",
+  consent: "I have permission to upload this recording",
+  code: "Access code for the recording",
+  file: "Recording file",
+  send: "Transcribe this recording",
+  reading: "Reading the file in your browser.",
+  progress: (part: number, parts: number) => `Transcribing part ${part} of ${parts}. Keep this page open.`,
+  marking: "Marking who spoke.",
+  wrongType: "Choose an mp3, m4a, wav or webm file.",
+  tooBig: `This file is over ${megabytes} MB.`,
+  tooLong: `This recording is over ${MAX_AUDIO_MINUTES} minutes. Cut it into shorter parts.`,
+  unreadable: "This browser could not read the sound in this file.",
+  silent: "No speech was found in this recording.",
+  full: `There are already ${MAX_CALLS} calls. Remove one to add this transcript.`,
+  added: (call: number) => `The transcript is in call ${call}. Add the customer's name, then read the lines before you send them.`,
+  heading: "Check the speakers",
+  check: "An AI model guessed who said each sentence. Fix any that are wrong. Only the customer's words become findings.",
+  kept: "The recording has not been saved. Only this text is left, on this page.",
+  swap: "Swap the two speakers",
+  who: (sentence: number) => `Speaker of sentence ${sentence}`,
+  roles: { interviewer: "Interviewer", customer: "Customer" },
+  use: "Use this transcript",
+  discard: "Throw this transcript away",
 } as const;
 
 export const PRIVACY = {
@@ -262,8 +296,35 @@ export const PRIVACY = {
     {
       title: "Emails and phone numbers are removed first",
       text: [
-        "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+        "Before a call’s lines are sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+        "A recording is different: its sound is sent as it is, before any of this can happen.",
       ],
+    },
+    {
+      title: "If you upload a recording",
+      text: [
+        "You tick a box to say you have permission to upload it, and enter the access code. Your browser turns the file into pieces of about two minutes and sends them one at a time to this site's server. Nothing takes out a name, an email address or a phone number that is said aloud.",
+        "The server sends each piece to Groq, to an AI model, Whisper Large v3 Turbo, which writes it down. Email addresses and phone numbers that code finds in the text are then taken out, and the text goes to Anthropic, to an AI model, Claude Haiku 5.5, which marks who spoke.",
+        "The site's owner can switch this to Mistral's Voxtral Small, through OpenRouter, which writes the words down and marks who spoke in one request, with zero data retention.",
+        "The recording is deleted right after transcription: this site holds each piece in memory for that one request and saves it nowhere. Your browser keeps only the text.",
+      ],
+    },
+    {
+      title: "What Groq keeps of a recording",
+      text: [
+        "Groq's page on your data says: “By default, Groq does not retain customer data for inference requests.” It also says: “We may temporarily log inputs and outputs only when:” and names two cases, “Troubleshooting errors that degrade platform reliability, or” and “Investigating suspected abuse (e.g. rate-limit circumvention).”",
+        "“These logs are retained for up to 30 days, unless legally required to retain longer.” Count on that. The page was read on 13 December 2026.",
+      ],
+      links: { groq: "Groq's page on your data" },
+    },
+    {
+      title: "What OpenRouter and the companies behind it keep",
+      text: [
+        "OpenRouter's page on zero data retention says: “For inference content covered by OpenRouter’s ZDR policy, we do not retain prompts or responses after processing, except when you explicitly choose to have us store them or when retention is needed for CSAM review, reporting, and related legal preservation.”",
+        "Its page on choosing providers says that a request asking for zero data retention can still reach some that keep data: “Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only.”",
+        "On 13 December 2026 OpenRouter listed Google, one of the companies that run gpt-oss-120b, as such a provider. It listed Mistral, which runs Voxtral Small, as keeping nothing.",
+      ],
+      links: { openrouter: "OpenRouter's page on zero data retention", routing: "OpenRouter's page on choosing providers" },
     },
     {
       title: "What is sent, and to whom",
@@ -277,9 +338,9 @@ export const PRIVACY = {
       ],
     },
     {
-      title: "What Anthropic keeps when you draft a spec",
+      title: "What Anthropic keeps of a spec draft or a recording’s text",
       text: [
-        "There is no zero data retention for the spec step. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
+        "There is no zero data retention for the spec step or for marking who spoke in a recording. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
         "Anthropic's API documentation says: “Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention.” Claude Haiku 5.5 is not on its list of Covered Models.",
         "Anthropic's privacy centre says: “For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:”. The exceptions it lists include “If we need to retain them for longer to enforce our Usage Policy (UP)” and “In compliance with the law”.",
         "The two pages do not say the same thing, so count on the longer time.",

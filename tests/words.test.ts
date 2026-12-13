@@ -56,6 +56,9 @@ const SAMPLES: Record<string, unknown[][]> = {
   "FEEDBACK.marked": [["quote"], ["theme"], ["severity"], ["not_real"]],
   "FEEDBACK.claimsKept": [[1], ["{n}"]],
   "FEEDBACK.kept": [[0], [1], ["{n}"]],
+  "RECORDING.progress": [["{n}", "{all}"]],
+  "RECORDING.added": [["{n}"]],
+  "RECORDING.who": [["{n}"]],
   "LIVE.call": [["{n}"]],
   "LIVE.remove": [["{n}"]],
   "LIVE.leftOut": [[1], ["{n}"]],
@@ -101,6 +104,10 @@ const NOT_A_SENTENCE = new Set([
   "ask outcome=nothing_held dropped=",
   "spec outcome=claims_dropped dropped=",
   "Pinquote",
+  // A key's name, and a recording's server log line and inner error, which the visitor is told as "failed" (PQ-29).
+  "Enter",
+  "is not set, so nothing was sent.",
+  "no turn",
   // Word lists of the pronoun gate.
   "and or but nor so yet than that if when whenever because since until while as",
   "to for with about at by from in into on onto over through after before up out off back",

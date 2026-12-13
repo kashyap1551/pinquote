@@ -59,12 +59,13 @@ async function visit(route: keyof typeof ROUTES, settings: Record<string, string
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the table", () => {
-  it("gives the spec draft to Claude Haiku 5.5 and every other step to the current model through OpenRouter", () => {
+  it("gives the spec draft and the speaker marks to Claude Haiku 5.5 and every other step to the current model through OpenRouter", () => {
     expect(STEPS).toEqual({
       extract: { provider: "openrouter", model: MODEL },
       group: { provider: "openrouter", model: MODEL },
       ask: { provider: "openrouter", model: MODEL },
       spec: { provider: "anthropic", model: "claude-haiku-5-5" },
+      label: { provider: "anthropic", model: "claude-haiku-5-5" },
     });
     expect(MODEL).toBe("openai/gpt-oss-120b");
   });
