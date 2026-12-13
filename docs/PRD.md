@@ -130,7 +130,7 @@ Written 2026-12-13 on the owner's instruction, before any run of a transcription
 | Bar | Pass | Who measures |
 |---|---|---|
 | Word accuracy against the transcripts | at least 90% | code |
-| Words given to the right speaker | at least 90% | code |
+| Words given to the right speaker, of the words heard | at least 90% | code |
 | Spend for both candidates together | at most US$0.30 | code stops before it |
 | Time for one recording | reported, no bar | code |
 

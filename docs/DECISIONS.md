@@ -2,6 +2,11 @@
 
 One dated line each, newest first.
 
+- 2026-12-13, builder (PQ-29): the host refuses a request over 4.5 MB (Vercel's own limits page), so a 25 MB recording cannot be posted whole. The browser decodes the file, cuts it into pieces of about two minutes of 16 kHz mono WAV at the quietest moment, and sends one at a time. No new package and no stored file. Vercel Blob would take the whole file, but it is a package, a store and one more place that holds the audio.
+- 2026-12-13, builder (PQ-29): the second candidate is `mistralai/voxtral-small-24b-2507`. On OpenRouter the Gemini audio models are all "safety retention", which is not zero data retention; Voxtral Small's one endpoint is Mistral's, zero data retention.
+- 2026-12-13, builder (PQ-29): a recording is at most 60 minutes, beside the 25 MB the owner set, because about that fills the longest transcript the input gate takes. A day allows 15 minutes of audio for each run of `LIVE_DAILY_CAP` (300 minutes at 20).
+- 2026-12-13, builder (PQ-29), for the owner: OpenRouter's `zdr: true` also allows "safety retention" endpoints unless the account is set to "ZDR only", and Google's endpoint for `gpt-oss-120b` is one. Routing is unchanged; the privacy page now says this.
+- 2026-12-13, owner (PQ-29): upload a call recording, with a consent box, a speaker check and two transcription candidates; default Groq Whisper with Claude Haiku marking the speakers. It replaces "audio transcription: out" (PRD section 2). The recording's text goes to Anthropic, without zero data retention.
 - 2026-12-13, owner (PQ-28): "go PQ-28-B"; the owner ran the smoke test: PASS, US$0.0011. The privacy-centre page is Anthropic's public page, so its quotes stay; after a refused fetch the builder asks first.
 - 2026-12-13, owner (PQ-28): one model per step, as PQ-27's rematch recommended: the spec draft on `claude-haiku-5-5`, everything else unchanged. `AI_PROVIDER` becomes the kill switch back to OpenRouter. The spec step goes to Anthropic without zero data retention, with no such claim made for it; this is an exception to PRD section 4.
 - 2026-12-13, builder (PQ-28): Anthropic's two pages differ on how long API data is kept ("not retained by default" in the API documentation; deleted "within 30 days" in the privacy centre). Both are quoted, and a visitor is told to count on the longer time.

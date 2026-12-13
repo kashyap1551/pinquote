@@ -9,6 +9,9 @@ The full list behind the README's "Status and limits". Figures are from invented
 - A quote that is really in the call can still not support the sentence it sits under; code cannot tell, so each quote is shown for you to judge.
 - Code removes email addresses and phone numbers, not names; read the lines before you send them.
 - Live mode's daily limit on runs is kept in the server's memory, so a restart resets it; the credit limit on the OpenRouter key and the spend limit on the Anthropic key are the real ceilings.
+- A recording's words and speakers are a model's guess; you are asked to check the speakers, not the words. Neither transcription model has been run on a real recording yet.
+- A recording's sound cannot have names, emails or phone numbers taken out before it is sent.
+- A long recording is transcribed in pieces of about two minutes, cut at the quietest moment near each end.
 - A spec draft goes to Anthropic, which is not zero data retention: what it keeps, and for how long, is on the privacy page. The live path to Claude has met the real service once, in a smoke test of one draft, run on the owner's computer and not on the deployed site.
 - One browser test, that a click on a theme must not move the page, failed once in its first run on 2026-12-09 and 7 of 35 of its repeats, with the page jumping to the bottom; it passed in the full run after that. The cause is not found. The test and the page are from PQ-15.
 - Results are kept in one browser: another browser or device does not have them.

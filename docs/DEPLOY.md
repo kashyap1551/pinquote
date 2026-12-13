@@ -49,7 +49,7 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 | `LIVE_DAILY_CAP` | how many runs a day, and (counted apart) how many questions a day. 20 if you leave it out; 0 stops both | Production |
 | `LIVE_MODE` | the switch. Live mode runs only when it is the word `on` | Production, added last |
 
-`GROQ_API_KEY` is only for the Day 0 check on your own computer: do not add it to Vercel.
+`GROQ_API_KEY` is for the Day 0 check on your own computer and, since PQ-29, for recordings: see "Call recordings" below.
 
 12. Add `OPENROUTER_API_KEY`. Mark it **Sensitive**.
 13. On your computer, in Terminal, run this. It makes a code and copies it without showing it:
@@ -138,3 +138,29 @@ Use invented calls only (`fixtures/day0/`). On a computer **and** on a phone:
 - [ ] "Draft the spec" on one theme gives a draft with quotes under its claims.
 - [ ] "Delete everything" returns to the empty form, and the results are gone after a reload.
 - [ ] At openrouter.ai, and for the spec draft at console.anthropic.com, the key's activity shows these requests and the cost you expect.
+
+## Call recordings (PQ-29)
+
+A recording is written down by Groq (Whisper), and Claude Haiku marks who spoke. It needs one setting more than the spec step:
+
+| Name | What it is |
+|---|---|
+| `GROQ_API_KEY` | a key from console.groq.com for Pinquote only. Without it, or without `ANTHROPIC_API_KEY`, a recording is answered "Live mode is not set up on this server." and nothing is sent |
+
+1. At console.groq.com, make a new key. In **Settings**, **Data Controls**, switching on Zero Data Retention stops Groq logging the sound; the privacy page does not rely on it.
+2. In Vercel, add `GROQ_API_KEY`, mark it **Sensitive**, Production. Redeploy.
+
+Groq's free plan limits how much audio it takes in an hour and a day; see your account's limits page. With `AI_PROVIDER` set, a recording goes to Mistral's Voxtral Small through OpenRouter instead, and needs no Groq or Anthropic key.
+
+Also at openrouter.ai, in the account's privacy settings: choose **ZDR only**. Without it, a request that asks for zero data retention may still go to a provider that keeps data to prevent abuse.
+
+### The comparison (PQ-29, Phase B), on your computer
+
+`.env.local` needs `GROQ_API_KEY`, `ANTHROPIC_API_KEY` and `OPENROUTER_API_KEY`.
+
+```
+npm run recordings                             # makes the 3 test recordings with macOS "say"; sends nothing
+PINQUOTE_LIVE_GO=yes npm run eval -- --audio   # both candidates on them; at most $0.30
+```
+
+It prints word accuracy, speakers right, seconds and cost for each, and writes `docs/day0/PQ-29-AUDIO.md`.
