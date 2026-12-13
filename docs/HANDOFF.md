@@ -1,6 +1,11 @@
 # Handoff
 
-Where the project stands and what comes next. Updated by PQ-25, 2026-12-09.
+Where the project stands and what comes next. Updated by SHOWCASE-1, 2026-12-14.
+
+## Next session
+- `main` has PR #25, and it is live (revenue at stake, spec drafts, recording upload).
+- `pq-30-showcase` holds the new README and pictures, waiting for its pull request and merge.
+- Still to try on the live site: a recording upload and a spec draft. The sections below are older history.
 
 ## Now
 - PQ-25 is on branch `pq-25-approvals`, on top of `main` (PQ-21, PQ-22, PQ-24 merged): the owner approved rows 1 to 32 of the word list and the README on 2026-12-09, so **no sentence is DRAFT any more** and the list is empty. Any new sentence goes into the list as row 1 until he approves it. The case study in `private/CASE-STUDY-SITE.md` has his answers applied and stays in `private/` until he reads the final text (`docs/rounds/PQ-25-report.md`). Where older lines below say DRAFT or name rows of the list, they were true when written.
