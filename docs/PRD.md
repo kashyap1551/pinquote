@@ -117,3 +117,24 @@ Never cut: verified quotes, counts by code, the input gate, the demo.
 **Before Claude may read a real visitor's calls** (not part of PQ-27): section 4 requires a zero-data-retention route, and the privacy page names OpenRouter. The Claude API gives zero data retention only to an organization that has arranged it, through a sales agreement, and Message Batches never has it, so live traffic never uses it. Until zero data retention is arranged and the privacy page says so, `AI_PROVIDER` stays on the default on the live site.
 
 **Changed by the owner in PQ-28 (2026-12-13), replacing the paragraph above and the "default stays OpenRouter" line.** Each step names its own provider and model. The spec draft goes to Claude Haiku 5.5 through Anthropic's API **without zero data retention**: an exception to section 4 for the theme's name and its checked quotes. The privacy page, the consent sentence and the note beside the button say so. Extraction, grouping and Ask stay on the current model through OpenRouter. `AI_PROVIDER` is now a kill switch: set to anything, every step is on OpenRouter. No "zero data retention" claim is made for Anthropic, and live traffic never uses the Batch API (tests).
+
+## 8. Upload a call recording (PQ-29)
+
+Written 2026-12-13 on the owner's instruction, before any run of a transcription model. It replaces "Audio transcription: Out" in section 2.
+
+**What is added.** A visitor with the access code uploads a recording (mp3, m4a, wav or webm, at most 25 MB and 60 minutes), after ticking "I have permission to upload this recording". It becomes a transcript with each sentence marked Interviewer or Customer. The visitor checks and fixes the marks. Then the existing pipeline runs unchanged. The recording is never saved.
+
+**Two candidates**, one table in `src/lib/ai/models.ts`: Groq's `whisper-large-v3-turbo` with Claude Haiku 5.5 marking the speakers (the default), and Mistral's Voxtral Small through OpenRouter, which does both in one request. `AI_PROVIDER`, the kill switch, puts the step on the second.
+
+**Pass bars**, per candidate, on 3 recordings made from invented calls:
+| Bar | Pass | Who measures |
+|---|---|---|
+| Word accuracy against the transcripts | at least 90% | code |
+| Words given to the right speaker | at least 90% | code |
+| Spend for both candidates together | at most US$0.30 | code stops before it |
+| Time for one recording | reported, no bar | code |
+
+The recordings are computer voices, clear and one at a time. They say nothing about noise, accents or people talking over each other, so a pass is a floor, not a promise about real calls.
+
+**Cut order (first to go):** 1. the second candidate. 2. "Swap the two speakers". 3. long recordings (more than one piece).
+Never cut: the consent box, the access code, the recording not being saved, the speaker check before extraction, and the existing quote check and counts.
