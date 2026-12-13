@@ -134,6 +134,8 @@ Written 2026-12-13 on the owner's instruction, before any run of a transcription
 | Spend for both candidates together | at most US$0.30 | code stops before it |
 | Time for one recording | reported, no bar | code |
 
+**How one is recommended** (written 2026-12-13, before any run; the rule of section 7): each bar is read on the 3 recordings together, and a candidate passes only if all 3 were transcribed. Among those that pass both bars, the cheaper one, by the cost the run logs; a tie keeps the default. If neither passes, neither is recommended and the default stays until the owner decides.
+
 The recordings are computer voices, clear and one at a time. They say nothing about noise, accents or people talking over each other, so a pass is a floor, not a promise about real calls.
 
 **Cut order (first to go):** 1. the second candidate. 2. "Swap the two speakers". 3. long recordings (more than one piece).
