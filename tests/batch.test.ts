@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { anthropicClient, ANTHROPIC_URL } from "@/lib/ai/anthropic";
 import { claudeParams } from "@/lib/ai/claude";
-import { CLAUDE_STEPS } from "@/lib/ai/models";
+import { CLAUDE_LIMITS } from "@/lib/ai/models";
 import { groupingSchema } from "@/lib/ai/schemas";
 import { anthropicBatch } from "@/lib/day0/batch";
 
 // Message Batches for the rematch (PQ-27), through Anthropic's real SDK with a stand-in for the network.
 
-const requests = ["haiku_a", "haiku_b"].map((id) => ({ id, params: claudeParams(CLAUDE_STEPS.group, "Reply with JSON.", id, groupingSchema) }));
+const requests = ["haiku_a", "haiku_b"].map((id) => ({ id, params: claudeParams({ model: "claude-sonnet-5-5", ...CLAUDE_LIMITS.group }, "Reply with JSON.", id, groupingSchema) }));
 const message = { id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "text", text: "{}" }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } };
 const succeeded = (id: string) => ({ custom_id: id, result: { type: "succeeded", message } });
 const errored = (id: string) => ({ custom_id: id, result: { type: "errored", error: { type: "error", error: { type: "invalid_request_error", message: "bad schema" } } } });

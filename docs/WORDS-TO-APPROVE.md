@@ -2,7 +2,12 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**The rows below, added by PQ-27, are waiting.** Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 32 as written, and the README as it is on main. Their words moved to `tests/fixtures/approved-words.json`.
+**The 94 rows below are final copy, for the reviewer to approve in the pull request for PQ-27 and PQ-28.** Rows 1 to 82 keep their numbers from PQ-27; rows 36 and 61 are rewritten by PQ-28, and rows 83 to 94 are new. Read these first, as they change what a visitor is told or agrees to: 36, 61 and 83 to 94. Two of them replace wording that was already approved:
+
+- Row 83 replaces the consent sentence, which ended at “The server keeps nothing.”
+- Row 85 replaces “Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.”
+
+Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 32 as written, and the README as it is on main. Their words moved to `tests/fixtures/approved-words.json`.
 
 - **Not here, because they are approved:** the headline; the words of PQ-04, PQ-05d and PQ-06; the consent sentence and the privacy page; the 90 more rows approved on 2026-12-09; and the last 32 rows, approved the same day through the approval sheet. PQ-07 and PQ-08 added no sentence.
 - **Not here, because they are not our sentences:** the theme names and summaries the AI wrote for the demo, the invented calls, and what a visitor types.
@@ -49,7 +54,7 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | 33 | The demo has drafts, written by hand, for three themes. No AI is called here. | Spec view, demo | PQ-27 |
 | 34 | Written by hand for the demo. No AI made it. | Spec view and the downloaded file, demo | PQ-27 |
 | 35 | An AI model wrote this draft from your checked quotes. Code left out every claim that cites none of them. | Spec view and the downloaded file, your results | PQ-27 |
-| 36 | The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go through OpenRouter with zero data retention. | Spec view, your results | PQ-27 |
+| 36 | The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go to Anthropic, which may keep them for up to 30 days, and longer in some cases. | Spec view, your results | PQ-28 |
 | 37 | The demo has no draft for this theme. With your own calls you can draft any theme. | Spec view, demo, a theme with no prepared draft | PQ-27 |
 | 38 | Draft the spec | Spec view, button | PQ-27 |
 | 39 | Draft it again | Spec view, button, once there is a draft | PQ-27 |
@@ -74,7 +79,7 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | 58 | 1 claim of a draft spec marked wrong, kept in this browser only. | Your feedback card | PQ-27 |
 | 59 | {n} claims of a draft spec marked wrong, kept in this browser only. | Your feedback card | PQ-27 |
 | 60 | This theme is too large to draft. | Spec view, when the server refuses the theme | PQ-27 |
-| 61 | When you press “Draft the spec”, the theme's name and its checked quotes are sent the same way, after emails and phone numbers are removed. | Privacy page | PQ-27 |
+| 61 | When you press “Draft the spec”, this site's server sends the theme's name and its checked quotes to Anthropic, to an AI model, Claude Haiku 5.5, after emails and phone numbers are removed. This step does not go through OpenRouter. | Privacy page, “What is sent, and to whom” | PQ-28 |
 | 62 | The bank feed shows payments twice and misses others, so the books cannot be trusted. | Spec view, demo draft for “Bank feed reliability issues” | PQ-27 |
 | 63 | Closing the month stalls when it is unclear which figures are right. | Spec view, demo draft for “Bank feed reliability issues” | PQ-27 |
 | 64 | As a bookkeeper, I want to be told when a transaction fails to arrive, so that I do not learn it from a client who has already paid. | Spec view, demo draft for “Bank feed reliability issues” | PQ-27 |
@@ -96,3 +101,15 @@ Every sentence a visitor to the site can see that is still DRAFT. To answer, giv
 | 80 | The hours spent each week rebuilding invoices in another currency outside Billow. | Spec view, demo draft for “Multi-currency invoicing support” | PQ-27 |
 | 81 | A wrong exchange rate would put a wrong amount on the client's invoice. | Spec view, demo draft for “Multi-currency invoicing support” | PQ-27 |
 | 82 | Where should the exchange rate come from, given that today it is looked up by hand? | Spec view, demo draft for “Multi-currency invoicing support” | PQ-27 |
+| 83 | I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing. If I later press “Draft the spec”, that theme's checked quotes go to Anthropic, which may keep them for up to 30 days, and longer in some cases. | Add calls, the box to tick. Replaces approved wording | PQ-28 |
+| 84 | The site's owner can switch the spec step back to OpenRouter. It is then sent like the others. | Privacy page, “What is sent, and to whom” | PQ-28 |
+| 85 | Every request to OpenRouter asks it to use only providers with zero data retention that do not collect your data. | Privacy page, “What is sent, and to whom”. Replaces approved wording | PQ-28 |
+| 86 | What Anthropic keeps when you draft a spec | Privacy page, a new section's title | PQ-28 |
+| 87 | There is no zero data retention for the spec step. Anthropic may keep what is sent for up to 30 days, and longer in some cases. | Privacy page, the new section | PQ-28 |
+| 88 | Anthropic's API documentation says: “Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention.” Claude Haiku 5.5 is not on its list of Covered Models. | Privacy page, the new section | PQ-28 |
+| 89 | Anthropic's privacy centre says: “For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:”. The exceptions it lists include “If we need to retain them for longer to enforce our Usage Policy (UP)” and “In compliance with the law”. | Privacy page, the new section | PQ-28 |
+| 90 | The two pages do not say the same thing, so count on the longer time. | Privacy page, the new section | PQ-28 |
+| 91 | The documentation also says: “if a chat or session is flagged, Anthropic may retain inputs and outputs for up to 2 years.” And: “Retained data is never used for model training without your express permission.” | Privacy page, the new section | PQ-28 |
+| 92 | Both pages were read on 13 December 2026. “Delete everything” clears this browser. It cannot delete what Anthropic has. | Privacy page, the new section | PQ-28 |
+| 93 | Anthropic's API documentation on data retention | Privacy page, a link | PQ-28 |
+| 94 | Anthropic's privacy centre on how long it keeps data | Privacy page, a link | PQ-28 |

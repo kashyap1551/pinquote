@@ -8,7 +8,7 @@ import { specMarkdown } from "../src/demo/specText";
 import { viewDemo } from "../src/demo/view";
 import { anthropicClient } from "../src/lib/ai/anthropic";
 import type { GroqClient } from "../src/lib/ai/groq";
-import { CLAUDE_STEPS, MODEL, OPENROUTER_CEILING_PER_MILLION_USD } from "../src/lib/ai/models";
+import { CLAUDE_LIMITS, MODEL, OPENROUTER_CEILING_PER_MILLION_USD } from "../src/lib/ai/models";
 import { createOpenRouterClient } from "../src/lib/ai/openrouter";
 import { findingSchema } from "../src/lib/ai/schemas";
 import { requireSetting } from "../src/lib/config";
@@ -16,9 +16,15 @@ import { anthropicBatch } from "../src/lib/day0/batch";
 import { readFixtures } from "../src/lib/day0/key";
 import { prepare } from "../src/lib/day0/pipeline";
 import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
+import { smoke } from "../src/lib/day0/smoke";
 import { verifyFindings } from "../src/lib/evidence/verify";
 import { SECTIONS } from "../src/lib/spec/gate";
+import { standIn } from "../tests/fixtures/smokeStandIn";
 
+// PQ-28, Phase B: one smoke test of the live path with the table of models.ts, on invented calls (src/lib/day0/smoke.ts).
+// npm run eval -- --smoke --dry                     made-up answers; no call, and no settings file is read
+// PINQUOTE_LIVE_GO=yes npm run eval -- --smoke      the live run, typed by the owner: at most 5 requests and $0.10
+//
 // PQ-27, Phase B: the rematch, on the invented calls only.
 // npm run eval -- --dry              what would be sent and the most it could cost; no call, and no settings file is read
 // PINQUOTE_LIVE_GO=yes npm run eval  the live run, typed by the owner. Stops before it could pass $2. Safe to run again: nothing is paid twice.
@@ -63,11 +69,17 @@ const kept =
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
-  if (args.some((a) => a !== "--dry")) {
-    console.error("Unknown argument. Use: npm run eval -- --dry, or PINQUOTE_LIVE_GO=yes npm run eval");
+  if (args.some((a) => a !== "--dry" && a !== "--smoke")) {
+    console.error("Unknown argument. Use: npm run eval -- [--smoke] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
     return 1;
   }
   const dry = args.includes("--dry");
+  if (args.includes("--smoke")) {
+    const loadSettings = () => {
+      if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+    };
+    return smoke({ dry, env: process.env, loadSettings, say: (line) => console.log(line), send: dry ? standIn : fetch });
+  }
   // Read from the shell before any settings file, so that a file cannot switch the live run on.
   const go = process.env.PINQUOTE_LIVE_GO === "yes";
 
@@ -79,7 +91,7 @@ async function main(): Promise<number> {
     const own = first.filter((r) => r.params.model === model);
     console.log(`  ${model}: ${own.length} requests in the first batch and 1 grouping in the second; at most $${worstCaseUsd(own).toFixed(3)} for the first`);
   }
-  console.log(`  effort: extraction ${CLAUDE_STEPS.extract.effort}, grouping ${CLAUDE_STEPS.group.effort}, spec ${CLAUDE_STEPS.spec.effort}`);
+  console.log(`  effort: extraction ${CLAUDE_LIMITS.extract.effort}, grouping ${CLAUDE_LIMITS.group.effort}, spec ${CLAUDE_LIMITS.spec.effort}`);
   const tokens = currentTokens(given);
   const current = (tokens.input * OPENROUTER_CEILING_PER_MILLION_USD.prompt + tokens.output * OPENROUTER_CEILING_PER_MILLION_USD.completion) / 1_000_000;
   console.log(`  ${MODEL} through OpenRouter: ${given.calls.length + 3} requests; at most about $${current.toFixed(3)} at a ceiling price set high on purpose`);

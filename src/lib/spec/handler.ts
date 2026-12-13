@@ -24,7 +24,7 @@ const bodySchema = z.object({
 const memory: Counter = { day: "", runs: 0 };
 
 export async function handleSpec(request: Request, deps: Deps = {}): Promise<Response> {
-  const open = door(request, deps);
+  const open = door(request, deps, ["spec"]);
   if (open instanceof Response) return open;
 
   const body = await readBody(request, MAX_BODY_CHARACTERS, bodySchema);

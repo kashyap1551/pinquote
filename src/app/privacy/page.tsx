@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import { Shell } from "../Shell";
 import { PRIVACY } from "../wording";
 
-// What happens to a visitor's calls. Each sentence is held to by code: handler.ts, openrouter.ts, redact.ts and store.ts.
+// What happens to a visitor's calls. Each sentence of ours is held to by code: handler.ts, models.ts, openrouter.ts, redact.ts and store.ts.
 export const dynamic = "error";
 
 export const metadata: Metadata = { title: PRIVACY.pageTitle };
+
+/** Anthropic's own pages, quoted in wording.ts. Named there by the same keys. */
+const PAGES = {
+  documentation: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+  centre: "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+} as const;
 
 export default function PrivacyPage() {
   return (
@@ -19,6 +25,14 @@ export default function PrivacyPage() {
                 {paragraph}
               </p>
             ))}
+            {"links" in section &&
+              Object.entries(section.links).map(([page, label]) => (
+                <p key={page}>
+                  <a className="ds-link" href={PAGES[page as keyof typeof PAGES]} rel="noreferrer">
+                    {label}
+                  </a>
+                </p>
+              ))}
           </section>
         ))}
       </div>

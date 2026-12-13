@@ -3,23 +3,11 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { anthropicClient, anthropicSend, ANTHROPIC_URL } from "@/lib/ai/anthropic";
 import { claudeParams } from "@/lib/ai/claude";
-import { CLAUDE_STEPS } from "@/lib/ai/models";
-import { OPENROUTER_URL } from "@/lib/ai/openrouter";
-import { pickProvider } from "@/lib/ai/provider";
+import { CLAUDE_LIMITS } from "@/lib/ai/models";
 import { groupingSchema } from "@/lib/ai/schemas";
-import { handleAsk } from "@/lib/ask/handler";
 import { scanFiles } from "@/lib/build/scan";
-import type { Counter } from "@/lib/live/handler";
-import { CODE_HEADER } from "@/lib/live/limits";
 
 // Claude connected (PQ-27), through Anthropic's real SDK with a stand-in for the network: nothing leaves this computer.
-
-const CODE = "invented-code-0123456789";
-const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-openrouter-key" };
-const claude = { ...env, AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "invented-anthropic-key" };
-const fresh = (): Counter => ({ day: "", runs: 0 });
-const ask = () =>
-  new Request("http://localhost/api/ask", { method: "POST", headers: { [CODE_HEADER]: CODE }, body: JSON.stringify({ question: "Why does it fail?", quotes: [{ id: "F1", text: "The export fails." }] }) });
 
 const message = (text: string) =>
   Response.json({ id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-5-5", content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 5 } });
@@ -36,51 +24,10 @@ function network(...answers: (() => Response)[]) {
 }
 
 afterEach(() => {
-  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
-describe("which AI live mode asks", () => {
-  it("is OpenRouter unless the setting says otherwise", () => {
-    expect(pickProvider(env)).toEqual({ name: "openrouter", apiKey: "invented-openrouter-key" });
-    expect(pickProvider({ ...env, ANTHROPIC_API_KEY: "x" })).toMatchObject({ name: "openrouter" });
-    expect(pickProvider(claude)).toEqual({ name: "anthropic", apiKey: "invented-anthropic-key" });
-  });
-
-  it("is no one when Claude is chosen with no key, or the setting is some other word, and the log says which setting", async () => {
-    const { fetcher, sent } = network(() => message("{}"));
-    vi.stubGlobal("fetch", fetcher);
-    for (const [settings, named] of [
-      [{ ...claude, ANTHROPIC_API_KEY: "" }, "ANTHROPIC_API_KEY is not set"],
-      [{ ...claude, AI_PROVIDER: "claude" }, "AI_PROVIDER must be"],
-    ] as const) {
-      const lines: string[] = [];
-      const answer = await handleAsk(ask(), { env: settings, counter: fresh(), log: (line) => lines.push(line) });
-      expect([answer.status, ((await answer.json()) as { error: string }).error]).toEqual([503, "not_set_up"]);
-      expect(lines.join()).toContain(named);
-      expect(lines.join()).not.toContain("invented-");
-    }
-    // Not even OpenRouter, whose key is there.
-    expect(sent).toHaveLength(0);
-  });
-
-  it("sends a question to Anthropic when it is chosen, and to OpenRouter when not", async () => {
-    const claudeNet = network(() => message('{"sentences":[{"text":"The export fails.","ids":["F1"]}]}'));
-    vi.stubGlobal("fetch", claudeNet.fetcher);
-    const lines: string[] = [];
-    const answer = await handleAsk(ask(), { env: claude, counter: fresh(), log: (line) => lines.push(line) });
-    expect(await answer.json()).toEqual({ sentences: [{ text: "The export fails.", ids: ["F1"] }], dropped: 0 });
-    expect(claudeNet.sent.map((s) => s.url)).toEqual([`${ANTHROPIC_URL}/v1/messages`]);
-    expect(lines).toEqual([expect.stringMatching(/^ai step=ask prompt=\w+ model=claude-sonnet-5-5 tokens=10\+5=15 .* outcome=ok$/)]);
-
-    const openNet = network(() => Response.json({ choices: [{ message: { content: '{"sentences":[]}' }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } }));
-    vi.stubGlobal("fetch", openNet.fetcher);
-    await handleAsk(ask(), { env, counter: fresh(), log: () => {} });
-    expect(openNet.sent.map((s) => s.url)).toEqual([OPENROUTER_URL]);
-  });
-});
-
-const params = claudeParams(CLAUDE_STEPS.group, "Reply with JSON.", "F1: the export fails", groupingSchema);
+const params = claudeParams({ model: "claude-haiku-5-5", ...CLAUDE_LIMITS.spec }, "Reply with JSON.", "F1: the export fails", groupingSchema);
 
 describe("a request through the SDK", () => {
   it("goes to Anthropic with the key and the step's limits, whatever the environment says", async () => {
@@ -93,7 +40,7 @@ describe("a request through the SDK", () => {
     expect(sent[0].headers.get("authorization")).toBe("Bearer invented-anthropic-key");
     expect([...sent[0].headers.values()].join()).not.toContain("invented-other-token");
     expect(sent[0].body).toEqual(params);
-    expect(sent[0].body).toMatchObject({ model: "claude-sonnet-5-5", max_tokens: CLAUDE_STEPS.group.maxTokens });
+    expect(sent[0].body).toMatchObject({ model: "claude-haiku-5-5", max_tokens: CLAUDE_LIMITS.spec.maxTokens });
   });
 
   it.each([429, 529])("is tried again after a %i", async (status) => {

@@ -20,22 +20,33 @@ export const OPENROUTER_CEILING_PER_MILLION_USD = { prompt: 1, completion: 2 } a
 /** As little thinking as the model allows, and none of it sent back (https://console.groq.com/docs/reasoning). Thinking is counted in the answer's tokens. */
 export const REASONING = { reasoning_effort: "low", include_reasoning: false } as const;
 
-// Claude (PQ-27), beside the model above. Used only where the setting AI_PROVIDER is "anthropic"; the default is not.
+// Claude (PQ-27), beside the model above.
 // Ids, efforts and prices read on 2026-12-11 at https://platform.claude.com/docs/en/about-claude/models/overview and /pricing.
 
 export type ClaudeModel = "claude-haiku-5-5" | "claude-sonnet-5-5";
-export type ClaudeStep = "extract" | "group" | "ask" | "spec";
-export type ClaudeSetting = { model: ClaudeModel; effort: "low" | "medium" | "high"; maxTokens: number };
+export type Step = "extract" | "group" | "ask" | "spec";
+export type ProviderName = "openrouter" | "anthropic";
+export type StepSetting = { provider: "openrouter"; model: typeof MODEL } | { provider: "anthropic"; model: ClaudeModel };
 
 /**
- * One entry for each AI step. Severity is judged inside extraction, in the same request. `maxTokens` covers the model's thinking too.
- * These are the starting choices: Phase B's rematch says which model each step keeps.
+ * Who answers each AI step (PQ-28), as PQ-27's rematch recommended. Severity is judged inside extraction, in the same request.
+ * The setting AI_PROVIDER overrides this table: set to anything, it puts every step back on OpenRouter (provider.ts).
  */
-export const CLAUDE_STEPS: Record<ClaudeStep, ClaudeSetting> = {
-  extract: { model: "claude-haiku-5-5", effort: "medium", maxTokens: 8_000 },
-  group: { model: "claude-sonnet-5-5", effort: "medium", maxTokens: 8_000 },
-  ask: { model: "claude-sonnet-5-5", effort: "low", maxTokens: 4_000 },
-  spec: { model: "claude-sonnet-5-5", effort: "medium", maxTokens: 6_000 },
+export const STEPS: Record<Step, StepSetting> = {
+  extract: { provider: "openrouter", model: MODEL },
+  group: { provider: "openrouter", model: MODEL },
+  ask: { provider: "openrouter", model: MODEL },
+  spec: { provider: "anthropic", model: "claude-haiku-5-5" },
+};
+
+export type ClaudeSetting = { model: ClaudeModel; effort: "low" | "medium" | "high"; maxTokens: number };
+
+/** A Claude request's effort and token limit, by step: used where the table gives the step to Claude, and by the rematch. `maxTokens` covers the model's thinking too. */
+export const CLAUDE_LIMITS: Record<Step, Omit<ClaudeSetting, "model">> = {
+  extract: { effort: "medium", maxTokens: 8_000 },
+  group: { effort: "medium", maxTokens: 8_000 },
+  ask: { effort: "low", maxTokens: 4_000 },
+  spec: { effort: "medium", maxTokens: 6_000 },
 };
 
 /** Dollars for a million tokens. Haiku's prices are those for prompts up to 100,000 tokens, and no longer prompt is sent. */

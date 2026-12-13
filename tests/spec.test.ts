@@ -95,7 +95,7 @@ describe("the demo's prepared drafts", () => {
 });
 
 const CODE = "invented-code-0123456789";
-const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key" };
+const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key", ANTHROPIC_API_KEY: "invented-key" };
 const fresh = (): Counter => ({ day: "", runs: 0 });
 const request = (body: string, headers: Record<string, string> = { [CODE_HEADER]: CODE }) => new Request("http://localhost/api/spec", { method: "POST", headers, body });
 

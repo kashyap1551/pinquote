@@ -127,7 +127,7 @@ const STATES: State[] = [
 
 /** The routes, answered as a server with everything set would, with a made-up service. */
 async function stubRoutes(page: Page) {
-  const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key" };
+  const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key", ANTHROPIC_API_KEY: "invented-key" };
   for (const [path, handle, provider] of [
     [LIVE_PATH, handleLive, () => fakeProvider().provider],
     [ASK_PATH, handleAsk, () => ({ chat: async (r: { schema: { parse: (v: unknown) => unknown } }) => ({ data: r.schema.parse({ sentences: [] }), log: {} }) })],

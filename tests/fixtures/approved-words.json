@@ -1,5 +1,5 @@
 {
-  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved.",
+  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. PQ-28 replaced the consent sentence and one sentence of the privacy page; their new words wait in docs/WORDS-TO-APPROVE.md, rows 83 and 85.",
   "approved": [
     "Pinquote",
     "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
@@ -82,7 +82,6 @@
     "Pinquote brief",
     "Filters: none.",
     "Filters: {filters}.",
-    "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.",
     "How your calls are handled (opens in a new tab)",
     "Pinquote: privacy",
     "Privacy",
@@ -96,7 +95,6 @@
     "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
     "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
     "When you ask a question about your results, the question and your checked quotes are sent the same way, after emails and phone numbers are removed.",
-    "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
     "The server keeps nothing",
     "No call, result or name is saved or written to the server's logs. The logs hold only technical figures: the step, the model, the version of its instructions, token counts, the number of requests, the time taken, the cost and whether it worked.",
     "The company that hosts the site keeps its usual technical records of a visit, such as its time and your network address.",

@@ -1,6 +1,6 @@
 import { claudeParams, promptSize, readReply, type ClaudeParams, type ClaudeReply } from "../ai/claude";
 import { AiError, estimateTokens, type CallLog, type GroqClient } from "../ai/groq";
-import { claudeCostUsd, CLAUDE_PRICES, CLAUDE_STEPS, MODEL, type ClaudeModel, type ClaudeStep } from "../ai/models";
+import { claudeCostUsd, CLAUDE_LIMITS, CLAUDE_PRICES, MODEL, type ClaudeModel, type Step } from "../ai/models";
 import { EXTRACT_SYSTEM, extractUser, GROUP_SYSTEM, PROMPT_HASH } from "../ai/prompts";
 import { extractionSchema, groupingSchema, type Finding } from "../ai/schemas";
 import type { Customer } from "../insights/types";
@@ -50,10 +50,10 @@ export type Contender = {
 
 const tag = (model: ClaudeModel) => model.split("-")[1];
 
-const request = (model: ClaudeModel, step: ClaudeStep, id: string, system: string, user: string, schema: Parameters<typeof claudeParams>[3]): BatchRequest => ({
+const request = (model: ClaudeModel, step: Step, id: string, system: string, user: string, schema: Parameters<typeof claudeParams>[3]): BatchRequest => ({
   id: `${tag(model)}_${id}`,
   // The same effort and token limit for both models, as the step has them.
-  params: claudeParams({ ...CLAUDE_STEPS[step], model }, system, user, schema),
+  params: claudeParams({ ...CLAUDE_LIMITS[step], model }, system, user, schema),
 });
 
 /** No call is made: the answers are the ones handed in. */

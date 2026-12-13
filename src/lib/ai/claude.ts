@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AiError, estimateTokens, logLine, type CallLog, type ChatRequest } from "./groq";
-import { claudeCostUsd, CLAUDE_STEPS, DEFAULT_DAILY_CALLS, MAX_CALLS_AT_ONCE, MAX_PROMPT_TOKENS, type ClaudeSetting, type ClaudeStep, type ClaudeUsage } from "./models";
+import { claudeCostUsd, CLAUDE_LIMITS, DEFAULT_DAILY_CALLS, MAX_CALLS_AT_ONCE, MAX_PROMPT_TOKENS, STEPS, type ClaudeSetting, type ClaudeUsage, type Step } from "./models";
 
 // Claude behind the same `chat` the other provider has (PQ-27): the request's shape, the answer's check and the limits on spending.
 // What sends it is handed in, so that no test goes near the network. The sender retries a busy service (429, 529) itself.
@@ -109,11 +109,13 @@ export function createClaudeClient(options: {
 
   async function chat<T>(request: ChatRequest<T>): Promise<{ data: T; log: CallLog }> {
     // "extract-3" is the extraction step's third request.
-    const setting: ClaudeSetting | undefined = CLAUDE_STEPS[request.step.split("-")[0] as ClaudeStep];
+    const step = request.step.split("-")[0] as Step;
+    const entry = STEPS[step];
+    const setting: ClaudeSetting | undefined = entry?.provider === "anthropic" ? { model: entry.model, ...CLAUDE_LIMITS[step] } : undefined;
     const started = now();
     const log: CallLog = { step: request.step, promptHash: request.promptHash, model: setting?.model ?? "none", promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: 0, requests: 0, answerSeconds: 0, outcome: "ok" };
     try {
-      if (!setting) throw new AiError("refused", `No model is set for the AI step "${request.step}".`);
+      if (!setting) throw new AiError("refused", `No Claude model is set for the AI step "${request.step}".`);
       if (promptSize(request.system, request.user) >= MAX_PROMPT_TOKENS) throw new AiError("refused", `The AI step "${request.step}" was not sent: its prompt is too long.`);
       let user = request.user;
       for (let attempt = 1; ; attempt++) {

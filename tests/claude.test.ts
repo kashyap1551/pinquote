@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { answerShape, createClaudeClient, createLimiter, type ClaudeParams, type ClaudeReply, type Send } from "@/lib/ai/claude";
-import { claudeCostUsd, CLAUDE_STEPS, MAX_CALLS_AT_ONCE } from "@/lib/ai/models";
+import { claudeCostUsd, CLAUDE_LIMITS, MAX_CALLS_AT_ONCE } from "@/lib/ai/models";
 import { extractionSchema, groupingSchema } from "@/lib/ai/schemas";
 import { askAnswerSchema } from "@/lib/ask/prompt";
 import { specAnswerSchema } from "@/lib/spec/prompt";
@@ -22,7 +22,7 @@ const sending = (...replies: (ClaudeReply | Error)[]) => {
   return { send, sent };
 };
 
-const request = { step: "group", promptHash: "abc", system: "Reply with JSON.", user: "F1: the export fails", schema: groupingSchema, maxCompletionTokens: 3000 };
+const request = { step: "spec", promptHash: "abc", system: "Reply with JSON.", user: "F1: the export fails", schema: groupingSchema, maxCompletionTokens: 3000 };
 const client = (send: Send, over: Partial<Parameters<typeof createClaudeClient>[0]> = {}) => createClaudeClient({ send, counter: { day: "", calls: 0 }, limit: createLimiter(2), ...over });
 
 describe("a request", () => {
@@ -30,15 +30,15 @@ describe("a request", () => {
     const { send, sent } = sending(reply(GOOD));
     const { data } = await client(send).chat(request);
     expect(data.themes[0].name).toBe("Exports");
-    expect(sent[0]).toMatchObject({ model: CLAUDE_STEPS.group.model, max_tokens: CLAUDE_STEPS.group.maxTokens, output_config: { effort: CLAUDE_STEPS.group.effort, format: { type: "json_schema" } } });
+    expect(sent[0]).toMatchObject({ model: "claude-haiku-5-5", max_tokens: CLAUDE_LIMITS.spec.maxTokens, output_config: { effort: CLAUDE_LIMITS.spec.effort, format: { type: "json_schema" } } });
     expect(sent[0].system).toEqual([{ type: "text", text: request.system, cache_control: { type: "ephemeral" } }]);
     expect(Object.keys(sent[0]).sort()).toEqual(["max_tokens", "messages", "model", "output_config", "system"]);
   });
 
-  it("uses the extraction model for each call's step", async () => {
-    const { send, sent } = sending(reply('{"findings":[]}'));
-    await client(send).chat({ ...request, step: "extract-7", schema: extractionSchema });
-    expect(sent[0].model).toBe("claude-haiku-5-5");
+  it.each(["extract-7", "group", "ask", "other"])("is not made for the step %s, which the table does not give to Claude", async (step) => {
+    const { send, sent } = sending(reply(GOOD));
+    await expect(client(send).chat({ ...request, step })).rejects.toMatchObject({ kind: "refused" });
+    expect(sent).toHaveLength(0);
   });
 
   it("asks for a shape structured outputs accept, for every step", () => {
@@ -60,8 +60,8 @@ describe("the log line", () => {
     const { send } = sending(reply(GOOD));
     let now = Date.parse("2026-12-11T10:00:00Z");
     await client(send, { onLog: (line) => lines.push(line), now: () => (now += 1_000) }).chat(request);
-    // Sonnet: 1,000 × $2 + 200 × $10 + 3,000 cached × $0.10, for a million.
-    expect(lines).toEqual([expect.stringMatching(/^ai step=group prompt=abc model=claude-sonnet-5-5 tokens=4000\+200=4200 seconds=\d+\.\d cost=\$0\.0043 requests=1 outcome=ok$/)]);
+    // Haiku: 1,000 × $0.10 + 200 × $0.50 + 3,000 cached × $0.01, for a million.
+    expect(lines).toEqual([expect.stringMatching(/^ai step=spec prompt=abc model=claude-haiku-5-5 tokens=4000\+200=4200 seconds=\d+\.\d cost=\$0\.0002 requests=1 outcome=ok$/)]);
     expect(lines[0]).not.toContain("export");
   });
 

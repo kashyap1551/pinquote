@@ -85,7 +85,7 @@ for (const theme of ["light", "dark"] as const) {
       // The first question gets an answer that tries to break the rules; the follow-up gets nothing the calls can say.
       const provider: Provider = { chat: async (r) => ({ data: r.schema.parse({ sentences: sent.length === 1 ? ANSWER : [] }), log: {} as never }) };
       const response = await handleAsk(new Request(asked.url(), { method: "POST", headers: { [CODE_HEADER]: asked.headers()[CODE_HEADER] ?? "" }, body: asked.postData() }), {
-        env: { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key" },
+        env: { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key", ANTHROPIC_API_KEY: "invented-key" },
         provider: () => provider,
         counter,
         log: () => {},
