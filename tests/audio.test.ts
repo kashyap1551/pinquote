@@ -100,17 +100,18 @@ describe("the sentences and their speakers", () => {
 });
 
 describe("the two candidates", () => {
-  it("default to Groq's Whisper with Claude Haiku marking the speakers, and the kill switch takes the step to OpenRouter", () => {
-    expect(TRANSCRIBER).toBe("groq-haiku");
+  // Changing the default changes where recordings go: the privacy page and the upload card must change with it.
+  it("default to Voxtral through OpenRouter, with Groq and Claude Haiku kept as the fallback, and the kill switch stays on OpenRouter", () => {
+    expect(TRANSCRIBER).toBe("openrouter-voxtral");
     expect(TRANSCRIBERS["groq-haiku"]).toEqual({ provider: "groq", model: "whisper-large-v3-turbo", labels: "label" });
     expect(STEPS.label).toEqual({ provider: "anthropic", model: "claude-haiku-5-5" });
     expect(TRANSCRIBERS["openrouter-voxtral"].provider).toBe("openrouter");
-    expect([transcriberFor({}), transcriberFor({ AI_PROVIDER: "openrouter" })]).toEqual(["groq-haiku", "openrouter-voxtral"]);
+    expect([transcriberFor({}), transcriberFor({ AI_PROVIDER: "openrouter" })]).toEqual(["openrouter-voxtral", "openrouter-voxtral"]);
   });
 
   it("sends Groq the piece as a file, and takes its sentences", async () => {
     const groq = groqSays("Hello there. How are you?");
-    const result = await run(handleTranscribe, piece(), { send: groq.send });
+    const result = await run(handleTranscribe, piece(), { send: groq.send, transcriber: "groq-haiku" });
     expect(result.body.units).toEqual([{ text: "Hello there." }, { text: "How are you?" }]);
     expect(groq.seen.map((s) => s.url)).toEqual([GROQ_AUDIO_URL]);
     const form = groq.seen[0].init.body as FormData;
@@ -125,7 +126,8 @@ describe("the two candidates", () => {
 
   it("sends OpenRouter the sound with the privacy options, and takes turns that are already marked", async () => {
     const openRouter = service(() => Response.json({ choices: [{ message: { content: JSON.stringify({ turns: [{ speaker: "customer", text: "It breaks. Every week." }] }) }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1, cost: 0.001 } }));
-    const result = await run(handleTranscribe, piece(), { send: openRouter.send, env: { ...env, AI_PROVIDER: "openrouter", GROQ_API_KEY: "" } });
+    // The default needs no key but OpenRouter's.
+    const result = await run(handleTranscribe, piece(), { send: openRouter.send, env: { ...env, GROQ_API_KEY: "", ANTHROPIC_API_KEY: "" } });
     expect(result.body.units).toEqual([{ text: "It breaks.", role: "customer" }, { text: "Every week.", role: "customer" }]);
     expect(openRouter.seen.map((s) => s.url)).toEqual([OPENROUTER_URL]);
     const body = JSON.parse(String(openRouter.seen[0].init.body)) as { model: string; provider: object; messages: { content: unknown }[] };
@@ -151,8 +153,9 @@ describe("the route that takes the sound", () => {
     ["live mode is off", piece(), { env: { ...env, LIVE_MODE: "" } }, 503, "off"],
     ["the code is wrong", piece(wav, { ...allowed, [CODE_HEADER]: "wrong" }), {}, 401, "access_code"],
     ["the box is not ticked", piece(wav, { [CODE_HEADER]: CODE }), {}, 400, "consent"],
-    ["Groq has no key", piece(), { env: { ...env, GROQ_API_KEY: "" } }, 503, "not_set_up"],
-    ["Claude, which marks the speakers after, has no key", piece(), { env: { ...env, ANTHROPIC_API_KEY: "" } }, 503, "not_set_up"],
+    ["OpenRouter has no key", piece(), { env: { ...env, OPENROUTER_API_KEY: "" } }, 503, "not_set_up"],
+    ["Groq, as the fallback, has no key", piece(), { env: { ...env, GROQ_API_KEY: "" }, transcriber: "groq-haiku" as const }, 503, "not_set_up"],
+    ["Claude, which marks the speakers after Groq, has no key", piece(), { env: { ...env, ANTHROPIC_API_KEY: "" }, transcriber: "groq-haiku" as const }, 503, "not_set_up"],
     ["it is not a WAV", piece(new TextEncoder().encode("not sound")), {}, 400, "audio"],
     ["it is over the piece limit", piece(new Uint8Array(MAX_PIECE_BYTES + 1)), {}, 413, "audio"],
     ["the daily cap is 0", piece(), { env: { ...env, LIVE_DAILY_CAP: "0" } }, 429, "daily_cap"],
@@ -170,7 +173,7 @@ describe("the route that takes the sound", () => {
     // One run a day allows 15 minutes: seven pieces of 120 seconds, and no eighth.
     const two = encodeWav(tone(120));
     const statuses: number[] = [];
-    for (let i = 0; i < 8; i++) statuses.push((await run(handleTranscribe, piece(two), { send: groq.send, audio, env: { ...env, LIVE_DAILY_CAP: "1" } })).status);
+    for (let i = 0; i < 8; i++) statuses.push((await run(handleTranscribe, piece(two), { send: groq.send, transcriber: "groq-haiku", audio, env: { ...env, LIVE_DAILY_CAP: "1" } })).status);
     expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 200, 429]);
   });
 });
@@ -215,9 +218,9 @@ describe("the browser's side", () => {
   });
 
   /** The product's own routes, answering in place of the network. */
-  function server(groq: typeof fetch) {
+  function server(groq: typeof fetch, transcriber: AudioDeps["transcriber"] = "groq-haiku") {
     const asked: string[] = [];
-    const deps: AudioDeps = { env, send: groq, counter: { day: "", runs: 0 }, audio: { day: "", seconds: 0 }, log: () => {} };
+    const deps: AudioDeps = { env, send: groq, transcriber, counter: { day: "", runs: 0 }, audio: { day: "", seconds: 0 }, log: () => {} };
     const fetcher = (async (path: RequestInfo | URL, init?: RequestInit) => {
       asked.push(String(path));
       const request = new Request(`http://localhost${String(path)}`, init);
@@ -234,6 +237,14 @@ describe("the browser's side", () => {
     expect(units).toHaveLength(15);
     expect(units.every((u) => u.role === "customer")).toBe(true);
     expect(progress).toEqual([RECORDING.progress(1, 3), RECORDING.progress(2, 3), RECORDING.progress(3, 3), RECORDING.marking]);
+  });
+
+  it("asks for no speaker marking of its own with the default, which marks them as it writes", async () => {
+    const openRouter = service(() => Response.json({ choices: [{ message: { content: JSON.stringify({ turns: [{ speaker: "interviewer", text: "Why?" }, { speaker: "customer", text: "It breaks." }] }) }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } }));
+    const { asked, fetcher } = server(openRouter.send, TRANSCRIBER);
+    const units = await transcribeRecording(tone(1), { code: CODE, say: () => {}, fetcher });
+    expect(asked).toEqual(["/api/transcribe"]);
+    expect(units).toEqual([{ text: "Why?", role: "interviewer" }, { text: "It breaks.", role: "customer" }]);
   });
 
   it("says the server's own reason, and refuses a recording over an hour before sending any of it", async () => {

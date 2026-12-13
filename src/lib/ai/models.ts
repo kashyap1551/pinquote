@@ -37,7 +37,7 @@ export const STEPS: Record<Step, StepSetting> = {
   group: { provider: "openrouter", model: MODEL },
   ask: { provider: "openrouter", model: MODEL },
   spec: { provider: "anthropic", model: "claude-haiku-5-5" },
-  // Marks who spoke in a transcribed recording (PQ-29).
+  // Marks who spoke in a recording that Groq wrote down (PQ-29): the fallback only, see TRANSCRIBER.
   label: { provider: "anthropic", model: "claude-haiku-5-5" },
 };
 
@@ -89,7 +89,10 @@ export const TRANSCRIBERS: Record<TranscriberName, Transcriber> = {
   "openrouter-voxtral": { provider: "openrouter", model: "mistralai/voxtral-small-24b-2507", labels: null },
 };
 
-export const TRANSCRIBER: TranscriberName = "groq-haiku";
+// The owner's choice after Phase B (2026-12-13, docs/DECISIONS.md), over the rule's: recordings are the most sensitive data handled here.
+// "groq-haiku" is the fallback, taken only by changing this line, never on its own: it is not zero data retention, so the privacy page
+// and the upload card must change with it.
+export const TRANSCRIBER: TranscriberName = "openrouter-voxtral";
 
 /** Groq bills by the hour of audio, and at least 10 seconds a request (https://console.groq.com/docs/speech-to-text, read 2026-12-13). */
 export const GROQ_AUDIO = { usdPerHour: 0.04, minimumSeconds: 10 } as const;

@@ -22,19 +22,18 @@ Your calls, names, results, revenue table and marks stay in your browser. There 
 
 | Step | Goes to | What is kept there |
 |---|---|---|
-| A recording: its sound | Groq, `whisper-large-v3-turbo` | See below. This site saves no recording |
-| A recording: its written text, to mark who spoke | Anthropic, `claude-haiku-5-5` | **Not zero data retention.** See below |
+| A recording: its sound, written down and marked for who spoke | OpenRouter, `mistralai/voxtral-small-24b-2507` | Asked for with zero data retention, as below. This site saves no recording |
 | Finding the themes: the lines of your calls | OpenRouter, `openai/gpt-oss-120b` | Every request asks for providers with zero data retention that do not collect your data |
 | "Ask your customers": your question and the checked quotes | OpenRouter, the same model | The same |
 | "Draft the spec": the theme's name and its checked quotes | Anthropic, `claude-haiku-5-5` | **Not zero data retention.** See below |
 
-On Groq, its [page on your data](https://console.groq.com/docs/your-data) says: "By default, Groq does not retain customer data for inference requests." and that it may log inputs and outputs to fix errors or look into abuse: "These logs are retained for up to 30 days, unless legally required to retain longer." Read on 2026-12-13.
+A second way for recordings is kept as a fallback and is **not in use**: Groq writes the words down and Claude Haiku at Anthropic marks who spoke. It is not zero data retention; Groq's [page on your data](https://console.groq.com/docs/your-data) says it may log inputs and outputs to fix errors or look into abuse: "These logs are retained for up to 30 days, unless legally required to retain longer." Read on 2026-12-13.
 
 On OpenRouter, its [page on zero data retention](https://openrouter.ai/docs/guides/features/zdr) says: "For inference content covered by OpenRouter’s ZDR policy, we do not retain prompts or responses after processing, except when you explicitly choose to have us store them or when retention is needed for CSAM review, reporting, and related legal preservation." Its [page on choosing providers](https://openrouter.ai/docs/guides/routing/provider-selection) says that "Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only." Read on 2026-12-13. Checked the same day: the account this site uses is set to "ZDR only" for "All other models", the group that covers `openai/gpt-oss-120b` (run by other companies, not by OpenAI) and Voxtral Small, so Safety Retention endpoints are not used for them. The account also requires zero-data-retention endpoints for Anthropic models asked for through OpenRouter; this site asks for none that way, and that setting does not reach its requests to Claude, which go straight to Anthropic.
 
 On Anthropic, its two pages do not say the same thing, so count on the longer time. Its [API documentation on data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention) says: "Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention." (Claude Haiku 5.5 is not on its list of Covered Models.) It also says that "if a chat or session is flagged, Anthropic may retain inputs and outputs for up to 2 years." Its [privacy centre](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) says: "For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:" and lists exceptions, among them its Usage Policy and the law. Both were read on 2026-12-13.
 
-The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes to OpenRouter like the others, and a recording goes to Mistral's Voxtral Small through OpenRouter, with zero data retention, in place of Groq and Anthropic. Live mode never uses a Batch API.
+The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes to OpenRouter like the others, and recordings stay there, whichever way is the default. Live mode never uses a Batch API.
 
 ## What I'm proud of
 
@@ -44,7 +43,7 @@ The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes 
 
 ## Built with
 
-Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the spec draft and the speaker marks; Whisper through Groq for recordings; hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
+Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the spec draft; Voxtral Small through OpenRouter for recordings (Whisper through Groq with Claude Haiku kept as a fallback); hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
 
 ## Run it locally
 
@@ -57,7 +56,7 @@ npm run verify                       # types, lint, tests, build, a scan of what
 npm run e2e:install && npm run e2e   # the pages in a real browser
 ```
 
-Live mode on your own copy needs your own OpenRouter key, an Anthropic key for the spec draft, a Groq key for recordings, and an access code, kept in `.env.local` and never committed. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+Live mode on your own copy needs your own OpenRouter key, an Anthropic key for the spec draft, and an access code, kept in `.env.local` and never committed. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Status and limits
 

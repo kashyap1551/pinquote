@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LIVE, RECORDING } from "../src/app/wording";
-import { handleSpeakers, handleTranscribe, type AudioDeps } from "../src/lib/audio/handler";
+import { handleTranscribe, type AudioDeps } from "../src/lib/audio/handler";
 import { encodeWav, SAMPLE_RATE } from "../src/lib/audio/wav";
-import { CODE_HEADER, CONSENT_HEADER, SPEAKERS_PATH, TRANSCRIBE_PATH } from "../src/lib/live/limits";
+import { CODE_HEADER, CONSENT_HEADER, TRANSCRIBE_PATH } from "../src/lib/live/limits";
 import { accessible, watch } from "./helpers";
 
-// A call recording from end to end in a real browser (PQ-29): the browser decodes a real WAV file, and its two requests are answered here
-// by the product's own handlers with stand-in services. No AI call and no network. Screenshots go to screenshots/pq-29/ (not in git).
+// A call recording from end to end in a real browser (PQ-29): the browser decodes a real WAV file, and its requests are answered here by
+// the product's own handler with a stand-in for the default transcriber. No AI call and no network. Screenshots go to screenshots/pq-29/ (not in git).
 
 const CODE = "invented-code-0123456789";
 const SENTENCES = [
@@ -26,29 +26,22 @@ const SENTENCES = [
 
 async function answerHere(page: Page) {
   const asked: { path: string; consent: string; bytes: number }[] = [];
-  const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, GROQ_API_KEY: "invented-key", ANTHROPIC_API_KEY: "invented-key" };
+  // Every other sentence is the customer's, but for the fourth, which the visitor will have to put right.
+  const turns = SENTENCES.map((text, i) => ({ speaker: i % 2 && i !== 3 ? "customer" : "interviewer", text }));
   const deps: AudioDeps = {
-    env,
+    env: { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key" },
     log: () => {},
-    counter: { day: "", runs: 0 },
     audio: { day: "", seconds: 0 },
-    send: (async () => Response.json({ text: SENTENCES.join(" ") })) as typeof fetch,
-    // Every other sentence is the customer's, but for the fourth, which the visitor will have to put right.
-    provider: () => ({ chat: async (request) => ({ data: request.schema.parse({ turns: SENTENCES.map((_, i) => ({ from: i + 1, speaker: i % 2 && i !== 3 ? "customer" : "interviewer" })) }), log: undefined as never }) }),
+    send: (async () => Response.json({ choices: [{ message: { content: JSON.stringify({ turns }) }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } })) as typeof fetch,
   };
-  for (const [path, handle] of [
-    [TRANSCRIBE_PATH, handleTranscribe],
-    [SPEAKERS_PATH, handleSpeakers],
-  ] as const) {
-    await page.route(`**${path}`, async (route) => {
-      const request = route.request();
-      const body = request.postDataBuffer()!;
-      const headers = { [CODE_HEADER]: request.headers()[CODE_HEADER] ?? "", [CONSENT_HEADER]: request.headers()[CONSENT_HEADER] ?? "" };
-      asked.push({ path, consent: headers[CONSENT_HEADER], bytes: body.length });
-      const response = await handle(new Request(request.url(), { method: "POST", headers, body: new Uint8Array(body) }), deps);
-      await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() });
-    });
-  }
+  await page.route(`**${TRANSCRIBE_PATH}`, async (route) => {
+    const request = route.request();
+    const body = request.postDataBuffer()!;
+    const headers = { [CODE_HEADER]: request.headers()[CODE_HEADER] ?? "", [CONSENT_HEADER]: request.headers()[CONSENT_HEADER] ?? "" };
+    asked.push({ path: TRANSCRIBE_PATH, consent: headers[CONSENT_HEADER], bytes: body.length });
+    const response = await handleTranscribe(new Request(request.url(), { method: "POST", headers, body: new Uint8Array(body) }), deps);
+    await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() });
+  });
   return asked;
 }
 
@@ -91,7 +84,6 @@ for (const theme of ["light", "dark"] as const) {
     expect(asked.map((a) => [a.path, a.consent])).toEqual([
       [TRANSCRIBE_PATH, "yes"],
       [TRANSCRIBE_PATH, "yes"],
-      [SPEAKERS_PATH, "yes"],
     ]);
     const fourth = page.getByLabel(RECORDING.who(4), { exact: true });
     await expect(fourth).toHaveValue("interviewer");

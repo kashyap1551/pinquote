@@ -37,7 +37,7 @@ On a phone the page is one column, and a theme's quotes fill the screen with a b
 - Your calls, names, results and marks are kept in your browser. There are no accounts and no database.
 - Code removes email addresses and phone numbers before anything is sent. It can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names are sent as written, so read the lines first.
 - Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. A question you ask goes the same way, with your quotes. The server saves and logs nothing of a call.
-- A recording goes to Groq, which writes it down, and its text to Anthropic, which marks who spoke. The site saves no recording. The privacy page says what each keeps.
+- A recording goes through OpenRouter to Mistral's Voxtral Small, asking for zero data retention, which writes it down and marks who spoke. The site saves no recording.
 - A spec draft is an exception: the theme's name and its checked quotes go to Anthropic (Claude Haiku 5.5), which is not zero data retention. The [README](../README.md#your-data) says what Anthropic keeps.
 
 The site's privacy page says this in full.

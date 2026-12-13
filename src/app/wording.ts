@@ -254,7 +254,7 @@ const megabytes = MAX_AUDIO_FILE_BYTES / 1024 / 1024;
 export const RECORDING = {
   open: "Upload a call recording",
   limits: `mp3, m4a, wav or webm, at most ${megabytes} MB and ${MAX_AUDIO_MINUTES} minutes. Choosing a file sends nothing.`,
-  where: "When you press “Transcribe this recording”, the sound goes to this site's server and to Groq, which writes it down. The text then goes to Anthropic, which marks who spoke. This site does not save the recording. Groq says it does not keep it by default and may log it for up to 30 days, or longer where the law requires. Anthropic may keep the text for up to 30 days, and longer in some cases. The site's owner can switch both steps to Mistral, through OpenRouter.",
+  where: "When you press “Transcribe this recording”, the sound goes to this site's server and, through OpenRouter, to Mistral's model Voxtral Small, which writes it down and marks who spoke, with zero data retention. This site does not save the recording.",
   unredacted: "Names, emails and phone numbers said aloud cannot be taken out of the sound.",
   consent: "I have permission to upload this recording",
   code: "Access code for the recording",
@@ -304,18 +304,10 @@ export const PRIVACY = {
       title: "If you upload a recording",
       text: [
         "You tick a box to say you have permission to upload it, and enter the access code. Your browser turns the file into pieces of about two minutes and sends them one at a time to this site's server. Nothing takes out a name, an email address or a phone number that is said aloud.",
-        "The server sends each piece to Groq, to an AI model, Whisper Large v3 Turbo, which writes it down. Email addresses and phone numbers that code finds in the text are then taken out, and the text goes to Anthropic, to an AI model, Claude Haiku 5.5, which marks who spoke.",
-        "The site's owner can switch this to Mistral's Voxtral Small, through OpenRouter, which writes the words down and marks who spoke in one request, with zero data retention.",
+        "The server sends each piece through OpenRouter to Mistral's model Voxtral Small, which writes the words down and marks who spoke in one request. Every such request asks for a provider with zero data retention that does not collect your data.",
+        "A second way is kept as a fallback and is not in use: Groq writes the words down, and Claude Haiku 5.5, at Anthropic, marks who spoke. It is not zero data retention. If the site's owner switches to it, this page will be changed first.",
         "The recording is deleted right after transcription: this site holds each piece in memory for that one request and saves it nowhere. Your browser keeps only the text.",
       ],
-    },
-    {
-      title: "What Groq keeps of a recording",
-      text: [
-        "Groq's page on your data says: “By default, Groq does not retain customer data for inference requests.” It also says: “We may temporarily log inputs and outputs only when:” and names two cases, “Troubleshooting errors that degrade platform reliability, or” and “Investigating suspected abuse (e.g. rate-limit circumvention).”",
-        "“These logs are retained for up to 30 days, unless legally required to retain longer.” Count on that. The page was read on 13 December 2026.",
-      ],
-      links: { groq: "Groq's page on your data" },
     },
     {
       title: "What OpenRouter and the companies behind it keep",
@@ -338,9 +330,17 @@ export const PRIVACY = {
       ],
     },
     {
-      title: "What Anthropic keeps of a spec draft or a recording’s text",
+      title: "What Groq would keep, if the fallback were used",
       text: [
-        "There is no zero data retention for the spec step or for marking who spoke in a recording. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
+        "Groq's page on your data says: “By default, Groq does not retain customer data for inference requests.” It also says: “We may temporarily log inputs and outputs only when:” and names two cases, “Troubleshooting errors that degrade platform reliability, or” and “Investigating suspected abuse (e.g. rate-limit circumvention).”",
+        "“These logs are retained for up to 30 days, unless legally required to retain longer.” Count on that. The page was read on 13 December 2026.",
+      ],
+      links: { groq: "Groq's page on your data" },
+    },
+    {
+      title: "What Anthropic keeps when you draft a spec",
+      text: [
+        "There is no zero data retention for the spec step. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
         "Anthropic's API documentation says: “Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention.” Claude Haiku 5.5 is not on its list of Covered Models.",
         "Anthropic's privacy centre says: “For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:”. The exceptions it lists include “If we need to retain them for longer to enforce our Usage Policy (UP)” and “In compliance with the law”.",
         "The two pages do not say the same thing, so count on the longer time.",

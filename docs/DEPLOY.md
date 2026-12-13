@@ -49,7 +49,7 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 | `LIVE_DAILY_CAP` | how many runs a day, and (counted apart) how many questions a day. 20 if you leave it out; 0 stops both | Production |
 | `LIVE_MODE` | the switch. Live mode runs only when it is the word `on` | Production, added last |
 
-`GROQ_API_KEY` is for the Day 0 check on your own computer and, since PQ-29, for recordings: see "Call recordings" below.
+`GROQ_API_KEY` is only for your own computer (the Day 0 check, and the comparison of PQ-29): do not add it to Vercel.
 
 12. Add `OPENROUTER_API_KEY`. Mark it **Sensitive**.
 13. On your computer, in Terminal, run this. It makes a code and copies it without showing it:
@@ -141,18 +141,12 @@ Use invented calls only (`fixtures/day0/`). On a computer **and** on a phone:
 
 ## Call recordings (PQ-29)
 
-A recording is written down by Groq (Whisper), and Claude Haiku marks who spoke. It needs one setting more than the spec step:
+A recording is written down, and its speakers marked, by Mistral's Voxtral Small through OpenRouter. **No new setting:** it uses the `OPENROUTER_API_KEY` that live mode already has.
 
-| Name | What it is |
-|---|---|
-| `GROQ_API_KEY` | a key from console.groq.com for Pinquote only. Without it, or without `ANTHROPIC_API_KEY`, a recording is answered "Live mode is not set up on this server." and nothing is sent |
+- At openrouter.ai, in the account's privacy settings, **All other models** must stay **ZDR only** (checked 2026-12-13): the privacy page says so. Without it, a request that asks for zero data retention may still go to a provider that keeps data to prevent abuse. A copy of your own needs the same setting.
+- **Cost.** About $0.37 for an hour of audio (Phase B). A day allows 15 minutes of audio for each run of `LIVE_DAILY_CAP`: at 20, 300 minutes, about $1.84, counted by each server apart. The key's credit limit is the real ceiling.
 
-1. At console.groq.com, make a new key. In **Settings**, **Data Controls**, switching on Zero Data Retention stops Groq logging the sound; the privacy page does not rely on it.
-2. In Vercel, add `GROQ_API_KEY`, mark it **Sensitive**, Production. Redeploy.
-
-Groq's free plan limits how much audio it takes in an hour and a day; see your account's limits page. With `AI_PROVIDER` set, a recording goes to Mistral's Voxtral Small through OpenRouter instead, and needs no Groq or Anthropic key.
-
-At openrouter.ai, in the account's privacy settings, **All other models** must stay **ZDR only** (checked 2026-12-13): the privacy page says so. Without it, a request that asks for zero data retention may still go to a provider that keeps data to prevent abuse. A copy of your own needs the same setting.
+**The fallback**, Groq's Whisper with Claude Haiku marking the speakers, is built and not in use. It is not zero data retention, and nothing switches to it on its own. To use it: change `TRANSCRIBER` in `src/lib/ai/models.ts`, change the privacy page and the upload card to match, add `GROQ_API_KEY` in Vercel (`ANTHROPIC_API_KEY` is there for the spec draft), and redeploy.
 
 ### The comparison (PQ-29, Phase B), on your computer
 

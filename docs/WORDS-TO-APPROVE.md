@@ -2,7 +2,7 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**The 140 rows below are waiting.** Rows 1 to 94 are PQ-27's and PQ-28's. Rows 95 to 140 are PQ-29's (a call recording), and PQ-29 rewrites rows 86 and 87, which now speak of a recording's text too. Read these first, as they change what a visitor is told or agrees to: 36, 61, 83 to 94, and from PQ-29 rows 99 to 101 and 124 to 138. Three rows replace wording that was already approved:
+**The 140 rows below are waiting.** Rows 1 to 94 are PQ-27's and PQ-28's. Rows 95 to 140 are PQ-29's (a call recording). Read these first, as they change what a visitor is told or agrees to: 36, 61, 83 to 94, and from PQ-29 rows 99 to 101 and 124 to 138. Three rows replace wording that was already approved:
 
 - Row 83 replaces the consent sentence, which ended at “The server keeps nothing.”
 - Row 85 replaces “Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.”
@@ -105,8 +105,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 83 | I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing. If I later press “Draft the spec”, that theme's checked quotes go to Anthropic, which may keep them for up to 30 days, and longer in some cases. | Add calls, the box to tick. Replaces approved wording | PQ-28 |
 | 84 | The site's owner can switch the spec step back to OpenRouter. It is then sent like the others. | Privacy page, “What is sent, and to whom” | PQ-28 |
 | 85 | Every request to OpenRouter asks it to use only providers with zero data retention that do not collect your data. | Privacy page, “What is sent, and to whom”. Replaces approved wording | PQ-28 |
-| 86 | What Anthropic keeps of a spec draft or a recording’s text | Privacy page, a section's title | PQ-29 |
-| 87 | There is no zero data retention for the spec step or for marking who spoke in a recording. Anthropic may keep what is sent for up to 30 days, and longer in some cases. | Privacy page, the Anthropic section | PQ-29 |
+| 86 | What Anthropic keeps when you draft a spec | Privacy page, a new section's title | PQ-28 |
+| 87 | There is no zero data retention for the spec step. Anthropic may keep what is sent for up to 30 days, and longer in some cases. | Privacy page, the new section | PQ-28 |
 | 88 | Anthropic's API documentation says: “Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention.” Claude Haiku 5.5 is not on its list of Covered Models. | Privacy page, the new section | PQ-28 |
 | 89 | Anthropic's privacy centre says: “For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:”. The exceptions it lists include “If we need to retain them for longer to enforce our Usage Policy (UP)” and “In compliance with the law”. | Privacy page, the new section | PQ-28 |
 | 90 | The two pages do not say the same thing, so count on the longer time. | Privacy page, the new section | PQ-28 |
@@ -118,7 +118,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 96 | The server could not read this recording. | Add calls, when the server refuses a piece of a recording | PQ-29 |
 | 97 | Upload a call recording | Add calls, “Upload a call recording”, the line that opens it | PQ-29 |
 | 98 | mp3, m4a, wav or webm, at most 25 MB and 60 minutes. Choosing a file sends nothing. | Add calls, “Upload a call recording” | PQ-29 |
-| 99 | When you press “Transcribe this recording”, the sound goes to this site's server and to Groq, which writes it down. The text then goes to Anthropic, which marks who spoke. This site does not save the recording. Groq says it does not keep it by default and may log it for up to 30 days, or longer where the law requires. Anthropic may keep the text for up to 30 days, and longer in some cases. The site's owner can switch both steps to Mistral, through OpenRouter. | Add calls, “Upload a call recording”. Read before the box is ticked | PQ-29 |
+| 99 | When you press “Transcribe this recording”, the sound goes to this site's server and, through OpenRouter, to Mistral's model Voxtral Small, which writes it down and marks who spoke, with zero data retention. This site does not save the recording. | Add calls, “Upload a call recording”. Read before the box is ticked | PQ-29 |
 | 100 | Names, emails and phone numbers said aloud cannot be taken out of the sound. | Add calls, “Upload a call recording” | PQ-29 |
 | 101 | I have permission to upload this recording | Add calls, “Upload a call recording”, the box to tick (the round's words) | PQ-29 |
 | 102 | Access code for the recording | Add calls, “Upload a call recording” | PQ-29 |
@@ -147,10 +147,10 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 125 | A recording is different: its sound is sent as it is, before any of this can happen. | Privacy page, “Emails and phone numbers are removed first” | PQ-29 |
 | 126 | If you upload a recording | Privacy page, a new section's title | PQ-29 |
 | 127 | You tick a box to say you have permission to upload it, and enter the access code. Your browser turns the file into pieces of about two minutes and sends them one at a time to this site's server. Nothing takes out a name, an email address or a phone number that is said aloud. | Privacy page, “If you upload a recording” | PQ-29 |
-| 128 | The server sends each piece to Groq, to an AI model, Whisper Large v3 Turbo, which writes it down. Email addresses and phone numbers that code finds in the text are then taken out, and the text goes to Anthropic, to an AI model, Claude Haiku 5.5, which marks who spoke. | Privacy page, “If you upload a recording” | PQ-29 |
-| 129 | The site's owner can switch this to Mistral's Voxtral Small, through OpenRouter, which writes the words down and marks who spoke in one request, with zero data retention. | Privacy page, “If you upload a recording” | PQ-29 |
+| 128 | The server sends each piece through OpenRouter to Mistral's model Voxtral Small, which writes the words down and marks who spoke in one request. Every such request asks for a provider with zero data retention that does not collect your data. | Privacy page, “If you upload a recording” | PQ-29 |
+| 129 | A second way is kept as a fallback and is not in use: Groq writes the words down, and Claude Haiku 5.5, at Anthropic, marks who spoke. It is not zero data retention. If the site's owner switches to it, this page will be changed first. | Privacy page, “If you upload a recording” | PQ-29 |
 | 130 | The recording is deleted right after transcription: this site holds each piece in memory for that one request and saves it nowhere. Your browser keeps only the text. | Privacy page, “If you upload a recording” | PQ-29 |
-| 131 | What Groq keeps of a recording | Privacy page, a new section's title | PQ-29 |
+| 131 | What Groq would keep, if the fallback were used | Privacy page, a new section's title | PQ-29 |
 | 132 | Groq's page on your data says: “By default, Groq does not retain customer data for inference requests.” It also says: “We may temporarily log inputs and outputs only when:” and names two cases, “Troubleshooting errors that degrade platform reliability, or” and “Investigating suspected abuse (e.g. rate-limit circumvention).” | Privacy page, “What Groq keeps” | PQ-29 |
 | 133 | “These logs are retained for up to 30 days, unless legally required to retain longer.” Count on that. The page was read on 13 December 2026. | Privacy page, “What Groq keeps” | PQ-29 |
 | 134 | Groq's page on your data | Privacy page, a link | PQ-29 |

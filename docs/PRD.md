@@ -145,3 +145,5 @@ The recordings are computer voices, clear and one at a time. They say nothing ab
 
 **Cut order (first to go):** 1. the second candidate. 2. "Swap the two speakers". 3. long recordings (more than one piece).
 Never cut: the consent box, the access code, the recording not being saved, the speaker check before extraction, and the existing quote check and counts.
+
+**Changed by the owner after seeing the results (2026-12-13): an override of the rule, not its outcome.** The rule recommends Groq with Claude Haiku. The owner made Voxtral the default, with Groq and Haiku kept as a fallback that is changed to by hand. This replaces "(the default)" and the last sentence of "Two candidates" above. The reasons are in `docs/DECISIONS.md`.
