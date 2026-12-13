@@ -3,10 +3,10 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // The README is the first page of the repository (PQ-17, PQ-19): it stays short, every link and picture inside the repository exists, and
-// its one picture is small enough to load at once and says what it shows. Links to other sites are not followed: no test calls the network.
+// its two pictures (SHOWCASE-1) are under 1 MB and say what they show. Links to other sites are not followed: no test calls the network.
 
 const README = "README.md";
-const MAX_PICTURE_BYTES = 300 * 1024;
+const MAX_PICTURE_BYTES = 1024 * 1024;
 
 /** Every `[text](target)` and `![alt](target)` of a text, with the line it is on. */
 export function links(markdown: string) {
@@ -41,13 +41,13 @@ describe("the README's links and pictures", () => {
     expect(missing).toEqual([]);
   });
 
-  it("each picture has alt text, and is under 300 KB", () => {
+  it("each picture has alt text, and is under 1 MB", () => {
     const pictures = all.filter((link) => link.image);
-    expect(pictures.length, "the style asks for one picture").toBe(1);
+    expect(pictures.length, "the style asks for two pictures").toBe(2);
     for (const picture of pictures) {
       expect(picture.text.trim().length, `line ${picture.line}: a picture with no alt text`).toBeGreaterThan(10);
       expect(inside(picture.target), `line ${picture.line}: a picture from another site`).toBe(true);
-      expect(statSync(fileOf(picture.target)).size, `line ${picture.line}: ${picture.target} is over 300 KB`).toBeLessThanOrEqual(MAX_PICTURE_BYTES);
+      expect(statSync(fileOf(picture.target)).size, `line ${picture.line}: ${picture.target} is over 1 MB`).toBeLessThanOrEqual(MAX_PICTURE_BYTES);
     }
   });
 

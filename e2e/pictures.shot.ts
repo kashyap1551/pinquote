@@ -3,9 +3,9 @@ import { DEMO } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { viewDemo } from "../src/demo/view";
 
-// The README's pictures, from the production build with the invented demo data: a theme chosen beside the list, its findings in the side
-// panel, a quote in its call, and the same theme opened full screen on a phone, light and dark. JPEG, so that each stays under 300 KB
-// (tests/readme.test.ts holds that). Run with `npm run pictures`; nothing here is in `npm run e2e`.
+// The documents' pictures, from the production build with the invented demo data: a theme chosen beside the list, its findings in the side
+// panel, a quote in its call, and the same theme opened full screen on a phone, light and dark. JPEG, to keep each small. The README's
+// own two are in showcase.shot.ts. Run with `npm run pictures`; nothing here is in `npm run e2e`.
 
 const OUT = "docs/pictures";
 const view = viewDemo(loadDemo());
