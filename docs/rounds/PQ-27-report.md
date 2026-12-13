@@ -1,21 +1,42 @@
 # PQ-27 report: Claude as a second provider, a spec draft from a theme, and revenue at stake per theme
 
-**Status:** Phase A DONE. Phase B RUN by the owner on 2026-12-11 for US$0.0706; the owner's rating of the three spec drafts is still to come. Nothing merged. GitHub: left to the reviewer.
+**Status:** Phase A DONE. Phase B RUN by the owner on 2026-12-11 for US$0.0706; the three spec drafts were rated blind on 2026-12-13 and a model per step is recommended below. Nothing merged. GitHub: left to the reviewer.
 
-## Where it stands (wrap-up, 2026-12-11)
+## Where it stands (2026-12-13)
 
 **Done**
 - Phase A: all four parts, `verify` and `e2e` green, pushed.
-- Phase B run: all three models, no failures, results in `docs/day0/PQ-27-REMATCH.md`. The three drafts are on the owner's computer in `private/pq-27/specs-to-rate.md`.
+- Phase B run: all three models, no failures, results in `docs/day0/PQ-27-REMATCH.md`.
+- The three drafts rated, and a model recommended per step.
 
 **Not done**
-- The owner has not rated the three drafts, so no model is recommended for the spec yet.
 - The words in `docs/WORDS-TO-APPROVE.md` and the privacy wording: a later round (the owner).
 - The production model and the `AI_PROVIDER` default are unchanged.
 
-**Exact next step:** the owner reads `private/pq-27/specs-to-rate.md`, answers "useful" or "not useful" for A, B and C in the chat, and only then opens `which-model.json` beside it. After that the builder records the ratings here and recommends a model for the spec.
+**Exact next step:** the owner decides whether to change anything after the recommendation below. Then the reviewer reviews the branch.
 
-**Batches:** none running. Both have ended and their results are read: `msgbatch_01V7La4WJuk74jht8LSchgn8` and `msgbatch_01Nrxuw9uCp6kN2sWFx6Vtxv`.
+**Batches:** none running. Both have ended: `msgbatch_01V7La4WJuk74jht8LSchgn8` and `msgbatch_01Nrxuw9uCp6kN2sWFx6Vtxv`.
+
+## Spec ratings and the recommendation
+
+The ratings were given by the reviewer, at the owner's request, not by the owner. They were blind: `which-model.json` was opened only after they were given. The rule written before the run says "the owner rated", so this departs from it.
+
+| Draft | Model | Rating (reviewer) |
+|---|---|---|
+| A | `claude-haiku-5-5` | useful |
+| B | `openai/gpt-oss-120b` | not useful |
+| C | `claude-sonnet-5-5` | useful |
+
+The pass mark, at least 2 of 3 useful (the builder's DRAFT), is met.
+
+| Step | Recommended by the rule | Why |
+|---|---|---|
+| Extraction, with severity | `openai/gpt-oss-120b` (current) | All three pass; it is the cheapest |
+| Theme grouping | keep `openai/gpt-oss-120b` | No model passes |
+| Spec drafting | `claude-haiku-5-5` | Rated useful, no unverified quote, cheaper than Sonnet 5.5; the current model's draft was rated not useful |
+| Ask | keep the current model | Not compared in this run |
+
+The spec recommendation cannot be applied on its own: `AI_PROVIDER` switches every step at once. Using Haiku 5.5 for the spec alone needs a provider setting per step, and `models.ts` would need Haiku for the spec (it says Sonnet 5.5 now). Nothing was changed. Before any live use of Claude: zero data retention and new privacy wording (`docs/PRD.md` section 7).
 
 ## Phase B results
 
@@ -31,7 +52,7 @@
 
 - **Extraction:** all three pass every bar, so the rule written before the run keeps the current model, the cheapest. Haiku 5.5 found everything and got every severity right for $0.0017 more over 12 calls: the owner may want to weigh that.
 - **Grouping:** the rule says no model passes, so keep the current one. All three miss only the top three on the shared findings. Those are the current model's findings, whose severity ratings are known to push one key theme out of the top three (`docs/day0/RANKING-GAP.md`), so this bar most likely could not be met by any grouping: a flaw in how the builder set up the comparison. The rule is not changed after seeing the results.
-- **Specs:** 43 quotes shown in the three drafts, 0 not found in their call.
+- **Specs:** 43 quotes shown in the three drafts, 0 not found in their call. Ratings above; one draft per model is a first impression, not a measurement.
 
 ## What a visitor gets
 
@@ -110,19 +131,18 @@ One, `npm run eval`, typed by the owner, 2026-12-11 10:41 UTC: `openai/gpt-oss-1
 
 - For the reviewer:
   1. Should "two at once" and "no prompt of 100,000 tokens" also apply to the current provider's path?
-- For the owner, one step at a time:
-  1. Rate the three drafts in `private/pq-27/specs-to-rate.md`: useful or not, for A, B and C.
-  2. Then open `which-model.json` beside it.
+- For the owner:
+  1. Do you want a later round to let the spec step use Claude while the other steps stay on the current provider?
 
 ## The 4D lines
 
-- **Measured:** AI metrics: the table under "Phase B results", one run of each model. Code checks: 0 quotes in the demo's drafts that are not in their call; every revenue figure adds up again from the table. User metrics: none; no one outside has used these views.
+- **Measured:** AI metrics: the table under "Phase B results", one run of each model, and the reviewer's blind rating of one draft per model (2 of 3 useful). Code checks: 0 quotes in the demo's drafts that are not in their call; every revenue figure adds up again from the table. User metrics: none; no one outside has used these views.
 - **Cut, and why:** nothing from the cut order. Made smaller, and recorded in `docs/DECISIONS.md`: the demo's drafts are hand-written; a draft from your own calls is not saved over a reload; the table is pasted text, not an uploaded spreadsheet; the daily cap is counted in each server's memory.
-- **Left for Deploy:** *feedback*: marks on claims stay in the visitor's browser until exported. *Monitoring*: one log line per request, and no total across servers. *Improvement*: choose a model per step from the rematch; time a full live run on Claude, never measured; before any live switch, zero data retention (it needs a sales agreement with Anthropic) and new privacy wording.
+- **Left for Deploy:** *feedback*: marks on claims stay in the visitor's browser until exported. *Monitoring*: one log line per request, and no total across servers. *Improvement*: decide on the recommended spec model; time a full live run on Claude, never measured; before any live switch, zero data retention (it needs a sales agreement with Anthropic) and new privacy wording.
 
 ## Closing lines
 
 - **Out of scope this round:** switching the live site to Claude; changing the privacy page for it.
 - **One failure that would surprise a junior engineer:** Anthropic's SDK reads the server address, a second sign-in token and its log level from environment variables, and its debug log holds whole requests. A stray variable could send customers' words somewhere else or into the logs. All three are now set in code, and a test sets the variables and checks they are ignored.
 - **Predicted against actual:** the round file predicted no number.
-- **Did we solve the right problem?** A theme now leads to a sourced draft and a figure in money; whether the drafts are worth having is not known until the owner has rated them.
+- **Did we solve the right problem?** A theme now leads to a sourced draft and a figure in money; the reviewer found two of three drafts useful; no product manager has tried one.
