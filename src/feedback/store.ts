@@ -13,7 +13,9 @@ export type Scope = "demo" | "live";
 const markSchema = z.object({
   scope: z.enum(["demo", "live"]),
   finding: z.string(),
-  reason: z.enum(REASONS),
+  // "claim": a claim of a draft spec, whose words are in `claim`; the finding is the first one it cites.
+  reason: z.enum([...REASONS, "claim"]),
+  claim: z.string().optional(),
   note: z.string(),
   at: z.string(),
   // The finding as it was marked, so that the exported file can be read without the page.
@@ -54,12 +56,15 @@ function write(change: (marks: Mark[]) => Mark[]): Saved {
   return store.save(change(marks)) ? "saved" : "memory";
 }
 
-const sameFinding = (a: Pick<Mark, "scope" | "finding">, b: Pick<Mark, "scope" | "finding">) => a.scope === b.scope && a.finding === b.finding;
+type Target = Pick<Mark, "scope" | "finding" | "claim">;
 
-/** One mark for a finding: a new one takes the place of the old. */
-export const saveMark = (mark: Mark): Saved => write((marks) => [...marks.filter((other) => !sameFinding(other, mark)), mark]);
+/** A claim is known by its words, since the quotes it stands on change with the filters; a finding by its id. */
+const sameTarget = (a: Target, b: Target) => a.scope === b.scope && a.claim === b.claim && (a.claim !== undefined || a.finding === b.finding);
 
-export const removeMark = (scope: Scope, finding: string): Saved => write((marks) => marks.filter((other) => !sameFinding(other, { scope, finding })));
+/** One mark for a finding or a claim: a new one takes the place of the old. */
+export const saveMark = (mark: Mark): Saved => write((marks) => [...marks.filter((other) => !sameTarget(other, mark)), mark]);
+
+export const removeMark = (scope: Scope, finding: string, claim?: string): Saved => write((marks) => marks.filter((other) => !sameTarget(other, { scope, finding, claim })));
 
 /** The marks of one page's findings, which are the ones its card counts and exports. False: they could not be removed. */
 export function deleteMarks(scope: Scope): boolean {

@@ -34,7 +34,7 @@ export function noTheme(model: DemoModel, view: DemoView): string {
 }
 
 // Text from a call or a model stays on one line and cannot shape the file.
-const md = (text: string) => text.replace(/\s+/g, " ").trim().replace(/[\\`*_[\]<>#|]/g, "\\$&");
+export const md = (text: string) => text.replace(/\s+/g, " ").trim().replace(/[\\`*_[\]<>#|]/g, "\\$&");
 
 export function brief(model: DemoModel, filter: Filter = {}): string {
   const view = viewDemo(model, filter);

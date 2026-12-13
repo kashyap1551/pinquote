@@ -14,6 +14,14 @@ Pinquote reads your call transcripts and pulls out every pain point, request, ri
 
 Pinquote works for any product and any country. Try the demo with invented calls; with an access code, paste your own.
 
+## Next: from themes to a spec (PQ-27, DRAFT until the owner approves it)
+
+Pick a theme and Pinquote drafts a one-page spec: the problem, who asked, user stories, a success metric, risks and open questions. Every claim stands on a customer's quote that code has found in its call, and a claim without one is left out. Paste in what each customer pays you in a year and Pinquote shows the revenue behind each theme and fills in a RICE score; you give the effort. The AI reads and writes. Code counts, adds up and decides what is shown. The draft is a starting point for your own spec, never a decision.
+
+## Next: from a recording to a transcript (PQ-29, DRAFT until the owner approves it)
+
+No transcript? Upload the call's recording. Tick that you have permission, and Pinquote writes the words down and marks who was asking and who was the customer. You check the speakers and fix any that are wrong, and from there it is the same product: your calls, the same quote check, the same counts. Pinquote does not keep the recording. The AI services that hear it, and what each may keep, are named on the privacy page.
+
 ## FAQ (customer)
 
 **What do I put in?** Transcripts as text: pasted, or a .txt, .vtt or .srt export from Zoom, Google Meet, Otter or similar. For each call, a customer name and optional tags (plan, company size, country, role).
@@ -32,4 +40,4 @@ Pinquote works for any product and any country. Try the demo with invented calls
 
 **Why us:** the verification pattern is proven in Rival Radar (every quote found in its source) and Career Co-pilot (line-cited evidence, code decides what it can).
 
-**What is out of scope:** recording or transcribing audio, integrations with Gong or Zoom, team accounts, a database.
+**What is out of scope:** recording calls, integrations with Gong or Zoom, team accounts, a database. Transcribing an uploaded recording was out of scope until PQ-29 (2026-12-13).

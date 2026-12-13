@@ -13,6 +13,8 @@ import { AskExamples, type Asked, type OnFinding } from "./Ask";
 import { Drawer } from "./Drawer";
 import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
 import { NONE, Overview, ThemePanel, type Actions, type Place, type Selected } from "./Overview";
+import { RevenueView } from "./Revenue";
+import { SpecView, useDrafts, type Access, type PreparedSpec } from "./Spec";
 
 // The demo, in the browser: filtering recounts by code, the brief is made here and saved from here. Nothing is sent anywhere.
 // Overview.tsx draws the main screen; here are its handlers, where the address says the visitor is, the Quotes view, the side panels and the call.
@@ -32,14 +34,17 @@ function useBeside() {
   );
 }
 
+const PLACES = ["quotes", "brief", "revenue", "spec"] as const;
+
 /** A call to show, and the lines to mark in it. */
 type Shown = { customerId: string; lines: readonly string[] };
 
 /**
  * `extra`: what stands beside the theme switch. Live results put "Delete everything" there. `scope`: whose findings the feedback is on.
  * "Ask your customers": the demo has `examples` with prepared answers; live results give `ask`, which calls the server.
+ * The spec drafter: the demo has `specs`, prepared too; live results give `access`, the code that lets it call the server.
  */
-export function Demo({ model, extra, scope = "demo", examples, ask }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (on: OnFinding) => ReactNode }) {
+export function Demo({ model, extra, scope = "demo", examples, ask, specs, access }: { model: DemoModel; extra?: ReactNode; scope?: Scope; examples?: readonly Asked[]; ask?: (on: OnFinding) => ReactNode; specs?: readonly PreparedSpec[]; access?: Access }) {
   const [filter, setFilter] = useState<Selected>(NONE);
   const [shown, setShown] = useState<Shown | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,11 +53,12 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
   const customers = new Map(model.customers.map((c) => [c.id, c]));
   const feedback = useFeedback(model, scope);
   const onFinding: OnFinding = { show: setShown, wrong: feedback.ask, marked: feedback.marked };
+  const drafts = useDrafts();
 
   const params = useAddress();
   const beside = useBeside();
   const slugs = themeSlugs(model.themes, scope === "live");
-  const place: Place = params.get("view") === "quotes" ? "quotes" : params.get("view") === "brief" ? "brief" : "themes";
+  const place: Place = PLACES.find((name) => name === params.get("view")) ?? "themes";
   const named = view.problems.find((theme) => slugs[theme.key] === params.get("theme"));
   const selected = named ?? view.problems[0];
   const panel = params.get("panel");
@@ -225,6 +231,22 @@ export function Demo({ model, extra, scope = "demo", examples, ask }: { model: D
           )
         }
         quotes={quotes}
+        revenue={<RevenueView model={model} themes={view.problems} scope={scope} />}
+        spec={
+          view.problems.length > 0 && (
+            <SpecView
+              model={model}
+              filter={filter}
+              themes={view.problems}
+              drafts={drafts}
+              prepared={specs}
+              access={access}
+              on={onFinding}
+              wrongClaim={feedback.askClaim}
+              claimMarked={(claim) => Boolean(feedback.ofClaim(claim))}
+            />
+          )
+        }
       >
         <FeedbackCard feedback={feedback} />
       </Overview>

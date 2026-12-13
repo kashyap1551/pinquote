@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ChangeEvent, t
 import Link from "next/link";
 import { z } from "zod";
 import { deleteFeedback } from "../../feedback/store";
+import { deleteRevenue } from "../../revenue/store";
+import { transcriptText, type Marked } from "../../lib/audio/units";
 import { callsAsDrafts, liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
@@ -12,7 +14,8 @@ import { AskLive } from "../demo/Ask";
 import { useAddress, leave } from "../demo/address";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
-import { HOME, LIVE } from "../wording";
+import { HOME, LIVE, RECORDING } from "../wording";
+import { SpeakerCheck, Upload } from "./Recording";
 
 // Live mode's page: add calls, see what would be sent, agree, send; then the results, in the demo's own components.
 
@@ -27,12 +30,12 @@ export function Add() {
 
   function deleteEverything() {
     if (!window.confirm(LIVE.confirmDelete)) return;
-    // Both are tried, whatever the first one says.
+    // Each is tried, whatever the ones before it say.
     // The access code was never saved; it is dropped from the page too.
     setCode("");
     // Where the results stood in the address goes too: the next run starts at its top.
     window.history.replaceState(null, "", window.location.pathname);
-    const gone = [deleteSession(), deleteFeedback()];
+    const gone = [deleteSession(), deleteFeedback(), deleteRevenue()];
     if (gone.includes(false)) window.alert(LIVE.notDeleted);
   }
 
@@ -82,6 +85,7 @@ function Results({ session, done, deleteButton, code, setCode }: { session: Sess
     <Demo
       model={model}
       scope="live"
+      access={{ code, setCode }}
       ask={model.findings.length > 0 ? (on) => <AskLive model={model} {...on} code={code} setCode={setCode} /> : undefined}
       extra={
         <>
@@ -116,6 +120,9 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
   const [running, setRunning] = useState(false);
   const [problem, setProblem] = useState("");
   const [fileNote, setFileNote] = useState("");
+  /** A recording's sentences, while their speakers are being checked. */
+  const [recording, setRecording] = useState<Marked[] | null>(null);
+  const [recordingNote, setRecordingNote] = useState("");
 
   const prepared = useMemo(() => drafts.map((draft) => (draft.text.trim() ? prepareCall(draft.text, draft.speaker) : null)), [drafts]);
   // shortcut: one call for each customer, since the ranking counts every call's customer once; join calls by name when someone has two.
@@ -156,6 +163,19 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
     });
   }
 
+  /** The checked transcript goes into the first empty call, as if it had been pasted; from there on nothing is different. */
+  function takeTranscript(units: Marked[]) {
+    const empty = drafts.findIndex((draft) => !draft.text.trim());
+    if (empty < 0 && drafts.length >= MAX_CALLS) {
+      setRecordingNote(RECORDING.full);
+      return;
+    }
+    const filled = { text: transcriptText(units, RECORDING.roles), speaker: RECORDING.roles.customer };
+    change((now) => (empty < 0 ? [...now, { ...blank(keyAfter(now)), ...filled }] : now.map((draft, i) => (i === empty ? { ...draft, ...filled } : draft))));
+    setRecording(null);
+    setRecordingNote(RECORDING.added((empty < 0 ? drafts.length : empty) + 1));
+  }
+
   async function send(event: FormEvent) {
     event.preventDefault();
     if (!ready || !agreed || !code || running) return;
@@ -190,6 +210,21 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
     </datalist>
   );
 
+  if (recording) {
+    return (
+      <SpeakerCheck
+        units={recording}
+        change={setRecording}
+        use={() => takeTranscript(recording)}
+        discard={() => {
+          setRecording(null);
+          setRecordingNote("");
+        }}
+        problem={recordingNote}
+      />
+    );
+  }
+
   return (
     <form onSubmit={send} noValidate>
       {back && (
@@ -208,6 +243,17 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
         </Link>
       </p>
       <fieldset disabled={running} className="mt-4 min-w-0 space-y-4">
+        <Upload
+          code={code}
+          setCode={setCode}
+          onDone={(units) => {
+            setRecordingNote("");
+            setRecording(units);
+          }}
+        />
+        <p role="status" className="k-meta">
+          {recordingNote}
+        </p>
         {drafts.map((draft, i) => {
           const call = prepared[i];
           const id = (field: string) => `${field}-${draft.key}`;

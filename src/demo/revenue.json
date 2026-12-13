@@ -1,0 +1,17 @@
+{
+  "note": "Invented for the demo. No real company and no real revenue. The page says so above the table.",
+  "rows": [
+    ["Maya", "Free", 0],
+    ["Arjun", "Pro", 1440],
+    ["Sophie", "Business", 5400],
+    ["Lukas", "Pro", 1080],
+    ["Ana", "Free", 0],
+    ["Tom", "Business", 9000],
+    ["Grace", "Pro", 180],
+    ["Kenji", "Pro", 720],
+    ["Nadia", "Pro", 540],
+    ["Oskar", "Business", 4320],
+    ["Lucía", "Free", 0],
+    ["Femi", "Pro", 900]
+  ]
+}

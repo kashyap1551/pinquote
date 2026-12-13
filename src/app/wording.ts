@@ -1,5 +1,5 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
-import { MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
+import { MAX_AUDIO_FILE_BYTES, MAX_AUDIO_MINUTES, MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 
 export const UI = {
@@ -55,7 +55,7 @@ export const DEMO = {
   close: "Close",
   quoted: "Quoted line:",
   // The look of PQ-06.
-  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", add: "Add calls", privacy: "Privacy" },
+  nav: { label: "Main", menu: "Menu", themes: "Themes", quotes: "Quotes", brief: "Brief", revenue: "Revenue", spec: "Spec", add: "Add calls", privacy: "Privacy" },
   exactTitle: "Exact words only",
   exactText: "A quote that is not word for word in its call is never shown.",
   cameUp: (theme: string, customers: number, calls: number) => `${theme} came up in ${customers} of ${plural(calls, "call", "calls")}`,
@@ -92,6 +92,61 @@ export const DEMO = {
   },
 } as const;
 
+// Revenue at stake and RICE (PQ-27). DRAFT.
+export const REVENUE = {
+  heading: "Revenue at stake",
+  how: "Each theme adds up the yearly value of the customers who raised it, each customer once. A customer in two themes counts in both, so do not add the themes together.",
+  perYear: (total: string) => `${total} a year`,
+  noValue: (names: readonly string[]) => `No value in the table for: ${names.join(", ")}.`,
+  reach: (customers: number) => `Reach ${customers}`,
+  impact: (weight: string) => `Impact ${weight}`,
+  confidence: (findings: number) => `Confidence ${findings}`,
+  effort: "Effort",
+  effortFor: (theme: string) => `Effort for ${theme}`,
+  score: (score: string) => `RICE ${score}`,
+  riceLine: (blocker: number, major: number, minor: number) =>
+    `RICE = Reach × Impact × Confidence ÷ Effort. Reach: different customers. Impact: average severity (blocker ${blocker}, major ${major}, minor ${minor}). Confidence: findings with a checked quote. Effort: your number, in the same unit for every theme.`,
+  tableTitle: "Your customer table",
+  demoNote: "These yearly values are invented for the demo. Change them to see the figures move.",
+  liveNote: "Type or paste what each customer pays you in a year. It stays in this browser and is never sent anywhere.",
+  label: "One customer on each line: name, plan, yearly value",
+  columns: "Customer, Plan, Yearly value",
+  matched: (valued: number, all: number) => `${valued} of ${plural(all, "customer", "customers")} in these calls ${valued === 1 ? "has" : "have"} a value.`,
+  problems: {
+    no_name: (line: number) => `Line ${line} was not read: it has no customer name.`,
+    bad_value: (line: number) => `Line ${line} was not read: the yearly value is not a number such as 1200 or 1,200.50.`,
+    repeated: (line: number) => `Line ${line} was not read: this customer is already in the table.`,
+  },
+  unmatched: (names: readonly string[]) => `No call has this name: ${names.join(", ")}.`,
+  reset: "Reset the table",
+  confirmReset: "Put the table and the effort numbers back as they were?",
+  notSaved: "This browser would not save your table. It stays only until you leave this page.",
+  unreadable: "The table kept in this browser could not be read. Reset it to start again.",
+} as const;
+
+// The spec drafter (PQ-27). DRAFT until the owner approves it.
+export const SPEC = {
+  heading: "Spec draft",
+  draft: "Draft",
+  check: "This is a draft. Check every claim against the quotes under it before you use it.",
+  demoNote: "The demo has drafts, written by hand, for three themes. No AI is called here.",
+  byHand: "Written by hand for the demo. No AI made it.",
+  byAi: "An AI model wrote this draft from your checked quotes. Code left out every claim that cites none of them.",
+  liveNote: "The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go to Anthropic, which may keep them for up to 30 days, and longer in some cases.",
+  choose: "Theme",
+  notPrepared: "The demo has no draft for this theme. With your own calls you can draft any theme.",
+  button: "Draft the spec",
+  again: "Draft it again",
+  running: "Drafting the spec. This can take up to a minute.",
+  title: (theme: string) => `Draft spec: ${theme}`,
+  sections: { problem: "Problem", who: "Who asked", stories: "User stories", metric: "Success metric", risks: "Risks", questions: "Open questions" },
+  asked: (customers: number) => `${plural(customers, "customer", "customers")} raised this, counted by code.`,
+  nothing: "No checked quote supports a claim here.",
+  dropped: (n: number) => (n === 1 ? "1 claim was left out: it did not hold up against the quotes." : `${n} claims were left out: they did not hold up against the quotes.`),
+  download: "Download the brief with this draft",
+  file: "pinquote-brief-and-spec.md",
+} as const;
+
 // "Ask your customers" (PQ-10).
 export const ASK = {
   heading: "Ask your customers",
@@ -106,7 +161,7 @@ export const ASK = {
   dropped: (n: number) => (n === 1 ? "1 sentence was left out: it did not hold up against the quotes." : `${n} sentences were left out: they did not hold up against the quotes.`),
 } as const;
 
-const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue" } as const;
+const reasons = { quote: "Wrong quote", theme: "Wrong theme", severity: "Wrong severity", not_real: "Not a real issue", claim: "Wrong claim" } as const;
 
 // "This is wrong" (PQ-10).
 export const FEEDBACK = {
@@ -129,6 +184,10 @@ export const FEEDBACK = {
   notDeleted: "This browser would not delete the feedback. Clear this site's data in your browser's settings.",
   notSaved: "This browser would not save the mark. It stays only until you leave this page.",
   unreadable: "The feedback kept in this browser could not be read. Delete it to mark findings again.",
+  // A claim of a draft spec (PQ-27).
+  claimButton: "This claim is wrong",
+  claimTitle: "What is wrong with this claim?",
+  claimsKept: (n: number) => `${plural(n, "claim", "claims")} of a draft spec marked wrong, kept in this browser only.`,
 } as const;
 
 const characters = MAX_CHARACTERS.toLocaleString("en-US");
@@ -160,7 +219,7 @@ export const LIVE = {
   preview: "What will be sent",
   previewNote: "Only these numbered lines are sent. The customer names, plans and countries you typed stay in this browser. Names and other details inside the lines are sent as written. Code can miss a number or an address, so read the lines before you send them.",
   removed: (emails: number, phones: number) => `Removed: ${plural(emails, "email address", "email addresses")} and ${plural(phones, "phone number", "phone numbers")}.`,
-  consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing.",
+  consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing. If I later press “Draft the spec”, that theme's checked quotes go to Anthropic, which may keep them for up to 30 days, and longer in some cases.",
   privacyLink: "How your calls are handled (opens in a new tab)",
   code: "Access code",
   send: "Find the themes",
@@ -183,7 +242,42 @@ export const LIVE = {
     daily_cap: "Today's limit is used up. Try again tomorrow.",
     question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
     failed: "The AI service did not finish. Your calls are still here. Try again.",
+    spec: "This theme is too large to draft.",
+    consent: "Tick the box to say you have permission to upload this recording.",
+    audio: "The server could not read this recording.",
   },
+} as const;
+
+const megabytes = MAX_AUDIO_FILE_BYTES / 1024 / 1024;
+
+// A call recording (PQ-29). DRAFT until the owner approves it.
+export const RECORDING = {
+  open: "Upload a call recording",
+  limits: `mp3, m4a, wav or webm, at most ${megabytes} MB and ${MAX_AUDIO_MINUTES} minutes. Choosing a file sends nothing.`,
+  where: "When you press “Transcribe this recording”, the sound goes to this site's server and, through OpenRouter, to Mistral's model Voxtral Small, which writes it down and marks who spoke, with zero data retention. This site does not save the recording.",
+  unredacted: "Names, emails and phone numbers said aloud cannot be taken out of the sound.",
+  consent: "I have permission to upload this recording",
+  code: "Access code for the recording",
+  file: "Recording file",
+  send: "Transcribe this recording",
+  reading: "Reading the file in your browser.",
+  progress: (part: number, parts: number) => `Transcribing part ${part} of ${parts}. Keep this page open.`,
+  marking: "Marking who spoke.",
+  wrongType: "Choose an mp3, m4a, wav or webm file.",
+  tooBig: `This file is over ${megabytes} MB.`,
+  tooLong: `This recording is over ${MAX_AUDIO_MINUTES} minutes. Cut it into shorter parts.`,
+  unreadable: "This browser could not read the sound in this file.",
+  silent: "No speech was found in this recording.",
+  full: `There are already ${MAX_CALLS} calls. Remove one to add this transcript.`,
+  added: (call: number) => `The transcript is in call ${call}. Add the customer's name, then read the lines before you send them.`,
+  heading: "Check the speakers",
+  check: "An AI model guessed who said each sentence. Fix any that are wrong. Only the customer's words become findings.",
+  kept: "The recording has not been saved. Only this text is left, on this page.",
+  swap: "Swap the two speakers",
+  who: (sentence: number) => `Speaker of sentence ${sentence}`,
+  roles: { interviewer: "Interviewer", customer: "Customer" },
+  use: "Use this transcript",
+  discard: "Throw this transcript away",
 } as const;
 
 export const PRIVACY = {
@@ -196,13 +290,33 @@ export const PRIVACY = {
         "What you paste or upload, the customer names, plans and countries you type, and your results are held in this browser, on this device. The site has no accounts and no database.",
         "The access code is not saved. Your choice of light or dark is remembered in this browser.",
         "What you mark with “This is wrong”, and your notes, are kept in this browser and are never sent anywhere.",
+        "A revenue table and effort numbers you type are kept in this browser and are never sent anywhere. “Delete everything” removes them too.",
       ],
     },
     {
       title: "Emails and phone numbers are removed first",
       text: [
-        "Before anything is sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+        "Before a call’s lines are sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+        "A recording is different: its sound is sent as it is, before any of this can happen.",
       ],
+    },
+    {
+      title: "If you upload a recording",
+      text: [
+        "You tick a box to say you have permission to upload it, and enter the access code. Your browser turns the file into pieces of about two minutes and sends them one at a time to this site's server. Nothing takes out a name, an email address or a phone number that is said aloud.",
+        "The server sends each piece through OpenRouter to Mistral's model Voxtral Small, which writes the words down and marks who spoke in one request. Every such request asks for a provider with zero data retention that does not collect your data.",
+        "A second way is kept as a fallback and is not in use: Groq writes the words down, and Claude Haiku 5.5, at Anthropic, marks who spoke. It is not zero data retention. If the site's owner switches to it, this page will be changed first.",
+        "The recording is deleted right after transcription: this site holds each piece in memory for that one request and saves it nowhere. Your browser keeps only the text.",
+      ],
+    },
+    {
+      title: "What OpenRouter and the companies behind it keep",
+      text: [
+        "OpenRouter's page on zero data retention says: “For inference content covered by OpenRouter’s ZDR policy, we do not retain prompts or responses after processing, except when you explicitly choose to have us store them or when retention is needed for CSAM review, reporting, and related legal preservation.”",
+        "Its page on choosing providers says that a request asking for zero data retention can still reach some that keep data: “Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only.”",
+        "Checked on 13 December 2026: the OpenRouter account this site uses is set to “ZDR only” for “All other models”, the group that covers both models this site asks OpenRouter for, so Safety Retention endpoints are not used for them. Neither is run by OpenAI: gpt-oss-120b was published by OpenAI, and other companies run it. The account also requires zero-data-retention endpoints for Anthropic models asked for through OpenRouter. This site asks for none that way: its requests to Claude go straight to Anthropic, and that setting does not reach them.",
+      ],
+      links: { openrouter: "OpenRouter's page on zero data retention", routing: "OpenRouter's page on choosing providers" },
     },
     {
       title: "What is sent, and to whom",
@@ -210,8 +324,30 @@ export const PRIVACY = {
         "When you press “Find the themes”, those lines go to this site's server, which sends them through OpenRouter to an AI model, gpt-oss-120b.",
         "Each step is one request: one for each call, and one that groups what was found. A step may be sent again if the connection failed or took too long, if the service was busy or had an error, or if its answer could not be used.",
         "When you ask a question about your results, the question and your checked quotes are sent the same way, after emails and phone numbers are removed.",
-        "Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.",
+        "When you press “Draft the spec”, this site's server sends the theme's name and its checked quotes to Anthropic, to an AI model, Claude Haiku 5.5, after emails and phone numbers are removed. This step does not go through OpenRouter.",
+        "The site's owner can switch the spec step back to OpenRouter. It is then sent like the others.",
+        "Every request to OpenRouter asks it to use only providers with zero data retention that do not collect your data.",
       ],
+    },
+    {
+      title: "What Groq would keep, if the fallback were used",
+      text: [
+        "Groq's page on your data says: “By default, Groq does not retain customer data for inference requests.” It also says: “We may temporarily log inputs and outputs only when:” and names two cases, “Troubleshooting errors that degrade platform reliability, or” and “Investigating suspected abuse (e.g. rate-limit circumvention).”",
+        "“These logs are retained for up to 30 days, unless legally required to retain longer.” Count on that. The page was read on 13 December 2026.",
+      ],
+      links: { groq: "Groq's page on your data" },
+    },
+    {
+      title: "What Anthropic keeps when you draft a spec",
+      text: [
+        "There is no zero data retention for the spec step. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
+        "Anthropic's API documentation says: “Conversation content (your prompts and Claude’s outputs) is not retained by default; the exception is Covered Models, which require 30-day retention.” Claude Haiku 5.5 is not on its list of Covered Models.",
+        "Anthropic's privacy centre says: “For Anthropic API users, we automatically delete inputs and outputs on our backend within 30 days of receipt or generation, except:”. The exceptions it lists include “If we need to retain them for longer to enforce our Usage Policy (UP)” and “In compliance with the law”.",
+        "The two pages do not say the same thing, so count on the longer time.",
+        "The documentation also says: “if a chat or session is flagged, Anthropic may retain inputs and outputs for up to 2 years.” And: “Retained data is never used for model training without your express permission.”",
+        "Both pages were read on 13 December 2026. “Delete everything” clears this browser. It cannot delete what Anthropic has.",
+      ],
+      links: { documentation: "Anthropic's API documentation on data retention", centre: "Anthropic's privacy centre on how long it keeps data" },
     },
     {
       title: "The server keeps nothing",

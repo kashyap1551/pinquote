@@ -11,7 +11,7 @@ const files = ["desktop", "phone"].map((project) => `${OUT}/results-${project}.j
 mkdirSync(OUT, { recursive: true });
 for (const file of files) rmSync(file, { force: true });
 
-const env = { ...process.env, FORCE_COLOR: "0", GROQ_API_KEY: "", OPENROUTER_API_KEY: "", PINQUOTE_LIVE_GO: "", ACCESS_CODE: "", LIVE_MODE: "", LIVE_DAILY_CAP: "" };
+const env = { ...process.env, FORCE_COLOR: "0", GROQ_API_KEY: "", OPENROUTER_API_KEY: "", PINQUOTE_LIVE_GO: "", ACCESS_CODE: "", LIVE_MODE: "", LIVE_DAILY_CAP: "", AI_PROVIDER: "", ANTHROPIC_API_KEY: "", AI_DAILY_CALL_CAP: "" };
 const run = spawnSync("npx", ["playwright", "test", "-c", "playwright.smoke.config.ts"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, env });
 
 const checks: Check[] = files.filter(existsSync).flatMap((file) => JSON.parse(readFileSync(file, "utf8")) as Check[]);

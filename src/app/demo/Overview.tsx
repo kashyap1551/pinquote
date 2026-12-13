@@ -15,7 +15,7 @@ export type Selected = Record<Tag, string[]>;
 export const NONE: Selected = { plan: [], country: [] };
 
 /** The views of the main pane. */
-export type Place = "themes" | "quotes" | "brief";
+export type Place = "themes" | "quotes" | "brief" | "revenue" | "spec";
 
 export type Actions = {
   toggle: (tag: Tag, value: string) => void;
@@ -53,6 +53,10 @@ type Props = {
   under?: ReactNode;
   /** The Quotes view. */
   quotes?: ReactNode;
+  /** The Revenue view. */
+  revenue?: ReactNode;
+  /** The Spec view. */
+  spec?: ReactNode;
   /** Under the view, whichever it is. */
   children?: ReactNode;
 };
@@ -81,6 +85,8 @@ function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Acti
       ? [
           { to: "quotes" as const, icon: "quote" as const },
           { to: "brief" as const, icon: "file" as const },
+          { to: "revenue" as const, icon: "bars" as const },
+          { to: "spec" as const, icon: "pencil" as const },
         ]
       : []),
   ];
@@ -419,7 +425,7 @@ function BriefPreview({ text }: { text: string }) {
   );
 }
 
-export function Overview({ model, filter, actions, place = "themes", chosen, menuOpen, marked, topBar, under, quotes: quotesView, children }: Props) {
+export function Overview({ model, filter, actions, place = "themes", chosen, menuOpen, marked, topBar, under, quotes: quotesView, revenue, spec, children }: Props) {
   const view = viewDemo(model, filter);
   const [top] = view.problems;
   const selected = view.problems.find((theme) => theme.key === chosen) ?? top;
@@ -558,6 +564,8 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
             {place !== "themes" && <Counting model={model} filter={filter} calls={view.calls} actions={actions} />}
             {place === "quotes" && (empty ? nothing : quotesView)}
             {place === "brief" && (top ? <BriefPreview text={brief(model, filter)} /> : nothing)}
+            {place === "revenue" && (top ? revenue : nothing)}
+            {place === "spec" && (top ? spec : nothing)}
 
             {place !== "brief" && children}
           </Main>

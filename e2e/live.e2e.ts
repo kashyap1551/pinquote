@@ -21,7 +21,7 @@ async function answerHere(page: Page) {
     const asked = route.request();
     sent.push(asked.postData()!);
     const response = await handleLive(new Request(asked.url(), { method: "POST", headers: { [CODE_HEADER]: asked.headers()[CODE_HEADER] ?? "" }, body: asked.postData() }), {
-      env: { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key" },
+      env: { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key", ANTHROPIC_API_KEY: "invented-key" },
       provider: () => fakeProvider().provider,
       counter,
       log: () => {},

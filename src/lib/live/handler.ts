@@ -2,7 +2,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { LIVE } from "../../app/wording";
 import { AiError } from "../ai/groq";
-import { createOpenRouterClient } from "../ai/openrouter";
+import type { Step } from "../ai/models";
+import { createProvider, pickProvider } from "../ai/provider";
 import { optionalSetting } from "../config";
 import { checkTranscript, MAX_CHARACTERS, REFUSALS } from "../transcript/gate";
 import type { Transcript } from "../transcript/parse";
@@ -57,18 +58,20 @@ function transcriptOf(call: z.infer<typeof bodySchema>["calls"][number]): Transc
   return { format: "text", lines, speakers: [...new Set(lines.map((line) => line.speaker))], customer, warnings: [] };
 }
 
-/** The switch, the settings and the access code. A Response is a refusal; otherwise the caller is in. */
-export function door(request: Request, deps: Deps) {
+/** The switch, the settings for the AI steps this route takes, and the access code. A Response is a refusal; otherwise the caller is in. */
+export function door(request: Request, deps: Deps, steps: readonly Step[]) {
   const env = deps.env ?? process.env;
   const log = deps.log ?? ((line: string) => console.log(line));
 
   // Off unless switched on: removing the switch stops every run.
   if (optionalSetting("LIVE_MODE", env) !== "on") return refuse(503, "off");
   const code = optionalSetting("ACCESS_CODE", env);
-  const apiKey = optionalSetting("OPENROUTER_API_KEY", env);
-  if (!code || code.length < MIN_CODE_LENGTH || !apiKey) return refuse(503, "not_set_up");
+  const picked = pickProvider(steps, env);
+  // The server's log says which setting is wrong; the visitor is told only that live mode is not set up.
+  if (typeof picked === "string") log(picked);
+  if (!code || code.length < MIN_CODE_LENGTH || typeof picked === "string") return refuse(503, "not_set_up");
   if (!sameCode(request.headers.get(CODE_HEADER) ?? "", code)) return refuse(401, "access_code");
-  return { env, log, provider: (): Provider => deps.provider?.(apiKey) ?? createOpenRouterClient({ apiKey, onLog: log }) };
+  return { env, log, provider: (): Provider => deps.provider?.(picked[steps[0]]!.apiKey) ?? createProvider(picked, env, log) };
 }
 
 /** The body, held to its size and shape. A number is the status to refuse it with. */
@@ -101,7 +104,7 @@ export function aiFailed(log: (line: string) => void, error: unknown): Response 
 }
 
 export async function handleLive(request: Request, deps: Deps = {}): Promise<Response> {
-  const open = door(request, deps);
+  const open = door(request, deps, ["extract", "group"]);
   if (open instanceof Response) return open;
 
   const body = await readBody(request, MAX_BODY_CHARACTERS, bodySchema);

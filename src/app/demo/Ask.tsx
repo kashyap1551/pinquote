@@ -18,9 +18,42 @@ type Show = (finding: DemoFinding) => void;
 /** What can be done with a cited finding: the same as with a finding anywhere on the page. */
 export type OnFinding = { show: Show; wrong: Show; marked: ReadonlySet<string> };
 
-export function Answered({ asked, model, show, wrong, marked, id }: { asked: Asked; model: DemoModel; id: string } & OnFinding) {
+/** The quotes a sentence or a claim stands on, as this page holds them. `wrong`: left out where the mark goes on the claim above them instead. */
+export function Cited({ ids, model, show, wrong, marked, id }: { ids: readonly string[]; model: DemoModel; show: Show; wrong?: Show; marked: ReadonlySet<string>; id: string }) {
   const findings = new Map(model.findings.map((f) => [f.id, f]));
   const names = new Map(model.customers.map((c) => [c.id, c.name]));
+  return (
+    <ul className="mt-2 space-y-2 border-l-2 border-accent pl-3">
+      {ids.map((findingId) => {
+        const finding = findings.get(findingId)!;
+        const who = `${id}-${findingId}`;
+        return (
+          <li key={findingId}>
+            <blockquote className="text-ink-2">“{finding.quote}”</blockquote>
+            <p className="mt-0.5 flex flex-wrap items-center gap-2">
+              <span id={who} className="k-meta">
+                <span className="font-medium text-ink">{names.get(finding.customerId)}</span> · {DEMO.lines(finding.lines)}
+              </span>
+              {marked.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
+              <span className="ml-auto flex gap-2">
+                <button type="button" className="ds-link" aria-describedby={who} onClick={() => show(finding)}>
+                  {DEMO.showInCall}
+                </button>
+                {wrong && (
+                  <button type="button" className="ds-link" aria-describedby={who} onClick={() => wrong(finding)}>
+                    {FEEDBACK.button}
+                  </button>
+                )}
+              </span>
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function Answered({ asked, model, id, ...on }: { asked: Asked; model: DemoModel; id: string } & OnFinding) {
   const { sentences, dropped } = asked.answer;
   return (
     <div data-answer className="border-t border-edge pt-3">
@@ -33,31 +66,7 @@ export function Answered({ asked, model, show, wrong, marked, id }: { asked: Ask
           {sentences.map((sentence, i) => (
             <li key={i}>
               <p className="text-[15px] leading-[23px] text-ink">{sentence.text}</p>
-              <ul className="mt-2 space-y-2 border-l-2 border-accent pl-3">
-                {sentence.ids.map((findingId) => {
-                  const finding = findings.get(findingId)!;
-                  const who = `${id}-${i}-${findingId}`;
-                  return (
-                    <li key={findingId}>
-                      <blockquote className="text-ink-2">“{finding.quote}”</blockquote>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-2">
-                        <span id={who} className="k-meta">
-                          <span className="font-medium text-ink">{names.get(finding.customerId)}</span> · {DEMO.lines(finding.lines)}
-                        </span>
-                        {marked.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
-                        <span className="ml-auto flex gap-2">
-                          <button type="button" className="ds-link" aria-describedby={who} onClick={() => show(finding)}>
-                            {DEMO.showInCall}
-                          </button>
-                          <button type="button" className="ds-link" aria-describedby={who} onClick={() => wrong(finding)}>
-                            {FEEDBACK.button}
-                          </button>
-                        </span>
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
+              <Cited ids={sentence.ids} model={model} {...on} id={`${id}-${i}`} />
             </li>
           ))}
         </ol>

@@ -1,0 +1,47 @@
+{
+  "note": "Draft specs about the invented calls, written by hand for the demo. No AI made them. They are held to the same gate as a live draft.",
+  "specs": [
+    {
+      "theme": "Bank feed reliability issues",
+      "problem": [
+        { "text": "The bank feed shows payments twice and misses others, so the books cannot be trusted.", "ids": ["F5", "F10", "F21", "F29"] },
+        { "text": "Closing the month stalls when it is unclear which figures are right.", "ids": ["F17", "F29"] }
+      ],
+      "stories": [
+        { "text": "As a bookkeeper, I want to be told when a transaction fails to arrive, so that I do not learn it from a client who has already paid.", "ids": ["F17"] },
+        { "text": "As a finance lead, I want every bank transaction to appear once, so that the numbers can be signed off.", "ids": ["F5", "F21"] }
+      ],
+      "metric": [{ "text": "The share of bank transactions that appear in Billow once, checked against the bank statement.", "ids": ["F5", "F10", "F21"] }],
+      "risks": [{ "text": "If the feed stays unreliable, the books may be moved to another tool.", "ids": ["F5"] }],
+      "questions": [{ "text": "Which bank connections lose or repeat payments, and what changed in September?", "ids": ["F29", "F10"] }]
+    },
+    {
+      "theme": "Automated overdue reminders",
+      "problem": [
+        { "text": "Chasing overdue invoices is done by hand, takes hours of the week and feels awkward.", "ids": ["F7", "F16", "F34"] },
+        { "text": "Nothing sends a follow-up by itself when a bill is late.", "ids": ["F7", "F34"] }
+      ],
+      "stories": [
+        { "text": "As a business owner, I want reminders to go out on their own when a bill is late, so that writing them stops taking my Monday morning.", "ids": ["F34"] },
+        { "text": "As a developer who bills clients, I want Billow to chase overdue invoices for me, so that I do not have to act as a debt collector.", "ids": ["F15"] }
+      ],
+      "metric": [{ "text": "The hours spent each week chasing overdue invoices by hand, before and after reminders are switched on.", "ids": ["F16", "F34"] }],
+      "risks": [{ "text": "A fixed schedule may not fit, because the timings asked for differ.", "ids": ["F7", "F22"] }],
+      "questions": [{ "text": "Should the user set the schedule, including a reminder before the due date?", "ids": ["F22", "F7"] }]
+    },
+    {
+      "theme": "Multi-currency invoicing support",
+      "problem": [
+        { "text": "An invoice can only be raised in the home currency, even when the client wants to pay in their own.", "ids": ["F1", "F6", "F25", "F26"] },
+        { "text": "The way round it is converting amounts by hand or in a spreadsheet, which costs hours every week.", "ids": ["F6", "F25", "F26"] }
+      ],
+      "stories": [
+        { "text": "As someone who bills clients abroad, I want to raise an invoice in the client's own currency, so that I stop doing the sums by hand.", "ids": ["F2", "F26"] },
+        { "text": "As a bookkeeper, I want foreign-currency invoices raised inside Billow, so that they no longer live in a spreadsheet outside it.", "ids": ["F6"] }
+      ],
+      "metric": [{ "text": "The hours spent each week rebuilding invoices in another currency outside Billow.", "ids": ["F6", "F25", "F26"] }],
+      "risks": [{ "text": "A wrong exchange rate would put a wrong amount on the client's invoice.", "ids": ["F2"] }],
+      "questions": [{ "text": "Where should the exchange rate come from, given that today it is looked up by hand?", "ids": ["F2"] }]
+    }
+  ]
+}
