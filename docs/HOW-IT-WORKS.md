@@ -37,6 +37,7 @@ On a phone the page is one column, and a theme's quotes fill the screen with a b
 - Your calls, names, results and marks are kept in your browser. There are no accounts and no database.
 - Code removes email addresses and phone numbers before anything is sent. It can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names are sent as written, so read the lines first.
 - Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. A question you ask goes the same way, with your quotes. The server saves and logs nothing of a call.
+- A spec draft is the exception: the theme's name and its checked quotes go to Anthropic (Claude Haiku 5.5), which is not zero data retention. The [README](../README.md#your-data) says what Anthropic keeps.
 
 The site's privacy page says this in full.
 
@@ -44,4 +45,4 @@ The site's privacy page says this in full.
 
 Live mode reads your own calls. It is on at https://pinquote.vercel.app (checked 2026-12-09: a request with no code is refused, so it is on), behind an access code that the owner gives out; this page names no way to ask for one. Read the [privacy page](https://pinquote.vercel.app/privacy) before you send anything.
 
-To run your own copy, live mode needs an OpenRouter key of its own with a credit limit, an access code of 16 characters or more, and the switch turned on. The steps are in [docs/DEPLOY.md](DEPLOY.md).
+To run your own copy, live mode needs an OpenRouter key of its own with a credit limit, an Anthropic key with a spend limit for the spec draft, an access code of 16 characters or more, and the switch turned on. The steps are in [docs/DEPLOY.md](DEPLOY.md).

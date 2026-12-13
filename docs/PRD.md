@@ -79,7 +79,7 @@ On a held-out set with fewer than 20 planted findings, a quality bar may pass wi
 - **Support:** a feedback email link in the footer.
 
 ## 5. Stack and models
-Next.js, TypeScript, zod, Vitest, Playwright, Vercel (the same setup as Rival Radar). AI: Groq's free plan (`openai/gpt-oss-120b`) for development and Day 0; if Day 0 misses its bars, Claude Haiku through OpenRouter (prepaid, Pinquote's own key, cents) with the owner's go. Live mode with real transcripts only through a zero-data-retention route.
+Next.js, TypeScript, zod, Vitest, Playwright, Vercel (the same setup as Rival Radar). AI: Groq's free plan (`openai/gpt-oss-120b`) for development and Day 0; if Day 0 misses its bars, Claude Haiku through OpenRouter (prepaid, Pinquote's own key, cents) with the owner's go. Live mode with real transcripts only through a zero-data-retention route. One exception, the owner's (PQ-28): the spec draft, section 7.
 
 ## 6. Cut order (last in, first out)
 1. Ask your customers
@@ -115,3 +115,5 @@ Written 2026-12-11, before any run of a Claude model on this product.
 Never cut: verified quotes, counts by code, the input gate, the demo.
 
 **Before Claude may read a real visitor's calls** (not part of PQ-27): section 4 requires a zero-data-retention route, and the privacy page names OpenRouter. The Claude API gives zero data retention only to an organization that has arranged it, through a sales agreement, and Message Batches never has it, so live traffic never uses it. Until zero data retention is arranged and the privacy page says so, `AI_PROVIDER` stays on the default on the live site.
+
+**Changed by the owner in PQ-28 (2026-12-13), replacing the paragraph above and the "default stays OpenRouter" line.** Each step names its own provider and model. The spec draft goes to Claude Haiku 5.5 through Anthropic's API **without zero data retention**: an exception to section 4 for the theme's name and its checked quotes. The privacy page, the consent sentence and the note beside the button say so. Extraction, grouping and Ask stay on the current model through OpenRouter. `AI_PROVIDER` is now a kill switch: set to anything, every step is on OpenRouter. No "zero data retention" claim is made for Anthropic, and live traffic never uses the Batch API (tests).

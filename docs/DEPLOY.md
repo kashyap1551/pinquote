@@ -67,27 +67,38 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 
 ### To stop live mode
 
-- **At once:** disable the key at openrouter.ai.
+- **At once:** disable the key at openrouter.ai, and the key at console.anthropic.com.
 - Then remove `LIVE_MODE` in Vercel and redeploy.
 
 The daily cap is counted in the server's memory. Online it can start again from zero, or be counted by more than one server, so rely on the key's credit limit, not on the cap.
 
-## Claude as the AI (PQ-27): not for the live site yet
+## Claude for the spec draft (PQ-28)
 
-The code can send each AI step to Claude instead of OpenRouter. **Do not set this on the live site yet.** The privacy page and the consent sentence promise OpenRouter with zero data retention, and Claude would make them false. First, both of these:
-
-1. Zero data retention arranged for your Anthropic key. It needs a sales agreement with Anthropic.
-2. New wording for the privacy page, the consent sentence and the two notes on the screen, approved by you and merged.
-
-Live mode never uses Anthropic's Batch API, which keeps what it is sent. Only the rematch on the invented calls does.
+One step of live mode, "Draft the spec", asks Claude Haiku 5.5 through Anthropic's API. Every other step stays on OpenRouter. Which model answers which step is one table, `STEPS` in `src/lib/ai/models.ts`. The privacy page says what Anthropic keeps: it is not zero data retention.
 
 | Name | What it is |
 |---|---|
-| `AI_PROVIDER` | `openrouter` (the same as leaving it out) or `anthropic`. Any other word switches live mode off |
-| `ANTHROPIC_API_KEY` | Pinquote's own key from console.anthropic.com, with a spend limit. Needed only when `AI_PROVIDER` is `anthropic`; without it live mode answers "Live mode is not set up on this server." |
-| `AI_DAILY_CALL_CAP` | how many requests to Claude in a day. 200 if you leave it out; 0 stops them all. A run of 12 calls takes 13 |
+| `ANTHROPIC_API_KEY` | Pinquote's own key from console.anthropic.com, with a spend limit. Without it "Draft the spec" answers "Live mode is not set up on this server." and sends nothing; the other steps work |
+| `AI_PROVIDER` | The kill switch. **Leave it out.** Set to anything (say `openrouter`), every step is back on OpenRouter |
+| `AI_DAILY_CALL_CAP` | How many requests to Claude in a day. 200 if you leave it out; 0 stops them all |
 
-Which model reads which step is set in one file, `src/lib/ai/models.ts` (`CLAUDE_STEPS`).
+The spec draft's daily cap is 20 drafts (`LIVE_DAILY_CAP`, counted apart from runs and questions). A draft is one request, or two if the first answer could not be used.
+
+To switch the spec step on:
+
+1. At console.anthropic.com, make a new key for Pinquote only, with a spend limit.
+2. In Vercel, add `ANTHROPIC_API_KEY`, mark it **Sensitive**, Production.
+3. Redeploy.
+
+To stop it at once, disable the key at console.anthropic.com. To put the step back on OpenRouter, add `AI_PROVIDER` with the word `openrouter` and redeploy.
+
+### The smoke test (PQ-28, Phase B), on your computer
+
+One invented call, one spec draft and one question, through the same code as the live site: at most 5 requests and $0.10. `.env.local` needs both `OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY`.
+
+```
+PINQUOTE_LIVE_GO=yes npm run eval -- --smoke
+```
 
 ### The rematch (PQ-27, Phase B), on your computer
 
@@ -124,5 +135,6 @@ Use invented calls only (`fixtures/day0/`). On a computer **and** on a phone:
 - [ ] The right code with two invented calls gives themes.
 - [ ] "Show in the call" finds each quote you try in its call.
 - [ ] A question under "Ask your customers" answers only with sentences that their quotes bear out. A question about something no call mentions says "Not in your calls."
+- [ ] "Draft the spec" on one theme gives a draft with quotes under its claims.
 - [ ] "Delete everything" returns to the empty form, and the results are gone after a reload.
-- [ ] At openrouter.ai, the key's activity shows these requests and the cost you expect.
+- [ ] At openrouter.ai, and for the spec draft at console.anthropic.com, the key's activity shows these requests and the cost you expect.

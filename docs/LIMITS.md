@@ -8,7 +8,8 @@ The full list behind the README's "Status and limits". Figures are from invented
 - The kind and severity of a finding are the model's judgement; on the invented calls they matched the key in 26 of 31 and 24 of 26 cases (live check, 2026-12-09).
 - A quote that is really in the call can still not support the sentence it sits under; code cannot tell, so each quote is shown for you to judge.
 - Code removes email addresses and phone numbers, not names; read the lines before you send them.
-- Live mode's daily limit on runs is kept in the server's memory, so a restart resets it; the credit limit on the OpenRouter key is the real ceiling.
+- Live mode's daily limit on runs is kept in the server's memory, so a restart resets it; the credit limit on the OpenRouter key and the spend limit on the Anthropic key are the real ceilings.
+- A spec draft goes to Anthropic, which is not zero data retention: what it keeps, and for how long, is on the privacy page. The live path to Claude has been tested with a stand-in for the network only.
 - One browser test, that a click on a theme must not move the page, failed once in its first run on 2026-12-09 and 7 of 35 of its repeats, with the page jumping to the bottom; it passed in the full run after that. The cause is not found. The test and the page are from PQ-15.
 - Results are kept in one browser: another browser or device does not have them.
 - Every figure in this repository comes from invented calls, one model and two routes. It does not show how the product does on your calls.
