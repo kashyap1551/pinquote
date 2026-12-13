@@ -82,7 +82,9 @@ One, typed by the owner on 2026-12-13: `whisper-large-v3-turbo` (Groq) with `cla
 
 The builder's dry run and no-go run sent nothing. Public documentation pages and OpenRouter's public model lists were read; nothing of this project was sent to them.
 
-## New wording (DRAFT)
+## New wording (approved by the reviewer)
+
+All 140 waiting rows, PQ-27's and PQ-28's included, were approved on 2026-12-13 by the reviewer, not the owner, at the owner's request. Their numbers below are the ones they had while waiting.
 
 In `docs/WORDS-TO-APPROVE.md`: rows 95 to 140 are new. Rows 86 and 87, rewritten earlier in this round, are back to PQ-28's words.
 
