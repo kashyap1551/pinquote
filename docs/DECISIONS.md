@@ -2,6 +2,7 @@
 
 One dated line each, newest first.
 
+- 2026-12-13, owner (PQ-28): "go PQ-28-B"; the owner ran the smoke test: PASS, US$0.0011. The privacy-centre page is Anthropic's public page, so its quotes stay; after a refused fetch the builder asks first.
 - 2026-12-13, owner (PQ-28): one model per step, as PQ-27's rematch recommended: the spec draft on `claude-haiku-5-5`, everything else unchanged. `AI_PROVIDER` becomes the kill switch back to OpenRouter. The spec step goes to Anthropic without zero data retention, with no such claim made for it; this is an exception to PRD section 4.
 - 2026-12-13, builder (PQ-28): Anthropic's two pages differ on how long API data is kept ("not retained by default" in the API documentation; deleted "within 30 days" in the privacy centre). Both are quoted, and a visitor is told to count on the longer time.
 - 2026-12-13, builder (PQ-28): the consent sentence and the note beside "Draft the spec" promised zero data retention for quotes that now go to Anthropic, so both changed with the privacy page, though the round named only the page and the README.
