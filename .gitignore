@@ -19,6 +19,9 @@ next-env.d.ts
 /day0/raw/
 .cache/
 
+# test recordings made on this computer (PQ-29): never committed
+/recordings/
+
 # documents for the owner to approve: they stay on this computer until the owner approves them (CLAUDE.md)
 /private/
 

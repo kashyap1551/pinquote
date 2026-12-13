@@ -16,11 +16,17 @@ import { anthropicBatch } from "../src/lib/day0/batch";
 import { readFixtures } from "../src/lib/day0/key";
 import { prepare } from "../src/lib/day0/pipeline";
 import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
+import { audioEval, RECORDINGS_DIR } from "../src/lib/day0/audioEval";
 import { smoke } from "../src/lib/day0/smoke";
 import { verifyFindings } from "../src/lib/evidence/verify";
 import { SECTIONS } from "../src/lib/spec/gate";
+import { audioStandIn } from "../tests/fixtures/audioStandIn";
 import { standIn } from "../tests/fixtures/smokeStandIn";
 
+// PQ-29, Phase B: the two transcription candidates on the three recordings (src/lib/day0/audioEval.ts). Make them first: npm run recordings
+// npm run eval -- --audio --dry                     made-up answers; no call, and no settings file is read
+// PINQUOTE_LIVE_GO=yes npm run eval -- --audio      the live run, typed by the owner: at most $0.30
+//
 // PQ-28, Phase B: one smoke test of the live path with the table of models.ts, on invented calls (src/lib/day0/smoke.ts).
 // npm run eval -- --smoke --dry                     made-up answers; no call, and no settings file is read
 // PINQUOTE_LIVE_GO=yes npm run eval -- --smoke      the live run, typed by the owner: at most 5 requests and $0.10
@@ -31,6 +37,7 @@ import { standIn } from "../tests/fixtures/smokeStandIn";
 
 const RAW = join("day0", "raw", "pq-27");
 const RESULTS = join("docs", "day0", "PQ-27-REMATCH.md");
+const AUDIO_RESULTS = join("docs", "day0", "PQ-29-AUDIO.md");
 const PRIVATE = join("private", "pq-27");
 
 /** Written beside the file and moved over it, so that a run cut short leaves no half a file. */
@@ -69,15 +76,22 @@ const kept =
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
-  if (args.some((a) => a !== "--dry" && a !== "--smoke")) {
-    console.error("Unknown argument. Use: npm run eval -- [--smoke] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
+  if (args.some((a) => a !== "--dry" && a !== "--smoke" && a !== "--audio") || (args.includes("--smoke") && args.includes("--audio"))) {
+    console.error("Unknown argument. Use: npm run eval -- [--smoke | --audio] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
     return 1;
   }
   const dry = args.includes("--dry");
-  if (args.includes("--smoke")) {
-    const loadSettings = () => {
-      if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  const loadSettings = () => {
+    if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  };
+  if (args.includes("--audio")) {
+    const read = (id: string) => {
+      const path = join(RECORDINGS_DIR, `${id}.wav`);
+      return existsSync(path) ? readFileSync(path) : null;
     };
+    return audioEval({ dry, env: process.env, loadSettings, say: (line) => console.log(line), send: dry ? audioStandIn : fetch, read, keep: (markdown) => writeFileSync(AUDIO_RESULTS, markdown) });
+  }
+  if (args.includes("--smoke")) {
     return smoke({ dry, env: process.env, loadSettings, say: (line) => console.log(line), send: dry ? standIn : fetch });
   }
   // Read from the shell before any settings file, so that a file cannot switch the live run on.
