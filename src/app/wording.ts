@@ -322,7 +322,7 @@ export const PRIVACY = {
       text: [
         "OpenRouter's page on zero data retention says: “For inference content covered by OpenRouter’s ZDR policy, we do not retain prompts or responses after processing, except when you explicitly choose to have us store them or when retention is needed for CSAM review, reporting, and related legal preservation.”",
         "Its page on choosing providers says that a request asking for zero data retention can still reach some that keep data: “Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only.”",
-        "On 13 December 2026 OpenRouter listed Google, one of the companies that run gpt-oss-120b, as such a provider. It listed Mistral, which runs Voxtral Small, as keeping nothing.",
+        "Checked on 13 December 2026: the OpenRouter account this site uses is set to “ZDR only” for “All other models”, the group that covers both models this site asks OpenRouter for, so Safety Retention endpoints are not used for them. Neither is run by OpenAI: gpt-oss-120b was published by OpenAI, and other companies run it. The account also requires zero-data-retention endpoints for Anthropic models asked for through OpenRouter. This site asks for none that way: its requests to Claude go straight to Anthropic, and that setting does not reach them.",
       ],
       links: { openrouter: "OpenRouter's page on zero data retention", routing: "OpenRouter's page on choosing providers" },
     },

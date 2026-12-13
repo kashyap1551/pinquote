@@ -152,7 +152,7 @@ A recording is written down by Groq (Whisper), and Claude Haiku marks who spoke.
 
 Groq's free plan limits how much audio it takes in an hour and a day; see your account's limits page. With `AI_PROVIDER` set, a recording goes to Mistral's Voxtral Small through OpenRouter instead, and needs no Groq or Anthropic key.
 
-Also at openrouter.ai, in the account's privacy settings: choose **ZDR only**. Without it, a request that asks for zero data retention may still go to a provider that keeps data to prevent abuse.
+At openrouter.ai, in the account's privacy settings, **All other models** must stay **ZDR only** (checked 2026-12-13): the privacy page says so. Without it, a request that asks for zero data retention may still go to a provider that keeps data to prevent abuse. A copy of your own needs the same setting.
 
 ### The comparison (PQ-29, Phase B), on your computer
 

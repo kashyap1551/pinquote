@@ -2,7 +2,7 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**The 140 rows below are waiting.** Rows 1 to 94 are PQ-27's and PQ-28's. Rows 95 to 140 are PQ-29's (a call recording), and PQ-29 rewrites rows 86 and 87, which now speak of a recording's text too. Read these first, as they change what a visitor is told or agrees to: 36, 61, 83 to 94, and from PQ-29 rows 99 to 101 and 124 to 137. Three rows replace wording that was already approved:
+**The 140 rows below are waiting.** Rows 1 to 94 are PQ-27's and PQ-28's. Rows 95 to 140 are PQ-29's (a call recording), and PQ-29 rewrites rows 86 and 87, which now speak of a recording's text too. Read these first, as they change what a visitor is told or agrees to: 36, 61, 83 to 94, and from PQ-29 rows 99 to 101 and 124 to 138. Three rows replace wording that was already approved:
 
 - Row 83 replaces the consent sentence, which ended at “The server keeps nothing.”
 - Row 85 replaces “Every request asks OpenRouter to use only providers with zero data retention that do not collect your data.”
@@ -157,6 +157,6 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 135 | What OpenRouter and the companies behind it keep | Privacy page, a new section's title | PQ-29 |
 | 136 | OpenRouter's page on zero data retention says: “For inference content covered by OpenRouter’s ZDR policy, we do not retain prompts or responses after processing, except when you explicitly choose to have us store them or when retention is needed for CSAM review, reporting, and related legal preservation.” | Privacy page, “What OpenRouter keeps” | PQ-29 |
 | 137 | Its page on choosing providers says that a request asking for zero data retention can still reach some that keep data: “Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only.” | Privacy page, “What OpenRouter keeps”. Qualifies the approved zero-retention sentences | PQ-29 |
-| 138 | On 13 December 2026 OpenRouter listed Google, one of the companies that run gpt-oss-120b, as such a provider. It listed Mistral, which runs Voxtral Small, as keeping nothing. | Privacy page, “What OpenRouter keeps” | PQ-29 |
+| 138 | Checked on 13 December 2026: the OpenRouter account this site uses is set to “ZDR only” for “All other models”, the group that covers both models this site asks OpenRouter for, so Safety Retention endpoints are not used for them. Neither is run by OpenAI: gpt-oss-120b was published by OpenAI, and other companies run it. The account also requires zero-data-retention endpoints for Anthropic models asked for through OpenRouter. This site asks for none that way: its requests to Claude go straight to Anthropic, and that setting does not reach them. | Privacy page, “What OpenRouter keeps” | PQ-29 |
 | 139 | OpenRouter's page on zero data retention | Privacy page, a link | PQ-29 |
 | 140 | OpenRouter's page on choosing providers | Privacy page, a link | PQ-29 |
