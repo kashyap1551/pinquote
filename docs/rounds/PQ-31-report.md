@@ -6,7 +6,7 @@
 
 The macOS licence, section 2F, allows the system voices for "your own original content and projects for your personal, non-commercial use", and says no other use is permitted, "including … publishing or redistribution … in a profit, non-profit, public sharing or commercial context" (read on this Mac, 2026-12-14). `public/sample-recording.m4a` is made with them, as the round asked, and is now in a public repository; after the merge the site serves it. Removing the file later does not take it out of git's history.
 
-**Decided 2026-12-14:** the owner keeps this recording and will not record his own voice.
+**Decided 2026-12-14:** the owner keeps this recording and will not record his own voice. **Changed the same day (PQ-32):** it goes, and Kokoro reads the sample instead. Do not merge this branch until that is done (`PQ-32-report.md`).
 
 ## What a visitor gets
 
