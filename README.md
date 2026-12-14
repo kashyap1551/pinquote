@@ -4,9 +4,17 @@ Pinquote turns customer call transcripts into a roadmap a product manager can de
 
 [Live site](https://pinquote.vercel.app) · [Demo, no sign-up](https://pinquote.vercel.app/demo)
 
-![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/demo-theme-light.jpg)
+![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/showcase/desktop-hero.png)
 
 Every call and customer shown here is invented.
+
+## What is new in this version
+
+- **Revenue at stake.** Each theme adds up the yearly value of the customers who raised it, each customer once. You type an effort and code works out a RICE score. No AI is involved, and the demo's yearly values are invented.
+- **Spec drafts on Claude.** With your own calls, Claude Haiku 5.5 drafts a spec for a theme from its checked quotes, and code leaves out every claim that cites none. The demo's drafts are written by hand.
+- **Upload a call recording.** In live mode: mp3, m4a, wav or webm, up to 25 MB and 60 minutes. Voxtral Small writes it down, and you check who spoke before it is read.
+
+![The revenue view of the demo: each theme with the yearly value of the customers who raised it, the effort typed for it and its RICE score](docs/pictures/showcase/desktop-new.png)
 
 ## How it works
 
@@ -62,6 +70,7 @@ Live mode on your own copy needs your own OpenRouter key, an Anthropic key for t
 
 - Online at the live site. Live mode is on behind an access code that I hand out; the demo needs none (checked 2026-12-09).
 - Tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test fails now and then; I have not found why. The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
+- New paths are barely tried. Recordings have been tested only on computer voices, never on a real call. Spec drafting with Claude has met the real service once, for one draft, on my computer and not on the live site.
 - Not built: a PDF of the brief, .vtt and .srt uploads, filters by company size or role, a language check, a feedback link. Your results stay in your own browser. The full list is in [docs/LIMITS.md](docs/LIMITS.md).
 
 More: [how it works](docs/HOW-IT-WORKS.md) · [PR/FAQ](docs/PRFAQ.md) · [requirements](docs/PRD.md) · [decisions](docs/DECISIONS.md) · [the work, round by round](docs/rounds/)
