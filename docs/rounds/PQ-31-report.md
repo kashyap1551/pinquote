@@ -1,12 +1,12 @@
 # PQ-31 report: a visitor with no access code can see a recording go through
 
-**Status:** DONE. Nothing merged, no pull request. The words are approved by the reviewer, not the owner, and the owner kept the sample made with "say" (both 2026-12-14).
+**Status:** DONE. Nothing merged, no pull request. The words are approved by the reviewer, not the owner (2026-12-14). The sample made with "say" was replaced by one made with Kokoro on 2026-12-15 (`PQ-32-report.md`); the length and size below are the old file's.
 
 ## The sample's voices: the owner's decision
 
-The macOS licence, section 2F, allows the system voices for "your own original content and projects for your personal, non-commercial use", and says no other use is permitted, "including … publishing or redistribution … in a profit, non-profit, public sharing or commercial context" (read on this Mac, 2026-12-14). `public/sample-recording.m4a` is made with them, as the round asked, and is now in a public repository; after the merge the site serves it. Removing the file later does not take it out of git's history.
+The macOS licence, section 2F, allows the system voices for "your own original content and projects for your personal, non-commercial use", and says no other use is permitted, "including … publishing or redistribution … in a profit, non-profit, public sharing or commercial context" (read on this Mac, 2026-12-14). The round asked for a sample made with them, and it was pushed to this branch.
 
-**Decided 2026-12-14:** the owner keeps this recording and will not record his own voice. **Changed the same day (PQ-32):** it goes, and Kokoro reads the sample instead. Do not merge this branch until that is done (`PQ-32-report.md`).
+**Decided 2026-12-14:** the owner keeps that recording and will not record his own voice. **Changed the same day (PQ-32):** it goes, and Kokoro reads the sample instead. **Done 2026-12-15:** the branch was rewritten without it (`PQ-32-report.md`).
 
 ## What a visitor gets
 

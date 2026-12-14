@@ -1,11 +1,10 @@
 # Handoff
 
-Where the project stands and what comes next. Updated at the close of 2026-12-14 (PQ-32).
+Where the project stands and what comes next. Updated on 2026-12-15 (PQ-32).
 
 ## Next session
-- Branch `pq-31-upload-demo`. **Do not merge yet:** its sample is still the macOS "say" recording, which may not be published.
-- Waiting on the owner: install Kokoro (the command is in `docs/rounds/PQ-32-report.md`), then finish PQ-32.
-- Also waiting: his yes or no to rewriting this branch so the "say" file leaves its history; if no, squash-merge and delete the branch.
+- Branch `pq-31-upload-demo` (PQ-31 and PQ-32) is finished and pushed. Its sample is now made with Kokoro, and its history was rewritten without the old recording (`docs/rounds/PQ-32-report.md`).
+- Waiting on the owner: play the sample once on "Add calls" ("See a sample recording"), and approve or change the README's two credit sentences (DRAFT). Then the reviewer merges.
 - After the merge: try a recording upload and a spec draft on the live site. The sections below are older history.
 
 ## Now
