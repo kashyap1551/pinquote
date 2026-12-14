@@ -1,10 +1,11 @@
 # Handoff
 
-Where the project stands and what comes next. Updated by SHOWCASE-1, 2026-12-14.
+Where the project stands and what comes next. Updated by PQ-31, 2026-12-14.
 
 ## Next session
-- `main` has PR #25, and it is live (revenue at stake, spec drafts, recording upload).
-- `pq-30-showcase` holds the new README and pictures, waiting for its pull request and merge.
+- `main` has PR #26 (the new README and pictures).
+- PQ-31 is on branch `pq-31-upload-demo`, pushed, waiting for its pull request and merge: on "Add calls", "See a sample recording" plays an invented 36-second call and walks the speaker check with no access code and no AI call. Its 6 sentences were approved by the reviewer, not the owner, on 2026-12-14. See `docs/rounds/PQ-31-report.md`.
+- The sample is made with macOS "say". Apple's licence does not allow publishing that; the owner heard this and kept it (`docs/DECISIONS.md`, 2026-12-14). Make it again with `npm run recordings -- --sample`; it comes from `src/demo/sample.json`.
 - Still to try on the live site: a recording upload and a spec draft. The sections below are older history.
 
 ## Now

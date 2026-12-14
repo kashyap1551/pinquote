@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ASK, DEMO, FEEDBACK, LIVE } from "../src/app/wording";
+import { ASK, DEMO, FEEDBACK, LIVE, RECORDING, SAMPLE } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { themeSlugs, viewDemo } from "../src/demo/view";
 import { handleAsk } from "../src/lib/ask/handler";
@@ -89,6 +89,14 @@ const STATES: State[] = [
     },
   },
   { name: "add calls, empty", path: "/add" },
+  {
+    name: "add calls, the sample recording",
+    path: "/add",
+    ready: async (page) => {
+      await page.getByRole("button", { name: SAMPLE.open }).click();
+      await expect(page.getByRole("heading", { name: RECORDING.heading })).toBeFocused();
+    },
+  },
   {
     name: "add calls, ready to send",
     path: "/add",
@@ -196,6 +204,13 @@ function screen(page: Page) {
         const range = document.createRange();
         range.selectNodeContents(node);
         if ([...range.getClientRects()].some(inView)) text += `${words}|`;
+      }
+      // The word a closed dropdown shows is its chosen one, which is no text of the page's: "Swap the two speakers" changes only these.
+      for (const select of root.querySelectorAll("select")) {
+        if (!select.checkVisibility({ visibilityProperty: true })) continue;
+        const chosen = `${select.selectedOptions[0]?.text ?? ""}|`;
+        all += chosen;
+        if (inView(select.getBoundingClientRect())) text += chosen;
       }
     }
     const panels = [...document.querySelectorAll("dialog, [role=dialog], [role=region], section[aria-label], section[aria-labelledby]")]

@@ -1,5 +1,5 @@
 {
-  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request.",
+  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written.",
   "approved": [
     "Pinquote",
     "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
@@ -361,6 +361,12 @@
     "Its page on choosing providers says that a request asking for zero data retention can still reach some that keep data: “Safety Retention endpoints (which may retain prompts and responses from any request, only to prevent abuse, and don't train on them) are also eligible unless your privacy settings or guardrail are set to ZDR only.”",
     "Checked on 13 December 2026: the OpenRouter account this site uses is set to “ZDR only” for “All other models”, the group that covers both models this site asks OpenRouter for, so Safety Retention endpoints are not used for them. Neither is run by OpenAI: gpt-oss-120b was published by OpenAI, and other companies run it. The account also requires zero-data-retention endpoints for Anthropic models asked for through OpenRouter. This site asks for none that way: its requests to Claude go straight to Anthropic, and that setting does not reach them.",
     "OpenRouter's page on zero data retention",
-    "OpenRouter's page on choosing providers"
+    "OpenRouter's page on choosing providers",
+    "See a sample recording",
+    "This is a demo. The call is invented, and computer voices read it.",
+    "The transcript was made earlier: it is the script the voices read. No AI model heard this recording, and nothing is sent now.",
+    "Sample recording",
+    "In a real upload, an AI model guesses who said each sentence, and you fix any that are wrong. Only the customer's words become findings.",
+    "This is the invented sample, not one of your calls. Clear it before you send your own."
   ]
 }

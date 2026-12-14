@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Marked } from "../../lib/audio/units";
 import type { Role } from "../../lib/transcript/parse";
 import { decodeRecording, fileProblem, RecordingProblem, swapRoles, transcribeRecording } from "../../live/recording";
-import { LIVE, RECORDING } from "../wording";
+import { LIVE, RECORDING, SAMPLE } from "../wording";
 
 // The two screens of a recording (PQ-29): the upload, and "Check the speakers". The file is never saved: once it is transcribed, the
-// only thing left is its text, on this page.
+// only thing left is its text, on this page. The sample (PQ-31) is the second screen over a recording and a transcript kept in the site.
 
 export function Upload({ code, setCode, onDone }: { code: string; setCode: (code: string) => void; onDone: (units: Marked[]) => void }) {
   // The fields are made only while the panel is open: closed, the page has one access code field, its own.
@@ -108,7 +108,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
   );
 }
 
-export function SpeakerCheck({ units, change, use, discard, problem }: { units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string }) {
+export function SpeakerCheck({ units, change, use, discard, problem, sample }: { units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string; sample?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // This screen takes the place of the form: start at its top, with the keyboard and a screen reader on its heading.
   useEffect(() => {
@@ -122,8 +122,20 @@ export function SpeakerCheck({ units, change, use, discard, problem }: { units: 
         <h2 id="speakers-title" ref={heading} tabIndex={-1} className="k-h">
           {RECORDING.heading}
         </h2>
-        <p className="text-ink-2">{RECORDING.check}</p>
-        <p className="k-meta">{RECORDING.kept}</p>
+        {sample ? (
+          <>
+            <p className="font-semibold">{SAMPLE.label}</p>
+            <p className="text-ink-2">{SAMPLE.earlier}</p>
+            {/* It starts when the visitor asks for the sample; where a browser holds it back, the play button is there. Its words are the list below. */}
+            <audio controls autoPlay src="/sample-recording.m4a" aria-label={SAMPLE.player} className="w-full" />
+            <p className="text-ink-2">{SAMPLE.check}</p>
+          </>
+        ) : (
+          <>
+            <p className="text-ink-2">{RECORDING.check}</p>
+            <p className="k-meta">{RECORDING.kept}</p>
+          </>
+        )}
         <button type="button" className="k-btn2" onClick={() => change(swapRoles(units))}>
           {RECORDING.swap}
         </button>

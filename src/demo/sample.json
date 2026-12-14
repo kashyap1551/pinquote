@@ -1,0 +1,19 @@
+{
+  "note": "Invented for testing. No real person or company. The sample recording (public/sample-recording.m4a) is made from these sentences by `npm run recordings -- --sample`, so this is its transcript: no model wrote it.",
+  "units": [
+    { "role": "interviewer", "text": "Thanks for joining." },
+    { "role": "interviewer", "text": "How has the monthly invoice export been going?" },
+    { "role": "customer", "text": "Not well." },
+    { "role": "customer", "text": "It failed twice last month, and both times I heard it from our accountant." },
+    { "role": "interviewer", "text": "What did you do then?" },
+    { "role": "customer", "text": "I copied the invoices into a spreadsheet by hand, which took most of an afternoon." },
+    { "role": "interviewer", "text": "Is there anything else you wish it did?" },
+    { "role": "customer", "text": "Send me an email when an export fails." },
+    { "role": "customer", "text": "Without that, I don't trust it." },
+    { "role": "interviewer", "text": "How often do you run the export?" },
+    { "role": "customer", "text": "At the end of every month, and again for our audit." },
+    { "role": "interviewer", "text": "What would make the biggest difference?" },
+    { "role": "customer", "text": "Knowing straight away that it worked." },
+    { "role": "interviewer", "text": "That helps, thank you." }
+  ]
+}
