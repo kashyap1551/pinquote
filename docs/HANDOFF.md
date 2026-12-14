@@ -1,12 +1,12 @@
 # Handoff
 
-Where the project stands and what comes next. Updated by PQ-31, 2026-12-14.
+Where the project stands and what comes next. Updated at the close of 2026-12-14 (PQ-32).
 
 ## Next session
-- `main` has PR #26 (the new README and pictures).
-- PQ-31 is on branch `pq-31-upload-demo`, pushed, waiting for its pull request and merge: on "Add calls", "See a sample recording" plays an invented 36-second call and walks the speaker check with no access code and no AI call. Its 6 sentences were approved by the reviewer, not the owner, on 2026-12-14. See `docs/rounds/PQ-31-report.md`.
-- **Do not merge `pq-31-upload-demo` yet (PQ-32).** `public/sample-recording.m4a` is still the macOS "say" recording, which Apple's licence does not allow to be published. It is to be read again by Kokoro; the script is ready and waits for the owner to install Kokoro (`docs/rounds/PQ-32-report.md`). The old file is also in this branch's history (commits `58490e5` and `11d6c7a`).
-- Still to try on the live site: a recording upload and a spec draft. The sections below are older history.
+- Branch `pq-31-upload-demo`. **Do not merge yet:** its sample is still the macOS "say" recording, which may not be published.
+- Waiting on the owner: install Kokoro (the command is in `docs/rounds/PQ-32-report.md`), then finish PQ-32.
+- Also waiting: his yes or no to rewriting this branch so the "say" file leaves its history; if no, squash-merge and delete the branch.
+- After the merge: try a recording upload and a spec draft on the live site. The sections below are older history.
 
 ## Now
 - PQ-25 is on branch `pq-25-approvals`, on top of `main` (PQ-21, PQ-22, PQ-24 merged): the owner approved rows 1 to 32 of the word list and the README on 2026-12-09, so **no sentence is DRAFT any more** and the list is empty. Any new sentence goes into the list as row 1 until he approves it. The case study in `private/CASE-STUDY-SITE.md` has his answers applied and stays in `private/` until he reads the final text (`docs/rounds/PQ-25-report.md`). Where older lines below say DRAFT or name rows of the list, they were true when written.
