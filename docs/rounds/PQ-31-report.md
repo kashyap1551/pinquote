@@ -34,6 +34,10 @@ The macOS licence, section 2F, allows the system voices for "your own original c
 - Click-path audit of "Add calls": the one finding is the first one above. Not measured: where "Throw this transcript away" leaves the visitor on the form (the same button as in a real upload).
 - No test calls the network or an AI.
 
+## Added after the round: a picture at the top of the README
+
+At the reviewer's request, `docs/pictures/showcase/mockup.jpg` (1600 by 1000, 192 KB; placed there by the reviewer, not made by the builder) now stands under the README's title and pitch, with the alt text the reviewer gave. The other two pictures are where they were. `tests/readme.test.ts` allowed exactly two pictures; it now expects three. The browser tests were not run again: no code of the site changed.
+
 ## Screenshots
 
 `screenshots/pq-31/` (not committed): the form, the sample's speaker check and the filled call, on a computer and a phone, light and dark.

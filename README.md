@@ -2,6 +2,8 @@
 
 Pinquote turns customer call transcripts into a roadmap a product manager can defend, with the customer's own words behind every line.
 
+![Pinquote: the new version on a laptop and a phone (real screens, invented data)](docs/pictures/showcase/mockup.jpg)
+
 [Live site](https://pinquote.vercel.app) · [Demo, no sign-up](https://pinquote.vercel.app/demo)
 
 ![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/showcase/desktop-hero.png)
