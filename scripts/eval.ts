@@ -1,5 +1,7 @@
+import { execFileSync } from "node:child_process";
 import { createHash, randomInt } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SPEC } from "../src/app/wording";
 import data from "../src/demo/data.json";
@@ -17,12 +19,20 @@ import { readFixtures } from "../src/lib/day0/key";
 import { prepare } from "../src/lib/day0/pipeline";
 import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
 import { audioEval, RECORDINGS_DIR } from "../src/lib/day0/audioEval";
+import { typeSecret } from "../src/lib/day0/secret";
+import { siteCheck } from "../src/lib/day0/siteCheck";
 import { smoke } from "../src/lib/day0/smoke";
 import { verifyFindings } from "../src/lib/evidence/verify";
+import { readWav } from "../src/lib/audio/wav";
 import { SECTIONS } from "../src/lib/spec/gate";
 import { audioStandIn } from "../tests/fixtures/audioStandIn";
+import { siteStandIn } from "../tests/fixtures/siteStandIn";
 import { standIn } from "../tests/fixtures/smokeStandIn";
 
+// PQ-37: the live site, walked once by the owner: the sample recording uploaded and a spec drafted, with his access code typed at the prompt.
+// npm run eval -- --site --dry                      made-up answers; nothing is sent and no code is asked for
+// PINQUOTE_LIVE_GO=yes npm run eval -- --site       the live run, typed by the owner: at most 4 requests and $0.20
+//
 // PQ-29, Phase B: the two transcription candidates on the three recordings (src/lib/day0/audioEval.ts). Make them first: npm run recordings
 // npm run eval -- --audio --dry                     made-up answers; no call, and no settings file is read
 // PINQUOTE_LIVE_GO=yes npm run eval -- --audio      the live run, typed by the owner: at most $0.30
@@ -76,8 +86,9 @@ const kept =
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
-  if (args.some((a) => a !== "--dry" && a !== "--smoke" && a !== "--audio") || (args.includes("--smoke") && args.includes("--audio"))) {
-    console.error("Unknown argument. Use: npm run eval -- [--smoke | --audio] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
+  const modes: string[] = args.filter((a) => a === "--smoke" || a === "--audio" || a === "--site");
+  if (args.some((a) => a !== "--dry" && !modes.includes(a)) || modes.length > 1) {
+    console.error("Unknown argument. Use: npm run eval -- [--smoke | --audio | --site] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
     return 1;
   }
   const dry = args.includes("--dry");
@@ -90,6 +101,26 @@ async function main(): Promise<number> {
       return existsSync(path) ? readFileSync(path) : null;
     };
     return audioEval({ dry, env: process.env, loadSettings, say: (line) => console.log(line), send: dry ? audioStandIn : fetch, read, keep: (markdown) => writeFileSync(AUDIO_RESULTS, markdown) });
+  }
+  if (args.includes("--site")) {
+    // The sample as the browser would hand it over: decoded to 16 kHz mono 16-bit sound by the Mac's own converter, in a folder that is removed after.
+    const recording = () => {
+      const folder = mkdtempSync(join(tmpdir(), "pinquote-site-"));
+      try {
+        const out = join(folder, "sample.wav");
+        execFileSync("afconvert", ["-f", "WAVE", "-d", "LEI16@16000", "-c", "1", "public/sample-recording.m4a", out], { stdio: "ignore" });
+        // afconvert marks its 16-bit file "extensible" (0xFFFE); the sound is the same plain PCM, so the tag is set to 1 for readWav.
+        // shortcut: assumes the "fmt " chunk comes first, as afconvert writes it; upgrade if the converter or the file ever changes.
+        const bytes = readFileSync(out);
+        new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint16(20, 1, true);
+        return readWav(bytes);
+      } catch {
+        return null;
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    };
+    return siteCheck({ dry, env: process.env, say: (line) => console.log(line), send: dry ? siteStandIn : fetch, ask: () => typeSecret("Access code (nothing shows as you type): "), recording });
   }
   if (args.includes("--smoke")) {
     return smoke({ dry, env: process.env, loadSettings, say: (line) => console.log(line), send: dry ? standIn : fetch });

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { DEMO, HOME } from "../src/app/wording";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { DEMO, HOME, LIVE as CALLS, RECORDING, SAMPLE } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { themeSlugs, viewDemo } from "../src/demo/view";
 import type { Check, Level } from "../scripts/smokeVerdict";
@@ -26,6 +26,8 @@ const PAGES = [
   { name: "demo", path: "/demo" },
   { name: "demo-quotes", path: "/demo?view=quotes" },
   { name: "demo-brief", path: "/demo?view=brief" },
+  { name: "demo-revenue", path: "/demo?view=revenue" },
+  { name: "demo-spec", path: "/demo?view=spec" },
   ...view.problems.map((theme, i) => ({ name: `demo-theme-${i + 1}`, path: `/demo?theme=${slugs[theme.key]}` })),
   { name: "add", path: "/add" },
   { name: "privacy", path: "/privacy" },
@@ -179,9 +181,9 @@ test("the live site, read only", async ({ browser, baseURL }, info) => {
     detail: `${moved} of ${view.problems.length} theme clicks moved the page (PQ-17 report: an intermittent jump that was not explained)`,
   });
 
-  await check("flow: Quotes, Brief and Themes each open with their own address and heading in view", "blocker", async () => {
+  await check("flow: Quotes, Brief, Revenue, Spec and Themes each open with their own address and heading in view", "blocker", async () => {
     await page.goto(`${LIVE}/demo`, { waitUntil: "networkidle" });
-    for (const place of ["quotes", "brief", "themes"] as const) {
+    for (const place of ["quotes", "brief", "revenue", "spec", "themes"] as const) {
       await menu(DEMO.nav[place]);
       await expect(page).toHaveURL(place === "themes" ? /\/demo$/ : new RegExp(`/demo\\?view=${place}$`));
       // The Themes view's heading is its answer, and the others' are their names.
@@ -196,6 +198,22 @@ test("the live site, read only", async ({ browser, baseURL }, info) => {
     await expect(list.getByRole("listitem").getByRole("button")).toHaveCount(view.calls);
     await list.getByRole("button", { name: DEMO.close }).click();
     await expect(list).toBeHidden();
+  });
+  await check("flow: the sample recording plays, goes into a call, and nothing can be sent", "blocker", async () => {
+    await page.goto(`${LIVE}/add`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: SAMPLE.open }).click();
+    await expect(page.getByRole("heading", { name: RECORDING.heading })).toBeFocused();
+    const player = page.getByLabel(SAMPLE.player);
+    await player.evaluate((audio: HTMLAudioElement) => audio.play());
+    await expect.poll(() => player.evaluate((audio: HTMLAudioElement) => audio.currentTime)).toBeGreaterThan(0);
+    const seconds = await player.evaluate((audio: HTMLAudioElement) => audio.duration);
+    await page.screenshot({ path: `${OUT}/${project}-sample.png` });
+    const served = await (await page.request.get(`${LIVE}/sample-recording.m4a`)).body();
+    expect(served.equals(readFileSync("public/sample-recording.m4a")), "the file served is the repository's").toBe(true);
+    await page.getByRole("button", { name: RECORDING.use }).click();
+    await expect(page.getByRole("status").filter({ hasText: SAMPLE.added })).toBeInViewport();
+    await expect(page.getByRole("button", { name: CALLS.send })).toBeDisabled();
+    return `${seconds.toFixed(1)} seconds, ${served.length} bytes, the same file as in the repository`;
   });
   await check("flow: the live site was asked for nothing but pages and files (read only)", "blocker", async () => {
     expect(stopped, "requests the browser stopped").toEqual([]);

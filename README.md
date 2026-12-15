@@ -26,6 +26,42 @@ Every call and customer shown here is invented.
 - You can filter by plan or country, open any quote in its call, ask a question that is answered only from the quotes, and download a one-page brief.
 - The demo does all of this on 12 invented calls and calls no AI.
 
+With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 520, "rankSpacing": 26, "nodeSpacing": 24}}}%%
+flowchart TD
+    accTitle: How Pinquote turns calls into themes, revenue at stake and a spec draft
+    accDescr: Text or a recording becomes checked lines. AI models list and group what customers raised. Code checks every quote, counts and ranks. Revenue at stake and a spec draft follow from the themes.
+    text["You: paste a call's text or add a .txt file"]
+    rec["You: upload a recording"]
+    file["Code: checks its type, size and length"]
+    hear{{"AI: Voxtral Small writes it down and marks who spoke.<br/>The sound is sent as it is"}}
+    who["Code: cuts it into sentences.<br/>You: check who spoke"]
+    gate["Code: refuses what is not a conversation, numbers the lines"]
+    redact["Code: takes out email addresses and phone numbers,<br/>then shows you what will be sent"]
+    extract{{"AI: gpt-oss-120b lists what each customer raised,<br/>with the quote, its lines, a kind and a severity"}}
+    check["Code: finds each quote in the customer's own lines, or drops it"]
+    clean["Code: rewrites he and she in the summaries,<br/>takes out addresses and numbers again"]
+    group{{"AI: gpt-oss-120b groups the findings into themes"}}
+    once["Code: keeps each finding in one theme at most"]
+    rank["Code: checks the quotes again in your browser, counts different<br/>customers, ranks themes by customers × average severity"]
+    themes(["Themes, ranked"])
+    table["You: each customer's yearly value, and an effort"]
+    money["Code: adds up each customer once, works out a RICE score"]
+    revenue(["Revenue at stake"])
+    fit["Code: leaves out praise and any quote that talks to an AI"]
+    draft{{"AI: Claude Haiku 5.5 drafts from the theme's name and its quotes"}}
+    claims["Code: drops a claim that cites no quote, is more than one sentence,<br/>has a quotation or a number its quotes do not, or says how many customers"]
+    spec(["Spec draft"])
+
+    text --> gate
+    rec --> file --> hear --> who --> gate
+    gate --> redact --> extract --> check --> clean --> group --> once --> rank --> themes
+    themes & table --> money --> revenue
+    themes --> fit --> draft --> claims --> spec
+```
+
 ## Your data
 
 Your calls, names, results, revenue table and marks stay in your browser. There are no accounts and no database, and the server keeps and logs nothing of a call. The demo sends nothing. In live mode, code takes out email addresses and phone numbers from a call's text first (it can miss some, and names are sent as written), and then each step goes to one provider. A recording's sound is sent as it is: nothing can take a spoken name or number out of it.

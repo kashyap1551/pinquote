@@ -99,7 +99,7 @@ export function AskExamples({ examples, model, ...on }: { examples: readonly Ask
           </button>
         ))}
       </div>
-      <div role="region" aria-live="polite" aria-labelledby="ask-title">
+      <div aria-live="polite">
         {open !== null && <Answered asked={examples[open]} model={model} {...on} id="example" />}
       </div>
     </Card>
@@ -144,7 +144,7 @@ export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; cod
   return (
     <Card>
       <p className="text-ink-2">{ASK.note}</p>
-      <div role="region" aria-live="polite" aria-labelledby="ask-title" className="space-y-3">
+      <div aria-live="polite" className="space-y-3">
         {asked.map((one, i) => (
           <Answered key={i} asked={one} model={model} {...on} id={`answer-${i}`} />
         ))}

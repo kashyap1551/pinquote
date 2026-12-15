@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 
 const CHANGED = "pinquote:address";
 
-function subscribe(changed: () => void) {
+export function subscribeAddress(changed: () => void) {
   window.addEventListener("popstate", changed);
   window.addEventListener(CHANGED, changed);
   return () => {
@@ -19,7 +19,7 @@ function subscribe(changed: () => void) {
 export function useAddress(): URLSearchParams {
   return new URLSearchParams(
     useSyncExternalStore(
-      subscribe,
+      subscribeAddress,
       () => window.location.search,
       () => "",
     ),

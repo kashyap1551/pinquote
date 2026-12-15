@@ -37,12 +37,12 @@ export async function settled(page: Page) {
   );
 }
 
-/** No serious or critical accessibility issue, and the page never scrolls sideways. */
+/** No accessibility issue of moderate weight or more (PQ-34), and the page never scrolls sideways. */
 export async function accessible(page: Page) {
   // Half-faded text is not what a visitor reads.
   await settled(page);
   const scan = await new AxeBuilder({ page }).analyze();
-  const bad = scan.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  const bad = scan.violations.filter((v) => v.impact !== "minor");
   expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 }

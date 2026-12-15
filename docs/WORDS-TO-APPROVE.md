@@ -2,7 +2,7 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**No row is waiting.** On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
+**No row of the table is waiting; the README sentences of PQ-35, listed at the end, are.** On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
 
 Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 32 as written, and the README as it is on main. Their words moved to `tests/fixtures/approved-words.json`.
 
@@ -16,3 +16,32 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 
 | # | Words | Where it shows | Added |
 |---|---|---|---|
+
+## README words waiting (DRAFT, PQ-35)
+
+The diagram under "How it works" in the README, and the two sentences above it. They are not on the site, so `tests/words.test.ts` cannot hold a table row for them; answer by these numbers.
+
+- R1. With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
+- R2. How Pinquote turns calls into themes, revenue at stake and a spec draft
+- R3. Text or a recording becomes checked lines. AI models list and group what customers raised. Code checks every quote, counts and ranks. Revenue at stake and a spec draft follow from the themes.
+- R4. You: paste a call's text or add a .txt file
+- R5. You: upload a recording
+- R6. Code: checks its type, size and length
+- R7. AI: Voxtral Small writes it down and marks who spoke. The sound is sent as it is
+- R8. Code: cuts it into sentences. You: check who spoke
+- R9. Code: refuses what is not a conversation, numbers the lines
+- R10. Code: takes out email addresses and phone numbers, then shows you what will be sent
+- R11. AI: gpt-oss-120b lists what each customer raised, with the quote, its lines, a kind and a severity
+- R12. Code: finds each quote in the customer's own lines, or drops it
+- R13. Code: rewrites he and she in the summaries, takes out addresses and numbers again
+- R14. AI: gpt-oss-120b groups the findings into themes
+- R15. Code: keeps each finding in one theme at most
+- R16. Code: checks the quotes again in your browser, counts different customers, ranks themes by customers × average severity
+- R17. Themes, ranked
+- R18. You: each customer's yearly value, and an effort
+- R19. Code: adds up each customer once, works out a RICE score
+- R20. Revenue at stake
+- R21. Code: leaves out praise and any quote that talks to an AI
+- R22. AI: Claude Haiku 5.5 drafts from the theme's name and its quotes
+- R23. Code: drops a claim that cites no quote, is more than one sentence, has a quotation or a number its quotes do not, or says how many customers
+- R24. Spec draft

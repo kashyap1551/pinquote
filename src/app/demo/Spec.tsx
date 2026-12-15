@@ -140,7 +140,7 @@ export function SpecView({ model, filter, themes, drafts, prepared, access, on, 
         </form>
       )}
 
-      <div role="region" aria-live="polite" aria-labelledby="spec">
+      <div aria-live="polite">
         {spec && (
           <article data-spec={theme.name} className="space-y-5 border-t border-edge pt-4">
             <div>

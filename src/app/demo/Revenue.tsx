@@ -50,9 +50,10 @@ export function RevenueView({ model, themes, scope }: { model: DemoModel; themes
             const id = `effort-${theme.key}`;
             return (
               <li key={theme.key} data-stake={theme.name} className="border-t border-edge py-3.5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <h3 className="font-semibold text-ink">{theme.name}</h3>
-                  <p data-total className="font-semibold tabular-nums text-ink">
+                {/* The value stays at the right on the name's first line; a long name wraps beside it, not under it. */}
+                <div className="flex items-baseline justify-between gap-x-3">
+                  <h3 className="min-w-0 break-words font-semibold text-ink">{theme.name}</h3>
+                  <p data-total className="shrink-0 font-semibold whitespace-nowrap tabular-nums text-ink">
                     {REVENUE.perYear(money(at.total))}
                   </p>
                 </div>

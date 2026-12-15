@@ -8,7 +8,7 @@ import { matches } from "../../lib/insights/rank";
 import { saveFile } from "../saveFile";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { DEMO, FEEDBACK } from "../wording";
-import { goTo, leave, useAddress } from "./address";
+import { goTo, leave, subscribeAddress, useAddress } from "./address";
 import { AskExamples, type Asked, type OnFinding } from "./Ask";
 import { Drawer } from "./Drawer";
 import { FeedbackCard, useFeedback, WrongDialog } from "./Feedback";
@@ -85,10 +85,16 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
     window.scrollTo(0, 0);
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
   }
+  // A page opened on ?view= first draws the default view for an instant and then the one in the address. That is not the visitor changing
+  // view: only a step in the history is (a press, or Back), and the focus, with its ring, goes to the heading for that alone.
+  const stepped = useRef(false);
+  useEffect(() => subscribeAddress(() => void (stepped.current = true)), []);
   const drawn = useRef(place);
   useEffect(() => {
     if (drawn.current === place) return;
     drawn.current = place;
+    if (!stepped.current) return;
+    stepped.current = false;
     startOfView();
   }, [place]);
 
