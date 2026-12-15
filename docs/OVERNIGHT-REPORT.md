@@ -33,9 +33,9 @@ A Mermaid diagram in the README under "How it works", read from the code: four A
 
 `private/CASE-STUDY-SITE.md` rewritten for PQ-27 to PQ-32: 595 words, kept in `private/`, not committed. It has the three paid runs (US$0.0706, $0.0011 and $0.0725: **$0.14**), the ratings named as an AI reviewer's, and the mistake with the macOS voices and its fix. `docs/rounds/PQ-36-report.md`.
 
-### PQ-37: two small fixes and the live-site check; the step that brings the four branches together was blocked
+### PQ-37 and PQ-38 (updated after the reviewer's answer): the four branches are on one branch, and the flaky test is explained
 
-Branch `pq-37-merge-ready`, from `main` at `e4d425f`, pushed, no pull request. **Step 1 was not done:** the guard refused the merge of the four branches ("the reviewer merges"), and I did not use cherry-pick or another route. The reviewer or you bring in `pq-34-every-page`, `pq-33-live-check`, `pq-35-diagram` and `pq-36-case-study`, in that order, keeping every `docs/DECISIONS.md` line (commands in `docs/rounds/PQ-37-report.md`), or say that cherry-picking is allowed and I will.
+Branch `pq-37-merge-ready`, from `main` at `e4d425f`, pushed, no pull request. The guard first refused the merge of the four branches, and I stopped. The reviewer then allowed cherry-picking their commits (it is not `main`): all 11 are on the branch, with every `docs/DECISIONS.md` line kept. One slip, named in the PQ-37 report: pq-36's commits went in before pq-35's. `npm run verify` exit 0 and the browser tests **268 passed** on that branch. **PQ-38** (`docs/rounds/PQ-38-report.md`): the intermittent `inplace.e2e.ts` failure was Playwright's own click retry scrolling the page, because the cards' 2 px hover lift left the row unstable; fixed in the test (reduced motion asked for), 280 of 280 passed over 20 runs per size. One other flake in that file, once in 40 phone runs under heavy load, is not fixed.
 
 Done on that branch: (a) a long Revenue theme name on a phone keeps its yearly value at the right on its first line; (b) a Revenue or Spec view opened by its address no longer takes focus or draws a ring (focus now moves only after a step in the history). 12 new browser tests (`e2e/polish.e2e.ts`), pictures in `screenshots/pq-37/`. And **`npm run eval -- --site`**: your own check of the live site, one recording upload and one spec draft, at most 4 requests and US$0.20 (worst case about $0.05), with the access code typed by you at a hidden prompt. I ran only its `--dry` rehearsal. Your steps, one at a time, are in the PQ-37 report. Verify: exit 0, 596 tests. Browser tests: **no clean full run**: two runs of 194 each had one failure (193 passed). The first was a test that passes alone and overlapped my own build; the second was `inplace.e2e.ts` (desktop), the intermittent test known since PQ-17. I did not check it against `main`. Details in the PQ-37 report.
 
@@ -49,7 +49,7 @@ Done on that branch: (a) a long Revenue theme name on a phone keeps its yearly v
    - PQ-35: the diagram shows live mode only, and leaves out "Ask your customers" and the unused recording fallback.
    - PQ-36: the case study is replaced whole, not added to.
 4. **The old "say" recording may still be on GitHub.** Commits no branch holds stay reachable to someone with the full id until GitHub cleans up. To remove them sooner, ask GitHub Support to remove unreferenced commits from the repository. I did nothing about it.
-5. Whether to merge the four branches, in the order below, or to let me cherry-pick them into `pq-37-merge-ready` (the guard blocked my merge).
+5. Whether to merge the four branches, in the order below, or to open one pull request from `pq-37-merge-ready`, which now holds all four (cherry-picked).
 6. Confirm the four PQ-37 lines at the top of `docs/DECISIONS.md` on `pq-37-merge-ready`.
 7. After the merges, run the live-site check (PQ-37 report, "Your steps").
 
@@ -59,7 +59,7 @@ The branches are independent except for one file: **all four change `docs/DECISI
 
 ## What went wrong, and what I did
 
-- **A merge was refused by the guard, twice.** In PQ-37 it also refused the merge of the four branches; that step is left to the reviewer or you. The first time: I tried to fast-forward the local `main`; the guard blocked it as a merge. I did not look for another way: the branches start straight from `origin/main`, and the local `main` is left behind.
+- **A merge was refused by the guard, twice.** In PQ-37 it also refused the merge of the four branches, and later a hard reset I wanted to use to put two sets of commits in the right order; the first was solved by the reviewer allowing cherry-picking, the second is left (the order slip is named in the PQ-37 report). The first time: I tried to fast-forward the local `main`; the guard blocked it as a merge. I did not look for another way: the branches start straight from `origin/main`, and the local `main` is left behind.
 - **A commit was pushed before its verify had passed (PQ-34).** The command hid verify's exit code, so one failed test (a time limit, under a load of 25 from other projects' browser tests on this Mac) did not stop the commit. It was found a minute later, verify was run again and passed, and every commit after that waited for a seen exit code. Nothing wrong was merged or published.
 - **The Mac went to sleep** at about 03:15 and the work paused until 16:33. The checks that were running had finished; nothing was lost.
 - **Not done on purpose:** no merge, no force-push, no deleted branch, no paid AI call, no access code, no `.env*` read, nothing installed, nothing under `.claude/` changed. The round checker was not run for any round, since none was started with "next".
