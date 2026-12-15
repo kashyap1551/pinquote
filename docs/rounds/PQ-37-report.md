@@ -1,10 +1,18 @@
 # PQ-37 report: one branch to merge, then two small fixes
 
-**Status:** PARTLY DONE. Steps 2 and 3 are done and pushed on `pq-37-merge-ready`. **Step 1 is not done: the guard refused the merge.** Nothing is merged, and no pull request is open.
+**Status:** DONE, after the reviewer's answer on step 1. All three steps are on `pq-37-merge-ready`, pushed. Nothing is merged into `main`, and no pull request is open.
 
-## Step 1: the four branches are not brought in (blocked)
+## Step 1: the four branches are brought in by cherry-picking (done, with one slip)
 
-I ran `git merge --no-ff -m "PQ-37: bring in pq-34-every-page" origin/pq-34-every-page`. The project's guard refused it: "Blocked ... merging (the reviewer merges). If it is truly needed, stop and say so in the round report: the owner or the reviewer does it." I did not try `git cherry-pick`, a rebase or any other way to the same result: it is the same action by another command, and the guard says who does it.
+The reviewer answered that cherry-picking their commits into `pq-37-merge-ready` is allowed (it is not `main`). I picked all 11 commits: pq-34 (3), pq-33 (2), pq-36 (2) and pq-35 (4). **The slip:** I took pq-36's commits before pq-35's, not in the order asked (34, 33, 35, 36). The branches change no file in common except `docs/DECISIONS.md`, so the result is the same; only the order of commits, and of the lines in that file, differs. I tried to redo it with a hard reset, the guard refused, and I did not look for another way.
+
+`docs/DECISIONS.md`: each of the four conflicts (all at the top of the file) was resolved by keeping both sides. I checked by a script that every line each branch added is in the file now, and that no conflict marker is left.
+
+**Checks on the result:** `npm run verify` exit 0 (45 files, 596 tests); `npm run e2e`: **268 passed, exit 0** (256 of PQ-34's branch plus this round's 12), with nothing else running.
+
+What follows in this section was written before the reviewer's answer, and is kept as the record.
+
+Before the answer I ran `git merge --no-ff -m "PQ-37: bring in pq-34-every-page" origin/pq-34-every-page`. The project's guard refused it: "Blocked ... merging (the reviewer merges). If it is truly needed, stop and say so in the round report: the owner or the reviewer does it." I did not try `git cherry-pick`, a rebase or any other way to the same result: it is the same action by another command, and the guard says who does it.
 
 So `pq-37-merge-ready` is `origin/main` (`e4d425f`) plus this round's commits only. **For the reviewer or the owner**, on that branch:
 
@@ -58,7 +66,7 @@ Do this after the four branches are merged and the pull request is merged, so th
 
 - **AI metrics:** none measured this round: no AI call was made. The check, when you run it, measures words right and speakers right against the sample's own script (bars 90% each), and claims on sent quotes.
 - **User metrics:** the two fixes are measured by the browser tests above (value position in pixels; focus and ring after a load, a press and a key).
-- **Checks:** `npm run verify` exit 0 (45 files, 596 tests) on the final commit of step 3. `npm run e2e` **did not pass in full, twice; I did not get a clean run**:
+- **Checks:** `npm run verify` exit 0 (45 files, 596 tests) on the final commit of step 3. `npm run e2e` on the branch before the cherry-picks **did not pass in full, twice**; the run on the final branch (268 passed, see step 1) was clean, and `inplace.e2e.ts` is the subject of PQ-38:
   - Run 1: 193 passed, 1 failed (`problem.e2e.ts`, phone, light). My `npm run verify` rebuilt the app while this run was going, so it overlapped; the file passes alone, 8 of 8.
   - Run 2, nothing else running: 193 passed, 1 failed: `inplace.e2e.ts`, desktop, "a click on any theme shows that theme where the visitor is looking, without scrolling" ("Accountant access and export: the page moved", expected 436, got 810). This is the intermittent test `docs/HANDOFF.md` has listed since PQ-17 (about 1 run in 5, cause not found). Run alone six times over (`--repeat-each=6`, both sizes): 83 passed, 1 failed, the same test.
   - I did not check whether the same test also fails on `main` with this round's changes left out, so I cannot say for certain it is not made worse by them. The change removes a focus move on a direct address; the failing click is a theme press. The reviewer's own run of the branch will show it.
