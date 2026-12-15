@@ -2,7 +2,7 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**No row of the table is waiting; the README sentences of PQ-35, listed at the end, are.** On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
+**No row of the table is waiting; the README sentences of PQ-35, listed at the end, are.** On 2026-12-15 **the reviewer, an AI, not the owner,** approved rows 1 to 8 of PQ-40 (the walk's five fixes) as written. Their words moved to `tests/fixtures/approved-words.json`. On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
 
 Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 32 as written, and the README as it is on main. Their words moved to `tests/fixtures/approved-words.json`.
 

@@ -81,6 +81,7 @@ export const DEMO = {
   otherPlans: "Other plans",
   preview: "Brief preview",
   markdown: "Markdown",
+  markdownNote: "The download is a plain text file that ends in .md. Any text editor opens it.",
   // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
   ofAll: (customers: number, calls: number) => `${customers} of ${calls}`,
   customersWord: (calls: number) => (calls === 1 ? "customer" : "customers"),
@@ -102,6 +103,8 @@ export const REVENUE = {
   impact: (weight: string) => `Impact ${weight}`,
   confidence: (findings: number) => `Confidence ${findings}`,
   effort: "Effort",
+  // PQ-40: said once, above the list, where a first-time reader looks, and not only in the small print under it.
+  effortHint: "Type an effort number for each theme, in days, weeks or points, the same unit for every theme, and its RICE score appears beside it.",
   effortFor: (theme: string) => `Effort for ${theme}`,
   score: (score: string) => `RICE ${score}`,
   riceLine: (blocker: number, major: number, minor: number) =>
@@ -134,6 +137,7 @@ export const SPEC = {
   byAi: "An AI model wrote this draft from your checked quotes. Code left out every claim that cites none of them.",
   liveNote: "The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go to Anthropic, which may keep them for up to 30 days, and longer in some cases.",
   choose: "Theme",
+  noDraft: "no draft in the demo",
   notPrepared: "The demo has no draft for this theme. With your own calls you can draft any theme.",
   button: "Draft the spec",
   again: "Draft it again",
@@ -152,6 +156,8 @@ export const ASK = {
   heading: "Ask your customers",
   demoNote: "Three example questions with answers written for this demo. No AI is called here. Every sentence of an answer stands on quotes from the calls.",
   note: "Answers use only your checked quotes. The AI is not told who said them, or their plan or country. Your question and the quotes go through OpenRouter with zero data retention.",
+  // PQ-40: the prepared answers do not follow the filter, and now say so.
+  allCalls: (shown: number, all: number) => `These answers were written from all ${plural(all, "call", "calls")}, not only the ${plural(shown, "call", "calls")} you filtered to.`,
   question: "Your question",
   followUp: "One follow-up question",
   send: "Ask",
@@ -223,6 +229,9 @@ export const LIVE = {
   privacyLink: "How your calls are handled (opens in a new tab)",
   code: "Access code",
   send: "Find the themes",
+  // PQ-40: what the button waits for, while it is greyed out.
+  stillNeeded: "Still needed before you can send:",
+  needs: { calls: "a customer name and a transcript for each call", tick: "the tick in the box above", code: "the access code" },
   running: "Reading your calls. This can take a few minutes. Keep this page open.",
   unreachable: "The server could not be reached or did not answer properly. Your calls are still here. Try again.",
   notSaved: "This browser would not save the results. They stay only until you leave this page.",

@@ -87,11 +87,17 @@ function Card({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AskExamples({ examples, model, ...on }: { examples: readonly Asked[]; model: DemoModel } & OnFinding) {
+/** `counted`: set while a filter is on: the calls counted now, and all of them. The prepared answers do not follow a filter, so the card says so. */
+export function AskExamples({ examples, model, counted, ...on }: { examples: readonly Asked[]; model: DemoModel; counted?: { shown: number; all: number } | null } & OnFinding) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <Card>
       <p className="text-ink-2">{ASK.demoNote}</p>
+      {counted && (
+        <p data-all-calls className="k-meta">
+          {ASK.allCalls(counted.shown, counted.all)}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {examples.map((example, i) => (
           <button key={example.question} type="button" className="ds-chip text-left" aria-pressed={open === i} onClick={() => setOpen(open === i ? null : i)}>
