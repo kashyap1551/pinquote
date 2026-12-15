@@ -16,6 +16,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 
 | # | Words | Where it shows | Added |
 |---|---|---|---|
+| 1 | These answers were written from all {all} calls, not only the {n} calls you filtered to. | Demo, under "Ask your customers", while a plan or country filter is on | PQ-40 |
 
 ## README words waiting (DRAFT, PQ-35)
 

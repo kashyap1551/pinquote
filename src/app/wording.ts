@@ -152,6 +152,8 @@ export const ASK = {
   heading: "Ask your customers",
   demoNote: "Three example questions with answers written for this demo. No AI is called here. Every sentence of an answer stands on quotes from the calls.",
   note: "Answers use only your checked quotes. The AI is not told who said them, or their plan or country. Your question and the quotes go through OpenRouter with zero data retention.",
+  // PQ-40: the prepared answers do not follow the filter, and now say so.
+  allCalls: (shown: number, all: number) => `These answers were written from all ${plural(all, "call", "calls")}, not only the ${plural(shown, "call", "calls")} you filtered to.`,
   question: "Your question",
   followUp: "One follow-up question",
   send: "Ask",

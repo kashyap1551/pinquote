@@ -10,7 +10,7 @@ How the top five were chosen: highest severity first; among equals, the ones tha
 
 | # | Where | What a first-time PM meets | Heuristic | Severity | Picture | Status |
 |---|---|---|---|---|---|---|
-| 1 | Demo, "Ask your customers", with a plan or country filter on | The page says "Counting 3 of 12 calls", but the example answer shows quotes from customers outside the filter, and nothing says why. A PM reads it as a filtered answer. | 1 | **High** | [desktop](../walk/pq-40/desktop-light-ask-with-a-filter.jpg) | To fix (step 2) |
+| 1 | Demo, "Ask your customers", with a plan or country filter on | The page says "Counting 3 of 12 calls", but the example answer shows quotes from customers outside the filter, and nothing says why. A PM reads it as a filtered answer. | 1 | **High** | [desktop](../walk/pq-40/desktop-light-ask-with-a-filter.jpg) | **Fixed** (step 2) |
 | 2 | Add your calls, empty form | "Find the themes" is greyed out, and nothing says what is missing (a call, the tick, the access code). | 1, 5, 9 | Medium | [desktop](../walk/pq-40/desktop-light-add-calls-empty.jpg) | To fix (step 3) |
 | 3 | Demo, Spec | "Drafts, written by hand, for three themes", then seven themes to press; four of them lead to "The demo has no draft for this theme". | 5 | Medium | [phone](../walk/pq-40/phone-light-spec-chips.jpg), [desktop](../walk/pq-40/desktop-light-spec.jpg) | To fix (step 4) |
 | 4 | Demo, Revenue | Seven empty "Effort" boxes with no hint of what goes in them (the explanation is in small print at the foot of the list), in boxes of two different widths. | 6, 10, 4 | Medium | [desktop](../walk/pq-40/desktop-light-revenue.jpg) | To fix (step 5) |

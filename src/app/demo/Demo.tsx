@@ -231,7 +231,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
         under={
           (examples || ask) && (
             <>
-              {examples && <AskExamples examples={examples} model={model} {...onFinding} />}
+              {examples && <AskExamples examples={examples} model={model} counted={filter.plan.length + filter.country.length > 0 ? { shown: view.calls, all: model.customers.length } : null} {...onFinding} />}
               {ask?.(onFinding)}
             </>
           )

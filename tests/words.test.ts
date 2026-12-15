@@ -53,6 +53,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "SPEC.asked": [[1], ["{n}"]],
   "SPEC.dropped": [[1], ["{n}"]],
   "ASK.dropped": [[1], ["{n}"]],
+  "ASK.allCalls": [["{n}", "{all}"]],
   "FEEDBACK.marked": [["quote"], ["theme"], ["severity"], ["not_real"]],
   "FEEDBACK.claimsKept": [[1], ["{n}"]],
   "FEEDBACK.kept": [[0], [1], ["{n}"]],
