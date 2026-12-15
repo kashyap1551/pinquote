@@ -4,7 +4,7 @@ Where the project stands and what comes next. Updated on 2026-12-15 (PQ-32).
 
 ## Next session
 - Branch `pq-31-upload-demo` (PQ-31 and PQ-32) is finished and pushed. Its sample is now made with Kokoro, and its history was rewritten without the old recording (`docs/rounds/PQ-32-report.md`).
-- Waiting on the owner: play the sample once on "Add calls" ("See a sample recording"), and approve or change the README's two credit sentences (DRAFT). Then the reviewer merges.
+- Waiting on the owner: say whether the sample sounds fine (it was played once on this Mac, 2026-12-15). Then the reviewer merges. The README's two credit sentences are approved by the reviewer, not the owner.
 - After the merge: try a recording upload and a spec draft on the live site. The sections below are older history.
 
 ## Now
