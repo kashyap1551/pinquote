@@ -134,6 +134,8 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
   // shortcut: one call for each customer, since the ranking counts every call's customer once; join calls by name when someone has two.
   const taken = drafts.map((draft) => draft.name.trim() !== "" && drafts.some((other) => other !== draft && same(other.name, draft.name)));
   const ready = drafts.every((draft, i) => prepared[i]?.ok && draft.name.trim() && !taken[i]);
+  /** What the greyed-out button is waiting for, so that a visitor is not left to guess. */
+  const needs = [!ready && LIVE.needs.calls, !agreed && LIVE.needs.tick, !code && LIVE.needs.code].filter(Boolean);
 
   /** Any change to the calls takes the agreement back: it was given for the lines as they stood. */
   function change(next: (now: Draft[]) => Draft[]) {
@@ -415,9 +417,14 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
             {LIVE.code}
             <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" onChange={(e) => setCode(e.target.value)} />
           </label>
-          <button type="submit" className="k-btn" disabled={!ready || !agreed || !code || running}>
+          <button type="submit" className="k-btn" disabled={!ready || !agreed || !code || running} aria-describedby={needs.length > 0 ? "send-needs" : undefined}>
             {LIVE.send}
           </button>
+          {needs.length > 0 && !running && (
+            <p id="send-needs" className="k-meta">
+              {LIVE.stillNeeded} {needs.join(", ")}.
+            </p>
+          )}
         </div>
       </fieldset>
       <p role="status" className="mt-3 text-ink">

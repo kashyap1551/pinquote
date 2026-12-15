@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { ASK } from "../src/app/wording";
+import { ASK, LIVE } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
+import { CALL_ONE } from "../tests/fixtures/live";
 import { accessible } from "./helpers";
 
 // The five fixes of PQ-40, found by walking the demo as a first-time product manager (docs/rounds/PQ-40-report.md). One test each, light and
@@ -38,5 +39,38 @@ for (const scheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: "Clear filters" }).click();
       await expect(card.locator("[data-all-calls]")).toHaveCount(0);
     });
+  });
+}
+
+// 2. "Find the themes" is greyed out until a call, the tick and the code are there; it used to say nothing about which was missing
+// (heuristics 1, 5 and 9). Now the line under it names what is still needed, and goes when nothing is.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: the greyed-out Find the themes button says what it is waiting for`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/add", { waitUntil: "load" });
+    await page.waitForFunction(() => Object.keys(document.querySelector("body > *:not(script)")!).some((key) => key.startsWith("__react")));
+    const send = page.getByRole("button", { name: LIVE.send });
+    const needed = page.locator("#send-needs");
+    const all = `${LIVE.stillNeeded} ${LIVE.needs.calls}, ${LIVE.needs.tick}, ${LIVE.needs.code}.`;
+
+    await expect(send).toBeDisabled();
+    await expect(needed).toHaveText(all);
+    await expect(send).toHaveAccessibleDescription(all);
+
+    await page.getByLabel(LIVE.name).fill("Northwind Traders");
+    await page.getByLabel(LIVE.transcript).fill(CALL_ONE);
+    await expect(needed).toHaveText(`${LIVE.stillNeeded} ${LIVE.needs.tick}, ${LIVE.needs.code}.`);
+
+    await page.getByRole("checkbox").check();
+    await expect(needed).toHaveText(`${LIVE.stillNeeded} ${LIVE.needs.code}.`);
+    await accessible(page);
+
+    await page.getByLabel(LIVE.code).fill("invented-code-0123456789");
+    await expect(send).toBeEnabled();
+    await expect(needed).toHaveCount(0);
+
+    // Taking the tick back brings its line back.
+    await page.getByRole("checkbox").uncheck();
+    await expect(needed).toHaveText(`${LIVE.stillNeeded} ${LIVE.needs.tick}.`);
   });
 }

@@ -225,6 +225,9 @@ export const LIVE = {
   privacyLink: "How your calls are handled (opens in a new tab)",
   code: "Access code",
   send: "Find the themes",
+  // PQ-40: what the button waits for, while it is greyed out.
+  stillNeeded: "Still needed before you can send:",
+  needs: { calls: "a customer name and a transcript for each call", tick: "the tick in the box above", code: "the access code" },
   running: "Reading your calls. This can take a few minutes. Keep this page open.",
   unreachable: "The server could not be reached or did not answer properly. Your calls are still here. Try again.",
   notSaved: "This browser would not save the results. They stay only until you leave this page.",

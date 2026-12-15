@@ -17,6 +17,10 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | # | Words | Where it shows | Added |
 |---|---|---|---|
 | 1 | These answers were written from all {all} calls, not only the {n} calls you filtered to. | Demo, under "Ask your customers", while a plan or country filter is on | PQ-40 |
+| 2 | Still needed before you can send: | "Add your calls", under the greyed-out "Find the themes" button, followed by what is missing | PQ-40 |
+| 3 | a customer name and a transcript for each call | "Add your calls", in that list, while a call lacks a name or a readable transcript | PQ-40 |
+| 4 | the tick in the box above | "Add your calls", in that list, until the consent box is ticked | PQ-40 |
+| 5 | the access code | "Add your calls", in that list, until a code is typed | PQ-40 |
 
 ## README words waiting (DRAFT, PQ-35)
 
