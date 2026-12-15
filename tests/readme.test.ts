@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // The README is the first page of the repository (PQ-17, PQ-19): it stays short, every link and picture inside the repository exists, and
-// its two pictures (SHOWCASE-1) are under 1 MB and say what they show. Links to other sites are not followed: no test calls the network.
+// its three pictures (SHOWCASE-1, and the framed mockup at the top) are under 1 MB and say what they show. Links to other sites are not followed: no test calls the network.
 
 const README = "README.md";
 const MAX_PICTURE_BYTES = 1024 * 1024;
@@ -43,7 +43,7 @@ describe("the README's links and pictures", () => {
 
   it("each picture has alt text, and is under 1 MB", () => {
     const pictures = all.filter((link) => link.image);
-    expect(pictures.length, "the style asks for two pictures").toBe(2);
+    expect(pictures.length, "the style asks for three pictures").toBe(3);
     for (const picture of pictures) {
       expect(picture.text.trim().length, `line ${picture.line}: a picture with no alt text`).toBeGreaterThan(10);
       expect(inside(picture.target), `line ${picture.line}: a picture from another site`).toBe(true);

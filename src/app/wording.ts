@@ -280,6 +280,16 @@ export const RECORDING = {
   discard: "Throw this transcript away",
 } as const;
 
+// The sample recording (PQ-31): the two screens above, shown with a recording made earlier. Approved by the reviewer, 2026-12-14.
+export const SAMPLE = {
+  open: "See a sample recording",
+  label: "This is a demo. The call is invented, and computer voices read it.",
+  earlier: "The transcript was made earlier: it is the script the voices read. No AI model heard this recording, and nothing is sent now.",
+  player: "Sample recording",
+  check: "In a real upload, an AI model guesses who said each sentence, and you fix any that are wrong. Only the customer's words become findings.",
+  added: "This is the invented sample, not one of your calls. Clear it before you send your own.",
+} as const;
+
 export const PRIVACY = {
   pageTitle: "Pinquote: privacy",
   heading: "Privacy",

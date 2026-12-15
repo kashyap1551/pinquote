@@ -2,6 +2,8 @@
 
 Pinquote turns customer call transcripts into a roadmap a product manager can defend, with the customer's own words behind every line.
 
+![Pinquote: the new version on a laptop and a phone (real screens, invented data)](docs/pictures/showcase/mockup.jpg)
+
 [Live site](https://pinquote.vercel.app) · [Demo, no sign-up](https://pinquote.vercel.app/demo)
 
 ![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/showcase/desktop-hero.png)
@@ -52,6 +54,10 @@ The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes 
 ## Built with
 
 Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the spec draft; Voxtral Small through OpenRouter for recordings (Whisper through Groq with Claude Haiku kept as a fallback); hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
+
+## Credits
+
+The two voices in the sample recording on "Add calls" are computer voices, made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)), run as its [8-bit ONNX copy](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX). Kokoro's model card names two sets of Creative Commons Attribution audio among its training data: [Koniwa](https://github.com/koniwa/koniwa) `tnc` ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) and [SIWIS](https://datashare.ed.ac.uk/handle/10283/2353) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 ## Run it locally
 

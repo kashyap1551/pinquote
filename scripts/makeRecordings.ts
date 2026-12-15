@@ -1,36 +1,95 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import sample from "../src/demo/sample.json";
 import { encodeWav, readWav, SAMPLE_RATE, secondsOf } from "../src/lib/audio/wav";
-import { RECORDED, RECORDINGS_DIR, turnsOf } from "../src/lib/day0/audioEval";
+import { RECORDED, RECORDINGS_DIR, turnsOf, type Turn } from "../src/lib/day0/audioEval";
 
 // PQ-29: makes test recordings from three of the invented calls with macOS "say", one voice for the interviewer and another for the
 // customer, and a short pause between turns. Nothing leaves this computer. The recordings are not committed (.gitignore).
 // npm run recordings
+// PQ-31: with --sample it makes instead the one short recording the site plays, from src/demo/sample.json. That one is committed.
+// PQ-32: it is read by Kokoro, not by "say", whose voices Apple does not allow to be published (docs/DECISIONS.md). Kokoro is not one
+// of this project's packages: the owner installs it by hand into .cache/kokoro (ignored by git), and its first run downloads the model.
+// npm install --prefix .cache/kokoro kokoro-js@1.2.1
+// npm run recordings -- --sample
 
 const VOICES = { interviewer: "Daniel", customer: "Samantha" } as const;
-const PAUSE = new Int16Array(SAMPLE_RATE * 0.4);
+const SAMPLE_VOICES = { interviewer: "am_michael", customer: "af_heart" } as const;
+const SAMPLE_FILE = "public/sample-recording.m4a";
+const PAUSE_SECONDS = 0.4;
 
 const temporary = mkdtempSync(join(tmpdir(), "pinquote-say-"));
-try {
-  mkdirSync(RECORDINGS_DIR, { recursive: true });
-  for (const id of RECORDED) {
-    const parts: Int16Array[] = [];
-    for (const [i, turn] of turnsOf(id).entries()) {
-      const file = join(temporary, `${id}-${i}.wav`);
-      // The words go in on standard input, so that none of them is taken for an option.
-      const said = spawnSync("say", ["-v", VOICES[turn.role], "--file-format=WAVE", "--data-format=LEI16@16000", "-o", file, "-f", "-"], { input: turn.text });
-      const samples = said.status === 0 ? readWav(readFileSync(file)) : null;
-      if (!samples?.length) throw new Error(`"say" made no sound for turn ${i + 1} of ${id}. It needs macOS with the voices ${Object.values(VOICES).join(" and ")}.`);
-      parts.push(samples, PAUSE);
-    }
-    const all = new Int16Array(parts.reduce((sum, p) => sum + p.length, 0));
-    parts.reduce((at, p) => (all.set(p, at), at + p.length), 0);
-    const path = join(RECORDINGS_DIR, `${id}.wav`);
-    writeFileSync(path, encodeWav(all));
-    console.log(`${path}: ${(secondsOf(all.length) / 60).toFixed(1)} minutes, ${((44 + all.length * 2) / 1024 / 1024).toFixed(1)} MB`);
+
+/** The turns read out by "say", one voice for each side, as one WAV file at `path`. */
+function record(id: string, turns: Pick<Turn, "role" | "text">[], path: string) {
+  const pause = new Int16Array(SAMPLE_RATE * PAUSE_SECONDS);
+  const parts: Int16Array[] = [];
+  for (const [i, turn] of turns.entries()) {
+    const file = join(temporary, `${id}-${i}.wav`);
+    // The words go in on standard input, so that none of them is taken for an option.
+    const said = spawnSync("say", ["-v", VOICES[turn.role], "--file-format=WAVE", "--data-format=LEI16@16000", "-o", file, "-f", "-"], { input: turn.text });
+    const samples = said.status === 0 ? readWav(readFileSync(file)) : null;
+    if (!samples?.length) throw new Error(`"say" made no sound for turn ${i + 1} of ${id}. It needs macOS with the voices ${Object.values(VOICES).join(" and ")}.`);
+    parts.push(samples, pause);
   }
-} finally {
-  rmSync(temporary, { recursive: true, force: true });
+  const all = new Int16Array(parts.reduce((sum, p) => sum + p.length, 0));
+  parts.reduce((at, p) => (all.set(p, at), at + p.length), 0);
+  writeFileSync(path, encodeWav(all));
+  console.log(`${path}: ${(secondsOf(all.length) / 60).toFixed(1)} minutes, ${((44 + all.length * 2) / 1024 / 1024).toFixed(1)} MB`);
 }
+
+/** As much of kokoro-js as is used here. */
+type Sound = { audio: Float32Array; sampling_rate: number; save(path: string): Promise<unknown> };
+type Kokoro = { KokoroTTS: { from_pretrained(model: string, options: object): Promise<{ generate(text: string, options: { voice: string }): Promise<Sound> }> } };
+
+/** The sample, one Kokoro voice for each side, as the file the site plays. */
+async function recordSample(turns: Pick<Turn, "role" | "text">[]) {
+  let kokoro: Kokoro;
+  try {
+    kokoro = createRequire(resolve(".cache/kokoro/package.json"))("kokoro-js") as Kokoro;
+  } catch (error) {
+    throw new Error('Kokoro could not be loaded, so nothing was made. The command that installs it is at the top of scripts/makeRecordings.ts.', { cause: error });
+  }
+  const tts = await kokoro.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "cpu" });
+  // One side's sentences in a row are read in one go: the model is weak on a few words by themselves.
+  const together: Pick<Turn, "role" | "text">[] = [];
+  for (const turn of turns) {
+    const last = together.at(-1);
+    if (last?.role === turn.role) last.text += ` ${turn.text}`;
+    else together.push({ role: turn.role, text: turn.text });
+  }
+  const sounds: Sound[] = [];
+  for (const turn of together) sounds.push(await tts.generate(turn.text, { voice: SAMPLE_VOICES[turn.role] }));
+  const rate = sounds[0].sampling_rate;
+  const gap = Math.round(rate * PAUSE_SECONDS);
+  const all = new Float32Array(sounds.reduce((sum, sound) => sum + sound.audio.length + gap, 0));
+  sounds.reduce((at, sound) => (all.set(sound.audio, at), at + sound.audio.length + gap), 0);
+  const wav = join(temporary, "sample.wav");
+  // The library's own kind of sound, which knows how to write itself.
+  await new (sounds[0].constructor as new (audio: Float32Array, rate: number) => Sound)(all, rate).save(wav);
+  mkdirSync("public", { recursive: true });
+  // AAC, so that a phone downloads a small file. afconvert is part of macOS.
+  const packed = spawnSync("afconvert", ["-f", "m4af", "-d", "aac", "-b", "40000", wav, SAMPLE_FILE]);
+  if (packed.status !== 0) throw new Error(`afconvert could not write ${SAMPLE_FILE}.`);
+  console.log(`${SAMPLE_FILE}: ${(all.length / rate).toFixed(0)} seconds, ${(statSync(SAMPLE_FILE).size / 1024).toFixed(0)} KB`);
+}
+
+async function main() {
+  try {
+    if (process.argv.includes("--sample")) await recordSample(sample.units as Pick<Turn, "role" | "text">[]);
+    else {
+      mkdirSync(RECORDINGS_DIR, { recursive: true });
+      for (const id of RECORDED) record(id, turnsOf(id), join(RECORDINGS_DIR, `${id}.wav`));
+    }
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

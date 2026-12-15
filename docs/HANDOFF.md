@@ -1,11 +1,11 @@
 # Handoff
 
-Where the project stands and what comes next. Updated by SHOWCASE-1, 2026-12-14.
+Where the project stands and what comes next. Updated on 2026-12-15 (PQ-32).
 
 ## Next session
-- `main` has PR #25, and it is live (revenue at stake, spec drafts, recording upload).
-- `pq-30-showcase` holds the new README and pictures, waiting for its pull request and merge.
-- Still to try on the live site: a recording upload and a spec draft. The sections below are older history.
+- Branch `pq-31-upload-demo` (PQ-31 and PQ-32) is finished and pushed. Its sample is now made with Kokoro, and its history was rewritten without the old recording (`docs/rounds/PQ-32-report.md`).
+- Waiting on the owner: say whether the sample sounds fine (it was played once on this Mac, 2026-12-15). Then the reviewer merges. The README's two credit sentences are approved by the reviewer, not the owner.
+- After the merge: try a recording upload and a spec draft on the live site. The sections below are older history.
 
 ## Now
 - PQ-25 is on branch `pq-25-approvals`, on top of `main` (PQ-21, PQ-22, PQ-24 merged): the owner approved rows 1 to 32 of the word list and the README on 2026-12-09, so **no sentence is DRAFT any more** and the list is empty. Any new sentence goes into the list as row 1 until he approves it. The case study in `private/CASE-STUDY-SITE.md` has his answers applied and stays in `private/` until he reads the final text (`docs/rounds/PQ-25-report.md`). Where older lines below say DRAFT or name rows of the list, they were true when written.
