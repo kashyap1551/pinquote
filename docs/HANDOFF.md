@@ -3,9 +3,22 @@
 Where the project stands and what comes next. Updated on 2026-12-15 (PQ-32).
 
 ## Next session
-- Branch `pq-31-upload-demo` (PQ-31 and PQ-32) is finished and pushed. Its sample is now made with Kokoro, and its history was rewritten without the old recording (`docs/rounds/PQ-32-report.md`).
-- Waiting on the owner: say whether the sample sounds fine (it was played once on this Mac, 2026-12-15). Then the reviewer merges. The README's two credit sentences are approved by the reviewer, not the owner.
-- After the merge: try a recording upload and a spec draft on the live site. The sections below are older history.
+- Merged into `main` by pull request 28 (2026-12-15): PQ-33 (the live walk covers Revenue, Spec and the sample), PQ-34 (axe on every page, two duplicate landmarks fixed), PQ-35 (the README diagram), PQ-36 (case-study records), PQ-37 (a Revenue value stays at the right of its theme on a phone; no focus ring on a view opened by its address; `npm run eval -- --site`) and PQ-38 (the flaky `inplace.e2e.ts` test: the hover lift made Playwright's click retry scroll the page; fixed in the test).
+- Branch `pq-39-forward` (PQ-39): a quick Back then Forward used to lose the Forward on a phone, because the theme dialog's late "close" event was taken for the visitor closing it. Fixed in `src/app/demo/Drawer.tsx`, with a test (`docs/rounds/PQ-39-report.md`). Waiting for the reviewer to open the pull request.
+- Still on branch `overnight-report`, not merged: `docs/OVERNIGHT-REPORT.md` and a longer version of this file. Keep every line when merging.
+- Waiting on the owner: read `private/CASE-STUDY-SITE.md`, approve or change README sentences R1 to R24 (`docs/WORDS-TO-APPROVE.md`, PQ-35) and confirm the "builder's overnight choice" lines in `docs/DECISIONS.md`.
+- **Your check of live mode on the real site** (about 5 minutes; it costs less than one cent and can never spend more than 20 cents). It sends the invented sample recording and asks for one spec draft. The access code is typed by you, never by me. Do it one step at a time:
+  1. Open the Terminal app.
+  2. Type `cd ~/Desktop/pinquote` and press Enter.
+  3. Type `git switch main` and press Enter. Then type `git pull` and press Enter. This brings the newest code to your computer.
+  4. Type `npm run eval -- --site --dry` and press Enter. This is a rehearsal: nothing is sent and no code is asked for. You should see four lines that start with PASS, and the last line says "Dry run: the steps ran. Nothing reached the site."
+  5. Type `PINQUOTE_LIVE_GO=yes npm run eval -- --site` and press Enter. This is the real one. It first prints what it will do and the most it could cost (about 5 cents).
+  6. It asks "Access code (nothing shows as you type):". Type your access code and press Enter. Nothing appears while you type: that is right. If you make a mistake, press Backspace. To stop with nothing sent, press Ctrl and C together. Do not paste the code anywhere else.
+  7. Wait about a minute. Then you see four lines that start with PASS or FAIL, and a last line: "Site check: PASS" or "Site check: FAIL".
+  8. If it says PASS, live mode works on the real site. Open OpenRouter's Activity page and Anthropic's Console usage page, find the two newest requests, and write down what each cost. They should add up to about half a cent. Tell the reviewer the two numbers.
+  9. If it says FAIL, copy all the lines it printed (they never hold your code) and paste them into the chat.
+  10. If you see "Nothing was sent. A real run needs PINQUOTE_LIVE_GO=yes", you left out the first part of the command in step 5. Type it again in full.
+- The sections below are older history.
 
 ## Now
 - PQ-25 is on branch `pq-25-approvals`, on top of `main` (PQ-21, PQ-22, PQ-24 merged): the owner approved rows 1 to 32 of the word list and the README on 2026-12-09, so **no sentence is DRAFT any more** and the list is empty. Any new sentence goes into the list as row 1 until he approves it. The case study in `private/CASE-STUDY-SITE.md` has his answers applied and stays in `private/` until he reads the final text (`docs/rounds/PQ-25-report.md`). Where older lines below say DRAFT or name rows of the list, they were true when written.
