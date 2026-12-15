@@ -1,12 +1,13 @@
 # Handoff
 
-Where the project stands and what comes next. Updated on 2026-12-15, after the overnight run (PQ-33 to PQ-36).
+Where the project stands and what comes next. Updated on 2026-12-15, after the overnight run (PQ-33 to PQ-36) and PQ-37.
 
 ## Next session
 - PQ-31 and PQ-32 are **merged** (pull request 27); the sample recording is the Kokoro one, and the live site serves it (PQ-33: SHIP, 176 of 176).
 - Four branches wait for the reviewer, each from `main` at `e4d425f`, none merged, no pull request open: `pq-33-live-check` (the live walk covers Revenue, Spec and the sample), `pq-34-every-page` (an axe scan of every page, one fix, the only one that changes the site), `pq-35-diagram` (a Mermaid diagram in the README) and `pq-36-case-study` (records only; the case study itself is in `private/`). All four change `docs/DECISIONS.md` at its top, so keep every line when merging. The full account, with what Chinmay has to decide: `docs/OVERNIGHT-REPORT.md`.
 - Waiting on the owner: read `private/CASE-STUDY-SITE.md` (595 words, about the new version; the earlier text is kept beside it), approve or change README sentences R1 to R24 (`docs/WORDS-TO-APPROVE.md`, PQ-35) and confirm the four overnight choices in `docs/DECISIONS.md`.
-- Still to try by hand: a recording upload and a spec draft on the live site, which need the access code.
+- PQ-37, branch `pq-37-merge-ready` (from `main` at `e4d425f`, pushed, no pull request): the Revenue phone layout and the stray focus ring are fixed, and `npm run eval -- --site` is the owner's one-recording, one-spec check of the live site (cap US$0.20; he types the access code at a hidden prompt; needs `PINQUOTE_LIVE_GO=yes`). **Its first step is undone: the guard blocked bringing the four branches into it.** The reviewer or owner does it, in the order PQ-34, PQ-33, PQ-35, PQ-36, keeping every `docs/DECISIONS.md` line (`docs/rounds/PQ-37-report.md`), or allows cherry-picking.
+- Still to try by hand: `PINQUOTE_LIVE_GO=yes npm run eval -- --site` on the live site after the merge (steps in the PQ-37 report); "Ask" on the live site is not covered.
 - The sections below are older history.
 
 ## Now

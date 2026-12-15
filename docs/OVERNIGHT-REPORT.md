@@ -1,6 +1,6 @@
 # Overnight report, 2026-12-15
 
-Written for: Chinmay, reading it in the morning. The overnight run of PQ-33 to PQ-36. **All four rounds are done. Nothing is merged, and no pull request is open.** Each round is on its own branch from `main` (at `e4d425f`, the merge of pull request 27), pushed to GitHub.
+Written for: Chinmay, reading it in the morning. The overnight run of PQ-33 to PQ-36, and PQ-37 after it (see "PQ-37" below: its first step was blocked). **All four rounds are done. Nothing is merged, and no pull request is open.** Each round is on its own branch from `main` (at `e4d425f`, the merge of pull request 27), pushed to GitHub.
 
 ## At a glance
 
@@ -33,6 +33,12 @@ A Mermaid diagram in the README under "How it works", read from the code: four A
 
 `private/CASE-STUDY-SITE.md` rewritten for PQ-27 to PQ-32: 595 words, kept in `private/`, not committed. It has the three paid runs (US$0.0706, $0.0011 and $0.0725: **$0.14**), the ratings named as an AI reviewer's, and the mistake with the macOS voices and its fix. `docs/rounds/PQ-36-report.md`.
 
+### PQ-37: two small fixes and the live-site check; the step that brings the four branches together was blocked
+
+Branch `pq-37-merge-ready`, from `main` at `e4d425f`, pushed, no pull request. **Step 1 was not done:** the guard refused the merge of the four branches ("the reviewer merges"), and I did not use cherry-pick or another route. The reviewer or you bring in `pq-34-every-page`, `pq-33-live-check`, `pq-35-diagram` and `pq-36-case-study`, in that order, keeping every `docs/DECISIONS.md` line (commands in `docs/rounds/PQ-37-report.md`), or say that cherry-picking is allowed and I will.
+
+Done on that branch: (a) a long Revenue theme name on a phone keeps its yearly value at the right on its first line; (b) a Revenue or Spec view opened by its address no longer takes focus or draws a ring (focus now moves only after a step in the history). 12 new browser tests (`e2e/polish.e2e.ts`), pictures in `screenshots/pq-37/`. And **`npm run eval -- --site`**: your own check of the live site, one recording upload and one spec draft, at most 4 requests and US$0.20 (worst case about $0.05), with the access code typed by you at a hidden prompt. I ran only its `--dry` rehearsal. Your steps, one at a time, are in the PQ-37 report. Verify: exit 0, 596 tests. Browser tests: see the PQ-37 report.
+
 ## What you have to decide
 
 1. **Read the case study** before it goes anywhere. It replaces the whole earlier text (810 words about the first version), which is kept at `private/CASE-STUDY-SITE-before-PQ-36.md`. It is written as you: check each "I", above all that you typed the command for each paid run, that you chose Voxtral against your own rule, and "Nobody outside has used the new views".
@@ -43,7 +49,9 @@ A Mermaid diagram in the README under "How it works", read from the code: four A
    - PQ-35: the diagram shows live mode only, and leaves out "Ask your customers" and the unused recording fallback.
    - PQ-36: the case study is replaced whole, not added to.
 4. **The old "say" recording may still be on GitHub.** Commits no branch holds stay reachable to someone with the full id until GitHub cleans up. To remove them sooner, ask GitHub Support to remove unreferenced commits from the repository. I did nothing about it.
-5. Whether to merge the four branches, in the order below.
+5. Whether to merge the four branches, in the order below, or to let me cherry-pick them into `pq-37-merge-ready` (the guard blocked my merge).
+6. Confirm the four PQ-37 lines at the top of `docs/DECISIONS.md` on `pq-37-merge-ready`.
+7. After the merges, run the live-site check (PQ-37 report, "Your steps").
 
 ## Merging
 
@@ -51,11 +59,11 @@ The branches are independent except for one file: **all four change `docs/DECISI
 
 ## What went wrong, and what I did
 
-- **A merge was refused by the guard.** I tried to fast-forward the local `main`; the guard blocked it as a merge. I did not look for another way: the branches start straight from `origin/main`, and the local `main` is left behind.
+- **A merge was refused by the guard, twice.** In PQ-37 it also refused the merge of the four branches; that step is left to the reviewer or you. The first time: I tried to fast-forward the local `main`; the guard blocked it as a merge. I did not look for another way: the branches start straight from `origin/main`, and the local `main` is left behind.
 - **A commit was pushed before its verify had passed (PQ-34).** The command hid verify's exit code, so one failed test (a time limit, under a load of 25 from other projects' browser tests on this Mac) did not stop the commit. It was found a minute later, verify was run again and passed, and every commit after that waited for a seen exit code. Nothing wrong was merged or published.
 - **The Mac went to sleep** at about 03:15 and the work paused until 16:33. The checks that were running had finished; nothing was lost.
 - **Not done on purpose:** no merge, no force-push, no deleted branch, no paid AI call, no access code, no `.env*` read, nothing installed, nothing under `.claude/` changed. The round checker was not run for any round, since none was started with "next".
 
 ## Not covered tonight
 
-Live mode behind the access code (an upload, a run, "Ask" and a spec draft on the real site); Safari, Firefox and a real phone; anyone using a screen reader; real recordings.
+Live mode behind the access code (PQ-37 prepared an upload and a spec draft for you to run; "Ask" and a run of calls are still untried on the real site); Safari, Firefox and a real phone; anyone using a screen reader; real recordings.
