@@ -134,6 +134,7 @@ export const SPEC = {
   byAi: "An AI model wrote this draft from your checked quotes. Code left out every claim that cites none of them.",
   liveNote: "The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go to Anthropic, which may keep them for up to 30 days, and longer in some cases.",
   choose: "Theme",
+  noDraft: "no draft in the demo",
   notPrepared: "The demo has no draft for this theme. With your own calls you can draft any theme.",
   button: "Draft the spec",
   again: "Draft it again",

@@ -21,6 +21,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 3 | a customer name and a transcript for each call | "Add your calls", in that list, while a call lacks a name or a readable transcript | PQ-40 |
 | 4 | the tick in the box above | "Add your calls", in that list, until the consent box is ticked | PQ-40 |
 | 5 | the access code | "Add your calls", in that list, until a code is typed | PQ-40 |
+| 6 | no draft in the demo | Demo, Spec: beside each theme the demo has no prepared draft for | PQ-40 |
 
 ## README words waiting (DRAFT, PQ-35)
 

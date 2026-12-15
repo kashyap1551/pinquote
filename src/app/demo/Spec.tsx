@@ -98,11 +98,20 @@ export function SpecView({ model, filter, themes, drafts, prepared, access, on, 
       </div>
       <p className="text-ink-2">{access ? SPEC.liveNote : SPEC.demoNote}</p>
       <div role="group" aria-label={SPEC.choose} className="flex flex-wrap gap-1.5">
-        {themes.map((t) => (
-          <button key={t.key} type="button" className="ds-chip text-left" aria-pressed={t.key === theme.key} data-qa-skip={t.key === theme.key ? "already chosen" : undefined} onClick={() => drafts.choose(t.key)}>
-            {t.name}
-          </button>
-        ))}
+        {themes.map((t) => {
+          // The demo has drafts for some themes only: the others say so before they are pressed, not after. With an access code any theme can be drafted.
+          const none = !access && !prepared?.some((p) => p.theme === t.name);
+          return (
+            <button key={t.key} type="button" className="ds-chip text-left" aria-pressed={t.key === theme.key} aria-describedby={none ? `no-draft-${t.key}` : undefined} data-qa-skip={t.key === theme.key ? "already chosen" : undefined} onClick={() => drafts.choose(t.key)}>
+              {t.name}
+              {none && (
+                <span id={`no-draft-${t.key}`} data-no-draft aria-hidden="true" className="k-meta ml-1.5">
+                  {SPEC.noDraft}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Until there is a draft, this is what a press on another theme changes. */}

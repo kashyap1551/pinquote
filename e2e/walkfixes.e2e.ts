@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ASK, LIVE } from "../src/app/wording";
+import { ASK, LIVE, SPEC } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { CALL_ONE } from "../tests/fixtures/live";
 import { accessible } from "./helpers";
@@ -72,5 +72,37 @@ for (const scheme of ["light", "dark"] as const) {
     // Taking the tick back brings its line back.
     await page.getByRole("checkbox").uncheck();
     await expect(needed).toHaveText(`${LIVE.stillNeeded} ${LIVE.needs.tick}.`);
+  });
+}
+
+// 3. The demo has hand-written drafts for three themes but offered seven to press, and four led to "The demo has no draft for this theme"
+// (heuristic 5, error prevention). Now the four say so beside their names, before they are pressed.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: the spec chips say which themes have no draft in the demo`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/demo?view=spec", { waitUntil: "networkidle" });
+    const group = page.locator('section[aria-labelledby="spec"]').getByRole("group", { name: SPEC.choose });
+    const chips = group.getByRole("button");
+    const names = await chips.evaluateAll((buttons) => buttons.map((b) => b.firstChild!.textContent!.trim()));
+    const drafted = new Set(model.specs.map((s) => s.theme));
+    expect(drafted.size).toBeGreaterThan(0);
+    expect(names.length).toBeGreaterThan(drafted.size);
+
+    for (const name of names) {
+      // The name a screen reader says stays the theme's own; the note is its description.
+      const chip = group.getByRole("button", { name, exact: true });
+      if (drafted.has(name)) {
+        await expect(chip.locator("[data-no-draft]")).toHaveCount(0);
+        await expect(chip).not.toHaveAccessibleDescription(SPEC.noDraft);
+      } else {
+        await expect(chip.locator("[data-no-draft]")).toHaveText(SPEC.noDraft);
+        await expect(chip).toHaveAccessibleDescription(SPEC.noDraft);
+      }
+    }
+    // The note is true: a theme marked so has nothing to show.
+    const none = names.find((name) => !drafted.has(name))!;
+    await group.getByRole("button", { name: none, exact: true }).click();
+    await expect(page.getByText(SPEC.notPrepared)).toBeVisible();
+    await accessible(page);
   });
 }
