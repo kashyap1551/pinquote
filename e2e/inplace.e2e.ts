@@ -316,3 +316,39 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+// PQ-39: a quick Back and Forward. Back closes the theme's dialog; the browser fires that dialog's "close" event a moment later, as its own task.
+// When Forward has opened the dialog again by then, the event used to be taken for the visitor closing it, and the page went Back by itself:
+// the Forward was lost. A phone only: beside the list, a computer has no dialog.
+for (const gap of [0, 1]) {
+  test(`a Back and a Forward ${gap} ms apart keep the theme open: the dialog's late close event is not the visitor closing it`, async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "the theme is a dialog on a phone only");
+    await page.addInitScript(() => {
+      // The page's own calls to Back are counted. The test's Back goes through the browser's, kept here.
+      const back = history.back.bind(history);
+      Object.assign(window, { realBack: back, appBacks: 0 });
+      history.back = () => {
+        (window as unknown as { appBacks: number }).appBacks++;
+        back();
+      };
+    });
+    await open(page);
+    const [, second] = view.problems;
+    await row(page, second.name).click();
+    await expect(said(surface(page, "phone", second.name), second.name)).toBeVisible();
+    // Back, then Forward `gap` ms after the page has seen it, then wait for the one close event that Back's close() causes.
+    await page.evaluate(
+      (ms) =>
+        new Promise<void>((done) => {
+          const theme = document.querySelector("dialog[aria-labelledby='theme-said']")!;
+          theme.addEventListener("close", () => done(), { once: true });
+          window.addEventListener("popstate", () => setTimeout(() => history.forward(), ms), { once: true });
+          (window as unknown as { realBack: () => void }).realBack();
+        }),
+      gap,
+    );
+    expect(await page.evaluate(() => (window as unknown as { appBacks: number }).appBacks), "the page went Back by itself").toBe(0);
+    await expect(page).toHaveURL(address(slugs[second.key]));
+    await expect(said(surface(page, "phone", second.name), second.name)).toBeVisible();
+  });
+}

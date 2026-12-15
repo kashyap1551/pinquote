@@ -30,8 +30,10 @@ export function Drawer({ id, open, title, closeLabel, onClose, children }: { id:
         event.preventDefault();
         ask();
       }}
-      onClose={() => {
-        if (open) ask();
+      // The "close" event comes as a task of its own, after the close() that caused it. If the dialog has been opened again by then (Back, then
+      // Forward, quickly), it is the old close that is announced and not the visitor's: only a dialog that is shut now was shut by the visitor.
+      onClose={(event) => {
+        if (open && !event.currentTarget.open) ask();
       }}
       className="mr-0 ml-auto h-dvh max-h-none w-[min(480px,100%)] max-w-none border-l border-edge bg-raised p-0 text-ink shadow-(--shadow-lg) backdrop:bg-black/50"
     >
