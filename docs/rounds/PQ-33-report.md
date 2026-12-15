@@ -33,7 +33,7 @@ Live mode behind the access code (never typed): an upload, a run, "Ask" and a sp
 
 - `npm run smoke:live`: SHIP, 176 of 176.
 - `npm run verify`: exit 0; 579 tests in 44 files, build, and the scan of the built site (112 files).
-- `npm run e2e`: still running at this commit.
+- `npm run e2e`: exit 0; 182 passed, on a computer's and a phone's screen.
 
 ## Screenshots
 
