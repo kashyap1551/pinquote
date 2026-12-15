@@ -22,6 +22,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 4 | the tick in the box above | "Add your calls", in that list, until the consent box is ticked | PQ-40 |
 | 5 | the access code | "Add your calls", in that list, until a code is typed | PQ-40 |
 | 6 | no draft in the demo | Demo, Spec: beside each theme the demo has no prepared draft for | PQ-40 |
+| 7 | Type an effort number for each theme, in days, weeks or points, the same unit for every theme, and its RICE score appears beside it. | Demo, Revenue, under the first paragraph of "Revenue at stake" | PQ-40 |
 
 ## README words waiting (DRAFT, PQ-35)
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ASK, LIVE, SPEC } from "../src/app/wording";
+import { ASK, LIVE, REVENUE, SPEC } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { CALL_ONE } from "../tests/fixtures/live";
 import { accessible } from "./helpers";
@@ -103,6 +103,33 @@ for (const scheme of ["light", "dark"] as const) {
     const none = names.find((name) => !drafted.has(name))!;
     await group.getByRole("button", { name: none, exact: true }).click();
     await expect(page.getByText(SPEC.notPrepared)).toBeVisible();
+    await accessible(page);
+  });
+}
+
+// 4. Seven empty "Effort" boxes said nothing about what goes in them (the only explanation was small print under the list), and they came in
+// different places along their rows, since each started where the text before it ended (heuristics 6, 10 and 4). Now one line above the list
+// says it, and the boxes line up in one column.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: the Revenue effort boxes are explained above the list and line up`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/demo?view=revenue", { waitUntil: "networkidle" });
+    const hint = page.locator("[data-effort-hint]");
+    await expect(hint).toHaveText(REVENUE.effortHint);
+    // It stands above the first theme, not under the last.
+    const [hintTop, firstTop] = await Promise.all([hint.boundingBox(), page.locator("[data-stake]").first().boundingBox()]);
+    expect(hintTop!.y).toBeLessThan(firstTop!.y);
+
+    const boxes = page.locator('[data-stake] input[type="number"]');
+    expect(await boxes.count()).toBeGreaterThan(3);
+    const edges = await boxes.evaluateAll((all) => all.map((box) => Math.round(box.getBoundingClientRect().left)));
+    expect(Math.max(...edges) - Math.min(...edges), `the boxes' left edges: ${edges.join(", ")}`).toBeLessThanOrEqual(1);
+
+    // What the line promises is true: a number in a box brings its score.
+    const first = page.locator("[data-stake]").first();
+    await expect(first.locator("[data-rice]")).toHaveText("");
+    await first.locator('input[type="number"]').fill("4");
+    await expect(first.locator("[data-rice]")).toContainText("RICE");
     await accessible(page);
   });
 }

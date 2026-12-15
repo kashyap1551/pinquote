@@ -43,6 +43,9 @@ export function RevenueView({ model, themes, scope }: { model: DemoModel; themes
           {REVENUE.heading}
         </h2>
         <p className="text-ink-2">{REVENUE.how}</p>
+        <p data-effort-hint className="text-ink-2">
+          {REVENUE.effortHint}
+        </p>
         <ol className="space-y-1">
           {ranked.map(({ theme, at }) => {
             const effort = typed.effort[theme.name] ?? "";
@@ -63,7 +66,8 @@ export function RevenueView({ model, themes, scope }: { model: DemoModel; themes
                   <p className="k-meta tabular-nums">
                     {[REVENUE.reach(theme.customers), REVENUE.impact(scoreText(theme.meanWeight)), REVENUE.confidence(theme.findings)].join(" · ")}
                   </p>
-                  <label htmlFor={id} className="k-meta flex items-center gap-2">
+                  {/* From a tablet up the box and the score stand at the right in two columns of their own, so that the boxes line up from row to row. */}
+                  <label htmlFor={id} className="k-meta flex items-center gap-2 sm:ml-auto">
                     {REVENUE.effort}
                     <input
                       id={id}
@@ -78,7 +82,7 @@ export function RevenueView({ model, themes, scope }: { model: DemoModel; themes
                       onChange={(event) => change({ ...typed, effort: { ...typed.effort, [theme.name]: event.target.value } })}
                     />
                   </label>
-                  <p data-rice className="ml-auto font-semibold tabular-nums text-ink">
+                  <p data-rice className="font-semibold tabular-nums text-ink sm:w-28 sm:text-right">
                     {score === null ? "" : REVENUE.score(scoreText(score))}
                   </p>
                 </div>

@@ -102,6 +102,8 @@ export const REVENUE = {
   impact: (weight: string) => `Impact ${weight}`,
   confidence: (findings: number) => `Confidence ${findings}`,
   effort: "Effort",
+  // PQ-40: said once, above the list, where a first-time reader looks, and not only in the small print under it.
+  effortHint: "Type an effort number for each theme, in days, weeks or points, the same unit for every theme, and its RICE score appears beside it.",
   effortFor: (theme: string) => `Effort for ${theme}`,
   score: (score: string) => `RICE ${score}`,
   riceLine: (blocker: number, major: number, minor: number) =>
