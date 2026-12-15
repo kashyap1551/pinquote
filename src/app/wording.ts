@@ -81,6 +81,7 @@ export const DEMO = {
   otherPlans: "Other plans",
   preview: "Brief preview",
   markdown: "Markdown",
+  markdownNote: "The download is a plain text file that ends in .md. Any text editor opens it.",
   // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
   ofAll: (customers: number, calls: number) => `${customers} of ${calls}`,
   customersWord: (calls: number) => (calls === 1 ? "customer" : "customers"),

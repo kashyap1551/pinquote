@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ASK, LIVE, REVENUE, SPEC } from "../src/app/wording";
+import { ASK, DEMO, LIVE, REVENUE, SPEC } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { CALL_ONE } from "../tests/fixtures/live";
 import { accessible } from "./helpers";
@@ -130,6 +130,23 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(first.locator("[data-rice]")).toHaveText("");
     await first.locator('input[type="number"]').fill("4");
     await expect(first.locator("[data-rice]")).toContainText("RICE");
+    await accessible(page);
+  });
+}
+
+// 5. The Brief's card was tagged "Markdown" and its download ended in ".md", and nothing said what that is (heuristics 2 and 10). Now a line
+// under the heading says it is a plain text file any editor opens, and the download really is a ".md" file.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: the Brief says what its Markdown download is`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/demo?view=brief", { waitUntil: "networkidle" });
+    const note = page.locator("[data-markdown-note]");
+    await expect(note).toHaveText(DEMO.markdownNote);
+    const [noteBox, textBox] = await Promise.all([note.boundingBox(), page.locator("[data-preview]").boundingBox()]);
+    expect(noteBox!.y).toBeLessThan(textBox!.y);
+    // What the line promises is true: the file is named for ".md".
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: DEMO.download }).first().click()]);
+    expect(download.suggestedFilename()).toMatch(/\.md$/);
     await accessible(page);
   });
 }

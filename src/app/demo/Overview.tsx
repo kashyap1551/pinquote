@@ -420,6 +420,9 @@ function BriefPreview({ text }: { text: string }) {
         </h2>
         <span className="k-pill k-neu">{DEMO.markdown}</span>
       </div>
+      <p data-markdown-note className="k-meta mb-3">
+        {DEMO.markdownNote}
+      </p>
       <BriefText text={text} />
     </section>
   );

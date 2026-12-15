@@ -14,7 +14,7 @@ How the top five were chosen: highest severity first; among equals, the ones tha
 | 2 | Add your calls, empty form | "Find the themes" is greyed out, and nothing says what is missing (a call, the tick, the access code). | 1, 5, 9 | Medium | [desktop](../walk/pq-40/desktop-light-add-calls-empty.jpg) | **Fixed** (step 3) |
 | 3 | Demo, Spec | "Drafts, written by hand, for three themes", then seven themes to press; four of them lead to "The demo has no draft for this theme". | 5 | Medium | [phone](../walk/pq-40/phone-light-spec-chips.jpg), [desktop](../walk/pq-40/desktop-light-spec.jpg) | **Fixed** (step 4) |
 | 4 | Demo, Revenue | Seven empty "Effort" boxes with no hint of what goes in them (the explanation is in small print at the foot of the list), and the boxes are not lined up: each starts where the text before it ends. | 6, 10, 4 | Medium | [desktop](../walk/pq-40/desktop-light-revenue.jpg) | **Fixed** (step 5) |
-| 5 | Demo, Brief | The preview is tagged "Markdown", and the download is a `.md` file: a PM who expects a document is not told what it is or what opens it. | 2, 10 | Medium | [desktop](../walk/pq-40/desktop-light-brief.jpg) | To fix (step 6) |
+| 5 | Demo, Brief | The preview is tagged "Markdown", and the download is a `.md` file: a PM who expects a document is not told what it is or what opens it. | 2, 10 | Medium | [desktop](../walk/pq-40/desktop-light-brief.jpg) | **Fixed** (step 6) |
 | 6 | "Add your calls" and Privacy | Neither page has the side menu the demo has: only the logo and, on Add calls, a "Try the demo" link. From Privacy the only way on is the logo or Back. | 3, 4 | Medium | [add calls](../walk/pq-40/desktop-light-add-calls-empty.jpg), [privacy](../walk/pq-40/desktop-light-privacy.jpg) | Listed: needs a layout change (PQ-22 left it undecided) |
 | 7 | Privacy | Nine dense cards of small print, with no short summary at the top, for the page a PM reads before deciding whether to upload customer calls. | 8, 10 | Medium | [desktop](../walk/pq-40/desktop-light-privacy.jpg) | Listed: needs new, approved content |
 | 8 | Demo, Spec | The same quote is shown again under several claims (one customer's quote five times in one draft), so a long page says little new. | 8 | Medium | [desktop](../walk/pq-40/desktop-light-spec.jpg) | Listed: every claim must cite its quotes (the product's rule); a layout that folds repeats is a new design |
@@ -30,6 +30,7 @@ How the top five were chosen: highest severity first; among equals, the ones tha
 | 18 | Demo, in dark, Revenue | The "Effort" boxes' borders are faint against the dark page. | 6 | Low | [desktop dark](../walk/pq-40/desktop-dark-revenue.jpg) | Listed |
 | 19 | Demo, Quotes | The arrows that open a theme's quotes are very small. | 6 | Low | [desktop](../walk/pq-40/desktop-light-quotes.jpg) | Listed |
 | 20 | Home | The only way on is "Try the demo"; "Add your calls", the point of the product for a PM with real calls, is found inside the demo's menu. | 7 | Low | [desktop](../walk/pq-40/desktop-home.jpg) | Listed: a home-page change |
+| 21 | Demo, Spec | Two groups on the Spec page are both named "Theme": the light and dark switch and the chips that choose a theme. A screen reader user hears the same name for two different things. Found while testing issue 3. | 4 | Low | none | Listed |
 
 ## What worked, for the record
 
