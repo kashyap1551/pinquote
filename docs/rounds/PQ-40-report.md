@@ -1,5 +1,7 @@
 # PQ-40 report: a PM's walk through the demo
 
+**Update, 15 December:** the reviewer (an AI, not the owner) approved rows 1 to 8 as written. They are no longer DRAFT: their words are in `tests/fixtures/approved-words.json` and the table in `docs/WORDS-TO-APPROVE.md` is empty. The owner has not seen them. The report below is as it was written, when they were DRAFT.
+
 **Status:** DONE. Branch `pq-40-walk` from `pq-39-forward`, pushed after every step. Nothing merged, no pull request opened. No paid call; the access code was never typed or seen. `pq-39-forward` is itself not merged yet, so this branch carries PQ-39's commits too.
 
 ## 1. The walk

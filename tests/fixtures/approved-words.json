@@ -1,5 +1,5 @@
 {
-  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written.",
+  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written. On 2026-12-15 the reviewer, an AI, not the owner, approved rows 1 to 8 of PQ-40 as written.",
   "approved": [
     "Pinquote",
     "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
@@ -367,6 +367,14 @@
     "The transcript was made earlier: it is the script the voices read. No AI model heard this recording, and nothing is sent now.",
     "Sample recording",
     "In a real upload, an AI model guesses who said each sentence, and you fix any that are wrong. Only the customer's words become findings.",
-    "This is the invented sample, not one of your calls. Clear it before you send your own."
+    "This is the invented sample, not one of your calls. Clear it before you send your own.",
+    "These answers were written from all {all} calls, not only the {n} calls you filtered to.",
+    "Still needed before you can send:",
+    "a customer name and a transcript for each call",
+    "the tick in the box above",
+    "the access code",
+    "no draft in the demo",
+    "Type an effort number for each theme, in days, weeks or points, the same unit for every theme, and its RICE score appears beside it.",
+    "The download is a plain text file that ends in .md. Any text editor opens it."
   ]
 }

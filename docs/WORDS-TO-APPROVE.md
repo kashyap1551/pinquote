@@ -2,7 +2,7 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**Rows 1 to 8 of the table (PQ-40) are DRAFT and waiting, and so are the README sentences of PQ-35 listed at the end; no other row is.** On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
+**No row of the table is waiting; the README sentences of PQ-35, listed at the end, are.** On 2026-12-15 **the reviewer, an AI, not the owner,** approved rows 1 to 8 of PQ-40 (the walk's five fixes) as written. Their words moved to `tests/fixtures/approved-words.json`. On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
 
 Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 32 as written, and the README as it is on main. Their words moved to `tests/fixtures/approved-words.json`.
 
@@ -16,14 +16,6 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 
 | # | Words | Where it shows | Added |
 |---|---|---|---|
-| 1 | These answers were written from all {all} calls, not only the {n} calls you filtered to. | Demo, under "Ask your customers", while a plan or country filter is on | PQ-40 |
-| 2 | Still needed before you can send: | "Add your calls", under the greyed-out "Find the themes" button, followed by what is missing | PQ-40 |
-| 3 | a customer name and a transcript for each call | "Add your calls", in that list, while a call lacks a name or a readable transcript | PQ-40 |
-| 4 | the tick in the box above | "Add your calls", in that list, until the consent box is ticked | PQ-40 |
-| 5 | the access code | "Add your calls", in that list, until a code is typed | PQ-40 |
-| 6 | no draft in the demo | Demo, Spec: beside each theme the demo has no prepared draft for | PQ-40 |
-| 7 | Type an effort number for each theme, in days, weeks or points, the same unit for every theme, and its RICE score appears beside it. | Demo, Revenue, under the first paragraph of "Revenue at stake" | PQ-40 |
-| 8 | The download is a plain text file that ends in .md. Any text editor opens it. | Demo, Brief: under the heading "Brief preview", beside the "Markdown" tag | PQ-40 |
 
 ## README words waiting (DRAFT, PQ-35)
 
