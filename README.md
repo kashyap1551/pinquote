@@ -29,6 +29,7 @@ Every call and customer shown here is invented.
 With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 520, "rankSpacing": 26, "nodeSpacing": 24}}}%%
 flowchart TD
     accTitle: How Pinquote turns calls into themes, revenue at stake and a spec draft
     accDescr: Text or a recording becomes checked lines. AI models list and group what customers raised. Code checks every quote, counts and ranks. Revenue at stake and a spec draft follow from the themes.
@@ -57,8 +58,7 @@ flowchart TD
     text --> gate
     rec --> file --> hear --> who --> gate
     gate --> redact --> extract --> check --> clean --> group --> once --> rank --> themes
-    themes --> money
-    table --> money --> revenue
+    themes & table --> money --> revenue
     themes --> fit --> draft --> claims --> spec
 ```
 
