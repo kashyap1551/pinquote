@@ -48,6 +48,12 @@ async function quotesAreInTheirCalls(where: Locator) {
 
 test("a click on any theme shows that theme where the visitor is looking, without scrolling", async ({ page }, info) => {
   const project = info.project.name;
+  // PQ-38, the cause of a failure in about 1 run in 8 on a loaded machine: a card lifts 2px under the mouse and settles back over 0.25 s
+  // (globals.css, only when reduced motion is not asked for). Playwright scrolls a row into view, the card under the pointer changes, and the
+  // row is not "stable" for a quarter of a second; Playwright then retries the click and scrolls again, to a different place, which this test
+  // read as the page moving. The app made no scroll call of its own (logged, 40 runs under load). The lift is meant, so it is the test that
+  // asks for the motion setting the stylesheet already honours.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
   for (const [i, theme] of view.problems.entries()) {
     const button = row(page, theme.name);
