@@ -1,11 +1,13 @@
 # Handoff
 
-Where the project stands and what comes next. Updated on 2026-12-15 (PQ-32).
+Where the project stands and what comes next. Updated on 2026-12-15, after the overnight run (PQ-33 to PQ-36).
 
 ## Next session
-- Branch `pq-31-upload-demo` (PQ-31 and PQ-32) is finished and pushed. Its sample is now made with Kokoro, and its history was rewritten without the old recording (`docs/rounds/PQ-32-report.md`).
-- Waiting on the owner: say whether the sample sounds fine (it was played once on this Mac, 2026-12-15). Then the reviewer merges. The README's two credit sentences are approved by the reviewer, not the owner.
-- After the merge: try a recording upload and a spec draft on the live site. The sections below are older history.
+- PQ-31 and PQ-32 are **merged** (pull request 27); the sample recording is the Kokoro one, and the live site serves it (PQ-33: SHIP, 176 of 176).
+- Four branches wait for the reviewer, each from `main` at `e4d425f`, none merged, no pull request open: `pq-33-live-check` (the live walk covers Revenue, Spec and the sample), `pq-34-every-page` (an axe scan of every page, one fix, the only one that changes the site), `pq-35-diagram` (a Mermaid diagram in the README) and `pq-36-case-study` (records only; the case study itself is in `private/`). All four change `docs/DECISIONS.md` at its top, so keep every line when merging. The full account, with what Chinmay has to decide: `docs/OVERNIGHT-REPORT.md`.
+- Waiting on the owner: read `private/CASE-STUDY-SITE.md` (595 words, about the new version; the earlier text is kept beside it), approve or change README sentences R1 to R24 (`docs/WORDS-TO-APPROVE.md`, PQ-35) and confirm the four overnight choices in `docs/DECISIONS.md`.
+- Still to try by hand: a recording upload and a spec draft on the live site, which need the access code.
+- The sections below are older history.
 
 ## Now
 - PQ-25 is on branch `pq-25-approvals`, on top of `main` (PQ-21, PQ-22, PQ-24 merged): the owner approved rows 1 to 32 of the word list and the README on 2026-12-09, so **no sentence is DRAFT any more** and the list is empty. Any new sentence goes into the list as row 1 until he approves it. The case study in `private/CASE-STUDY-SITE.md` has his answers applied and stays in `private/` until he reads the final text (`docs/rounds/PQ-25-report.md`). Where older lines below say DRAFT or name rows of the list, they were true when written.

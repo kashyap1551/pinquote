@@ -1,0 +1,61 @@
+# Overnight report, 2026-12-15
+
+Written for: Chinmay, reading it in the morning. The overnight run of PQ-33 to PQ-36. **All four rounds are done. Nothing is merged, and no pull request is open.** Each round is on its own branch from `main` (at `e4d425f`, the merge of pull request 27), pushed to GitHub.
+
+## At a glance
+
+| Round | Branch | Last commit | Verify | Browser tests | Done |
+|---|---|---|---|---|---|
+| PQ-33 Live check | `pq-33-live-check` | `8571118` | 579 tests, exit 0 | 182 passed | yes |
+| PQ-34 Every page checked | `pq-34-every-page` | `36da87b` | 579 tests, exit 0 | 256 passed | yes |
+| PQ-35 How it works, drawn | `pq-35-diagram` | `18abd1f` | 579 tests, exit 0 | 182 passed (run before the last change, which is in the README only) | yes |
+| PQ-36 Case study | `pq-36-case-study` | `e53d293` | 579 tests, exit 0 | 182 passed | yes |
+
+To open a pull request: https://github.com/kashyap1551/pinquote/pull/new/ followed by the branch name. `gh` is not installed on this Mac.
+
+## Each round
+
+### PQ-33: the live site passed
+
+`npm run smoke:live` on https://pinquote.vercel.app, after the merge: **SHIP, 176 of 176 checks**, on a computer and a phone, with no access code, no AI and nothing but GET requests. It covered the demo, Revenue, Spec, Add calls and the sample recording. The recording plays (43.5 seconds), and the file served is byte for byte the Kokoro one in the repository. I extended the walk to cover Revenue, Spec and the sample, which it did not before.
+
+Two small things seen and not changed: on a phone, a Revenue theme with a long name puts its yearly value on a line of its own; a Revenue or Spec view opened by its address draws the focus outline around its heading. Not covered: live mode behind the code. `docs/rounds/PQ-33-report.md`.
+
+### PQ-34: one real finding, fixed
+
+A new axe scan of 37 pages and states, in light and dark, on both sizes, failing on moderate findings and above. One rule failed, in two places: the live parts of "Ask" and of the spec draft were landmarks with the same name as the section around them. Fixed with no visible change. The shared accessibility helper now fails on moderate findings in every browser test. **The live site only has this fix after the merge.** `docs/rounds/PQ-34-report.md`.
+
+### PQ-35: the diagram
+
+A Mermaid diagram in the README under "How it works", read from the code: four AI steps (hexagons), each code check, and your own steps. I opened the branch's README on GitHub in a headless browser, in light and dark: it renders. The first version was 3,400 px tall, so I widened its labels (now 1,460 px). It says plainly that a recording's sound is sent as it is. The README is now at its 120-line limit. `docs/rounds/PQ-35-report.md`.
+
+### PQ-36: the case study
+
+`private/CASE-STUDY-SITE.md` rewritten for PQ-27 to PQ-32: 595 words, kept in `private/`, not committed. It has the three paid runs (US$0.0706, $0.0011 and $0.0725: **$0.14**), the ratings named as an AI reviewer's, and the mistake with the macOS voices and its fix. `docs/rounds/PQ-36-report.md`.
+
+## What you have to decide
+
+1. **Read the case study** before it goes anywhere. It replaces the whole earlier text (810 words about the first version), which is kept at `private/CASE-STUDY-SITE-before-PQ-36.md`. It is written as you: check each "I", above all that you typed the command for each paid run, that you chose Voxtral against your own rule, and "Nobody outside has used the new views".
+2. **Approve or change the 24 README sentences of PQ-35** (R1 to R24, at the end of `docs/WORDS-TO-APPROVE.md`).
+3. **Confirm my overnight choices** (each is a line in `docs/DECISIONS.md` on its branch):
+   - PQ-33: the branches start from `origin/main`, because the guard refused a fast-forward of the local `main`.
+   - PQ-34: the accessibility helper fails on moderate findings too.
+   - PQ-35: the diagram shows live mode only, and leaves out "Ask your customers" and the unused recording fallback.
+   - PQ-36: the case study is replaced whole, not added to.
+4. **The old "say" recording may still be on GitHub.** Commits no branch holds stay reachable to someone with the full id until GitHub cleans up. To remove them sooner, ask GitHub Support to remove unreferenced commits from the repository. I did nothing about it.
+5. Whether to merge the four branches, in the order below.
+
+## Merging
+
+The branches are independent except for one file: **all four change `docs/DECISIONS.md`** at the same place (new lines at its top). After the first is merged, the others will conflict there; keep every line. No other file is changed by more than one branch. Suggested order: PQ-34 first (it is the one that changes the site), then PQ-33, PQ-35, PQ-36.
+
+## What went wrong, and what I did
+
+- **A merge was refused by the guard.** I tried to fast-forward the local `main`; the guard blocked it as a merge. I did not look for another way: the branches start straight from `origin/main`, and the local `main` is left behind.
+- **A commit was pushed before its verify had passed (PQ-34).** The command hid verify's exit code, so one failed test (a time limit, under a load of 25 from other projects' browser tests on this Mac) did not stop the commit. It was found a minute later, verify was run again and passed, and every commit after that waited for a seen exit code. Nothing wrong was merged or published.
+- **The Mac went to sleep** at about 03:15 and the work paused until 16:33. The checks that were running had finished; nothing was lost.
+- **Not done on purpose:** no merge, no force-push, no deleted branch, no paid AI call, no access code, no `.env*` read, nothing installed, nothing under `.claude/` changed. The round checker was not run for any round, since none was started with "next".
+
+## Not covered tonight
+
+Live mode behind the access code (an upload, a run, "Ask" and a spec draft on the real site); Safari, Firefox and a real phone; anyone using a screen reader; real recordings.
