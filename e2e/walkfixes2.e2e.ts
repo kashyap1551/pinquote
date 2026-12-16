@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO } from "../src/app/wording";
+import { DEMO, PRIVACY } from "../src/app/wording";
 import { accessible } from "./helpers";
 
 // The fixes of PQ-41, from the issues PQ-40's walk left (docs/rounds/PQ-40-issues.md, docs/rounds/PQ-41-report.md). One test each, light and
@@ -25,5 +25,25 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("navigation", { name: DEMO.nav.label }).getByRole("link", { name: DEMO.nav.revenue }).click();
     await expect(page).toHaveURL(/\/demo\?view=revenue/);
     await expect(page.getByRole("heading", { level: 1, name: DEMO.nav.revenue })).toBeVisible();
+  });
+}
+
+// 7. The privacy page was nine cards of small print with no short version, for the page a PM reads before deciding whether to upload
+// customers' calls (heuristics 8 and 10). Now a card at the top gives five lines, each held to what a section below says
+// (tests/privacySummary.test.ts); the sections are as they were.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: the privacy page opens with a short version`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/privacy", { waitUntil: "networkidle" });
+    const summary = page.locator("[data-summary]");
+    await expect(summary.getByRole("heading", { level: 2 })).toHaveText(PRIVACY.summaryTitle);
+    await expect(summary.getByRole("listitem")).toHaveText(PRIVACY.summary);
+    await expect(summary).toContainText(PRIVACY.summaryNote);
+    // It stands above every section, and the sections are all still there.
+    const headings = page.getByRole("heading", { level: 2 });
+    await expect(headings).toHaveText([PRIVACY.summaryTitle, ...PRIVACY.sections.map((section) => section.title)]);
+    const [top, first] = await Promise.all([summary.boundingBox(), page.locator("main section").nth(1).boundingBox()]);
+    expect(top!.y).toBeLessThan(first!.y);
+    await accessible(page);
   });
 }

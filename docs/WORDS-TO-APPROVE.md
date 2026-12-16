@@ -2,7 +2,7 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
-**No row of the table is waiting; the README sentences of PQ-35, listed at the end, are.** On 2026-12-15 **the reviewer, an AI, not the owner,** approved rows 1 to 8 of PQ-40 (the walk's five fixes) as written. Their words moved to `tests/fixtures/approved-words.json`. On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
+**The rows of the table (PQ-41) are DRAFT and waiting, and so are the README sentences of PQ-35 listed at the end; no other row is.** On 2026-12-15 **the reviewer, an AI, not the owner,** approved rows 1 to 8 of PQ-40 (the walk's five fixes) as written. Their words moved to `tests/fixtures/approved-words.json`. On 2026-12-14 **the reviewer, not the owner,** approved rows 1 to 6 of PQ-31 (the sample recording) as written, at the owner's request. Before them, on 2026-12-13 **the reviewer, not the owner,** read all 140 rows of PQ-27, PQ-28 and PQ-29 on `pq-29-audio` and approved them all, at the owner's request. Their words moved to `tests/fixtures/approved-words.json`. Three of them replaced wording approved earlier: the consent sentence, one sentence of the privacy page about OpenRouter, and the paragraph that began “Before anything is sent”.
 
 Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 32 as written, and the README as it is on main. Their words moved to `tests/fixtures/approved-words.json`.
 
@@ -16,6 +16,12 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 
 | # | Words | Where it shows | Added |
 |---|---|---|---|
+| 1 | In short | Privacy page, the heading of a new card at the top | PQ-41 |
+| 2 | Your calls, results and notes are kept in this browser. The site has no accounts and no database. | Privacy, first line of that card | PQ-41 |
+| 3 | Before a call’s lines are sent, your browser removes email addresses and phone numbers. It can miss some, and names and other details are sent as written. A recording’s sound is sent as it is. | Privacy, second line of that card | PQ-41 |
+| 4 | Lines go through OpenRouter to an AI model when you find themes or ask a question, and a theme’s name and quotes go to Anthropic when you draft a spec. Anthropic may keep what the spec step sends for up to 30 days, and longer in some cases. | Privacy, third line of that card | PQ-41 |
+| 5 | The site’s server saves no call, result or name. “Delete everything” clears them from this browser, but it cannot delete what Anthropic has. | Privacy, fourth line of that card | PQ-41 |
+| 6 | The sections below give the details, and the providers' own words. | Privacy, under the lines of that card | PQ-41 |
 
 ## README words waiting (DRAFT, PQ-35)
 
