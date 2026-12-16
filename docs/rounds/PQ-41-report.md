@@ -56,3 +56,5 @@ Checker: not run. Live AI runs: none. **New wording on the site, all DRAFT, rows
 - **Out of scope this round:** issue 10 and the low issues, merging, the owner's live check.
 - **One failure that would surprise a junior engineer:** a harmless-looking `<summary>` line is a control, and the repository's own sweep holds every control to 40 by 40 px; the failure showed only in the full run, not in the fix's own test.
 - **Did we solve the right problem?** Issues 6 to 9 were the most visible ones left; whether a real PM would rank them first is not known.
+
+**Update, 2026-12-16 (PQ-47):** the seven DRAFT rows above were approved as written by the reviewer, an AI, not the owner, at the owner's request. They are no longer DRAFT.
