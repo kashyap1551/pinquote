@@ -84,7 +84,7 @@ The setting `AI_PROVIDER` is a kill switch: set to anything, the spec step goes 
 ## What I'm proud of
 
 - **The AI has to show its proof.** It reads and groups; code finds each quote in the customer's own lines and computes every count. On the first test run, quotes the model had stitched together across the interviewer were refused by the code, which is what it is there for.
-- **Nothing paid runs without my say-so.** Tests never call an AI or the network. A live run needs an explicit go and prints its tokens, time and cost first; the one live check cost $0.0043 (2026-12-09).
+- **Nothing paid runs without my say-so.** Tests never call an AI or the network. A live run needs an explicit go and prints its tokens, time and cost first; the first live check cost $0.0043 (2026-12-09), and the three paid runs since cost $0.14 in all.
 - **A click shows its result where you are looking.** A walk through an early demo found a click that jumped 1,600 px down the page. Now everything opens in place, and a browser test presses every control it finds: 793 of 921 on 2026-12-09, the rest skipped with a stated reason, none with no visible result.
 
 ## Built with
