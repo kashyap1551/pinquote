@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Shell } from "../Shell";
 import { PRIVACY } from "../wording";
+import { privacyWords } from "../zdrWords";
 
 // What happens to a visitor's calls. Each sentence of ours is held to by code: the handlers, models.ts, openrouter.ts, redact.ts and store.ts.
 export const dynamic = "error";
@@ -14,24 +15,32 @@ const PAGES = {
   groq: "https://console.groq.com/docs/your-data",
   openrouter: "https://openrouter.ai/docs/guides/features/zdr",
   routing: "https://openrouter.ai/docs/guides/routing/provider-selection",
+  // PQ-49: the pages for the spec step on zero data retention, read on 16 December 2026.
+  zdrList: "https://openrouter.ai/api/v1/endpoints/zdr",
+  googleGovernance: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/data-governance",
+  googleAbuse: "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/abuse-monitoring",
+  awsRetention: "https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html",
+  awsFaq: "https://aws.amazon.com/bedrock/faqs/",
 } as const;
 
 export default function PrivacyPage() {
+  // PQ-49: the words follow the setting SPEC_ZDR, as the site was built (zdrWords.ts).
+  const words = privacyWords();
   return (
     <Shell title={PRIVACY.heading} here="privacy">
       <div className="space-y-4">
         <section data-summary aria-labelledby="summary" className="k-card">
           <h2 id="summary" className="k-h">
-            {PRIVACY.inShortTitle}
+            {words.inShortTitle}
           </h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-[23px] text-ink">
-            {PRIVACY.inShort.map((line) => (
+            {words.inShort.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <p className="k-meta mt-3">{PRIVACY.inShortNote}</p>
+          <p className="k-meta mt-3">{words.inShortNote}</p>
         </section>
-        {PRIVACY.sections.map((section) => (
+        {words.sections.map((section) => (
           <section key={section.title} className="k-card">
             <h2 className="k-h">{section.title}</h2>
             {section.text.map((paragraph) => (
