@@ -18,7 +18,7 @@ const PAGES = {
 
 export default function PrivacyPage() {
   return (
-    <Shell title={PRIVACY.heading}>
+    <Shell title={PRIVACY.heading} here="privacy">
       <div className="space-y-4">
         {PRIVACY.sections.map((section) => (
           <section key={section.title} className="k-card">
