@@ -31,7 +31,7 @@ export function Cited({ ids, model, show, wrong, marked, id, folded }: { ids: re
           <li key={findingId}>
             {folded?.has(findingId) ? (
               <details data-repeat>
-                <summary className="k-meta cursor-pointer">{DEMO.sameAbove}</summary>
+                <summary className="k-meta min-h-10 cursor-pointer py-2.5">{DEMO.sameAbove}</summary>
                 <blockquote className="mt-1 text-ink-2">“{finding.quote}”</blockquote>
               </details>
             ) : (
