@@ -87,6 +87,16 @@ export function SpecView({ model, filter, themes, drafts, prepared, access, on, 
   const spec = source && holdSpec(source, theme.items);
   const byline = access ? SPEC.byAi : SPEC.byHand;
   const findings = new Map(theme.items.map((f) => [f.id, f]));
+  // A quote a draft cites under several claims is shown in full the first time, in reading order; later it is folded (PQ-41, issue 8 of the walk).
+  const shown = new Set<string>();
+  const folded = new Map<string, ReadonlySet<string>>();
+  for (const section of SPEC_ORDER) {
+    if (section === "who" || !spec) continue;
+    spec.sections[section].forEach((claim, i) => {
+      folded.set(`${section}-${i}`, new Set(claim.ids.filter((id) => shown.has(id))));
+      for (const id of claim.ids) shown.add(id);
+    });
+  }
 
   return (
     <section aria-labelledby="spec" className="k-card space-y-4">
@@ -179,7 +189,7 @@ export function SpecView({ model, filter, themes, drafts, prepared, access, on, 
                           <p id={id} className="text-[15px] leading-[23px] text-ink">
                             {claim.text}
                           </p>
-                          <Cited ids={claim.ids} model={model} show={on.show} marked={on.marked} id={id} />
+                          <Cited ids={claim.ids} model={model} show={on.show} marked={on.marked} id={id} folded={folded.get(`${section}-${i}`)} />
                           <p className="mt-1.5 flex flex-wrap items-center gap-3">
                             <button type="button" className="ds-link" aria-describedby={id} onClick={() => wrongClaim(findings.get(claim.ids[0])!, claim.text)}>
                               {FEEDBACK.claimButton}

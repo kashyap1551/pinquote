@@ -51,6 +51,8 @@ export const DEMO = {
   notRated: "Not rated",
   lines: (ids: readonly string[]) => `${ids.length === 1 ? "Line" : "Lines"} ${ids.join(", ")}`,
   showInCall: "Show in the call",
+  // A quote a spec draft has already shown in full above is folded here (PQ-41, issue 8 of the walk); one press opens it.
+  sameAbove: "Same quote as above",
   callWith: (name: string) => `Call with ${name}`,
   close: "Close",
   quoted: "Quoted line:",

@@ -47,3 +47,38 @@ for (const scheme of ["light", "dark"] as const) {
     await accessible(page);
   });
 }
+
+// 8. One customer's quote stood five times in one draft, once under each claim that cites it, so a long page said little new (heuristic 8).
+// Every claim still cites its quotes, and every quote is still on the page: the second time a quote comes, in reading order, it is folded
+// behind "Same quote as above", with its customer, its lines and "Show in the call" in view.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: a quote the spec draft repeats is folded after the first time`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/demo?view=spec", { waitUntil: "networkidle" });
+    const spec = page.locator("[data-spec]");
+    const repeats = spec.locator("[data-repeat]");
+    expect(await repeats.count(), "the prepared draft repeats at least one quote").toBeGreaterThan(0);
+
+    // Every quote is still in the page, one blockquote for each citation, as before.
+    const quotes = await spec.locator("blockquote").evaluateAll((all) => all.map((q) => ({ text: q.textContent ?? "", folded: q.closest("[data-repeat]") !== null })));
+    const full = new Set<string>();
+    for (const quote of quotes) {
+      // A folded quote is one that stood in full earlier; a quote in full is never one that stood before.
+      if (quote.folded) expect(full.has(quote.text), `folded: ${quote.text}`).toBe(true);
+      else {
+        expect(full.has(quote.text), `shown twice in full: ${quote.text}`).toBe(false);
+        full.add(quote.text);
+      }
+    }
+
+    // Folded, its words are out of sight; its customer, lines and links are not; one press opens it.
+    const first = repeats.first();
+    await expect(first.locator("summary")).toHaveText(DEMO.sameAbove);
+    await expect(first.locator("blockquote")).toBeHidden();
+    const row = first.locator("xpath=ancestor::li[1]");
+    await expect(row.getByRole("button", { name: DEMO.showInCall }).first()).toBeVisible();
+    await first.locator("summary").click();
+    await expect(first.locator("blockquote")).toBeVisible();
+    await accessible(page);
+  });
+}

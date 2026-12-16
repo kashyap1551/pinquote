@@ -22,6 +22,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 4 | Lines go through OpenRouter to an AI model when you find themes or ask a question, and a theme’s name and quotes go to Anthropic when you draft a spec. Anthropic may keep what the spec step sends for up to 30 days, and longer in some cases. | Privacy, third line of that card | PQ-41 |
 | 5 | The site’s server saves no call, result or name. “Delete everything” clears them from this browser, but it cannot delete what Anthropic has. | Privacy, fourth line of that card | PQ-41 |
 | 6 | The sections below give the details, and the providers' own words. | Privacy, under the lines of that card | PQ-41 |
+| 7 | Same quote as above | Demo, Spec: over a quote a draft has already shown in full above, one press opens it | PQ-41 |
 
 ## README words waiting (DRAFT, PQ-35)
 
