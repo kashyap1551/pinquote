@@ -111,7 +111,7 @@ Live mode on your own copy needs your own OpenRouter key, an Anthropic key for t
 ## Status and limits
 
 - Online at the live site. Live mode is on behind an access code that I hand out; the demo needs none (checked 2026-12-09).
-- Tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test fails now and then; I have not found why. The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
+- Tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test failed now and then in early runs; I have not shown why. Other programs on my computer used the same port for their own tests, which may be the cause: on a port of its own, three full runs in a row all passed (2026-12-16). The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
 - New paths are barely tried. Recordings have been tested only on computer voices, never on a real call. Spec drafting with Claude has met the real service once, for one draft, on my computer and not on the live site.
 - Not built: a PDF of the brief, .vtt and .srt uploads, filters by company size or role, a language check, a feedback link. Your results stay in your own browser. The full list is in [docs/LIMITS.md](docs/LIMITS.md).
 
