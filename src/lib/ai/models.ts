@@ -41,6 +41,12 @@ export const STEPS: Record<Step, StepSetting> = {
   label: { provider: "anthropic", model: "claude-haiku-5-5" },
 };
 
+/**
+ * The model the spec step asks OpenRouter for when the setting SPEC_ZDR is "on" (PQ-43): the same Claude Haiku 5.5, on the endpoints OpenRouter
+ * lists as zero data retention (https://openrouter.ai/api/v1/endpoints/zdr, read 2026-12-16: Google and Amazon Bedrock, $0.10 and $0.50 a million).
+ */
+export const SPEC_ZDR_MODEL = "anthropic/claude-haiku-5.5";
+
 export type ClaudeSetting = { model: ClaudeModel; effort: "low" | "medium" | "high"; maxTokens: number };
 
 /** A Claude request's effort and token limit, by step: used where the table gives the step to Claude, and by the rematch. `maxTokens` covers the model's thinking too. */

@@ -26,6 +26,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 300_000,
     // Every one is set, so that a local settings file cannot hand a real key to the test server.
-    env: { ...CANARIES, LIVE_MODE: "", LIVE_DAILY_CAP: "", AI_PROVIDER: "", AI_DAILY_CALL_CAP: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...CANARIES, LIVE_MODE: "", LIVE_DAILY_CAP: "", AI_PROVIDER: "", AI_DAILY_CALL_CAP: "", SPEC_ZDR: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });
