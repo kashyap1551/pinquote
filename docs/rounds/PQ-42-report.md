@@ -21,7 +21,7 @@ The bars were written in `docs/rounds/PQ-42.md` before any code. Tonight's bars 
 2. Answer key: **met.**
 3. The 12 recordings: **met** (a test, skipped where the files are not made).
 4. `--audio-hard --dry`: **met.** It prints the plan (12 recordings, 8.1 minutes, both candidates), "audio alone costs about $0.054 for both candidates", the limits (60 requests, $0.30), the live command, then walks 36 stand-in requests: worst case allowed for what was sent **$0.2054**, under the cap. Without the go it sends nothing. The earlier `--audio` run is unchanged (its tests pass).
-5. `npm run verify` exit 0 (49 files, **624 tests**). `npm run e2e`: see the end.
+5. `npm run verify` exit 0 (49 files, **624 tests**). `npm run e2e`: **306 passed, 2 skipped, 0 failed** (10.6 minutes, on its own port 3411), run on the tree as committed for this round, before PQ-43's code existed.
 
 **One bar I changed while building, before any run** (it is marked in the round file): "key quote found" first said "exact words after normalising"; the product's check keeps punctuation, so a transcriber's comma would fail a true quote. It now compares the words, with capitals and punctuation set aside, and still requires the words whole and in a row.
 

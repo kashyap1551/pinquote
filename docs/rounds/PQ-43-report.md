@@ -24,7 +24,7 @@ Claude Haiku 5.5, the model the owner chose for spec drafts, is on OpenRouter's 
 5. Kill switch: **met.**
 6. Comparison: **met** (7 options with links, price and where it was read). Not all pages could be opened: Anthropic's pricing page, AWS's price page and OpenAI's prices were not read; the comparison says so.
 7. The owner's check: **met.** `npm run eval -- --spec-zdr --dry` sends nothing and prints the plan, "at most 6 requests and $0.05", the live command; the stand-in run used 1 request, worst case allowed $0.0073. A real run without the go sends nothing and reads no settings file.
-8. `npm run verify` and `npm run e2e`: see the end of this file.
+8. `npm run verify`: **exit 0** (51 files, 652 tests, build and bundle scan OK). `npm run e2e`: the three runs of PQ-46, on this same code, are in `docs/rounds/PQ-46-report.md`; the PQ-42 run (306 passed, 2 skipped) was before PQ-43's code.
 
 ## What I cannot tell you
 
