@@ -125,8 +125,65 @@ export type AudioEval = {
   keep: (markdown: string) => void;
 };
 
-const CANDIDATES = Object.keys(TRANSCRIBERS) as TranscriberName[];
-const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+export const CANDIDATES = Object.keys(TRANSCRIBERS) as TranscriberName[];
+export const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+
+/** What a run holds while it is going: the settings it hands the product's routes, the guarded way out, and its log. */
+export type Session = { settings: Record<string, string>; headers: Record<string, string>; guarded: ReturnType<typeof guard>; lines: string[]; log: (line: string) => void };
+
+/**
+ * Opens a run: reads the settings (a real run only), asks for every key before anything is sent, and puts the limits on the way out. The
+ * kill switch is left out on purpose: each candidate is named by the run. (Shared with the hard recordings' run, PQ-42.)
+ */
+export function openSession({ dry, env, loadSettings, say, send }: Pick<AudioEval, "dry" | "env" | "loadSettings" | "say" | "send">, limits = { calls: AUDIO_MAX_CALLS, usd: AUDIO_MAX_USD }): Session {
+  const code = "opened-inside-this-process";
+  if (!dry) loadSettings();
+  const key = (name: "GROQ_API_KEY" | "ANTHROPIC_API_KEY" | "OPENROUTER_API_KEY") => (dry ? "dry-run" : requireSetting(name, env));
+  const settings = { LIVE_MODE: "on", ACCESS_CODE: code, GROQ_API_KEY: key("GROQ_API_KEY"), ANTHROPIC_API_KEY: key("ANTHROPIC_API_KEY"), OPENROUTER_API_KEY: key("OPENROUTER_API_KEY") };
+  const lines: string[] = [];
+  const log = (line: string) => {
+    lines.push(line);
+    say(line);
+  };
+  return { settings, headers: { [CODE_HEADER]: code, [CONSENT_HEADER]: "yes" }, guarded: guard(send, say, limits), lines, log };
+}
+
+/** One recording through one candidate, by the product's own routes: the heard units (null if any step failed), the time and the cost as logged. */
+export async function hear(session: Session, candidate: TranscriberName, samples: Int16Array) {
+  const { settings, headers, guarded, lines, log } = session;
+  const deps: AudioDeps = { env: settings, transcriber: candidate, send: guarded.fetcher, counter: { day: "", runs: 0 }, audio: { day: "", seconds: 0 }, log };
+  const from = lines.length;
+  const started = Date.now();
+  const post = async (handle: typeof handleTranscribe, path: string, body: BodyInit) => {
+    const response = await handle(new Request(`http://localhost${path}`, { method: "POST", headers, body }), deps);
+    return response.ok ? ((await response.json()) as { units: Unit[] }).units : null;
+  };
+  let units: Unit[] | null = [];
+  for (const piece of cutPieces(samples, PIECE_SECONDS)) {
+    const heard: Unit[] | null = await post(handleTranscribe, "/api/transcribe", encodeWav(piece));
+    units = heard && units ? [...units, ...heard] : null;
+    if (!units) break;
+  }
+  if (units && TRANSCRIBERS[candidate].labels) units = await post(handleSpeakers, "/api/speakers", JSON.stringify({ units: units.map((u) => u.text) }));
+  const costs = lines.slice(from).map((line) => / cost=(\$[\d.]+|unknown)/.exec(line)?.[1]).filter((cost) => cost !== undefined);
+  return {
+    units: units?.every((u): u is Marked => u.role !== undefined) ? (units as Marked[]) : null,
+    seconds: (Date.now() - started) / 1000,
+    cost: costs.reduce((sum, c) => sum + (c === "unknown" ? 0 : Number(c.slice(1))), 0),
+    unknown: costs.filter((c) => c === "unknown").length,
+  };
+}
+
+/** Runs `work` with the guarded way out as the program's only one, so that nothing reaches past the limits by another door. */
+export async function withGuard<T>(session: Session, work: () => Promise<T>): Promise<T> {
+  const real = globalThis.fetch;
+  globalThis.fetch = session.guarded.fetcher;
+  try {
+    return await work();
+  } finally {
+    globalThis.fetch = real;
+  }
+}
 
 export async function audioEval({ dry, env, loadSettings, say, send, read, keep }: AudioEval): Promise<number> {
   // Read before any settings file, so that a file cannot switch the live run on.
@@ -151,54 +208,18 @@ export async function audioEval({ dry, env, loadSettings, say, send, read, keep 
     return 1;
   }
 
-  const code = "opened-inside-this-process";
-  if (!dry) loadSettings();
-  // Every key is asked for before anything is sent. The kill switch is left out on purpose: each candidate is named below.
-  const key = (name: "GROQ_API_KEY" | "ANTHROPIC_API_KEY" | "OPENROUTER_API_KEY") => (dry ? "dry-run" : requireSetting(name, env));
-  const settings = { LIVE_MODE: "on", ACCESS_CODE: code, GROQ_API_KEY: key("GROQ_API_KEY"), ANTHROPIC_API_KEY: key("ANTHROPIC_API_KEY"), OPENROUTER_API_KEY: key("OPENROUTER_API_KEY") };
-
-  const lines: string[] = [];
-  const log = (line: string) => {
-    lines.push(line);
-    say(line);
-  };
-  const guarded = guard(send, say);
-  const headers = { [CODE_HEADER]: code, [CONSENT_HEADER]: "yes" };
+  const session = openSession({ dry, env, loadSettings, say, send });
+  const { lines, guarded } = session;
   const rows: { candidate: TranscriberName; id: string; result: Comparison | null; seconds: number; cost: number; unknown: number }[] = [];
 
-  const real = globalThis.fetch;
-  globalThis.fetch = guarded.fetcher;
-  try {
+  await withGuard(session, async () => {
     for (const candidate of CANDIDATES) {
       for (const { id, samples } of recordings) {
-        const deps: AudioDeps = { env: settings, transcriber: candidate, send: guarded.fetcher, counter: { day: "", runs: 0 }, audio: { day: "", seconds: 0 }, log };
-        const from = lines.length;
-        const started = Date.now();
-        const post = async (handle: typeof handleTranscribe, path: string, body: BodyInit) => {
-          const response = await handle(new Request(`http://localhost${path}`, { method: "POST", headers, body }), deps);
-          return response.ok ? ((await response.json()) as { units: Unit[] }).units : null;
-        };
-        let units: Unit[] | null = [];
-        for (const piece of cutPieces(samples, PIECE_SECONDS)) {
-          const heard: Unit[] | null = await post(handleTranscribe, "/api/transcribe", encodeWav(piece));
-          units = heard && units ? [...units, ...heard] : null;
-          if (!units) break;
-        }
-        if (units && TRANSCRIBERS[candidate].labels) units = await post(handleSpeakers, "/api/speakers", JSON.stringify({ units: units.map((u) => u.text) }));
-        const costs = lines.slice(from).map((line) => / cost=(\$[\d.]+|unknown)/.exec(line)?.[1]).filter((cost) => cost !== undefined);
-        rows.push({
-          candidate,
-          id,
-          result: units?.every((u): u is Marked => u.role !== undefined) ? compare(turnsOf(id), units) : null,
-          seconds: (Date.now() - started) / 1000,
-          cost: costs.reduce((sum, c) => sum + (c === "unknown" ? 0 : Number(c.slice(1))), 0),
-          unknown: costs.filter((c) => c === "unknown").length,
-        });
+        const { units, seconds, cost, unknown } = await hear(session, candidate, samples);
+        rows.push({ candidate, id, result: units ? compare(turnsOf(id), units) : null, seconds, cost, unknown });
       }
     }
-  } finally {
-    globalThis.fetch = real;
-  }
+  });
 
   const table = [
     "| Candidate | Recording | Words | Word accuracy | Speakers right | Seconds | Cost, US$ |",

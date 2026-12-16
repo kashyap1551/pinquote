@@ -1,10 +1,11 @@
 import { defineConfig } from "@playwright/test";
 import { CANARIES } from "./e2e/canaries";
 
-// The pages in a real browser. The PRODUCTION build is served on port 3400 (3000 is for `npm run dev`), with no real key in the server and
+// The pages in a real browser. The PRODUCTION build is served on port 3400 (3000 is for `npm run dev`; PINQUOTE_E2E_PORT names another, for a
+// computer where something else already holds 3400, as other projects' browser tests do: PQ-46), with no real key in the server and
 // live mode off: nothing here can call an AI. Specs are e2e/*.e2e.ts: vitest only looks in tests/.
 
-const PORT = 3400;
+const PORT = Number(process.env.PINQUOTE_E2E_PORT ?? 3400);
 
 export default defineConfig({
   testDir: "./e2e",
@@ -25,6 +26,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 300_000,
     // Every one is set, so that a local settings file cannot hand a real key to the test server.
-    env: { ...CANARIES, LIVE_MODE: "", LIVE_DAILY_CAP: "", AI_PROVIDER: "", AI_DAILY_CALL_CAP: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...CANARIES, LIVE_MODE: "", LIVE_DAILY_CAP: "", AI_PROVIDER: "", AI_DAILY_CALL_CAP: "", SPEC_ZDR: "", PINQUOTE_LIVE_GO: "", NEXT_TELEMETRY_DISABLED: "1" },
   },
 });

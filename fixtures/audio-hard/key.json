@@ -1,0 +1,137 @@
+{
+  "note": "PQ-42's answer key for the hard recordings (docs/rounds/PQ-42.md). Two invented calls, read by Kokoro voices (hexgrad/Kokoro-82M, Apache-2.0) and made hard by src/lib/audio/degrade.ts. Every turn says who spoke, which is the key for 'speakers right'. The key quotes are the customer's sentences of five words or more, which are the ones the product would take as findings; the interviewer's words are never key quotes. S1 is the committed sample's script (src/demo/sample.json: tests/hardSet.test.ts holds the two together); S2 was written for this round. Kokoro's English voices are American and British only, so the two accents are those two; there is no Indian, Irish or other accent in the set.",
+  "scripts": [
+    {
+      "id": "S1",
+      "title": "The invoice export (the site's sample)",
+      "turns": [
+        {
+          "role": "interviewer",
+          "text": "Thanks for joining."
+        },
+        {
+          "role": "interviewer",
+          "text": "How has the monthly invoice export been going?"
+        },
+        {
+          "role": "customer",
+          "text": "Not well."
+        },
+        {
+          "role": "customer",
+          "text": "It failed twice last month, and both times I heard it from our accountant."
+        },
+        {
+          "role": "interviewer",
+          "text": "What did you do then?"
+        },
+        {
+          "role": "customer",
+          "text": "I copied the invoices into a spreadsheet by hand, which took most of an afternoon."
+        },
+        {
+          "role": "interviewer",
+          "text": "Is there anything else you wish it did?"
+        },
+        {
+          "role": "customer",
+          "text": "Send me an email when an export fails."
+        },
+        {
+          "role": "customer",
+          "text": "Without that, I don't trust it."
+        },
+        {
+          "role": "interviewer",
+          "text": "How often do you run the export?"
+        },
+        {
+          "role": "customer",
+          "text": "At the end of every month, and again for our audit."
+        },
+        {
+          "role": "interviewer",
+          "text": "What would make the biggest difference?"
+        },
+        {
+          "role": "customer",
+          "text": "Knowing straight away that it worked."
+        },
+        {
+          "role": "interviewer",
+          "text": "That helps, thank you."
+        }
+      ],
+      "keyQuotes": [
+        "It failed twice last month, and both times I heard it from our accountant.",
+        "I copied the invoices into a spreadsheet by hand, which took most of an afternoon.",
+        "Send me an email when an export fails.",
+        "Without that, I don't trust it.",
+        "At the end of every month, and again for our audit.",
+        "Knowing straight away that it worked."
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Bookings by phone",
+      "turns": [
+        {
+          "role": "interviewer",
+          "text": "Thanks for making time today."
+        },
+        {
+          "role": "interviewer",
+          "text": "Tell me about how your team handles bookings."
+        },
+        {
+          "role": "customer",
+          "text": "We take most bookings by phone and write them in a shared calendar."
+        },
+        {
+          "role": "customer",
+          "text": "Twice this month two people were booked into the same slot."
+        },
+        {
+          "role": "interviewer",
+          "text": "What happened when that came up?"
+        },
+        {
+          "role": "customer",
+          "text": "I rang one of them and apologised, which was awkward."
+        },
+        {
+          "role": "interviewer",
+          "text": "What would you change?"
+        },
+        {
+          "role": "customer",
+          "text": "I would like the calendar to refuse a double booking."
+        },
+        {
+          "role": "customer",
+          "text": "Reminders by text message would also save us a lot of missed visits."
+        },
+        {
+          "role": "interviewer",
+          "text": "How many visits are missed?"
+        },
+        {
+          "role": "customer",
+          "text": "Around five a week, out of about sixty."
+        },
+        {
+          "role": "interviewer",
+          "text": "Thanks, that is very helpful."
+        }
+      ],
+      "keyQuotes": [
+        "We take most bookings by phone and write them in a shared calendar.",
+        "Twice this month two people were booked into the same slot.",
+        "I rang one of them and apologised, which was awkward.",
+        "I would like the calendar to refuse a double booking.",
+        "Reminders by text message would also save us a lot of missed visits.",
+        "Around five a week, out of about sixty."
+      ]
+    }
+  ]
+}

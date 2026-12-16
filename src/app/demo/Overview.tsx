@@ -182,7 +182,15 @@ function NumberCard({ id, icon, aside, figure, label, hero, open }: { id: string
         <span className="k-tile">
           <Icon name={icon} />
         </span>
-        {aside}
+        <span className="flex items-center gap-2">
+          {aside}
+          {/* The card is a button: the arrow says so, on a phone too, where there is no hover (PQ-41, issue 9 of the walk). */}
+          {open && (
+            <span data-opens className={hero ? "" : "text-accent"}>
+              <Icon name="arrow" />
+            </span>
+          )}
+        </span>
       </div>
       <p id={figureId} data-figure className="mt-4 font-serif text-[28px] leading-8 tabular-nums @2xl:text-[40px] @2xl:leading-[44px]">
         {figure}

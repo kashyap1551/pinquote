@@ -177,7 +177,7 @@ for (const theme of ["light", "dark"] as const) {
     if (info.project.name === "phone") await page.getByRole("button", { name: DEMO.nav.menu }).click();
     await page.getByRole("link", { name: DEMO.nav.privacy }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(PRIVACY.heading);
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText(PRIVACY.sections.map((section) => section.title));
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([PRIVACY.inShortTitle, ...PRIVACY.sections.map((section) => section.title)]);
     await expect(page.getByRole("group", { name: THEME.label })).toBeVisible();
     await accessible(page);
     await page.screenshot({ path: `screenshots/pq-09/privacy-${info.project.name}-${theme}.png`, fullPage: true, animations: "disabled" });

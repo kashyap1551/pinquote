@@ -18,8 +18,8 @@ type Show = (finding: DemoFinding) => void;
 /** What can be done with a cited finding: the same as with a finding anywhere on the page. */
 export type OnFinding = { show: Show; wrong: Show; marked: ReadonlySet<string> };
 
-/** The quotes a sentence or a claim stands on, as this page holds them. `wrong`: left out where the mark goes on the claim above them instead. */
-export function Cited({ ids, model, show, wrong, marked, id }: { ids: readonly string[]; model: DemoModel; show: Show; wrong?: Show; marked: ReadonlySet<string>; id: string }) {
+/** The quotes a sentence or a claim stands on, as this page holds them. `wrong`: left out where the mark goes on the claim above them instead. `folded`: quotes already shown in full above, kept here behind one press, with their customer, lines and links in view. */
+export function Cited({ ids, model, show, wrong, marked, id, folded }: { ids: readonly string[]; model: DemoModel; show: Show; wrong?: Show; marked: ReadonlySet<string>; id: string; folded?: ReadonlySet<string> }) {
   const findings = new Map(model.findings.map((f) => [f.id, f]));
   const names = new Map(model.customers.map((c) => [c.id, c.name]));
   return (
@@ -29,7 +29,14 @@ export function Cited({ ids, model, show, wrong, marked, id }: { ids: readonly s
         const who = `${id}-${findingId}`;
         return (
           <li key={findingId}>
-            <blockquote className="text-ink-2">“{finding.quote}”</blockquote>
+            {folded?.has(findingId) ? (
+              <details data-repeat>
+                <summary className="k-meta min-h-10 cursor-pointer py-2.5">{DEMO.sameAbove}</summary>
+                <blockquote className="mt-1 text-ink-2">“{finding.quote}”</blockquote>
+              </details>
+            ) : (
+              <blockquote className="text-ink-2">“{finding.quote}”</blockquote>
+            )}
             <p className="mt-0.5 flex flex-wrap items-center gap-2">
               <span id={who} className="k-meta">
                 <span className="font-medium text-ink">{names.get(finding.customerId)}</span> · {DEMO.lines(finding.lines)}

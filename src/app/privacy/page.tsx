@@ -18,8 +18,19 @@ const PAGES = {
 
 export default function PrivacyPage() {
   return (
-    <Shell title={PRIVACY.heading}>
+    <Shell title={PRIVACY.heading} here="privacy">
       <div className="space-y-4">
+        <section data-summary aria-labelledby="summary" className="k-card">
+          <h2 id="summary" className="k-h">
+            {PRIVACY.inShortTitle}
+          </h2>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-[23px] text-ink">
+            {PRIVACY.inShort.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <p className="k-meta mt-3">{PRIVACY.inShortNote}</p>
+        </section>
         {PRIVACY.sections.map((section) => (
           <section key={section.title} className="k-card">
             <h2 className="k-h">{section.title}</h2>

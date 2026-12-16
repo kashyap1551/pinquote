@@ -2,7 +2,7 @@ import { optionalSetting } from "../config";
 import { anthropicClient, anthropicSend } from "./anthropic";
 import { createClaudeClient } from "./claude";
 import { AiError, type GroqClient } from "./groq";
-import { DEFAULT_DAILY_CALLS, STEPS, type ProviderName, type Step } from "./models";
+import { DEFAULT_DAILY_CALLS, SPEC_ZDR_MODEL, STEPS, type ProviderName, type Step } from "./models";
 import { createOpenRouterClient } from "./openrouter";
 
 // Which AI each step of live mode asks: the table in models.ts (PQ-28), unless the setting AI_PROVIDER is there. It is the kill switch:
@@ -13,7 +13,14 @@ type Client = Pick<GroqClient, "chat">;
 
 export type Picked = Partial<Record<Step, { name: ProviderName; apiKey: string }>>;
 
-export const providerOf = (step: Step, env: Environment): ProviderName => (optionalSetting("AI_PROVIDER", env) ? "openrouter" : STEPS[step].provider);
+/**
+ * PQ-43: the setting SPEC_ZDR, off unless it is exactly "on". On, the spec step goes through OpenRouter to Claude Haiku 5.5 (SPEC_ZDR_MODEL),
+ * whose requests carry `zdr: true` like every OpenRouter request of the site, instead of to Anthropic. It never falls back to Anthropic: if no
+ * zero-data-retention endpoint answers, the draft fails. It moves no other step. The site's privacy words must say so before it is switched on.
+ */
+export const specZdr = (env: Environment): boolean => optionalSetting("SPEC_ZDR", env) === "on";
+
+export const providerOf = (step: Step, env: Environment): ProviderName => (optionalSetting("AI_PROVIDER", env) || (step === "spec" && specZdr(env)) ? "openrouter" : STEPS[step].provider);
 
 /** A string says why no AI can be asked. It names the setting, never its value. A step with no key sends nothing to anyone. */
 export function pickProvider(steps: readonly Step[], env: Environment): Picked | string {
@@ -40,7 +47,9 @@ export function createProvider(picked: Picked, env: Environment, log: (line: str
       // "extract-3" is the extraction step's third request.
       const chosen = picked[request.step.split("-")[0] as Step];
       if (!chosen) throw new AiError("refused", `No model is set for the AI step "${request.step}".`);
-      return (made[chosen.name] ??= build(chosen.name, chosen.apiKey)).chat(request);
+      const client = (made[chosen.name] ??= build(chosen.name, chosen.apiKey));
+      // The spec draft on OpenRouter with SPEC_ZDR on asks for Claude, not for the model the other steps use.
+      return client.chat(chosen.name === "openrouter" && request.step.split("-")[0] === "spec" && specZdr(env) ? { ...request, model: SPEC_ZDR_MODEL } : request);
     },
   };
 }

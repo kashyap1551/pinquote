@@ -1,5 +1,5 @@
 {
-  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written. On 2026-12-15 the reviewer, an AI, not the owner, approved rows 1 to 8 of PQ-40 as written.",
+  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written. On 2026-12-15 the reviewer, an AI, not the owner, approved rows 1 to 8 of PQ-40 as written. On 2026-12-16 the reviewer, an AI, not the owner, approved rows 1 to 7 of PQ-41 as written, at the owner's request.",
   "approved": [
     "Pinquote",
     "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
@@ -375,6 +375,13 @@
     "the access code",
     "no draft in the demo",
     "Type an effort number for each theme, in days, weeks or points, the same unit for every theme, and its RICE score appears beside it.",
-    "The download is a plain text file that ends in .md. Any text editor opens it."
+    "The download is a plain text file that ends in .md. Any text editor opens it.",
+    "In short",
+    "Your calls, results and notes are kept in this browser. The site has no accounts and no database.",
+    "Before a call’s lines are sent, your browser removes email addresses and phone numbers. It can miss some, and names and other details are sent as written. A recording’s sound is sent as it is.",
+    "Lines go through OpenRouter to an AI model when you find themes or ask a question, and a theme’s name and quotes go to Anthropic when you draft a spec. Anthropic may keep what the spec step sends for up to 30 days, and longer in some cases.",
+    "The site’s server saves no call, result or name. “Delete everything” clears them from this browser, but it cannot delete what Anthropic has.",
+    "The sections below give the details, and the providers' own words.",
+    "Same quote as above"
   ]
 }
