@@ -1,5 +1,5 @@
 {
-  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written. On 2026-12-15 the reviewer, an AI, not the owner, approved rows 1 to 8 of PQ-40 as written. On 2026-12-16 the reviewer, an AI, not the owner, approved rows 1 to 7 of PQ-41 as written, at the owner's request. On 2026-12-16 the reviewer, an AI, not the owner, approved at the owner's request the footer of PQ-50 and its sentence under the access code fields.",
+  "note": "Words the owner has approved, written as tests/words.test.ts writes them out. The record: docs/DECISIONS.md (PQ-04, PQ-05d, PQ-06, and on 2026-12-09 the consent sentence, the privacy page and then 90 more rows, and on 2026-12-09, owner, approval sheet, the last 32 rows: 1 to 32 of the list as it then stood) and the headline, which the PQ-06 round file calls approved. On 2026-12-13 the reviewer, not the owner, approved the 140 rows of PQ-27, PQ-28 and PQ-29, at the owner's request. On 2026-12-14 the reviewer, not the owner, approved rows 1 to 6 of PQ-31 as written. On 2026-12-15 the reviewer, an AI, not the owner, approved rows 1 to 8 of PQ-40 as written. On 2026-12-16 the reviewer, an AI, not the owner, approved rows 1 to 7 of PQ-41 as written, at the owner's request. On 2026-12-16 the reviewer, an AI, not the owner, approved at the owner's request the footer of PQ-50 and its sentence under the access code fields. On 2026-12-16 the reviewer, an AI, not the owner, approved at the owner's request rows 19 and 20 of PQ-50 as written (\"and later in the same call:\" and the top menu's spoken name \"Site\").",
   "approved": [
     "Pinquote",
     "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
@@ -385,6 +385,8 @@
     "Same quote as above",
     "Built by Chinmay Kashyap",
     "Read the case study",
-    "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com."
+    "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.",
+    "and later in the same call:",
+    "Site"
   ]
 }

@@ -49,6 +49,8 @@ None.
 
 Approved by the reviewer (an AI), at the owner's request, 16 December 2026: "Built by Chinmay Kashyap · Read the case study" and "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com."
 
+**Update (PQ-51):** the two rows above, "and later in the same call:" and "Site", were then approved by the reviewer (an AI, not the owner), at the owner's request, 16 December 2026, as written. They are no longer DRAFT.
+
 ## Assumptions made
 - **Privacy is linked once on each page.** It left the demo's side menu, the row under the logo on Add calls, Privacy and the error pages (PQ-41 put it there), and the home page's footer. Two older browser tests were changed to match. To keep both, put the two entries back.
 - "Show in the call" on a part marks that part's line only. In the Quotes view it is a text link under each part; a whole quote keeps its button.
