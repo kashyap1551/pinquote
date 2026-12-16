@@ -4,7 +4,7 @@ import drafted from "@/demo/specs.json";
 import { specMarkdown, whoAsked } from "@/demo/specText";
 import { viewDemo, type ProblemView } from "@/demo/view";
 import { deleteFeedback, parseFeedback, readFeedback, removeMark, saveMark, type Mark } from "@/feedback/store";
-import { verifyFindings } from "@/lib/evidence/verify";
+import { quoteParts, verifyFindings } from "@/lib/evidence/verify";
 import type { Counter } from "@/lib/live/handler";
 import { CODE_HEADER } from "@/lib/live/limits";
 import type { Provider } from "@/lib/live/pipeline";
@@ -63,12 +63,17 @@ describe("the demo's prepared drafts", () => {
       const theme = themeNamed(name);
       const file = specMarkdown(model, theme, spec, "");
       const cited = SECTIONS.flatMap((section) => spec.sections[section].flatMap((claim) => claim.ids));
-      expect(file.split("\n").filter((line) => line.startsWith('> "'))).toHaveLength(cited.length);
+      const parts = cited.flatMap((id) => {
+        const finding = theme.items.find((f) => f.id === id)!;
+        return quoteParts(model.calls[finding.customerId], finding);
+      });
+      // One line for each quote, and for each part of a quote in parts (PQ-50), in the words of the call.
+      expect(file.split("\n").filter((line) => line.startsWith('> "'))).toHaveLength(parts.length);
       for (const id of cited) {
         const finding = theme.items.find((f) => f.id === id)!;
         const checked = verifyFindings([{ ...finding }], model.calls[finding.customerId]);
         expect(checked.dropped, `${name} ${id}`).toEqual([]);
-        expect(file).toContain(finding.quote.slice(0, 20));
+        for (const part of quoteParts(model.calls[finding.customerId], finding)) expect(file).toContain(part.quote.slice(0, 20));
       }
     }
   });

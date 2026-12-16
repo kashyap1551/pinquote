@@ -10,6 +10,7 @@ import { CODE_HEADER, SPEC_PATH } from "../../lib/live/limits";
 import type { Spec } from "../../lib/spec/gate";
 import { holdSpec, readSpec, specBody } from "../../live/spec";
 import { saveFile } from "../saveFile";
+import { CodeHelp } from "../Chrome";
 import { FEEDBACK, LIVE, SPEC } from "../wording";
 import { specNote } from "../zdrWords";
 import { Cited, type OnFinding } from "./Ask";
@@ -144,8 +145,9 @@ export function SpecView({ model, filter, themes, drafts, prepared, access, on, 
         >
           <label className="block font-medium">
             {LIVE.code}
-            <input type="password" className="k-input sm:w-80!" value={access.code} autoComplete="off" onChange={(event) => access.setCode(event.target.value)} />
+            <input type="password" className="k-input sm:w-80!" value={access.code} autoComplete="off" aria-describedby="spec-code-help" onChange={(event) => access.setCode(event.target.value)} />
           </label>
+          <CodeHelp id="spec-code-help" />
           <button type="submit" className="k-btn" disabled={!access.code || drafts.running}>
             {spec ? SPEC.again : SPEC.button}
           </button>

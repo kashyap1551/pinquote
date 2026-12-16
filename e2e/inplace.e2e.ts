@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { DEMO } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { themeSlugs, viewDemo } from "../src/demo/view";
-import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
+import { findQuote, PART_JOIN, quoteParts } from "../src/lib/evidence/verify";
 import { accessible, watch } from "./helpers";
 
 // A click shows its result where the visitor is already looking (PQ-15): a theme opens beside the list (full screen on a phone), the number
@@ -32,10 +32,13 @@ async function menu(page: Page, project: string, label: string) {
   await page.getByRole("navigation", { name: DEMO.nav.label }).getByRole("link", { name: label, exact: true }).click();
 }
 
+/** How many ways into the call these findings have: one for each part of each quote (PQ-50). */
+const ways = (findings: typeof model.findings) => findings.reduce((sum, f) => sum + quoteParts(model.calls[f.customerId], f).length, 0);
+
 /** The zero-tolerance gate, read from the screen: each quote shown is word for word in the call of the customer it names. */
 async function quotesAreInTheirCalls(where: Locator) {
   const shown = await where.locator("li:has(blockquote)").evaluateAll((list) =>
-    list.map((li) => ({ quote: li.querySelector("blockquote")!.textContent!, who: li.querySelector("[data-who]")?.textContent ?? "" })),
+    list.flatMap((li) => [...li.querySelectorAll("blockquote")].map((q) => ({ quote: q.textContent!, who: li.querySelector("[data-who]")?.textContent ?? "" }))),
   );
   expect(shown.length).toBeGreaterThan(0);
   for (const { quote, who } of shown) {
@@ -66,8 +69,8 @@ test("a click on any theme shows that theme where the visitor is looking, withou
     expect(await scrollY(page), `${theme.name}: the page moved`).toBe(before);
     await expect(where.getByRole("heading", { name: DEMO.whoRaised(theme.name), exact: true })).toBeAttached();
     // The panel's first quote belongs to this theme, and it starts at the panel's top.
-    const first = (await where.locator("blockquote").first().textContent())!.replace(/^\s*“/, "");
-    expect(theme.items.map((f) => f.quote), theme.name).toContain(first);
+    const first = (await where.locator("blockquote").first().textContent())!.replace(/^\s*“|”\s*$/g, "");
+    expect(theme.items.flatMap((f) => quoteParts(model.calls[f.customerId], f)).map((part) => part.quote), theme.name).toContain(first);
     expect(await said(where, theme.name).evaluate((heading) => heading.closest("[data-scrolls]")!.scrollTop)).toBe(0);
     await expect(button).toHaveAttribute("aria-current", "true");
     await expect(page.locator('#themes [aria-current="true"]')).toHaveCount(1);
@@ -156,7 +159,7 @@ test('"See all" opens the findings in a side panel that closes by its button, Es
       expect(box.width).toBeCloseTo(480, 0);
       expect(box.x + box.width).toBeCloseTo(width, 0);
     }
-    await expect(panel.getByRole("button", { name: DEMO.showInCall })).toHaveCount(top.findings);
+    await expect(panel.getByRole("button", { name: DEMO.showInCall })).toHaveCount(ways(top.items));
     await quotesAreInTheirCalls(panel);
     if (close === "button") await panel.getByRole("button", { name: DEMO.close }).click();
     else if (close === "Escape") await page.keyboard.press("Escape");
@@ -203,7 +206,7 @@ test("each number card opens what it counts", async ({ page }, info) => {
   // The "In no theme" card: those findings.
   await card("ungrouped").click();
   const loose = page.getByRole("dialog", { name: DEMO.ungrouped, exact: true });
-  await expect(loose.getByRole("button", { name: DEMO.showInCall })).toHaveCount(view.ungrouped.length);
+  await expect(loose.getByRole("button", { name: DEMO.showInCall })).toHaveCount(ways(view.ungrouped));
   await quotesAreInTheirCalls(loose);
   await page.keyboard.press("Escape");
   await expect(card("ungrouped")).toBeFocused();

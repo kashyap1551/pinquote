@@ -1,6 +1,6 @@
-import { DEMO, SPEC } from "../app/wording";
+import { SPEC } from "../app/wording";
 import { SECTIONS, type Section, type Spec } from "../lib/spec/gate";
-import { md } from "./brief";
+import { md, quoteBlock } from "./brief";
 import type { DemoModel, ProblemView } from "./view";
 
 // A draft spec as Markdown (PQ-27). Under every claim, the quotes it cites as the page holds them, never the AI's copy.
@@ -28,7 +28,7 @@ export function specMarkdown(model: DemoModel, theme: ProblemView, spec: Spec, b
           "",
           ...claim.ids.flatMap((id) => {
             const f = findings.get(id)!;
-            return [`> "${md(f.quote)}"`, ">", `> ${md(names.get(f.customerId)!)}, ${DEMO.lines(f.lines)}`, ""];
+            return quoteBlock(model, f, names.get(f.customerId)!);
           }),
         ]);
   return [

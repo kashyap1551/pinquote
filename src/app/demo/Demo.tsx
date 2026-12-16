@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { brief, mixText, scoreText } from "../../demo/brief";
 import { themeSlugs, viewDemo, type DemoFinding, type DemoModel } from "../../demo/view";
 import type { Scope } from "../../feedback/store";
+import { quoteParts } from "../../lib/evidence/verify";
 import { matches } from "../../lib/insights/rank";
+import { SiteMenu } from "../Chrome";
+import { QuoteText } from "../QuoteText";
 import { saveFile } from "../saveFile";
 import { ThemeSwitch } from "../ThemeSwitch";
 import { DEMO, FEEDBACK } from "../wording";
@@ -136,6 +139,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
   const finding = (f: DemoFinding, where: string) => {
     const customer = customers.get(f.customerId)!;
     const who = `${where}-who-${f.id}`;
+    const parts = quoteParts(model.calls[f.customerId], f);
     return (
       <li key={f.id} className="border-t border-edge px-4 py-5 sm:px-5">
         <p className="flex flex-wrap gap-2">
@@ -144,7 +148,15 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
         </p>
         <p className="mt-2 text-ink-2">{f.summary}</p>
         <figure className="mt-3 border-l-2 border-accent pl-4">
-          <blockquote className="text-base leading-[26px] text-ink">“{f.quote}”</blockquote>
+          <QuoteText
+            parts={parts}
+            className="text-base leading-[26px] text-ink"
+            after={(part) => (
+              <button type="button" className="ds-link" aria-describedby={who} onClick={() => setShown({ customerId: f.customerId, lines: part.lines })}>
+                {DEMO.showInCall}
+              </button>
+            )}
+          />
           <figcaption id={who} className="k-meta mt-2">
             <span data-who className="font-medium text-ink">
               {customer.name}
@@ -153,9 +165,11 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
           </figcaption>
         </figure>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" className="k-btn2" aria-describedby={who} onClick={() => setShown(f)}>
-            {DEMO.showInCall}
-          </button>
+          {parts.length === 1 && (
+            <button type="button" className="k-btn2" aria-describedby={who} onClick={() => setShown(f)}>
+              {DEMO.showInCall}
+            </button>
+          )}
           <button type="button" className="ds-link" aria-describedby={who} onClick={() => feedback.ask(f)}>
             {FEEDBACK.button}
           </button>
@@ -225,6 +239,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
         topBar={
           <div className="flex flex-wrap items-center justify-end gap-3">
             {extra}
+            <SiteMenu />
             <ThemeSwitch />
           </div>
         }
@@ -293,7 +308,7 @@ export function Demo({ model, extra, scope = "demo", examples, ask, specs, acces
         </ul>
       </Drawer>
 
-      <WrongDialog feedback={feedback} />
+      <WrongDialog feedback={feedback} model={model} />
 
       <dialog
         ref={dialog}

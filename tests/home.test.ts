@@ -90,10 +90,14 @@ describe.each([
       expect(call.every((line) => line.role === "customer"), finding.id).toBe(true);
       for (const part of finding.quote.split(PART_JOIN)) expect(findQuote(call.map((line) => line.text).join("\n"), part), `${finding.id}: ${part}`).not.toBeNull();
       const who = `${customer.name}, ${DEMO.planName(customer.tags.plan)}`;
+      // A quote in parts is each part in its own marks, with the words that say so between them (PQ-50).
+      const parts = finding.quote.split(PART_JOIN);
+      const said = parts.map((part) => `“${part}”`).join(DEMO.laterInCall);
       const expected =
         i === 0
-          ? squash("“", finding.quote, who, ", ", DEMO.lines(finding.lines), DEMO.verified)
-          : squash(DEMO.kinds[finding.kind], DEMO.verified, "“", finding.quote, "”", who, ", ", model.countries[customer.tags.country]);
+          ? // The card's large mark is drawn apart from the words, so a whole quote has none of its own.
+            squash("“", parts.length > 1 ? said : finding.quote, who, ", ", DEMO.lines(finding.lines), DEMO.verified)
+          : squash(DEMO.kinds[finding.kind], DEMO.verified, said, who, ", ", model.countries[customer.tags.country]);
       expect(words(card), finding.id).toBe(expected);
     });
   });

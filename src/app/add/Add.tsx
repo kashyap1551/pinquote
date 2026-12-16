@@ -10,6 +10,7 @@ import { callsAsDrafts, liveModel, parseSession, prepareCall, previewPieces, req
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
 import { MAX_CHARACTERS } from "../../lib/transcript/gate";
+import { CodeHelp } from "../Chrome";
 import { AskLive } from "../demo/Ask";
 import { useAddress, leave } from "../demo/address";
 import { Demo } from "../demo/Demo";
@@ -416,8 +417,9 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
           </p>
           <label className="block font-medium">
             {LIVE.code}
-            <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" onChange={(e) => setCode(e.target.value)} />
+            <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" aria-describedby="send-code-help" onChange={(e) => setCode(e.target.value)} />
           </label>
+          <CodeHelp id="send-code-help" />
           <button type="submit" className="k-btn" disabled={!ready || !agreed || !code || running} aria-describedby={needs.length > 0 ? "send-needs" : undefined}>
             {LIVE.send}
           </button>

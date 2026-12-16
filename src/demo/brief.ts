@@ -1,4 +1,5 @@
 import { DEMO } from "../app/wording";
+import { quoteParts } from "../lib/evidence/verify";
 import { NO_SEVERITY_WEIGHT, WEIGHTS, type Filter } from "../lib/insights/rank";
 import { viewDemo, type DemoFinding, type DemoModel, type DemoView, type Mix, type ProblemView } from "./view";
 
@@ -36,6 +37,13 @@ export function noTheme(model: DemoModel, view: DemoView): string {
 // Text from a call or a model stays on one line and cannot shape the file.
 export const md = (text: string) => text.replace(/\s+/g, " ").trim().replace(/[\\`*_[\]<>#|]/g, "\\$&");
 
+/** A finding's quote as Markdown: each part of a quote in parts on its own line, with the words that say so between them (PQ-50). */
+export const quoteBlock = (model: DemoModel, f: DemoFinding, who: string): string[] => [
+  ...quoteParts(model.calls[f.customerId], f).flatMap((part, i) => [...(i > 0 ? [`> ${DEMO.laterInCall}`, ">"] : []), `> "${md(part.quote)}"`, ">"]),
+  `> ${md(who)}, ${DEMO.lines(f.lines)}`,
+  "",
+];
+
 export function brief(model: DemoModel, filter: Filter = {}): string {
   const view = viewDemo(model, filter);
   const nameOf = new Map(model.customers.map((c) => [c.id, c.name]));
@@ -48,7 +56,7 @@ export function brief(model: DemoModel, filter: Filter = {}): string {
     "",
     `${DEMO.customers(theme.customers)} · ${DEMO.findings(theme.findings)} · ${mixText(theme.mix)} · ${DEMO.score(scoreText(theme.score))}`,
     "",
-    ...briefQuotes(theme).flatMap((f) => [`> "${md(f.quote)}"`, ">", `> ${md(nameOf.get(f.customerId)!)}, ${DEMO.lines(f.lines)}`, ""]),
+    ...briefQuotes(theme).flatMap((f) => quoteBlock(model, f, nameOf.get(f.customerId)!)),
   ]);
   return [
     `# ${DEMO.brief.title}`,

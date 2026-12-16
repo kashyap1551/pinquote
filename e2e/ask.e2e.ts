@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ASK, DEMO, FEEDBACK, LIVE } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
+import { quoteParts } from "../src/lib/evidence/verify";
 import { handleAsk } from "../src/lib/ask/handler";
 import { ASK_PATH, CODE_HEADER } from "../src/lib/live/limits";
 import { readLive, type Provider } from "../src/lib/live/pipeline";
@@ -16,7 +17,10 @@ import { accessible, watch } from "./helpers";
 
 const CODE = "invented-code-0123456789";
 const NOTE = "invented-private-note-71";
-const { examples } = loadDemo();
+const model = loadDemo();
+const { examples } = model;
+/** The quote elements one citation of this finding draws: one for each part (PQ-50). */
+const partsOf = (id: string) => quoteParts(model.calls[model.findings.find((f) => f.id === id)!.customerId], model.findings.find((f) => f.id === id)!).length;
 
 const ANSWER = [
   { text: "The export fails, and on Fridays it is redone by hand.", ids: ["F1"] },
@@ -51,7 +55,7 @@ for (const theme of ["light", "dark"] as const) {
     const ask = page.locator("#ask");
     await ask.getByRole("button", { name: examples[0].question }).click();
     await expect(ask.locator("[data-answer] ol > li")).toHaveCount(examples[0].answer.sentences.length);
-    await expect(ask.locator("[data-answer] blockquote")).toHaveCount(examples[0].answer.sentences.flatMap((s) => s.ids).length);
+    await expect(ask.locator("[data-answer] blockquote")).toHaveCount(examples[0].answer.sentences.flatMap((s) => s.ids).reduce((sum, id) => sum + partsOf(id), 0));
     await ask.getByRole("button", { name: DEMO.showInCall }).first().click();
     await expect(page.getByRole("dialog").locator("mark").first()).toBeVisible();
     await page.getByRole("button", { name: DEMO.close }).click();

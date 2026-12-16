@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Marked } from "../../lib/audio/units";
 import type { Role } from "../../lib/transcript/parse";
 import { decodeRecording, fileProblem, RecordingProblem, swapRoles, transcribeRecording } from "../../live/recording";
+import { CodeHelp } from "../Chrome";
 import { LIVE, RECORDING, SAMPLE } from "../wording";
 
 // The two screens of a recording (PQ-29): the upload, and "Check the speakers". The file is never saved: once it is transcribed, the
@@ -84,6 +85,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
                 className="k-input sm:w-80!"
                 value={code}
                 autoComplete="off"
+                aria-describedby="recording-code-help"
                 onChange={(e) => setCode(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key !== "Enter") return;
@@ -92,6 +94,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
                 }}
               />
             </label>
+            <CodeHelp id="recording-code-help" />
             <button type="button" className="k-btn2" disabled={!file || !allowed || !code} onClick={() => void send()}>
               {RECORDING.send}
             </button>

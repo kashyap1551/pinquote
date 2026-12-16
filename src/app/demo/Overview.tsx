@@ -1,8 +1,11 @@
 import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 import { brief, briefQuotes, mixText, noTheme, scoreLine, scoreText } from "../../demo/brief";
+import { quoteParts } from "../../lib/evidence/verify";
 import { planSplit, quoteCount, viewDemo, type DemoFinding, type DemoModel, type ProblemView } from "../../demo/view";
+import { Footer } from "../Chrome";
 import { Icon, type IconName } from "../icons";
+import { QuoteText } from "../QuoteText";
 import { DEMO, FEEDBACK, UI } from "../wording";
 
 // The demo's main screen, as in the approved mockups: sidebar, answer, number cards, themes with the chosen one beside them, and the other
@@ -21,7 +24,8 @@ export type Actions = {
   toggle: (tag: Tag, value: string) => void;
   clear: (tag?: Tag) => void;
   download: () => void;
-  show: (finding: DemoFinding) => void;
+  /** Open the call with these lines marked. */
+  show: (shown: { customerId: string; lines: readonly string[] }) => void;
   wrong: (finding: DemoFinding) => void;
   menu: () => void;
   go: (place: Place) => void;
@@ -76,7 +80,6 @@ function Sidebar({ actions, menuOpen, place, hasQuotes, live }: { actions?: Acti
   // The ways off this page, the same on every page. Over live results "Add calls" opens the form on this page, with the calls kept.
   const pages: { href: string; icon: IconName; label: string }[] = [
     { href: live ? "/add?add=1" : "/add", icon: "plus", label: DEMO.nav.add },
-    { href: "/privacy", icon: "shield", label: DEMO.nav.privacy },
   ];
   const views: { to: Place; icon: IconName }[] = [
     { to: "themes", icon: "layers" },
@@ -334,14 +337,29 @@ export function ThemePanel({ model, theme, actions, marked, id }: { model: DemoM
         {briefQuotes(theme).map((finding) => {
           const customer = customers.get(finding.customerId)!;
           const who = `${id}-who-${finding.id}`;
+          const parts = quoteParts(model.calls[finding.customerId], finding);
           return (
             <li key={finding.id} className="border-t border-edge py-3.5">
-              <blockquote className="text-[15px] leading-[23px] text-ink">
-                <span aria-hidden="true" className="font-bold text-accent">
-                  “
-                </span>
-                {finding.quote}
-              </blockquote>
+              <QuoteText
+                parts={parts}
+                className="text-[15px] leading-[23px] text-ink"
+                after={(part) => (
+                  <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.show({ customerId: finding.customerId, lines: part.lines }))}>
+                    {DEMO.showInCall}
+                  </button>
+                )}
+              >
+                {(quote) => (
+                  <>
+                    <span aria-hidden="true" className="font-bold text-accent">
+                      “
+                    </span>
+                    {quote}
+                    {/* Parts are closed too, so that where one ends is plain. */}
+                    {parts.length > 1 && "”"}
+                  </>
+                )}
+              </QuoteText>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <p id={who} className="k-meta">
                   <span data-who className="font-medium text-ink">
@@ -352,9 +370,11 @@ export function ThemePanel({ model, theme, actions, marked, id }: { model: DemoM
                 <span className="k-pill k-up h-5!">{DEMO.verified}</span>
                 {marked?.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
                 <span className="ml-auto flex gap-4">
-                  <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.show(finding))}>
-                    {DEMO.showInCall}
-                  </button>
+                  {parts.length === 1 && (
+                    <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.show(finding))}>
+                      {DEMO.showInCall}
+                    </button>
+                  )}
                   <button type="button" className="ds-link" aria-describedby={who} onClick={actions && (() => actions.wrong(finding))}>
                     {FEEDBACK.button}
                   </button>
@@ -397,15 +417,23 @@ function BriefText({ text }: { text: string }) {
       const run: string[] = [];
       while (i < lines.length && lines[i].startsWith(">")) run.push(lines[i++].replace(/^> ?/, ""));
       i--;
-      const [quote, ...rest] = run.filter((part) => part !== "");
+      // The last line says who; before it, the quote, or its parts with words between them (brief.ts).
+      const said = run.filter((part) => part !== "");
+      const who = said.pop()!;
       blocks.push(
         <blockquote key={i} className="border-l-2 border-accent pl-4">
-          <p className="text-ink">“{unescape(quote.replace(/^"/, "").replace(/"$/, ""))}”</p>
-          {rest.map((part, j) => (
-            <p key={j} className="k-meta mt-1">
-              {unescape(part)}
-            </p>
-          ))}
+          {said.map((part, j) =>
+            part.startsWith('"') ? (
+              <p key={j} className="text-ink">
+                “{unescape(part.replace(/^"/, "").replace(/"$/, ""))}”
+              </p>
+            ) : (
+              <p key={j} className="k-meta my-1">
+                {unescape(part)}
+              </p>
+            ),
+          )}
+          <p className="k-meta mt-1">{unescape(who)}</p>
         </blockquote>,
       );
     } else {
@@ -581,6 +609,7 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
             {place !== "brief" && children}
           </Main>
         </div>
+        {actions && <Footer className="px-4 pb-6 @4xl:pl-[254px]" />}
       </div>
     </div>
   );

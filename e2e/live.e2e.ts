@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO, LIVE, PRIVACY, THEME } from "../src/app/wording";
+import { DEMO, FOOTER, HOME, LIVE, PRIVACY, THEME } from "../src/app/wording";
 import { handleLive } from "../src/lib/live/handler";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../src/lib/live/limits";
 import { REFUSALS } from "../src/lib/transcript/gate";
@@ -100,6 +100,15 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // Live results carry the top menu and the footer of every page (PQ-50), and the code fields on them say where a code is found.
+    await expect(page.getByRole("navigation", { name: HOME.menu }).getByRole("link")).toHaveText([HOME.how, DEMO.nav.privacy, HOME.github]);
+    await expect(page.getByRole("contentinfo")).toContainText(FOOTER.by);
+    await expect(page.locator("#ask [data-code-help]")).toHaveText(LIVE.codeHelp);
+    await (phone ? page.getByRole("button", { name: DEMO.nav.menu }).click() : Promise.resolve());
+    await page.getByRole("navigation", { name: DEMO.nav.label }).getByRole("link", { name: DEMO.nav.spec }).click();
+    await expect(page.locator("#spec-code-help")).toHaveText(LIVE.codeHelp);
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(DEMO.cameUp("Export fails", 2, 2));
     await expect(page.getByText(LIVE.label, { exact: true })).toBeVisible();
     await expect(page.getByText(LIVE.note(2, 2)).first()).toBeVisible();
     await expect(page.locator("[data-card] [data-figure]")).toHaveText([DEMO.customers(2), DEMO.callCount(2), DEMO.quoteCount(5), DEMO.findings(0)]);
@@ -174,8 +183,7 @@ for (const theme of ["light", "dark"] as const) {
     await seen.start();
 
     await page.goto("/demo", { waitUntil: "networkidle" });
-    if (info.project.name === "phone") await page.getByRole("button", { name: DEMO.nav.menu }).click();
-    await page.getByRole("link", { name: DEMO.nav.privacy }).click();
+    await page.getByRole("link", { name: DEMO.nav.privacy, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(PRIVACY.heading);
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([PRIVACY.inShortTitle, ...PRIVACY.sections.map((section) => section.title)]);
     await expect(page.getByRole("group", { name: THEME.label })).toBeVisible();

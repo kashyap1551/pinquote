@@ -180,6 +180,22 @@ function findParts(named: readonly Line[], quote: string): { quote: string; line
   return { quote: parts.map((part) => part.text).join(PART_JOIN), lines: [...new Set(parts.map((part) => part.line))] };
 }
 
+export type QuotePart = { quote: string; lines: string[] };
+
+/**
+ * A kept quote as the pieces to show (PQ-50): one when it stands whole in its lines, else its parts, each found again in the customer's own
+ * line that holds it. A whole quote is tried first, so that the speaker's own "…" never splits one.
+ */
+export function quoteParts(call: readonly Line[], { quote, lines }: { quote: string; lines: readonly string[] }): QuotePart[] {
+  const named = call.filter((line) => line.role === "customer" && lines.includes(line.id));
+  const whole = firstFound(runs(named), quote);
+  if (whole) return [whole];
+  const parts = markedParts(named, quote);
+  // No page can reach this: every quote shown has passed the check. Words that are not found are never shown as if they were.
+  if (!parts?.length) throw new Error("a kept quote is not in its lines");
+  return parts.map((part) => ({ quote: part.text, lines: [part.line] }));
+}
+
 function check(claim: Claimed, lines: readonly Line[]): { found: { quote: string; lines: string[] } } | { reason: DropReason } {
   if (!isLongEnough(claim.quote)) return { reason: "too_short" };
   const named = new Set(claim.lines.map(lineNumber));
