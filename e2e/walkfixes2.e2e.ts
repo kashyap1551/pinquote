@@ -36,12 +36,12 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await page.goto("/privacy", { waitUntil: "networkidle" });
     const summary = page.locator("[data-summary]");
-    await expect(summary.getByRole("heading", { level: 2 })).toHaveText(PRIVACY.summaryTitle);
-    await expect(summary.getByRole("listitem")).toHaveText(PRIVACY.summary);
-    await expect(summary).toContainText(PRIVACY.summaryNote);
+    await expect(summary.getByRole("heading", { level: 2 })).toHaveText(PRIVACY.inShortTitle);
+    await expect(summary.getByRole("listitem")).toHaveText(PRIVACY.inShort);
+    await expect(summary).toContainText(PRIVACY.inShortNote);
     // It stands above every section, and the sections are all still there.
     const headings = page.getByRole("heading", { level: 2 });
-    await expect(headings).toHaveText([PRIVACY.summaryTitle, ...PRIVACY.sections.map((section) => section.title)]);
+    await expect(headings).toHaveText([PRIVACY.inShortTitle, ...PRIVACY.sections.map((section) => section.title)]);
     const [top, first] = await Promise.all([summary.boundingBox(), page.locator("main section").nth(1).boundingBox()]);
     expect(top!.y).toBeLessThan(first!.y);
     await accessible(page);

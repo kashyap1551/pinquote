@@ -305,9 +305,9 @@ export const PRIVACY = {
   pageTitle: "Pinquote: privacy",
   heading: "Privacy",
   // The short version at the head of the page (PQ-41, issue 7 of the walk): each line restates a section below, and says no more than it does. DRAFT.
-  summaryTitle: "In short",
-  summaryNote: "The sections below give the details, and the providers' own words.",
-  summary: [
+  inShortTitle: "In short",
+  inShortNote: "The sections below give the details, and the providers' own words.",
+  inShort: [
     "Your calls, results and notes are kept in this browser. The site has no accounts and no database.",
     "Before a call’s lines are sent, your browser removes email addresses and phone numbers. It can miss some, and names and other details are sent as written. A recording’s sound is sent as it is.",
     "Lines go through OpenRouter to an AI model when you find themes or ask a question, and a theme’s name and quotes go to Anthropic when you draft a spec. Anthropic may keep what the spec step sends for up to 30 days, and longer in some cases.",
