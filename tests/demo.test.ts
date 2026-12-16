@@ -4,7 +4,7 @@ import { brief, briefQuotes } from "../src/demo/brief";
 import { loadDemo, type Saved } from "../src/demo/load";
 import saved from "../src/demo/data.json";
 import { planSplit, quoteCount, themeSlugs, viewDemo } from "../src/demo/view";
-import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
+import { findQuote, PART_JOIN, quoteParts } from "../src/lib/evidence/verify";
 
 const model = loadDemo();
 
@@ -95,7 +95,9 @@ describe("the brief", () => {
     expect(text).toContain("> Arjun, Lines L20, L22");
     expect(text).toContain("> Lukas, Lines L32, L34");
     expect(text).not.toContain("> Sophie, Line L25");
-    expect(text.match(/^> "/gm)).toHaveLength(6);
+    // Six quotes; each of the parts of a quote in parts has a line of its own (PQ-50).
+    const parts = viewDemo(model).problems.slice(0, 3).flatMap((theme) => briefQuotes(theme)).flatMap((f) => quoteParts(model.calls[f.customerId], f));
+    expect(text.match(/^> "/gm)).toHaveLength(parts.length);
     for (const theme of viewDemo(model).problems.slice(0, 3)) expect(new Set(briefQuotes(theme).map((f) => f.customerId)).size).toBe(2);
   });
 

@@ -4,8 +4,11 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import type { DemoFinding, DemoModel } from "../../demo/view";
 import type { Answer } from "../../lib/ask/gate";
+import { quoteParts } from "../../lib/evidence/verify";
 import { ASK_PATH, CODE_HEADER, MAX_QUESTION } from "../../lib/live/limits";
 import { askBody, checkAnswer } from "../../live/ask";
+import { CodeHelp } from "../Chrome";
+import { QuoteText } from "../QuoteText";
 import { ASK, DEMO, FEEDBACK, LIVE } from "../wording";
 
 // "Ask your customers". The demo shows prepared answers and calls nothing; live results send one question and at most one follow-up.
@@ -27,15 +30,33 @@ export function Cited({ ids, model, show, wrong, marked, id, folded }: { ids: re
       {ids.map((findingId) => {
         const finding = findings.get(findingId)!;
         const who = `${id}-${findingId}`;
+        const parts = quoteParts(model.calls[finding.customerId], finding);
+        // A quote folded away keeps one way to the call in view, below, with all its lines marked.
+        const isFolded = Boolean(folded?.has(findingId));
+        const words = (
+          <QuoteText
+            parts={parts}
+            className="text-ink-2"
+            after={
+              isFolded
+                ? undefined
+                : (part) => (
+                    <button type="button" className="ds-link" aria-describedby={who} onClick={() => show({ ...finding, lines: part.lines })}>
+                      {DEMO.showInCall}
+                    </button>
+                  )
+            }
+          />
+        );
         return (
           <li key={findingId}>
-            {folded?.has(findingId) ? (
+            {isFolded ? (
               <details data-repeat>
                 <summary className="k-meta min-h-10 cursor-pointer py-2.5">{DEMO.sameAbove}</summary>
-                <blockquote className="mt-1 text-ink-2">“{finding.quote}”</blockquote>
+                <div className="mt-1">{words}</div>
               </details>
             ) : (
-              <blockquote className="text-ink-2">“{finding.quote}”</blockquote>
+              words
             )}
             <p className="mt-0.5 flex flex-wrap items-center gap-2">
               <span id={who} className="k-meta">
@@ -43,9 +64,11 @@ export function Cited({ ids, model, show, wrong, marked, id, folded }: { ids: re
               </span>
               {marked.has(finding.id) && <span className="k-pill k-neu h-5!">{FEEDBACK.markedShort}</span>}
               <span className="ml-auto flex gap-2">
-                <button type="button" className="ds-link" aria-describedby={who} onClick={() => show(finding)}>
-                  {DEMO.showInCall}
-                </button>
+                {(isFolded || parts.length === 1) && (
+                  <button type="button" className="ds-link" aria-describedby={who} onClick={() => show(finding)}>
+                    {DEMO.showInCall}
+                  </button>
+                )}
                 {wrong && (
                   <button type="button" className="ds-link" aria-describedby={who} onClick={() => wrong(finding)}>
                     {FEEDBACK.button}
@@ -174,8 +197,9 @@ export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; cod
           </label>
           <label className="block font-medium">
             {LIVE.code}
-            <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" onChange={(e) => setCode(e.target.value)} />
+            <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" aria-describedby="ask-code-help" onChange={(e) => setCode(e.target.value)} />
           </label>
+          <CodeHelp id="ask-code-help" />
           <button type="submit" className="k-btn" disabled={!question.trim() || !code || running}>
             {ASK.send}
           </button>

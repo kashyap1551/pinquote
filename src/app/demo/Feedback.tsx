@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { DemoFinding, DemoModel } from "../../demo/view";
+import { quoteParts } from "../../lib/evidence/verify";
 import { deleteMarks, exportText, parseFeedback, readFeedback, REASONS, removeMark, saveMark, subscribeFeedback, type Reason, type Saved, type Scope } from "../../feedback/store";
+import { QuoteText } from "../QuoteText";
 import { saveFile } from "../saveFile";
 import { FEEDBACK } from "../wording";
 
@@ -68,7 +70,7 @@ export function useFeedback(model: DemoModel, scope: Scope) {
 
 export type Feedback = ReturnType<typeof useFeedback>;
 
-export function WrongDialog({ feedback }: { feedback: Feedback }) {
+export function WrongDialog({ feedback, model }: { feedback: Feedback; model: DemoModel }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { open, close } = feedback;
   const claim = open?.claim;
@@ -93,7 +95,9 @@ export function WrongDialog({ feedback }: { feedback: Feedback }) {
           <h2 id="wrong-title" className="k-h">
             {title}
           </h2>
-          <p className="border-l-2 border-accent pl-3 text-ink-2">{claim ?? `“${open.finding.quote}”`}</p>
+          <div className="border-l-2 border-accent pl-3 text-ink-2">
+            {claim === undefined ? <QuoteText parts={quoteParts(model.calls[open.finding.customerId], open.finding)} className="text-ink-2" /> : <p>{claim}</p>}
+          </div>
           {claim === undefined && (
             <fieldset className="space-y-2">
               <legend className="sr-only">{title}</legend>

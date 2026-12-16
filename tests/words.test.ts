@@ -109,6 +109,8 @@ const NOT_A_SENTENCE = new Set([
   "Enter",
   "is not set, so nothing was sent.",
   "no turn",
+  // An error no page can raise: every quote shown has passed the quote check (PQ-50).
+  "a kept quote is not in its lines",
   // Word lists of the pronoun gate.
   "and or but nor so yet than that if when whenever because since until while as",
   "to for with about at by from in into on onto over through after before up out off back",

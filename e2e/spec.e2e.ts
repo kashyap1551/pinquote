@@ -5,6 +5,7 @@ import { brief } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 import { specMarkdown } from "../src/demo/specText";
 import { viewDemo } from "../src/demo/view";
+import { quoteParts } from "../src/lib/evidence/verify";
 import { CODE_HEADER, SPEC_PATH } from "../src/lib/live/limits";
 import { readLive, type Provider } from "../src/lib/live/pipeline";
 import { SECTIONS } from "../src/lib/spec/gate";
@@ -41,7 +42,9 @@ for (const theme of ["light", "dark"] as const) {
     const spec = page.locator("[data-spec]");
     await expect(spec).toHaveAttribute("data-spec", top.name);
     await expect(spec.locator("[data-claim]")).toHaveCount(claims.length);
-    await expect(spec.locator("blockquote")).toHaveCount(claims.flatMap((c) => c.ids).length);
+    // One quote element for each citation, and for each part of a quote in parts (PQ-50).
+    const cited = claims.flatMap((c) => c.ids).map((id) => model.findings.find((f) => f.id === id)!);
+    await expect(spec.locator("blockquote")).toHaveCount(cited.flatMap((f) => quoteParts(model.calls[f.customerId], f)).length);
     await expect(spec.locator('[data-section="who"]')).toContainText(SPEC.asked(top.customers));
     await accessible(page);
     await page.screenshot({ path: `screenshots/pq-27/spec-${info.project.name}-${theme}.png`, fullPage: true });

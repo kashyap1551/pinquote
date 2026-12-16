@@ -1,20 +1,21 @@
 # Handoff
 
-Written 2026-12-16 for a fresh session with no chat history. Read `CLAUDE.md` first; "next" means the round skill.
+Refreshed 2026-12-17 for a fresh session with no chat history. Read `CLAUDE.md` first; "next" means the round skill.
 
 ## Branches
-- `main` = origin/main `91b9919`: pull requests up to #31, so PQ-00 to PQ-47. The live site https://pinquote.vercel.app deploys `main` only.
-- Open: `pq-49-zdr-words` (PQ-49), pushed, **no pull request yet** (`gh` is not installed): open it at https://github.com/kashyap1551/pinquote/pull/new/pq-49-zdr-words. Delete no branch.
+- `main` = origin/main `daee7a0`: pull requests up to #32, so PQ-00 to PQ-49. The live site https://pinquote.vercel.app deploys `main` only.
+- Open: `pq-50-quotes`, **pull request #33, waiting for the reviewer to merge**. It holds PQ-50 and PQ-51 on top of `main`. Delete no branch.
 
 ## Done on 16 December
-- PQ-41 walk issues fixed. PQ-42: Voxtral passed 12 hard recordings (100% speakers and quotes, $0.057). PQ-43: `SPEC_ZDR` switch; live check passed ($0.0013, Google answered).
-- PQ-44 numbers traced. PQ-45 user-test kit. PQ-46 three green runs. PQ-47 reviewer (an AI) approved PQ-41 rows and README R1 to R24.
-- PQ-49: privacy words for the spec step on zero retention, behind the switch, DRAFT; Google and Amazon pages quoted (`docs/day0/PQ-49-VENDOR-PAGES.md`).
+- PQ-41 walk issues fixed. PQ-42: Voxtral passed 12 hard recordings ($0.057). PQ-43: `SPEC_ZDR` switch; live check passed ($0.0013, Google answered).
+- PQ-44 numbers traced. PQ-45 user-test kit. PQ-46 three green runs. PQ-47 words approved by the reviewer (an AI).
+- PQ-49 (merged): privacy words for the spec step on zero retention, behind the switch, DRAFT; Google and Amazon pages quoted (`docs/day0/PQ-49-VENDOR-PAGES.md`).
+- PQ-50 (PR #33): joined quotes shown in parts, one top menu, a shared footer. PQ-51 (PR #33): two PQ-50 words approved.
 - Interview demo script: `private/DEMO-SCRIPT.md`.
 
 ## Waiting
-- **Reviewer:** read the PQ-49 pull request; approve or change `docs/WORDS-TO-APPROVE.md` rows 1 to 18 and README sentences R1 to R3; merge.
-- **Owner, after that:** set `SPEC_ZDR=on` in Vercel and redeploy (the words and the route both follow it, fixed at build). Before: `npm run eval -- --spec-zdr --dry`, then, typed by you, `PINQUOTE_LIVE_GO=yes npm run eval -- --spec-zdr` (at most $0.05).
+- **Reviewer:** merge PR #33. Read `docs/WORDS-TO-APPROVE.md` rows 1 to 18 and README sentences R1 to R3 (PQ-49): **still DRAFT**.
+- **Owner, only after those are approved:** set `SPEC_ZDR=on` in Vercel and redeploy. **It stays off until then.** Before: `npm run eval -- --spec-zdr --dry`, then, typed by you, `PINQUOTE_LIVE_GO=yes npm run eval -- --spec-zdr` (at most $0.05).
 - **Owner, any time:** `PINQUOTE_LIVE_GO=yes npm run eval -- --site` (about $0.05; asks for the access code); the user test in `private/PQ-45-user-test/`; `docs/rounds/PQ-44-report.md` (three points on the case study).
 - **Builder:** nothing open.
 
@@ -28,4 +29,4 @@ Written 2026-12-16 for a fresh session with no chat history. Read `CLAUDE.md` fi
 7. `set -o pipefail; npm run verify`, commit only on exit 0. Browser tests on their own port: `PINQUOTE_E2E_PORT=3411 npx playwright test`. Every round ends with a report: measured, cut, left for Deploy.
 
 ## Next round
-PQ-50, when the owner or reviewer sends it.
+PQ-52, when the owner or reviewer sends it.

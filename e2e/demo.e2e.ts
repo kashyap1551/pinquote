@@ -44,18 +44,20 @@ for (const theme of ["light", "dark"] as const) {
     const where = info.project.name === "phone" ? page.getByRole("dialog", { name: DEMO.saidAbout(BANK), exact: true }) : page.locator("main [data-theme-panel]");
     await where.getByRole("button", { name: DEMO.seeAll(5) }).press("Enter");
     const bank = page.getByRole("dialog", { name: BANK, exact: true });
-    await expect(bank.getByRole("button", { name: DEMO.showInCall })).toHaveCount(5);
+    // Five findings; the four that are in two parts have a way into the call for each part (PQ-50).
+    await expect(bank.getByRole("button", { name: DEMO.showInCall })).toHaveCount(9);
     const arjun = bank.getByRole("listitem").filter({ hasText: "Arjun" });
-    await expect(arjun.getByRole("blockquote")).toContainText("This is my biggest headache.");
+    await expect(arjun.getByRole("blockquote")).toHaveCount(2);
+    await expect(arjun.getByRole("blockquote").first()).toContainText("This is my biggest headache.");
     await expect(arjun.getByText("Arjun · Pro · India · Lines L20, L22")).toBeVisible();
     await accessible(page);
     await shot("theme");
 
-    await arjun.getByRole("button", { name: DEMO.showInCall }).click();
+    await arjun.getByRole("button", { name: DEMO.showInCall }).first().click();
     const dialog = page.getByRole("dialog", { name: DEMO.callWith("Arjun") });
     await expect(dialog).toBeVisible();
     const marked = dialog.locator("li", { has: page.locator("mark") });
-    expect(await marked.evaluateAll((lines) => lines.map((line) => line.getAttribute("data-line")))).toEqual(["L20", "L22"]);
+    expect(await marked.evaluateAll((lines) => lines.map((line) => line.getAttribute("data-line")))).toEqual(["L20"]);
     await expect(marked.first()).toBeInViewport();
     // Only the call scrolls to the quote: the title and "Close" stay whole above it.
     expect(await dialog.evaluate((box) => [box.scrollTop, box.scrollHeight - box.clientHeight])).toEqual([0, 0]);
@@ -71,7 +73,7 @@ for (const theme of ["light", "dark"] as const) {
     await expect(scrolling).toHaveCSS("outline-offset", "-3px");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(arjun.getByRole("button", { name: DEMO.showInCall })).toBeFocused();
+    await expect(arjun.getByRole("button", { name: DEMO.showInCall }).first()).toBeFocused();
     // Back out to the list: the findings, and on a phone the theme under them.
     await page.keyboard.press("Escape");
     await expect(bank).toBeHidden();

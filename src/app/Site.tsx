@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { briefQuotes, scoreLine } from "../demo/brief";
 import { quoteCount, viewDemo, type DemoFinding, type DemoModel } from "../demo/view";
+import { quoteParts } from "../lib/evidence/verify";
+import { Footer, SiteMenu } from "./Chrome";
 import { Brand, NONE, Overview } from "./demo/Overview";
+import { QuoteText } from "./QuoteText";
 import { DEMO, HOME, LIVE } from "./wording";
 
 // The home page, in the "Editorial" look (docs/design/own-look/): always dark. Every number and quote on it is read from the model it is
 // given; tests/home.test.ts holds it to that.
-
-const REPOSITORY = "https://github.com/kashyap1551/pinquote";
 
 export function Site({ model }: { model: DemoModel }) {
   const view = viewDemo(model);
@@ -30,20 +31,14 @@ export function Site({ model }: { model: DemoModel }) {
     { figure: DEMO.findings(view.ungrouped.length), label: DEMO.ungrouped },
   ];
   const who = (finding: DemoFinding) => customers.get(finding.customerId)!;
+  const parts = (finding: DemoFinding) => quoteParts(model.calls[finding.customerId], finding);
   const verified = <span className="k-pill k-up shrink-0">{DEMO.verified}</span>;
 
   return (
     <div data-theme="dark" className="site min-h-dvh pb-24">
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-6 sm:px-6">
         <Brand />
-        <nav className="flex items-center gap-1 text-[15px]">
-          <a href="#how" className="inline-flex h-10 items-center rounded-lg px-3 text-ink-2 hover:text-ink">
-            {HOME.how}
-          </a>
-          <a href={REPOSITORY} rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-lg px-3 text-ink-2 hover:text-ink">
-            {HOME.github}
-          </a>
-        </nav>
+        <SiteMenu />
       </header>
       <main>
         <section className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-16 lg:pt-12">
@@ -82,7 +77,9 @@ export function Site({ model }: { model: DemoModel }) {
               <p aria-hidden="true" className="h-7 font-serif text-[56px] leading-[56px] text-accent">
                 “
               </p>
-              <blockquote className="font-serif text-2xl leading-[30px] text-ink">{first.quote}</blockquote>
+              <QuoteText parts={parts(first)} className="font-serif text-2xl leading-[30px] text-ink">
+                {(quote) => (parts(first).length > 1 ? `“${quote}”` : quote)}
+              </QuoteText>
               <figcaption className="mt-3 flex items-center justify-between gap-3 text-xs text-ink-2">
                 <span>
                   {who(first).name}, {DEMO.planName(who(first).tags.plan)}, {DEMO.lines(first.lines)}
@@ -133,7 +130,9 @@ export function Site({ model }: { model: DemoModel }) {
                     <span className="text-xs font-semibold text-accent">{DEMO.kinds[finding.kind]}</span>
                     {verified}
                   </div>
-                  <blockquote className="mt-3.5 font-serif text-2xl leading-[31px] text-ink">“{finding.quote}”</blockquote>
+                  <div className="mt-3.5">
+                    <QuoteText parts={parts(finding)} className="font-serif text-2xl leading-[31px] text-ink" />
+                  </div>
                   <figcaption className="k-meta mt-3.5">
                     {who(finding).name}, {DEMO.planName(who(finding).tags.plan)}, {model.countries[who(finding).tags.country]}
                   </figcaption>
@@ -157,11 +156,7 @@ export function Site({ model }: { model: DemoModel }) {
           </ol>
         </section>
       </main>
-      <footer className="mx-auto mt-16 max-w-[1200px] px-4 sm:px-6">
-        <Link href="/privacy" prefetch={false} className="ds-link">
-          {DEMO.nav.privacy}
-        </Link>
-      </footer>
+      <Footer className="mx-auto mt-16 max-w-[1200px] px-4 sm:px-6" />
     </div>
   );
 }

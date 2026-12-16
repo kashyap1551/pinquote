@@ -5,7 +5,7 @@ import { accessible } from "./helpers";
 // The fixes of PQ-41, from the issues PQ-40's walk left (docs/rounds/PQ-40-issues.md, docs/rounds/PQ-41-report.md). One test each, light and
 // dark, on a computer's and a phone's screen. No AI is called.
 
-const WAYS = [DEMO.nav.themes, DEMO.nav.quotes, DEMO.nav.brief, DEMO.nav.revenue, DEMO.nav.spec, DEMO.nav.add, DEMO.nav.privacy];
+const WAYS = [DEMO.nav.themes, DEMO.nav.quotes, DEMO.nav.brief, DEMO.nav.revenue, DEMO.nav.spec, DEMO.nav.add];
 
 // 6. "Add your calls" and Privacy had only the logo (and a "Try the demo" link) to go on by: no way to the demo's other views, or between the
 // two, except Back (heuristics 3 and 4). Now they carry the demo's menu names, in its order, with the page you are on marked.
@@ -16,7 +16,8 @@ for (const scheme of ["light", "dark"] as const) {
       await page.goto(path, { waitUntil: "networkidle" });
       const ways = page.getByRole("navigation", { name: DEMO.nav.label });
       await expect(ways.getByRole("link")).toHaveText(WAYS);
-      await expect(ways.locator('[aria-current="page"]')).toHaveText(here);
+      // Privacy is in the top menu since PQ-50, and is marked there.
+      await expect(page.locator('nav [aria-current="page"]')).toHaveText(here);
       // Nothing is pushed off the side of a phone's screen.
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await accessible(page);
@@ -74,11 +75,11 @@ for (const scheme of ["light", "dark"] as const) {
     // Folded, its words are out of sight; its customer, lines and links are not; one press opens it.
     const first = repeats.first();
     await expect(first.locator("summary")).toHaveText(DEMO.sameAbove);
-    await expect(first.locator("blockquote")).toBeHidden();
+    await expect(first.locator("blockquote").first()).toBeHidden();
     const row = first.locator("xpath=ancestor::li[1]");
     await expect(row.getByRole("button", { name: DEMO.showInCall }).first()).toBeVisible();
     await first.locator("summary").click();
-    await expect(first.locator("blockquote")).toBeVisible();
+    await expect(first.locator("blockquote").first()).toBeVisible();
     await accessible(page);
   });
 }
