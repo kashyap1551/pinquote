@@ -20,4 +20,4 @@ Nothing failed. Not done: running anything paid, and your words (they wait for y
 4. **Do not set `SPEC_ZDR` on the live site** until you approve new privacy words (draft: `private/PQ-43-privacy-words.md`).
 5. Approve or change the seven DRAFT rows in `docs/WORDS-TO-APPROVE.md`.
 6. Read `docs/rounds/PQ-44-report.md` (three points on your case study) and the kit in `private/PQ-45-user-test/`.
-7. Review the pull request and merge it, or tell me what to change.
+7. The pull request is not opened: `gh` is not installed here and I may not install it. Open it at https://github.com/kashyap1551/pinquote/pull/new/overnight-1216 with the text in `private/PR-overnight-1216.md`; review it, merge it, or tell me what to change.
