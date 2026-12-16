@@ -9,6 +9,7 @@ const PATHS = {
   download: "M12 4v11M7 10l5 5 5-5M4 20h16",
   menu: "M4 7h16M4 12h16M4 17h16",
   plus: "M12 5v14M5 12h14",
+  arrow: "M5 12h14M13 6l6 6-6 6",
   shield: "M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z",
   bars: "M5 20v-8M12 20V4M19 20v-5",
   pencil: "M4 20l1-4L16 5l3 3L8 19z M14 7l3 3",

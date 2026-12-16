@@ -82,3 +82,30 @@ for (const scheme of ["light", "dark"] as const) {
     await accessible(page);
   });
 }
+
+// 9. "5 customers", "12 calls", "35 quotes" are buttons that open what they count, but looked like labels, and a phone has no hover to show
+// otherwise (heuristics 6 and 4). Now a card that can be opened carries an arrow, and a card that cannot be has none.
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: a number card that opens something shows an arrow`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/demo", { waitUntil: "networkidle" });
+    const cards = page.locator("[data-card]");
+    const total = await cards.count();
+    expect(total).toBe(4);
+    let opening = 0;
+    for (let i = 0; i < total; i++) {
+      const card = cards.nth(i);
+      const opens = (await card.getByRole("button").count()) > 0;
+      await expect(card.locator("[data-opens]")).toHaveCount(opens ? 1 : 0);
+      if (opens) {
+        opening += 1;
+        await expect(card.locator("[data-opens]")).toBeVisible();
+      }
+    }
+    expect(opening, "at least the calls, quotes and findings cards open something").toBeGreaterThanOrEqual(3);
+    // The arrow changes nothing about the press: the card still opens what it counts.
+    await page.locator('[data-card="calls"]').getByRole("button").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await accessible(page);
+  });
+}
