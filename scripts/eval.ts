@@ -19,6 +19,8 @@ import { readFixtures } from "../src/lib/day0/key";
 import { prepare } from "../src/lib/day0/pipeline";
 import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
 import { audioEval, RECORDINGS_DIR } from "../src/lib/day0/audioEval";
+import { HARD_DIR } from "../src/lib/day0/hardSet";
+import { hardAudioEval } from "../src/lib/day0/hardEval";
 import { typeSecret } from "../src/lib/day0/secret";
 import { siteCheck } from "../src/lib/day0/siteCheck";
 import { smoke } from "../src/lib/day0/smoke";
@@ -36,6 +38,9 @@ import { standIn } from "../tests/fixtures/smokeStandIn";
 // PQ-29, Phase B: the two transcription candidates on the three recordings (src/lib/day0/audioEval.ts). Make them first: npm run recordings
 // npm run eval -- --audio --dry                     made-up answers; no call, and no settings file is read
 // PINQUOTE_LIVE_GO=yes npm run eval -- --audio      the live run, typed by the owner: at most $0.30
+// PQ-42: the same on the 12 hard recordings (docs/rounds/PQ-42.md). Make them first: npm run recordings -- --hard
+// npm run eval -- --audio-hard --dry                made-up answers; shows the plan, the cost and the limits
+// PINQUOTE_LIVE_GO=yes npm run eval -- --audio-hard the live run, typed by the owner: at most $0.30
 //
 // PQ-28, Phase B: one smoke test of the live path with the table of models.ts, on invented calls (src/lib/day0/smoke.ts).
 // npm run eval -- --smoke --dry                     made-up answers; no call, and no settings file is read
@@ -48,6 +53,7 @@ import { standIn } from "../tests/fixtures/smokeStandIn";
 const RAW = join("day0", "raw", "pq-27");
 const RESULTS = join("docs", "day0", "PQ-27-REMATCH.md");
 const AUDIO_RESULTS = join("docs", "day0", "PQ-29-AUDIO.md");
+const HARD_RESULTS = join("docs", "day0", "PQ-42-AUDIO-HARD.md");
 const PRIVATE = join("private", "pq-27");
 
 /** Written beside the file and moved over it, so that a run cut short leaves no half a file. */
@@ -86,15 +92,22 @@ const kept =
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
-  const modes: string[] = args.filter((a) => a === "--smoke" || a === "--audio" || a === "--site");
+  const modes: string[] = args.filter((a) => a === "--smoke" || a === "--audio" || a === "--audio-hard" || a === "--site");
   if (args.some((a) => a !== "--dry" && !modes.includes(a)) || modes.length > 1) {
-    console.error("Unknown argument. Use: npm run eval -- [--smoke | --audio | --site] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
+    console.error("Unknown argument. Use: npm run eval -- [--smoke | --audio | --audio-hard | --site] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");
     return 1;
   }
   const dry = args.includes("--dry");
   const loadSettings = () => {
     if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   };
+  if (args.includes("--audio-hard")) {
+    const read = (id: string) => {
+      const path = join(HARD_DIR, `${id}.wav`);
+      return existsSync(path) ? readFileSync(path) : null;
+    };
+    return hardAudioEval({ dry, env: process.env, loadSettings, say: (line) => console.log(line), send: dry ? audioStandIn : fetch, read, keep: (markdown) => writeFileSync(HARD_RESULTS, markdown) });
+  }
   if (args.includes("--audio")) {
     const read = (id: string) => {
       const path = join(RECORDINGS_DIR, `${id}.wav`);
