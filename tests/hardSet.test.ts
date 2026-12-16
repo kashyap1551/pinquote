@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import sample from "@/demo/sample.json";
 import { findQuote, isLongEnough } from "@/lib/evidence/verify";
-import { ALL_BARS, CONDITIONS, HARD_IDS, hardQuotes, hardTurns, quotesFound, readHardKey } from "@/lib/day0/hardSet";
+import { rms } from "@/lib/audio/degrade";
+import { readWav, SAMPLE_RATE, secondsOf } from "@/lib/audio/wav";
+import { ALL_BARS, CONDITIONS, HARD_DIR, HARD_IDS, hardQuotes, hardTurns, quotesFound, readHardKey } from "@/lib/day0/hardSet";
 
 // PQ-42: the answer key for the hard recordings, and how it is counted.
 
@@ -69,5 +71,34 @@ describe("key quotes found", () => {
   it("is not thrown by capitals, punctuation or a different way of writing the apostrophe", () => {
     const loose = heard.map((u) => ({ ...u, text: u.text.toUpperCase().replace("DON'T", "DON’T").replace(/,/g, "") }));
     expect(quotesFound(loose, hardQuotes(id)).found).toBe(6);
+  });
+});
+
+// The recordings are made on this computer (npm run recordings -- --hard) and not committed, so this part is skipped where they are not there.
+const made = HARD_IDS.every((id) => existsSync(`${HARD_DIR}/${id}.wav`));
+describe.skipIf(!made)("the 12 recordings made here", () => {
+  const sound = (id: string) => readWav(readFileSync(`${HARD_DIR}/${id}.wav`))!;
+
+  it("are 16 kHz, mono, 16-bit sound of 25 to 90 seconds each", () => {
+    for (const id of HARD_IDS) {
+      const samples = sound(id);
+      expect(samples, id).not.toBeNull();
+      expect(secondsOf(samples.length), id).toBeGreaterThanOrEqual(25);
+      expect(secondsOf(samples.length), id).toBeLessThanOrEqual(90);
+    }
+  });
+
+  it("are speech and not silence in the clear ones, and each condition does to the sound what it says", () => {
+    for (const script of ["S1", "S2"]) {
+      const [clean, uk, cafe, phone, crosstalk, quiet] = CONDITIONS.map((c) => sound(`${script}-${c.id}`));
+      expect(rms(clean), `${script} clean-us`).toBeGreaterThan(500);
+      expect(rms(uk), `${script} clean-uk`).toBeGreaterThan(500);
+      // Noise adds loudness (8 dB under the voices: about 8% more in rms); a phone line takes it away; a quiet customer too.
+      expect(rms(cafe)).toBeGreaterThan(rms(clean) * 1.03);
+      expect(rms(phone)).toBeLessThan(rms(clean));
+      expect(rms(quiet)).toBeLessThan(rms(clean));
+      // Crosstalk is shorter than the same call with pauses, by about its overlaps.
+      expect(crosstalk.length).toBeLessThan(clean.length - SAMPLE_RATE);
+    }
   });
 });
