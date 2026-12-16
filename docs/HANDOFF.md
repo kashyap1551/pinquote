@@ -1,51 +1,31 @@
 # Handoff
 
-Where the project stands and what comes next. Updated on 2026-12-15 (PQ-32).
+Written 2026-12-16 for a fresh session with no chat history. Read `CLAUDE.md` first; "next" means the round skill.
 
-## Next session
-- Merged into `main` by pull request 28 (2026-12-15): PQ-33 (the live walk covers Revenue, Spec and the sample), PQ-34 (axe on every page, two duplicate landmarks fixed), PQ-35 (the README diagram), PQ-36 (case-study records), PQ-37 (a Revenue value stays at the right of its theme on a phone; no focus ring on a view opened by its address; `npm run eval -- --site`) and PQ-38 (the flaky `inplace.e2e.ts` test: the hover lift made Playwright's click retry scroll the page; fixed in the test).
-- Branch `pq-39-forward` (PQ-39): a quick Back then Forward used to lose the Forward on a phone, because the theme dialog's late "close" event was taken for the visitor closing it. Fixed in `src/app/demo/Drawer.tsx`, with a test (`docs/rounds/PQ-39-report.md`). Waiting for the reviewer to open the pull request.
-- Still on branch `overnight-report`, not merged: `docs/OVERNIGHT-REPORT.md` and a longer version of this file. Keep every line when merging.
-- Waiting on the owner: read `private/CASE-STUDY-SITE.md`, approve or change README sentences R1 to R24 (`docs/WORDS-TO-APPROVE.md`, PQ-35) and confirm the "builder's overnight choice" lines in `docs/DECISIONS.md`.
-- **Your check of live mode on the real site** (about 5 minutes; it costs less than one cent and can never spend more than 20 cents). It sends the invented sample recording and asks for one spec draft. The access code is typed by you, never by me. Do it one step at a time:
-  1. Open the Terminal app.
-  2. Type `cd ~/Desktop/pinquote` and press Enter.
-  3. Type `git switch main` and press Enter. Then type `git pull` and press Enter. This brings the newest code to your computer.
-  4. Type `npm run eval -- --site --dry` and press Enter. This is a rehearsal: nothing is sent and no code is asked for. You should see four lines that start with PASS, and the last line says "Dry run: the steps ran. Nothing reached the site."
-  5. Type `PINQUOTE_LIVE_GO=yes npm run eval -- --site` and press Enter. This is the real one. It first prints what it will do and the most it could cost (about 5 cents).
-  6. It asks "Access code (nothing shows as you type):". Type your access code and press Enter. Nothing appears while you type: that is right. If you make a mistake, press Backspace. To stop with nothing sent, press Ctrl and C together. Do not paste the code anywhere else.
-  7. Wait about a minute. Then you see four lines that start with PASS or FAIL, and a last line: "Site check: PASS" or "Site check: FAIL".
-  8. If it says PASS, live mode works on the real site. Open OpenRouter's Activity page and Anthropic's Console usage page, find the two newest requests, and write down what each cost. They should add up to about half a cent. Tell the reviewer the two numbers.
-  9. If it says FAIL, copy all the lines it printed (they never hold your code) and paste them into the chat.
-  10. If you see "Nothing was sent. A real run needs PINQUOTE_LIVE_GO=yes", you left out the first part of the command in step 5. Type it again in full.
-- The sections below are older history.
+## Branches
+- `main` = origin/main `91b9919`: pull requests up to #31, so PQ-00 to PQ-47. The live site https://pinquote.vercel.app deploys `main` only.
+- Open: `pq-49-zdr-words` (PQ-49), pushed, **no pull request yet** (`gh` is not installed): open it at https://github.com/kashyap1551/pinquote/pull/new/pq-49-zdr-words. Delete no branch.
 
-## Now
-- PQ-25 is on branch `pq-25-approvals`, on top of `main` (PQ-21, PQ-22, PQ-24 merged): the owner approved rows 1 to 32 of the word list and the README on 2026-12-09, so **no sentence is DRAFT any more** and the list is empty. Any new sentence goes into the list as row 1 until he approves it. The case study in `private/CASE-STUDY-SITE.md` has his answers applied and stays in `private/` until he reads the final text (`docs/rounds/PQ-25-report.md`). Where older lines below say DRAFT or name rows of the list, they were true when written.
-- PQ-22 is on branch `pq-22-reviewer-walk`, on top of PQ-21 (not merged yet): the reviewer's six findings from the live site. Fixed: "Add calls" is in the menu over kept results and opens the form with the kept calls and one empty call, with "Back to your results"; the brief is formatted text (the download is still Markdown); the home picture is one link to the demo; the score formula stands under the top three, scores read whole or with one decimal; the severity line reads "3 blockers, 2 major, 0 minor". **Asked, not changed:** finding 5, whether the fourth number ("1 finding, in no theme") stays (`docs/rounds/PQ-22-report.md`). Two new DRAFT words, rows 31 and 32. Not decided: the form page and the privacy page have no menu.
-- PQ-24 is on branch `pq-24-approve-sheet`, on top of PQ-23 (PQ-21 to PQ-23 are not merged yet): `npm run approve-sheet` writes `private/approve.html` (git-ignored), one file with no outside request, holding every row of `docs/WORDS-TO-APPROVE.md` (all are DRAFT: an approved row leaves the list for `tests/fixtures/approved-words.json`) and, at the end, the questions at the top of `private/CASE-STUDY-SITE.md` if it exists. The owner presses Approve or Change per row, or "Approve all" per group, and copies `PINQUOTE approved: 1-40, 42. Change: 41 "new words". Q1: ...` for the reviewer. It reads two files and builds nothing. Run it again after the list changes: a tick is kept only for a sentence that is still the same. `tests/approveSheet.test.ts`; `docs/rounds/PQ-24-report.md`.
-- PQ-21 is on branch `pq-21-live-check`, on top of `main` (PQ-20 merged): the live site walked by hand at 1280 by 800 and 390 by 844 (`scripts/launchWalk.ts`, run by hand, not part of `verify`; its screenshots are in `private/live-check/`, git-ignored). `npm run smoke:live` said SHIP (158 of 158). Three findings fixed: a pasted link had no preview (now Open Graph and Twitter tags and a 1200 by 630 picture, `src/app/opengraph-image.jpg`, made by `scripts/previewPicture.ts`), the tab had no icon (`src/app/icon.svg`), and the page that adds calls asked for the access code only at its last field (one new DRAFT sentence, row 30 of `docs/WORDS-TO-APPROVE.md`, said first with a link to the demo). Listed, not fixed: `docs/rounds/PQ-21-report.md`. **Redo the preview picture** if the home page changes (`npx tsx scripts/previewPicture.ts`), since it is a photograph of the page.
-- PQ-18 is on branch `pq-18-live-smoke`, on top of PQ-17: `npm run smoke:live`, a read-only walk of a headless browser over https://pinquote.vercel.app (no access code, no call, GET only), beside the local build. **Run it before every launch**, from the latest `main` after `npm ci`: it takes about two minutes after the build, prints each check and ends in SHIP, SHIP WITH FIXES or DO NOT SHIP (exit 0 only for SHIP); screenshots and `verdict.txt` go to `screenshots/pq-18/`. Its first verdict, 2026-12-09, is **SHIP WITH FIXES**: the live site serves `main` (PQ-15) and lacks PQ-16, so its Quotes view differs. The owner's three steps are in `docs/rounds/PQ-18-report.md`.
-- PQ-17 is on branch `pq-17-readme`, on top of PQ-16: the README read sentence by sentence against the code and the live site, retaken pictures of the in-place demo (`npm run pictures`, `docs/pictures/`, all under 300 KB, light and dark, computer and phone), `tests/readme.test.ts` (links, alt text, picture size), and a case study draft in `private/CASE-STUDY-DRAFT.md` (not committed; its top block lists what the owner must check). **The README and its new sentences are DRAFT** until the owner approves them (`docs/rounds/PQ-17-report.md`). **One browser test is intermittent** (`e2e/inplace.e2e.ts`, a theme click, the page jumps to its lowest point in about 1 of 5 runs; cause not found): see the report; a fix round should log what scrolls.
-- PQ-16 is on branch `pq-16-qa-kit`, on top of PQ-15: a sweep that clicks every control (`e2e/sweep.e2e.ts`: 0 dead clicks, 0 targets under 40 px), three honest messages where an AI step had read as "no problems" (3 new DRAFT sentences, rows 27 to 29), the polish rules, and the time to first value (1 click, under 0.3 s on a computer; 2 clicks on a phone). **The QA kit is not yet in `.claude/`:** the reviewer copies it (`docs/rounds/PQ-16-report.md`, decide 1). The browser tests now take about 7 minutes, and CI's limit is 30.
-- PQ-15 is on branch `pq-15-in-place`, on top of PQ-14: a theme, a menu item or a number card shows its result in place, and 5 new sentences are DRAFT (rows 22 to 26 of `docs/WORDS-TO-APPROVE.md`). One choice waits: where "See all" sits (`docs/rounds/PQ-15-report.md`).
-- PQ-14 is on branch `pq-14-approved`, on top of PQ-13: 111 of 132 listed sentences are approved. **21 rows of `docs/WORDS-TO-APPROVE.md` wait for the owner to say whether the approval of 2026-12-09 meant them too** (`docs/rounds/PQ-14-report.md`). The README is not approved yet.
-- Pinquote is **online** at https://pinquote.vercel.app, and live mode is **on**, behind an access code. The owner's test on the site gave themes from one invented call.
-- PQ-09 to PQ-12 are **merged** (#12 and #13).
-- PQ-13 is **done** on branch `pq-13-live-on`: the records, the live results file, why the top three differ, and the README. See `docs/rounds/PQ-13-report.md`.
-- The owner's live check of 2026-12-09 01:09 UTC **passed** ($0.0043): `docs/day0/LIVE-CHECK-RESULTS.md`. Its top three themes differed from the key's because the model rated two churn risks major where the key says blocker: `docs/day0/RANKING-GAP.md`. Nothing was changed for it.
-- The extraction prompt is unchanged, hash `f875b9d90771`. It is not tuned any more on these 16 calls. The "Ask" prompt's hash is `840e3653f011`.
-- The owner's live run of 2026-12-08 on Groq is recorded. Set B **passed** every bar and the PRD's Day 0 bars **passed**; PQ-05's stricter bars **failed**. See `docs/day0/DAY0-RESULTS.md`. The demo still holds run 2's saved answers.
-- One sentence of PQ-08's part A, under CLAUDE.md rule 3, was refused by the permission check; the owner adds it themselves if they want it.
+## Done on 16 December
+- PQ-41 walk issues fixed. PQ-42: Voxtral passed 12 hard recordings (100% speakers and quotes, $0.057). PQ-43: `SPEC_ZDR` switch; live check passed ($0.0013, Google answered).
+- PQ-44 numbers traced. PQ-45 user-test kit. PQ-46 three green runs. PQ-47 reviewer (an AI) approved PQ-41 rows and README R1 to R24.
+- PQ-49: privacy words for the spec step on zero retention, behind the switch, DRAFT; Google and Amazon pages quoted (`docs/day0/PQ-49-VENDOR-PAGES.md`).
+- Interview demo script: `private/DEMO-SCRIPT.md`.
 
-## Before a push that touches the interface
-Follow `docs/qa-kit/click-path-audit.md` for the pages you changed (PQ-16).
+## Waiting
+- **Reviewer:** read the PQ-49 pull request; approve or change `docs/WORDS-TO-APPROVE.md` rows 1 to 18 and README sentences R1 to R3; merge.
+- **Owner, after that:** set `SPEC_ZDR=on` in Vercel and redeploy (the words and the route both follow it, fixed at build). Before: `npm run eval -- --spec-zdr --dry`, then, typed by you, `PINQUOTE_LIVE_GO=yes npm run eval -- --spec-zdr` (at most $0.05).
+- **Owner, any time:** `PINQUOTE_LIVE_GO=yes npm run eval -- --site` (about $0.05; asks for the access code); the user test in `private/PQ-45-user-test/`; `docs/rounds/PQ-44-report.md` (three points on the case study).
+- **Builder:** nothing open.
 
-## Next
-About 36 hours remain from 2026-12-09 (docs/DECISIONS.md).
-1. The reviewer opens and merges the pull requests, PQ-13, PQ-14, PQ-15, PQ-16 and then PQ-17, and decides whether code should weigh a churn risk as a blocker (`docs/day0/RANKING-GAP.md`).
-2. The owner watches OpenRouter's activity page for live use, and, if not done yet, reads the live check's "Ask" answer against its quotes.
-3. The owner reads the final case study in `private/CASE-STUDY-SITE.md` before anything is published, and looks at the demo on a phone and a computer.
-4. Asked for by the PRD or the PR/FAQ and not built: a PDF of the brief, .vtt and .srt uploads, company-size and role filters, a refusal of other languages, a feedback email link, the user metrics, the narrow graders. `npm run eval` names a script that does not exist.
+## Standing rules
+1. No paid or AI call without the owner's go word; never set `PINQUOTE_LIVE_GO`; never handle the access code. Tests never call the network.
+2. Never read, print or copy `.env*` or keys.
+3. Commit email `257561071+kashyap1551@users.noreply.github.com`; message starts with the round id.
+4. Visitor words stay DRAFT until approved (the reviewer may approve at the owner's request; records say so). Drafts wait in `private/`.
+5. Never merge, never push to `main`, never install a package (name the command), never edit `.claude/`. After a refusal, ask.
+6. Public repo: invented data only. Quotes found by code; counts by code.
+7. `set -o pipefail; npm run verify`, commit only on exit 0. Browser tests on their own port: `PINQUOTE_E2E_PORT=3411 npx playwright test`. Every round ends with a report: measured, cut, left for Deploy.
 
-`npm run day0 -- --rescore` scores the saved answers again with no call. It needs `day0/`, which git ignores, so it works only where the run was made.
+## Next round
+PQ-50, when the owner or reviewer sends it.

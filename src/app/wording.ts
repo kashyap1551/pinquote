@@ -397,6 +397,42 @@ export const PRIVACY = {
   ],
 } as const;
 
+/**
+ * PQ-49: the words that replace some of the above when the spec step goes through OpenRouter to zero-data-retention endpoints (the setting
+ * SPEC_ZDR on), and only then (zdrWords.ts picks). With it off, the words above are what the site says. DRAFT until the reviewer approves them.
+ * The quotes in `whoRuns` are word for word from the pages named in its links, read on 16 December 2026 (docs/day0/PQ-49-VENDOR-PAGES.md).
+ */
+export const ZDR = {
+  specNote: "The AI is given the theme's name and its checked quotes, not who said them, or their plan or country. They go through OpenRouter, which is asked to use only endpoints it lists as having zero data retention.",
+  consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing. If I later press “Draft the spec”, that theme's checked quotes go through OpenRouter too, to an endpoint it lists as having zero data retention.",
+  inShort: [
+    "Lines go through OpenRouter to an AI model when you find themes, ask a question or draft a spec. OpenRouter is asked to use only endpoints that it lists as having zero data retention.",
+    "The site’s server saves no call, result or name. “Delete everything” clears them from this browser, but it cannot delete what a provider keeps.",
+  ],
+  openRouterChecked:
+    "Checked on 13 December 2026: the OpenRouter account this site uses is set to “ZDR only” for “All other models”, the group that covers the two models the other steps ask for, so Safety Retention endpoints are not used for them. Neither is run by OpenAI: gpt-oss-120b was published by OpenAI, and other companies run it. The account also requires zero-data-retention endpoints for Anthropic models asked for through OpenRouter, which is how the spec step asks for Claude Haiku 5.5.",
+  sentSpec:
+    "When you press “Draft the spec”, this site's server sends the theme's name and its checked quotes through OpenRouter to an AI model, Claude Haiku 5.5, after emails and phone numbers are removed. Every such request asks for endpoints with zero data retention only. OpenRouter lists two for this model, run by Google and by Amazon, and Anthropic's own endpoint is not used. If neither answers, the draft fails and nothing is sent anywhere else.",
+  whoRuns: {
+    title: "Who runs the model that drafts the spec",
+    text: [
+      "The spec step asks OpenRouter for Claude Haiku 5.5, and only for endpoints on its list of zero-data-retention endpoints. That list, read on 16 December 2026, names two for this model: Google (Vertex AI) and Amazon Bedrock. It marks neither as keeping prompts and responses for safety. Anthropic's own endpoint is not on the list and is not asked. The list changes, and this page says what it said that day.",
+      "Google's page on data governance says: “By default, Google-managed Claude Opus, Claude Sonnet, and Claude Haiku models without Anthropic's Cyber Verification Program (CVP) enabled aren't subject to 30-day abuse-monitoring logging, and they require no ZDR enrollment.” It also says that for “Claude Fable models, Claude Mythos models, and any Claude model with CVP enabled”, “This data is retained for up to 30 days to conduct safety and abuse monitoring.”",
+      "Google's page on abuse monitoring names “Haiku >=5.5 when advancedAiEnabled” among the models that count, when that setting is on for the Cyber Verification Program. The site's owner cannot see whether it is on for this endpoint. The data governance page also says: “Google doesn't define ZDR for these models.” And: “Google won't use your data to train or fine-tune any AI/ML models without your prior permission or instruction.”",
+      "Amazon's page on data retention for Bedrock says: “Amazon Bedrock doesn't share your content with model providers under any mode.” With its setting “none”, Amazon Bedrock “doesn't write your inputs or outputs to durable storage”. With its setting “default”: “AWS may retain your inputs and outputs for abuse detection. The model provider doesn't receive them.” Its FAQ says: “With Amazon Bedrock, your content is not used to improve the base models and is not shared with any model providers.”",
+      "The same page says: “Claude models released before Claude Fable 5 don't require data retention.” It does not name Claude Haiku 5.5, and nothing on it says which setting OpenRouter uses with Amazon. So neither company's pages settle zero retention for this model; the only statement that it has none is OpenRouter's list. Count on the chance that one of them keeps what is sent for a short time to look for abuse.",
+      "The pages were read on 16 December 2026. “Delete everything” clears this browser. It cannot delete what a provider keeps.",
+    ],
+    links: {
+      zdrList: "OpenRouter's list of zero-data-retention endpoints",
+      googleGovernance: "Google's page on data governance",
+      googleAbuse: "Google's page on abuse monitoring",
+      awsRetention: "Amazon's page on data retention in Bedrock",
+      awsFaq: "Amazon Bedrock's FAQ",
+    },
+  },
+} as const;
+
 // The pages for what is not there and what broke (PQ-11).
 export const PROBLEM = {
   notFoundTitle: "Pinquote: page not found",

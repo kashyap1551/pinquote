@@ -17,6 +17,9 @@ export function optionalSetting(name: SettingName, env: Environment = process.en
   return env[name]?.trim() || undefined;
 }
 
+/** PQ-49: SPEC_ZDR is on only when it is exactly "on". The spec step's route (provider.ts) and the words of the pages (next.config.ts) both ask here, so they cannot disagree. */
+export const specZdrIsOn = (env: Environment = process.env): boolean => optionalSetting("SPEC_ZDR", env) === "on";
+
 export function requireSetting(name: SettingName, env: Environment = process.env): string {
   const value = optionalSetting(name, env);
   if (!value) throw new MissingSettingError(name);

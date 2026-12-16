@@ -11,6 +11,7 @@ import type { Spec } from "../../lib/spec/gate";
 import { holdSpec, readSpec, specBody } from "../../live/spec";
 import { saveFile } from "../saveFile";
 import { FEEDBACK, LIVE, SPEC } from "../wording";
+import { specNote } from "../zdrWords";
 import { Cited, type OnFinding } from "./Ask";
 
 // The spec drafter (PQ-27): pick a theme, read a one-page draft with the quotes under every claim, mark a claim that is wrong, download it
@@ -106,7 +107,7 @@ export function SpecView({ model, filter, themes, drafts, prepared, access, on, 
         </h2>
         <span className="k-pill k-neu">{SPEC.draft}</span>
       </div>
-      <p className="text-ink-2">{access ? SPEC.liveNote : SPEC.demoNote}</p>
+      <p className="text-ink-2">{access ? specNote() : SPEC.demoNote}</p>
       <div role="group" aria-label={SPEC.choose} className="flex flex-wrap gap-1.5">
         {themes.map((t) => {
           // The demo has drafts for some themes only: the others say so before they are pressed, not after. With an access code any theme can be drafted.

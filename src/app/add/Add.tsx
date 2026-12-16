@@ -15,6 +15,7 @@ import { useAddress, leave } from "../demo/address";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
 import { HOME, LIVE, RECORDING, SAMPLE } from "../wording";
+import { consent } from "../zdrWords";
 import sample from "../../demo/sample.json";
 import { SpeakerCheck, Upload } from "./Recording";
 
@@ -405,7 +406,7 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
         <div className="k-card space-y-3">
           <label className="flex items-start gap-3">
             <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--accent)" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            <span>{LIVE.consent}</span>
+            <span>{consent()}</span>
           </label>
           <p>
             {/* A new tab, so that what is typed here is not lost. */}

@@ -1,4 +1,4 @@
-import { optionalSetting } from "../config";
+import { optionalSetting, specZdrIsOn } from "../config";
 import { anthropicClient, anthropicSend } from "./anthropic";
 import { createClaudeClient } from "./claude";
 import { AiError, type GroqClient } from "./groq";
@@ -18,7 +18,7 @@ export type Picked = Partial<Record<Step, { name: ProviderName; apiKey: string }
  * whose requests carry `zdr: true` like every OpenRouter request of the site, instead of to Anthropic. It never falls back to Anthropic: if no
  * zero-data-retention endpoint answers, the draft fails. It moves no other step. The site's privacy words must say so before it is switched on.
  */
-export const specZdr = (env: Environment): boolean => optionalSetting("SPEC_ZDR", env) === "on";
+export const specZdr = (env: Environment): boolean => specZdrIsOn(env);
 
 export const providerOf = (step: Step, env: Environment): ProviderName => (optionalSetting("AI_PROVIDER", env) || (step === "spec" && specZdr(env)) ? "openrouter" : STEPS[step].provider);
 
