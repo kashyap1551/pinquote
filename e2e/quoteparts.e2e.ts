@@ -60,7 +60,7 @@ for (const path of ["/", "/demo", "/add", "/privacy", "/no-such-page"]) {
     await expect(page.getByRole("link", { name: DEMO.nav.privacy, exact: true })).toHaveCount(1);
 
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toHaveText(`${FOOTER.by}·${FOOTER.caseStudy}`);
+    await expect(footer).toHaveText(`${FOOTER.by}·${FOOTER.caseStudy}${FOOTER.early}`);
     await expect(footer.getByRole("link", { name: FOOTER.caseStudy })).toHaveAttribute("href", CASE_STUDY);
     await accessible(page);
     expect(seen.outside, "requests to other hosts").toEqual([]);

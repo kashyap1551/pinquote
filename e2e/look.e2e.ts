@@ -172,7 +172,7 @@ for (const theme of ["light", "dark"] as const) {
     await accessible(page);
     await fits();
     // The picture is only a picture: the links on the page are the real ones.
-    await expect(page.getByRole("link")).toHaveText([HOME.how, DEMO.nav.privacy, HOME.github, HOME.demo, FOOTER.caseStudy]);
+    await expect(page.getByRole("link")).toHaveText([HOME.how, DEMO.nav.privacy, HOME.github, HOME.demo, DEMO.nav.add, FOOTER.caseStudy]);
     await expect(page.getByRole("link", { name: HOME.github })).toHaveAttribute("href", "https://github.com/kashyap1551/pinquote");
     await shot("home");
     await shot("home-full", true);
