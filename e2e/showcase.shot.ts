@@ -32,6 +32,14 @@ test.describe("computer", () => {
     await shoot(page, "desktop-hero");
   });
 
+  // PQ-54: the first picture of the README, in place of the framed mockup, which still showed the screens before PQ-50.
+  test("the home page", async ({ page }) => {
+    await open(page, "/");
+    await expect(page.locator("[data-code-note]")).toBeVisible();
+    // One pixel to a point: at 2x the gradients make a PNG of 1.7 MB, over the README's limit of 1 MB.
+    await page.screenshot({ path: `${OUT}/desktop-home.png`, animations: "disabled", scale: "css" });
+  });
+
   test("revenue at stake, with an effort typed for every theme", async ({ page }) => {
     await open(page, "/demo?view=revenue");
     for (const [i, theme] of viewDemo(loadDemo()).problems.entries()) {

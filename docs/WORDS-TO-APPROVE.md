@@ -48,3 +48,10 @@ The README is not checked by the words test. These are the sentences PQ-49 added
 - R1. In "Your data": the new paragraph that says the spec step can be moved to OpenRouter's zero-data-retention endpoints (the setting is off), what the live check showed, and what Google's and Amazon's own pages say.
 - R2. In "What I'm proud of": the end of the sentence on paid runs, "and the two on 2026-12-16 about $0.06 more".
 - R3. In "Status and limits": the sentence on the 12 hard recordings (computer voices with added noise, not real calls) and "twice" for spec drafting meeting the real service.
+
+## README sentences waiting (PQ-54, DRAFT)
+
+Added to the README by PQ-54. The three sentences about the early version, the demo's code and where the code is are the site's own, approved on 2026-12-17 (PQ-53), word for word. Not approved yet:
+
+- R4. In "Status and limits", the first sentence: "Online at the live site, still being built. Live mode, for your own calls, is on behind the access code; the demo needs none (checked 2026-12-09)."
+- R5. The alt text of the first picture: "The home page on a computer: the headline, the buttons Try the demo and Add calls, and under them that the demo needs no code and your own calls need the access code". The picture replaces the framed mockup (`docs/pictures/showcase/mockup.jpg`), which still shows the screens from before PQ-50; the file stays for the reviewer.
