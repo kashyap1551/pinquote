@@ -54,7 +54,7 @@ describe("the prompts and set B", () => {
   });
 
   // PQ-56 added one rule to the grouping instructions and one clause to the summary instruction (a consequence joins the theme of its cause): hash
-  // f875b9d90771 before, which is the prompt of every result in docs/day0. DRAFT until the reviewer has read it and the owner has run `npm run eval`.
+  // f875b9d90771 before, which is the prompt of the results in docs/day0 up to 2026-12-16. Approved 2026-12-17 by the reviewer after the owner's eval (docs/day0/PQ-27-REMATCH.md).
   it("is the prompt of PQ-56; set B holds no line of it, and the hash is the one the results will carry", () => {
     expect(PROMPT_HASH).toBe("90bd1cc98ee8");
   });

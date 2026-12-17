@@ -1,6 +1,6 @@
 # PQ-56 report: real-run fixes
 
-**Status:** items 1, 2 and 3 DONE and tested in a real browser. **Item 4 is changed but not shown to work:** it is an instruction to the AI, and the only way to see whether the AI follows it is a paid run, which is the owner's to type. Free, no paid call, no AI call. Branch `pq-56-real-run-fixes`, from `pq-55-code-wording`; no pull request opened.
+**Status:** items 1, 2 and 3 DONE and tested in a real browser. **Item 4 is changed and approved, but not shown to work:** it is an instruction to the AI; the owner's eval (16:27 UTC, $0.0722) found no regression, and the calls it uses hold no consequence of another theme, so it cannot show that a consequence now joins its cause. Free, no paid call, no AI call. Branch `pq-56-real-run-fixes`, from `pq-55-code-wording`; no pull request opened.
 
 ## 1. The "Still needed" line names the real problem
 
@@ -16,7 +16,9 @@ A button beside "Delete everything" over your results opens an empty form (addre
 
 ## 4. A consequence joins its cause: not shown to work
 
-`src/lib/ai/prompts.ts`: two changes, both DRAFT until the owner's eval passes. (a) The grouping instruction gained: "A consequence belongs with its cause. When a finding describes the result of another problem in the list, put it in the theme of that problem and not in a theme of its own. For example, wrong totals that come from an export that fails belong with the failing export. A finding that the customer links to no other problem still gets a theme of its own." (b) The summary instruction gained: "When the customer says the point happens because of another problem, say which problem in the sentence." Why (b): the grouping step sees only a one-sentence summary of each finding, not the call, so it cannot join a consequence to its cause unless the summary says there is one. **What is not known:** whether the model now groups "Payroll calculation error – missed overtime" under the payroll export problem. No test can say; code cannot judge cause. The owner can run `PINQUOTE_LIVE_GO=yes npm run eval` (typed by the owner, small cost) to see that the bars of Day 0 still hold with the new instructions; they have not been run on them. The prompt's hash changed from `f875b9d90771` (the prompt of every result in `docs/day0/`) to `90bd1cc98ee8`; three tests pin the hash and say so.
+`src/lib/ai/prompts.ts`: two changes, both approved on 2026-12-17 by the reviewer, an AI, not the owner, at the owner's request, after the eval below. (a) The grouping instruction gained: "A consequence belongs with its cause. When a finding describes the result of another problem in the list, put it in the theme of that problem and not in a theme of its own. For example, wrong totals that come from an export that fails belong with the failing export. A finding that the customer links to no other problem still gets a theme of its own." (b) The summary instruction gained: "When the customer says the point happens because of another problem, say which problem in the sentence." Why (b): the grouping step sees only a one-sentence summary of each finding, not the call, so it cannot join a consequence to its cause unless the summary says there is one. **What is not known:** whether the model now groups "Payroll calculation error – missed overtime" under the payroll export problem. No test can say; code cannot judge cause. The owner can run `PINQUOTE_LIVE_GO=yes npm run eval` (typed by the owner, small cost) to see that the bars of Day 0 still hold with the new instructions; they have not been run on them. The prompt's hash changed from `f875b9d90771` (the prompt of every result in `docs/day0/`) to `90bd1cc98ee8`; three tests pin the hash and say so.
+
+**The eval (after the push):** the owner ran `PINQUOTE_LIVE_GO=yes npm run eval` at 16:27 UTC on 2026-12-17, $0.0722, prompt `90bd1cc98ee8`. Extraction passes every bar for all three models; the current model: recall 97% (31 of 32), precision 100% (34 of 34), 0 quotes not in the call; its severity fell from 88% to 77% (20 of 26), a difference of two findings, named in the note in the file. Grouping fails as it did, no top three matches the key; agreement for the current model 97% (34 of 35) against 94% (33 of 35). **No regression. It does not show the fix:** none of the 12 invented calls holds a consequence of another theme (no payroll or overtime), so a real run is still the only test of "Payroll calculation error – missed overtime". The results are in `docs/day0/PQ-27-REMATCH.md` with a note; **that file replaced the run of 2026-12-11** (`git show c38fe9b:docs/day0/PQ-27-REMATCH.md`), which other reports quote.
 
 ## Words
 
@@ -34,11 +36,11 @@ Rows 19 and 20 ("Call {n} is too short: at least 10 turns." and "Start new calls
 
 - **Measured:** AI metrics: none new, and none for item 4 (see above). User metrics: none.
 - **Cut:** no code check that a consequence joins its cause (code cannot tell cause); no change to the spec drafter's code box; no session storage for the code.
-- **Left for Deploy:** the owner types the eval to see item 4 and the Day 0 bars on the new prompt; the reviewer reads the prompt; watch whether real runs still make a theme of a consequence, and if so, add an example from that run to the grouping instruction.
+- **Left for Deploy:** a real run on calls that hold a cause and its consequence; watch whether real runs still make a theme of a consequence, and if so, add an example from that run to the grouping instruction.
 
 ## Checker, live runs, new wording
 
-Checker: not run. Live AI runs: none. New wording: rows 19 and 20, approved as written on 2026-12-17; the two prompt changes, DRAFT.
+Checker: not run. Live AI runs: none. New wording: rows 19 and 20, approved as written on 2026-12-17; the two prompt changes, approved.
 
 ## Closing lines
 
