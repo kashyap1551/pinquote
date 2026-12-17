@@ -2,13 +2,13 @@
 
 Pinquote turns customer call transcripts into a roadmap a product manager can defend, with the customer's own words behind every line.
 
-![Pinquote: the new version on a laptop and a phone (real screens, invented data)](docs/pictures/showcase/mockup.jpg)
+![The home page on a computer: the headline, the buttons Try the demo and Add calls, and under them that the demo needs no code and your own calls need the access code](docs/pictures/showcase/desktop-home.png)
 
 [Live site](https://pinquote.vercel.app) · [Demo, no sign-up](https://pinquote.vercel.app/demo)
 
 ![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/showcase/desktop-hero.png)
 
-Every call and customer shown here is invented.
+Every call and customer shown here is invented. Still being built: this is an early version, and more features are on the way.
 
 ## What is new in this version
 
@@ -24,7 +24,7 @@ Every call and customer shown here is invented.
 - An AI model lists what each customer raised, with their exact words and the line they said it on.
 - Code checks every quote against its call (a quote it cannot find is never shown), then counts how many different customers raised each theme and ranks the themes.
 - You can filter by plan or country, open any quote in its call, ask a question that is answered only from the quotes, and download a one-page brief.
-- The demo does all of this on 12 invented calls and calls no AI.
+- The demo does all of this on 12 invented calls and calls no AI. The demo needs no code. To find themes in your own calls, you need the access code. The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.
 
 With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
 
@@ -110,7 +110,7 @@ Live mode on your own copy needs your own OpenRouter key, an Anthropic key for t
 
 ## Status and limits
 
-- Online at the live site. Live mode is on behind an access code that I hand out; the demo needs none (checked 2026-12-09).
+- Online at the live site, still being built. Live mode, for your own calls, is on behind the access code; the demo needs none (checked 2026-12-09).
 - Tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test failed now and then in early runs; I have not shown why. Other programs on my computer used the same port for their own tests, which may be the cause: on a port of its own, three full runs in a row all passed (2026-12-16). The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
 - New paths are barely tried. Recordings have been tested only on computer voices, never on a real call. The hardest test so far (2026-12-16) used 12 recordings: two invented calls read by computer voices, with a cafe, a phone line, crosstalk and a quiet customer added by code of mine. Voxtral Small got every speaker and every key quote right, for about $0.05; these are computer voices with added noise, not real calls, real rooms or other accents. Spec drafting with Claude has met the real service twice, once straight to Anthropic and once through OpenRouter (2026-12-16), one draft each, on my computer and not on the live site.
 - Not built: a PDF of the brief, .vtt and .srt uploads, filters by company size or role, a language check, a feedback link. Your results stay in your own browser. The full list is in [docs/LIMITS.md](docs/LIMITS.md).
