@@ -16,29 +16,29 @@ A button beside "Delete everything" over your results opens an empty form (addre
 
 ## 4. A consequence joins its cause: not shown to work
 
-`src/lib/ai/prompts.ts`: two changes, both DRAFT until the reviewer has read them. (a) The grouping instruction gained: "A consequence belongs with its cause. When a finding describes the result of another problem in the list, put it in the theme of that problem and not in a theme of its own. For example, wrong totals that come from an export that fails belong with the failing export. A finding that the customer links to no other problem still gets a theme of its own." (b) The summary instruction gained: "When the customer says the point happens because of another problem, say which problem in the sentence." Why (b): the grouping step sees only a one-sentence summary of each finding, not the call, so it cannot join a consequence to its cause unless the summary says there is one. **What is not known:** whether the model now groups "Payroll calculation error – missed overtime" under the payroll export problem. No test can say; code cannot judge cause. The owner can run `PINQUOTE_LIVE_GO=yes npm run eval` (typed by the owner, small cost) to see that the bars of Day 0 still hold with the new instructions; they have not been run on them. The prompt's hash changed from `f875b9d90771` (the prompt of every result in `docs/day0/`) to `90bd1cc98ee8`; three tests pin the hash and say so.
+`src/lib/ai/prompts.ts`: two changes, both DRAFT until the owner's eval passes. (a) The grouping instruction gained: "A consequence belongs with its cause. When a finding describes the result of another problem in the list, put it in the theme of that problem and not in a theme of its own. For example, wrong totals that come from an export that fails belong with the failing export. A finding that the customer links to no other problem still gets a theme of its own." (b) The summary instruction gained: "When the customer says the point happens because of another problem, say which problem in the sentence." Why (b): the grouping step sees only a one-sentence summary of each finding, not the call, so it cannot join a consequence to its cause unless the summary says there is one. **What is not known:** whether the model now groups "Payroll calculation error – missed overtime" under the payroll export problem. No test can say; code cannot judge cause. The owner can run `PINQUOTE_LIVE_GO=yes npm run eval` (typed by the owner, small cost) to see that the bars of Day 0 still hold with the new instructions; they have not been run on them. The prompt's hash changed from `f875b9d90771` (the prompt of every result in `docs/day0/`) to `90bd1cc98ee8`; three tests pin the hash and say so.
 
-## Words (DRAFT)
+## Words
 
-`docs/WORDS-TO-APPROVE.md` rows 19 and 20: "Call {n} is too short: at least 10 turns." (the sentence is the owner's, from the PQ-56 message, but it was not stated as approved) and "Start new calls". They show as soon as this is merged. The reviewer reads them.
+Rows 19 and 20 ("Call {n} is too short: at least 10 turns." and "Start new calls") were **approved on 2026-12-17 by the reviewer, an AI, not the owner, at the owner's request, as written** (recorded in `tests/fixtures/approved-words.json`, `docs/WORDS-TO-APPROVE.md` and `docs/DECISIONS.md`). They are no longer DRAFT. **The two instruction changes to the AI stay DRAFT until the owner's eval passes.**
 
 ## Checks
 
 - `npm run verify`: **exit 0** (tsc OK, lint 0 and 0, 53 files and 672 tests passed, build OK, bundle 112 files OK). The first two verify runs failed on `tests/bars.test.ts`, which timed out at 120 s while other projects on this computer ran their own browser tests (load average 13 to 17); alone it takes 56 s without my changes and 60 s with them. The same test timed out once in PQ-54. I did not change it; it is slow, and its limit is close.
 - New unit test (`tests/launch.test.ts`): a short call is refused with its reason; the sentence is exact.
 - New browser tests (`e2e/realrun.e2e.ts`, 3 tests at both widths, 6 passed): the line names a short call, then a call with too few speakers, and says the general line when a name is missing; the questions box has no code box after a run, sends the code entered, brings the box back when the server refuses it; "Start new calls" opens an empty form, a failed run leaves the old results and mark, a successful run replaces them and clears the mark.
-- Changed existing tests: `e2e/live.e2e.ts` (after a run, the questions box has no code box; it used to look for the line under it), `e2e/ask.e2e.ts` (the line under the box is checked on results read back, where the box still shows), three prompt-hash pins (`tests/prompts.test.ts`, `tests/live.test.ts`, `tests/ask.test.ts`), the sample table of the words test.
+- Changed existing tests: `e2e/live.e2e.ts` (after a run, the questions box has no code box; it used to look for the line under it), `e2e/ask.e2e.ts` (the line under the box is checked on results read back, where the box still shows), three prompt-hash pins (`tests/prompts.test.ts`, `tests/live.test.ts`, `tests/ask.test.ts`), the sample table of the words test. After the first push, the words were approved (above) and moved to the approved record; nothing else changed.
 - `npm run e2e` (the whole suite, port 3411): **350 passed, 2 skipped, 0 failed** (14.4 minutes; the 2 skips are the same two as in every run since PQ-41). That is 6 more than PQ-53's 344: the three new tests at two widths.
 
 ## Measured, cut, left for Deploy
 
 - **Measured:** AI metrics: none new, and none for item 4 (see above). User metrics: none.
 - **Cut:** no code check that a consequence joins its cause (code cannot tell cause); no change to the spec drafter's code box; no session storage for the code.
-- **Left for Deploy:** the owner types the eval to see item 4 and the Day 0 bars on the new prompt; the reviewer reads rows 19 and 20 and the prompt; watch whether real runs still make a theme of a consequence, and if so, add an example from that run to the grouping instruction.
+- **Left for Deploy:** the owner types the eval to see item 4 and the Day 0 bars on the new prompt; the reviewer reads the prompt; watch whether real runs still make a theme of a consequence, and if so, add an example from that run to the grouping instruction.
 
 ## Checker, live runs, new wording
 
-Checker: not run. Live AI runs: none. New wording: rows 19 and 20, DRAFT; the two prompt changes, DRAFT.
+Checker: not run. Live AI runs: none. New wording: rows 19 and 20, approved as written on 2026-12-17; the two prompt changes, DRAFT.
 
 ## Closing lines
 
