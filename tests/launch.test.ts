@@ -42,7 +42,8 @@ describe("the page that adds calls", () => {
     expect(LIVE.codeNote).toMatch(/access code/);
     expect(LIVE.codeNote).toMatch(/demo needs no code/);
     const source = readFileSync("src/app/add/Add.tsx", "utf8");
-    expect(source.indexOf("LIVE.codeNote"), "said before the first call's fields").toBeLessThan(source.indexOf("<fieldset"));
+    expect(source.indexOf("<CodeNote />"), "there, and said before the first call's fields").toBeGreaterThan(-1);
+    expect(source.indexOf("<CodeNote />")).toBeLessThan(source.indexOf("<fieldset"));
     expect(source).toMatch(/href="\/demo"/);
   });
 });

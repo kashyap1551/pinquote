@@ -30,6 +30,9 @@ test("the page that adds calls says first that it needs an access code, and lead
   await page.goto("/add", { waitUntil: "networkidle" });
   const note = page.getByText(LIVE.codeNote, { exact: false });
   await expect(note).toBeVisible();
+  // PQ-55: and where the code is found, with the address a link to mail.
+  await expect(note).toContainText(LIVE.codeHelp);
+  await expect(note.getByRole("link")).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");
   // Before the first field is reached, and in sight on opening.
   await expect(note).toBeInViewport({ ratio: 1 });
   const before = await note.evaluate((el) => el.getBoundingClientRect().top < document.querySelector("textarea")!.getBoundingClientRect().top);

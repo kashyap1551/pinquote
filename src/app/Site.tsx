@@ -2,7 +2,7 @@ import Link from "next/link";
 import { briefQuotes, scoreLine } from "../demo/brief";
 import { quoteCount, viewDemo, type DemoFinding, type DemoModel } from "../demo/view";
 import { quoteParts } from "../lib/evidence/verify";
-import { Footer, SiteMenu } from "./Chrome";
+import { CodeNote, Footer, SiteMenu } from "./Chrome";
 import { Brand, NONE, Overview } from "./demo/Overview";
 import { QuoteText } from "./QuoteText";
 import { DEMO, FOOTER, HOME, LIVE } from "./wording";
@@ -60,7 +60,7 @@ export function Site({ model }: { model: DemoModel }) {
                 </Link>
               </p>
               {/* PQ-53: what the demo needs, and where the visitor's own calls go, said under the buttons. */}
-              <p data-code-note className="mt-4 max-w-[500px] text-[15px] leading-[24px] text-ink-2">{HOME.codeNote}</p>
+              <p data-code-note className="mt-4 max-w-[500px] text-[15px] leading-[24px] text-ink-2"><CodeNote /></p>
               <p data-early-note className="mt-2 max-w-[500px] text-[13px] leading-[20px] text-ink-2">{FOOTER.early}</p>
             </div>
           </div>

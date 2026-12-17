@@ -48,17 +48,35 @@ export function Footer({ className = "" }: { className?: string }) {
   );
 }
 
-/** Under an access code field: where the code is found. `id`: what the field is described by. */
-export function CodeHelp({ id }: { id: string }) {
-  const [before, after] = LIVE.codeHelp.split(CONTACT);
+/** A sentence with the contact address in it, the address made a link to mail. */
+function WithMail({ text }: { text: string }) {
+  const [before, after] = text.split(CONTACT);
   return (
-    <p id={id} data-code-help className="k-meta">
+    <>
       {before}
       {/* Padding, which moves nothing in an inline link, makes it 40 px high to tap. */}
       <a className="py-3 underline underline-offset-2" href={`mailto:${CONTACT}`}>
         {CONTACT}
       </a>
       {after}
+    </>
+  );
+}
+
+/** Under an access code field: where the code is found. `id`: what the field is described by. */
+export function CodeHelp({ id }: { id: string }) {
+  return (
+    <p id={id} data-code-help className="k-meta">
+      <WithMail text={LIVE.codeHelp} />
     </p>
+  );
+}
+
+/** Where a page says that the access code is needed (PQ-55): the sentence, then where the code is found. */
+export function CodeNote() {
+  return (
+    <span>
+      {HOME.codeNote} <WithMail text={LIVE.codeHelp} />
+    </span>
   );
 }

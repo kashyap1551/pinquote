@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FOOTER, HOME } from "../src/app/wording";
+import { FOOTER, HOME, LIVE } from "../src/app/wording";
 
 // PQ-53: every page, at the computer's width and the phone's, carries the top menu and the footer (with its line that the site is still
 // being built), and leaves a way out: the name at the top leads home, and the menu is in reach. Nothing here calls an AI.
@@ -26,7 +26,8 @@ test("the landing says what the demo is, where one's own calls go, and that the 
   const demo = page.getByRole("link", { name: HOME.demo, exact: true });
   const add = page.getByRole("link", { name: "Add calls", exact: true });
   for (const link of [demo, add]) await expect(link).toBeInViewport({ ratio: 1 });
-  await expect(page.locator("[data-code-note]")).toHaveText(HOME.codeNote);
+  await expect(page.locator("[data-code-note]")).toHaveText(`${HOME.codeNote} ${LIVE.codeHelp}`);
+  await expect(page.locator("[data-code-note] a")).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");
   await expect(page.locator("[data-code-note]")).toBeInViewport({ ratio: 1 });
   await expect(page.locator("[data-early-note]")).toHaveText(FOOTER.early);
   await add.click();
