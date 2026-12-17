@@ -24,7 +24,7 @@ Every call and customer shown here is invented. Still being built: this is an ea
 - An AI model lists what each customer raised, with their exact words and the line they said it on.
 - Code checks every quote against its call (a quote it cannot find is never shown), then counts how many different customers raised each theme and ranks the themes.
 - You can filter by plan or country, open any quote in its call, ask a question that is answered only from the quotes, and download a one-page brief.
-- The demo does all of this on 12 invented calls and calls no AI. The demo needs no code. To find themes in your own calls, you need the access code. The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.
+- The demo does all of this on 12 invented calls and calls no AI. The demo needs no code. Finding themes in your own calls needs an access code. Ask for one at [contact@chinmaykashyap.com](mailto:contact@chinmaykashyap.com).
 
 With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
 
