@@ -93,8 +93,8 @@ describe("zero tolerance, over answers that try to break the rules", () => {
     expect(result.calls[1].findings.map((f) => f.id)).toEqual(["F5"]);
   });
 
-  it("keeps the approved prompt", () => {
-    expect(PROMPT_HASH).toBe("f875b9d90771");
+  it("keeps the prompt of PQ-56 (DRAFT; the approved one was f875b9d90771)", () => {
+    expect(PROMPT_HASH).toBe("90bd1cc98ee8");
   });
 
   it("asks nothing more when there is nothing to group", async () => {

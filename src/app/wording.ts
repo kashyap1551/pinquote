@@ -1,6 +1,6 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
 import { MAX_AUDIO_FILE_BYTES, MAX_AUDIO_MINUTES, MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
-import { MAX_CHARACTERS } from "../lib/transcript/gate";
+import { MAX_CHARACTERS, MIN_TURNS } from "../lib/transcript/gate";
 
 export const UI = {
   title: "Pinquote",
@@ -224,6 +224,10 @@ export const LIVE = {
   backToResults: "Back to your results",
   codeNote: HOME.codeNote,
   call: (n: number) => `Call ${n}`,
+  // PQ-56. DRAFT. What the "Still needed" line says of a call the gate refused for being too short, in place of the general line.
+  tooShort: (n: number) => `Call ${n} is too short: at least ${MIN_TURNS} turns.`,
+  // PQ-56. DRAFT. Beside "Delete everything" over kept results: opens an empty form; the kept results stay until a new run succeeds.
+  startNew: "Start new calls",
   name: "Customer name",
   nameTaken: "Another call has this name. Use one call for each customer.",
   plan: "Plan (optional)",

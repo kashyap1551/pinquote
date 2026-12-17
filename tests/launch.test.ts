@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { metadata, SITE } from "@/app/metadata";
 import { FOOTER, HOME, LIVE, UI } from "@/app/wording";
+import { prepareCall } from "@/live/model";
 
 // PQ-21, from the walk over the live site: a pasted link had no preview and the tab had no icon, and the page that adds calls said nothing of
 // the access code until its last field. No call to the network: these read the files and the wording.
@@ -65,5 +66,15 @@ describe("the access code, said the same everywhere", () => {
     expect(FOOTER.early).toBe("Still being built: this is an early version, and more features are on the way.");
     expect(readFileSync("src/app/Chrome.tsx", "utf8")).toMatch(/\{FOOTER\.early\}/);
     expect(readFileSync("src/app/Site.tsx", "utf8")).toMatch(/\{FOOTER\.early\}/);
+  });
+});
+
+// PQ-56: a call that is too short is named for what it is, which the page needs to know.
+describe("a call that is too short", () => {
+  it("is refused with its reason, and the line that names it says so in the owner's words", () => {
+    const call = prepareCall("Sam: Hello.\nNoor: Hi.\nSam: How is it going?\nNoor: Fine, thanks.");
+    expect(call).toMatchObject({ ok: false, reason: "too_few_turns" });
+    expect(LIVE.tooShort(3)).toBe("Call 3 is too short: at least 10 turns.");
+    expect(prepareCall("Remember the printer.")).toMatchObject({ ok: false, reason: "too_few_speakers" });
   });
 });

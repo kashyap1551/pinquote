@@ -108,6 +108,8 @@ for (const theme of ["light", "dark"] as const) {
     const ask = page.locator("#ask");
     await expect(ask.getByText(ASK.note)).toBeVisible();
     await ask.getByLabel(ASK.question).fill("Why does the export fail?");
+    // Results read back from an earlier visit have no code with them: the box is there, with where the code is found.
+    await expect(ask.locator("[data-code-help]")).toHaveText(LIVE.codeHelp);
     await ask.getByLabel(LIVE.code).fill(CODE);
     await ask.getByRole("button", { name: ASK.send, exact: true }).click();
     const answer = ask.locator("[data-answer]").first();

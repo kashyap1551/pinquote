@@ -17,7 +17,7 @@ kind is one of:
 - churn_risk: the price, the plan or the product as a whole may make the customer leave or stop paying
 - praise: something the customer likes or says works well
 
-summary: one plain sentence that calls the speaker "the customer". Never write their name, "he", "she", "him", "her", "his" or "hers".
+summary: one plain sentence that calls the speaker "the customer". Never write their name, "he", "she", "him", "her", "his" or "hers". When the customer says the point happens because of another problem, say which problem in the sentence.
 quote: the customer's exact words, copied character for character from the lines you name, with nothing added, removed or corrected. One or two sentences are enough.
 lines: the ids of the lines the quote comes from, in order. A quote may take words from several of the customer's lines, even when the interviewer speaks in between: give the parts in order, joined by " … ", and name every line they come from.
 severity, by this rubric. Judge each finding by what the customer says about that point, and take the first level that fits, from the top:
@@ -47,6 +47,7 @@ Rules:
 - A theme is one problem, wish or strength, narrow enough that one piece of product work would deal with it.
 - Put each finding in exactly one theme. Use every id once and no other id.
 - Group praise apart: a theme holds praise only, or no praise at all.
+- A consequence belongs with its cause. When a finding describes the result of another problem in the list, put it in the theme of that problem and not in a theme of its own. For example, wrong totals that come from an export that fails belong with the failing export. A finding that the customer links to no other problem still gets a theme of its own.
 - name: a short plain phrase of at most 8 words.`;
 
 export { promptLine };

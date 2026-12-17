@@ -2,6 +2,8 @@
 
 Every sentence a visitor to the site can see that is still DRAFT. To answer, give the numbers of the rows to change, with the new words.
 
+**DRAFT, waiting for the reviewer (PQ-56): rows 19 and 20 below (the “too short” line and the button “Start new calls”).** They show now, on the live site once merged.
+
 **DRAFT, waiting for the reviewer (PQ-49): rows 1 to 18 below, and the README sentences listed at the end of this file.** They are the words for when the spec step goes through OpenRouter to zero-data-retention endpoints (the setting `SPEC_ZDR` on). **They show only then.** With it off, which it is, the site says what it said before, and every sentence that says the spec step goes to Anthropic stays as approved. Do not switch `SPEC_ZDR` on before these are approved. Rows 8 to 14 quote Google's and Amazon's own pages; the quotes and links are in `docs/day0/PQ-49-VENDOR-PAGES.md`.
 
 **Approved, no longer waiting (PQ-53):** the footer's line “Still being built: this is an early version, and more features are on the way.” and the note “The demo needs no code. To find themes in your own calls, you need the access code.” (under “Try the demo” on the landing, and at the top of the page that adds calls, in place of the old sentence). Approved on 2026-12-17 by **the reviewer, an AI, not the owner,** at the owner's request, as written; in `tests/fixtures/approved-words.json`.
@@ -40,6 +42,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 16 | Google's page on abuse monitoring | Privacy, “Who runs the model that drafts the spec”, a link, only with the spec step on zero data retention | PQ-49 |
 | 17 | Amazon's page on data retention in Bedrock | Privacy, “Who runs the model that drafts the spec”, a link, only with the spec step on zero data retention | PQ-49 |
 | 18 | Amazon Bedrock's FAQ | Privacy, “Who runs the model that drafts the spec”, a link, only with the spec step on zero data retention | PQ-49 |
+| 19 | Call {n} is too short: at least 10 turns. | Add calls, the line “Still needed before you can send”, when a call is under 10 turns. In place of the general “a customer name and a transcript for each call” (the sentence the owner gave in the PQ-56 message; not yet approved as wording) | PQ-56 |
+| 20 | Start new calls | Add calls and the results of your own calls, a button beside “Delete everything”: opens an empty form while the kept results stay until a new run succeeds | PQ-56 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

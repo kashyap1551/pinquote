@@ -7,14 +7,14 @@ import { shownSummary } from "../lib/insights/summary";
 import { KINDS, SEVERITIES } from "../lib/insights/types";
 import { MAX_LINES } from "../lib/live/limits";
 import type { LiveResult } from "../lib/live/pipeline";
-import { checkInput, checkTranscript } from "../lib/transcript/gate";
+import { checkInput, checkTranscript, type RefusalReason } from "../lib/transcript/gate";
 import { promptLine, type Line } from "../lib/transcript/parse";
 import { EMAIL_REMOVED, PHONE_REMOVED, redactText, redactTranscript } from "../lib/transcript/redact";
 
 // Live mode in the browser. Pure code: what a pasted call becomes before it is sent, what is sent, and the page's model made from the answer.
 
 export type Prepared =
-  | { ok: false; message: string }
+  | { ok: false; message: string; reason?: RefusalReason }
   /** `speakers` and `speaker` are as written in the pasted text; `lines` are as they will be sent. `renamed`: the names put in place of a speaker shown by an address or a number. */
   | { ok: true; speakers: string[]; speaker: string; guessed: string | null; lines: Line[]; renamed: string[]; emails: number; phones: number };
 

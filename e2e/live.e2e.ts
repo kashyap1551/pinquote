@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO, FOOTER, HOME, LIVE, PRIVACY, THEME } from "../src/app/wording";
+import { ASK, DEMO, FOOTER, HOME, LIVE, PRIVACY, THEME } from "../src/app/wording";
 import { handleLive } from "../src/lib/live/handler";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../src/lib/live/limits";
 import { REFUSALS } from "../src/lib/transcript/gate";
@@ -103,7 +103,9 @@ for (const theme of ["light", "dark"] as const) {
     // Live results carry the top menu and the footer of every page (PQ-50), and the code fields on them say where a code is found.
     await expect(page.getByRole("navigation", { name: HOME.menu }).getByRole("link")).toHaveText([HOME.how, DEMO.nav.privacy, HOME.github]);
     await expect(page.getByRole("contentinfo")).toContainText(FOOTER.by);
-    await expect(page.locator("#ask [data-code-help]")).toHaveText(LIVE.codeHelp);
+    // The code entered for the run is used for questions: the questions box does not ask for it again (PQ-56).
+    await expect(page.locator("#ask").getByLabel(ASK.question)).toBeVisible();
+    await expect(page.locator("#ask").getByLabel(LIVE.code)).toHaveCount(0);
     await (phone ? page.getByRole("button", { name: DEMO.nav.menu }).click() : Promise.resolve());
     await page.getByRole("navigation", { name: DEMO.nav.label }).getByRole("link", { name: DEMO.nav.spec }).click();
     await expect(page.locator("#spec-code-help")).toHaveText(LIVE.codeHelp);
