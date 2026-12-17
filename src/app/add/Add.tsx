@@ -3,16 +3,16 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { z } from "zod";
-import { deleteFeedback } from "../../feedback/store";
-import { deleteRevenue } from "../../revenue/store";
+import { deleteFeedback, deleteMarks } from "../../feedback/store";
+import { deleteRevenue, resetTyped } from "../../revenue/store";
 import { transcriptText, type Marked } from "../../lib/audio/units";
 import { callsAsDrafts, liveModel, parseSession, prepareCall, previewPieces, requestBody, resultSchema, type LiveCall, type Prepared, type Session } from "../../live/model";
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
 import { MAX_CHARACTERS } from "../../lib/transcript/gate";
-import { CodeHelp } from "../Chrome";
+import { CodeHelp, CodeNote } from "../Chrome";
 import { AskLive } from "../demo/Ask";
-import { useAddress, leave } from "../demo/address";
+import { goTo, leave, useAddress } from "../demo/address";
 import { Demo } from "../demo/Demo";
 import { Shell } from "../Shell";
 import { HOME, LIVE, RECORDING, SAMPLE } from "../wording";
@@ -29,7 +29,10 @@ export function Add() {
   const [code, setCode] = useState("");
   /** Set by a run on this visit; results read back from an earlier one have none. */
   const [done, setDone] = useState<{ kept: boolean } | null>(null);
-  const adding = useAddress().get("add") === "1";
+  // ?add=1 opens the form over kept results with their calls and one more; ?add=new opens it empty (PQ-56).
+  const mode = useAddress().get("add");
+  const adding = mode === "1" || mode === "new";
+  const fresh = mode === "new";
 
   function deleteEverything() {
     if (!window.confirm(LIVE.confirmDelete)) return;
@@ -48,19 +51,32 @@ export function Add() {
     </button>
   );
 
+  const startNew = (
+    <button type="button" className="k-btn2" onClick={() => goTo(new URLSearchParams({ add: "new" }))}>
+      {LIVE.startNew}
+    </button>
+  );
+
   // "Add calls" in the menu over kept results puts ?add=1 in the address: the form comes back with the kept calls and one more, and Back leaves it.
-  if (session && !adding) return <Results session={session} done={done} deleteButton={deleteButton} code={code} setCode={setCode} />;
+  if (session && !adding) return <Results session={session} done={done} deleteButton={deleteButton} startNew={startNew} code={code} setCode={setCode} />;
   return (
     <Shell title={LIVE.heading} here="add">
       {saved === null || session ? (
         <Form
-          key={session ? "more" : "first"}
+          key={fresh ? "new" : session ? "more" : "first"}
           code={code}
           setCode={setCode}
-          initial={session ? callsAsDrafts(session.calls) : undefined}
+          initial={session && !fresh ? callsAsDrafts(session.calls) : undefined}
           back={session ? () => leave("add") : undefined}
           onDone={(next) => {
-            setDone({ kept: saveSession(next) });
+            const kept = saveSession(next);
+            // The new results take the place of the old, and the old results' marks and revenue table go with them: their finding ids would
+            // point at other findings. This runs only now, after the run succeeded. shortcut: a removal the browser refuses is not reported; say so when it matters.
+            if (fresh && kept) {
+              deleteMarks("live");
+              resetTyped("live");
+            }
+            setDone({ kept });
             if (adding) leave("add");
           }}
         />
@@ -76,7 +92,7 @@ export function Add() {
 
 type Code = { code: string; setCode: (code: string) => void };
 
-function Results({ session, done, deleteButton, code, setCode }: { session: Session; done: { kept: boolean } | null; deleteButton: React.ReactNode } & Code) {
+function Results({ session, done, deleteButton, startNew, code, setCode }: { session: Session; done: { kept: boolean } | null; deleteButton: React.ReactNode; startNew: React.ReactNode } & Code) {
   const model = useMemo(() => liveModel(session), [session]);
   // The results take the place of a long form: start at their top, with the keyboard and a screen reader on their heading.
   useEffect(() => {
@@ -97,6 +113,7 @@ function Results({ session, done, deleteButton, code, setCode }: { session: Sess
               {LIVE.notSaved}
             </p>
           )}
+          {startNew}
           {deleteButton}
         </>
       }
@@ -137,7 +154,11 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
   const taken = drafts.map((draft) => draft.name.trim() !== "" && drafts.some((other) => other !== draft && same(other.name, draft.name)));
   const ready = drafts.every((draft, i) => prepared[i]?.ok && draft.name.trim() && !taken[i]);
   /** What the greyed-out button is waiting for, so that a visitor is not left to guess. */
-  const needs = [!ready && LIVE.needs.calls, !agreed && LIVE.needs.tick, !code && LIVE.needs.code].filter(Boolean);
+  // A call the gate refused is named with its real problem; "a name and a transcript" is said only when one is missing (PQ-56).
+  const lacking = drafts.some((draft, i) => !prepared[i] || !draft.name.trim() || taken[i]);
+  const refused = prepared.flatMap((call, i) => (call && !call.ok ? [call.reason === "too_few_turns" ? LIVE.tooShort(i + 1) : `${LIVE.call(i + 1)}: ${call.message}`] : []));
+  const needs = [lacking && LIVE.needs.calls, !agreed && LIVE.needs.tick, !code && LIVE.needs.code].filter(Boolean);
+  const stillNeeded = [needs.length > 0 ? `${LIVE.stillNeeded} ${needs.join(", ")}.` : "", ...refused].filter(Boolean).join(" ");
 
   /** Any change to the calls takes the agreement back: it was given for the lines as they stood. */
   function change(next: (now: Draft[]) => Draft[]) {
@@ -249,7 +270,7 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
       <p className="text-ink-2">{LIVE.intro}</p>
       {/* Said before anything is typed: the access code is asked for last, and a visitor without one would have typed for nothing. */}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 text-ink-2">
-        {LIVE.codeNote}
+        <CodeNote />
         <Link href="/demo" prefetch={false} className="ds-link">
           {HOME.demo}
         </Link>
@@ -420,12 +441,12 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
             <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" aria-describedby="send-code-help" onChange={(e) => setCode(e.target.value)} />
           </label>
           <CodeHelp id="send-code-help" />
-          <button type="submit" className="k-btn" disabled={!ready || !agreed || !code || running} aria-describedby={needs.length > 0 ? "send-needs" : undefined}>
+          <button type="submit" className="k-btn" disabled={!ready || !agreed || !code || running} aria-describedby={stillNeeded ? "send-needs" : undefined}>
             {LIVE.send}
           </button>
-          {needs.length > 0 && !running && (
+          {stillNeeded && !running && (
             <p id="send-needs" className="k-meta">
-              {LIVE.stillNeeded} {needs.join(", ")}.
+              {stillNeeded}
             </p>
           )}
         </div>

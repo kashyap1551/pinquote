@@ -150,6 +150,8 @@ export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; cod
   const [question, setQuestion] = useState("");
   const [running, setRunning] = useState(false);
   const [problem, setProblem] = useState("");
+  // The box for the code stays while it is being typed in; it is left out only when the page already holds a code from an earlier step.
+  const [typedHere, setTypedHere] = useState(false);
   // One question and one follow-up; after that, a new question starts over.
   const done = asked.length >= 2;
 
@@ -164,6 +166,8 @@ export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; cod
       const body: unknown = await response.json();
       if (!response.ok) {
         setProblem(refusalSchema.parse(body).message);
+        // A code the server refused is dropped, so that the box below comes back for a right one (PQ-56).
+        if (response.status === 401) setCode("");
         return;
       }
       const answer = checkAnswer(body, model.findings);
@@ -195,11 +199,16 @@ export function AskLive({ model, code, setCode, ...on }: { model: DemoModel; cod
             {asked.length === 0 ? ASK.question : ASK.followUp}
             <input className="k-input" value={question} maxLength={MAX_QUESTION} onChange={(e) => setQuestion(e.target.value)} />
           </label>
-          <label className="block font-medium">
-            {LIVE.code}
-            <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" aria-describedby="ask-code-help" onChange={(e) => setCode(e.target.value)} />
-          </label>
-          <CodeHelp id="ask-code-help" />
+          {/* The code already entered on this page, for the run, is used: it is asked for only when there is none, or when the server refused it. */}
+          {(!code || typedHere) && (
+            <>
+              <label className="block font-medium">
+                {LIVE.code}
+                <input type="password" className="k-input sm:w-80!" value={code} autoComplete="off" aria-describedby="ask-code-help" onChange={(e) => { setTypedHere(true); setCode(e.target.value); }} />
+              </label>
+              <CodeHelp id="ask-code-help" />
+            </>
+          )}
           <button type="submit" className="k-btn" disabled={!question.trim() || !code || running}>
             {ASK.send}
           </button>

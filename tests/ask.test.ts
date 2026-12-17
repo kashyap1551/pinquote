@@ -260,6 +260,7 @@ describe("the demo's prepared answers", () => {
 });
 
 it("has a prompt of its own, and leaves the extraction prompt as it was", () => {
-  expect(PROMPT_HASH).toBe("f875b9d90771");
+  // PQ-56 changed the extraction and grouping prompt (it was f875b9d90771).
+  expect(PROMPT_HASH).toBe("90bd1cc98ee8");
   expect(ASK_PROMPT_HASH).toBe("840e3653f011");
 });

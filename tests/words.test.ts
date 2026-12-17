@@ -61,6 +61,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "RECORDING.added": [["{n}"]],
   "RECORDING.who": [["{n}"]],
   "LIVE.call": [["{n}"]],
+  "LIVE.tooShort": [["{n}"]],
   "LIVE.remove": [["{n}"]],
   "LIVE.leftOut": [[1], ["{n}"]],
   "LIVE.removed": [[1, 1], ["{n}", "{n}"]],
