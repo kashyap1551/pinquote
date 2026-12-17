@@ -35,12 +35,15 @@ export function SiteMenu({ here }: { here?: "privacy" }) {
 
 export function Footer({ className = "" }: { className?: string }) {
   return (
-    <footer className={`k-meta flex flex-wrap items-center gap-x-1.5 ${className}`}>
-      <span>{FOOTER.by}</span>
-      <span aria-hidden="true">·</span>
-      <a className="ds-link" href={CASE_STUDY}>
-        {FOOTER.caseStudy}
-      </a>
+    <footer className={`k-meta ${className}`}>
+      <p className="flex flex-wrap items-center gap-x-1.5">
+        <span>{FOOTER.by}</span>
+        <span aria-hidden="true">·</span>
+        <a className="ds-link" href={CASE_STUDY}>
+          {FOOTER.caseStudy}
+        </a>
+      </p>
+      <p className="mt-1">{FOOTER.early}</p>
     </footer>
   );
 }

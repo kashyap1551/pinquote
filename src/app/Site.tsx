@@ -5,7 +5,7 @@ import { quoteParts } from "../lib/evidence/verify";
 import { Footer, SiteMenu } from "./Chrome";
 import { Brand, NONE, Overview } from "./demo/Overview";
 import { QuoteText } from "./QuoteText";
-import { DEMO, HOME, LIVE } from "./wording";
+import { DEMO, FOOTER, HOME, LIVE } from "./wording";
 
 // The home page, in the "Editorial" look (docs/design/own-look/): always dark. Every number and quote on it is read from the model it is
 // given; tests/home.test.ts holds it to that.
@@ -49,11 +49,20 @@ export function Site({ model }: { model: DemoModel }) {
             </p>
             <h1 className="rise rise-2 mt-6 font-serif text-[40px] leading-[43px] tracking-[-0.01em] text-ink sm:text-[56px] sm:leading-[58px] lg:text-[60px] lg:leading-[62px]">{HOME.headline}</h1>
             <p className="rise rise-3 mt-6 max-w-[500px] text-[17px] leading-[27px] text-ink-2">{DEMO.note(model.customers.length)}</p>
-            <p className="rise rise-3 mt-8">
-              <Link href="/demo" className="k-btn h-[46px]! px-6! text-[15px]">
-                {HOME.demo}
-              </Link>
-            </p>
+            {/* One block, so that the load sequence still has five steps. */}
+            <div className="rise rise-3">
+              <p className="mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/demo" className="k-btn h-[46px]! px-6! text-[15px]">
+                  {HOME.demo}
+                </Link>
+                <Link href="/add" prefetch={false} className="k-btn2 h-[46px]! px-6! text-[15px]">
+                  {DEMO.nav.add}
+                </Link>
+              </p>
+              {/* PQ-53: what the demo needs, and where the visitor's own calls go, said under the buttons. */}
+              <p data-code-note className="mt-4 max-w-[500px] text-[15px] leading-[24px] text-ink-2">{HOME.codeNote}</p>
+              <p data-early-note className="mt-2 max-w-[500px] text-[13px] leading-[20px] text-ink-2">{FOOTER.early}</p>
+            </div>
           </div>
 
           <div className="rise rise-2 relative min-w-0">

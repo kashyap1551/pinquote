@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { metadata, SITE } from "@/app/metadata";
-import { HOME, LIVE, UI } from "@/app/wording";
+import { FOOTER, HOME, LIVE, UI } from "@/app/wording";
 
 // PQ-21, from the walk over the live site: a pasted link had no preview and the tab had no icon, and the page that adds calls said nothing of
 // the access code until its last field. No call to the network: these read the files and the wording.
@@ -40,9 +40,29 @@ describe("what a pasted link shows", () => {
 describe("the page that adds calls", () => {
   it("says up front that an access code is needed, and where the demo is", () => {
     expect(LIVE.codeNote).toMatch(/access code/);
-    expect(LIVE.codeNote).toMatch(/demo needs none/);
+    expect(LIVE.codeNote).toMatch(/demo needs no code/);
     const source = readFileSync("src/app/add/Add.tsx", "utf8");
     expect(source.indexOf("LIVE.codeNote"), "said before the first call's fields").toBeLessThan(source.indexOf("<fieldset"));
     expect(source).toMatch(/href="\/demo"/);
+  });
+});
+
+// PQ-53: the words every visitor meets before an access code, and the one place each is made.
+describe("the access code, said the same everywhere", () => {
+  it("has one note for the landing and the page that adds calls, and one line under every code field", () => {
+    expect(HOME.codeNote).toBe("The demo needs no code. To find themes in your own calls, you need the access code.");
+    expect(LIVE.codeNote).toBe(HOME.codeNote);
+    expect(LIVE.codeHelp).toBe("The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.");
+    for (const file of ["src/app/add/Add.tsx", "src/app/add/Recording.tsx", "src/app/demo/Ask.tsx", "src/app/demo/Spec.tsx"]) {
+      const source = readFileSync(file, "utf8");
+      expect(source.match(/type="password"/g)?.length, `${file}: a code field`).toBe(1);
+      expect(source.match(/<CodeHelp /g)?.length, `${file}: its line`).toBe(1);
+    }
+  });
+
+  it("puts the early-version line in the shared footer and under the landing's button", () => {
+    expect(FOOTER.early).toBe("Still being built: this is an early version, and more features are on the way.");
+    expect(readFileSync("src/app/Chrome.tsx", "utf8")).toMatch(/\{FOOTER\.early\}/);
+    expect(readFileSync("src/app/Site.tsx", "utf8")).toMatch(/\{FOOTER\.early\}/);
   });
 });

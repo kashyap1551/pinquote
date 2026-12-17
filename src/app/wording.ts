@@ -9,6 +9,8 @@ export const UI = {
 export const HOME = {
   headline: "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
   demo: "Try the demo",
+  // PQ-53. Approved by the reviewer (an AI), at the owner's request, 17 December 2026. Under "Try the demo" and at the top of the page that adds calls.
+  codeNote: "The demo needs no code. To find themes in your own calls, you need the access code.",
   // PQ-15: the top bar's two links.
   how: "How it works",
   github: "GitHub",
@@ -20,6 +22,8 @@ export const HOME = {
 export const FOOTER = {
   by: "Built by Chinmay Kashyap",
   caseStudy: "Read the case study",
+  // PQ-53. Approved by the reviewer (an AI), at the owner's request, 17 December 2026.
+  early: "Still being built: this is an early version, and more features are on the way.",
 } as const;
 
 export const THEME = {
@@ -218,7 +222,7 @@ export const LIVE = {
   heading: "Add your calls",
   intro: `Up to ${MAX_CALLS} calls, each up to ${characters} characters, one customer for each call. Nothing is sent until you say so.`,
   backToResults: "Back to your results",
-  codeNote: "Finding themes in your own calls needs an access code from the site's owner. The demo needs none.",
+  codeNote: HOME.codeNote,
   call: (n: number) => `Call ${n}`,
   name: "Customer name",
   nameTaken: "Another call has this name. Use one call for each customer.",
