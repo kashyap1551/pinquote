@@ -2,7 +2,7 @@ import Link from "next/link";
 import { briefQuotes, scoreLine } from "../demo/brief";
 import { quoteCount, viewDemo, type DemoFinding, type DemoModel } from "../demo/view";
 import { quoteParts } from "../lib/evidence/verify";
-import { Footer, SiteMenu } from "./Chrome";
+import { CodeNote, Footer, HeroLinks, SiteMenu } from "./Chrome";
 import { Brand, NONE, Overview } from "./demo/Overview";
 import { QuoteText } from "./QuoteText";
 import { DEMO, FOOTER, HOME, LIVE } from "./wording";
@@ -49,19 +49,22 @@ export function Site({ model }: { model: DemoModel }) {
             </p>
             <h1 className="rise rise-2 mt-6 font-serif text-[40px] leading-[43px] tracking-[-0.01em] text-ink sm:text-[56px] sm:leading-[58px] lg:text-[60px] lg:leading-[62px]">{HOME.headline}</h1>
             <p className="rise rise-3 mt-6 max-w-[500px] text-[17px] leading-[27px] text-ink-2">{DEMO.note(model.customers.length)}</p>
-            {/* One block, so that the load sequence still has five steps. */}
+            {/* One block, so that the load sequence still has five steps. UX-1 (PQ-57): the buttons in one row, all of one height, on a phone one under
+                the other at full width; under them one small note (at most two lines), the line that the site is early, and the other links in one line. */}
             <div className="rise rise-3">
-              <p className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/demo" className="k-btn h-[46px]! px-6! text-[15px]">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link href="/demo" className="k-btn h-[46px]! px-6! text-[15px] max-sm:w-full">
                   {HOME.demo}
                 </Link>
-                <Link href="/add" prefetch={false} className="k-btn2 h-[46px]! px-6! text-[15px]">
+                <Link href="/add" prefetch={false} className="k-btn2 h-[46px]! px-6! text-[15px] max-sm:w-full">
                   {DEMO.nav.add}
                 </Link>
+              </div>
+              <p data-code-note className="mt-4 max-w-[560px] text-[13px] leading-[20px] text-ink-2 max-sm:text-[11px] max-sm:leading-[16px]">
+                <CodeNote />
               </p>
-              {/* PQ-53: what the demo needs, and where the visitor's own calls go, said under the buttons. */}
-              <p data-code-note className="mt-4 max-w-[500px] text-[15px] leading-[24px] text-ink-2">{HOME.codeNote}</p>
-              <p data-early-note className="mt-2 max-w-[500px] text-[13px] leading-[20px] text-ink-2">{FOOTER.early}</p>
+              <p data-early-note className="mt-1 max-w-[560px] text-[13px] leading-[20px] text-ink-2 max-sm:text-[11px] max-sm:leading-[16px]">{FOOTER.early}</p>
+              <HeroLinks className="mt-3" />
             </div>
           </div>
 

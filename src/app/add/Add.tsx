@@ -10,7 +10,7 @@ import { callsAsDrafts, liveModel, parseSession, prepareCall, previewPieces, req
 import { deleteSession, readSession, saveSession, subscribeSession } from "../../live/store";
 import { CODE_HEADER, LIVE_PATH, MAX_CALLS } from "../../lib/live/limits";
 import { MAX_CHARACTERS } from "../../lib/transcript/gate";
-import { CodeHelp } from "../Chrome";
+import { CodeHelp, CodeNote } from "../Chrome";
 import { AskLive } from "../demo/Ask";
 import { useAddress, leave } from "../demo/address";
 import { Demo } from "../demo/Demo";
@@ -249,7 +249,7 @@ function Form({ onDone, code, setCode, initial, back }: { onDone: (session: Sess
       <p className="text-ink-2">{LIVE.intro}</p>
       {/* Said before anything is typed: the access code is asked for last, and a visitor without one would have typed for nothing. */}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 text-ink-2">
-        {LIVE.codeNote}
+        <CodeNote />
         <Link href="/demo" prefetch={false} className="ds-link">
           {HOME.demo}
         </Link>

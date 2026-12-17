@@ -10,7 +10,8 @@ export const HOME = {
   headline: "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
   demo: "Try the demo",
   // PQ-53. Approved by the reviewer (an AI), at the owner's request, 17 December 2026. Under "Try the demo" and at the top of the page that adds calls.
-  codeNote: "The demo needs no code. To find themes in your own calls, you need the access code.",
+  // UX-1 (PQ-57). Approved by the reviewer (an AI), at the owner's request, 17 December 2026. The note under the hero buttons and at the top of the page that adds calls.
+  codeNote: "The demo needs no code. Finding themes in your own calls needs an access code. Ask for one at contact@chinmaykashyap.com.",
   // PQ-15: the top bar's two links.
   how: "How it works",
   github: "GitHub",
@@ -244,8 +245,8 @@ export const LIVE = {
   consent: "I am allowed to share these calls. I agree that the lines above go to this site's server and, through OpenRouter, to an AI model with zero data retention. The server keeps nothing. If I later press “Draft the spec”, that theme's checked quotes go to Anthropic, which may keep them for up to 30 days, and longer in some cases.",
   privacyLink: "How your calls are handled (opens in a new tab)",
   code: "Access code",
-  // Under every access code field (PQ-50). Approved by the reviewer (an AI), at the owner's request, 16 December 2026.
-  codeHelp: "The access code is on Chinmay's CV, or ask at contact@chinmaykashyap.com.",
+  // Under every access code field, and nowhere else is the way to get a code said (UX-1, PQ-57). Approved by the reviewer (an AI), at the owner's request, 17 December 2026.
+  codeHelp: "Needs an access code. Ask for one at contact@chinmaykashyap.com.",
   send: "Find the themes",
   // PQ-40: what the button waits for, while it is greyed out.
   stillNeeded: "Still needed before you can send:",

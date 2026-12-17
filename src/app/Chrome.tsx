@@ -48,17 +48,49 @@ export function Footer({ className = "" }: { className?: string }) {
   );
 }
 
-/** Under an access code field: where the code is found. `id`: what the field is described by. */
-export function CodeHelp({ id }: { id: string }) {
-  const [before, after] = LIVE.codeHelp.split(CONTACT);
+/** A sentence with the contact address in it, the address made a link to mail. */
+function WithMail({ text }: { text: string }) {
+  const [before, after] = text.split(CONTACT);
   return (
-    <p id={id} data-code-help className="k-meta">
+    <>
       {before}
-      {/* Padding, which moves nothing in an inline link, makes it 40 px high to tap. */}
-      <a className="py-3 underline underline-offset-2" href={`mailto:${CONTACT}`}>
+      {/* Padding, which moves nothing in an inline link, makes it 40 px high to tap, in text as small as 11 px. */}
+      <a className="py-3.5 underline underline-offset-2" href={`mailto:${CONTACT}`}>
         {CONTACT}
       </a>
       {after}
+    </>
+  );
+}
+
+/** Under an access code field: where a code is asked for. `id`: what the field is described by. */
+export function CodeHelp({ id }: { id: string }) {
+  return (
+    <p id={id} data-code-help className="k-meta">
+      <WithMail text={LIVE.codeHelp} />
+    </p>
+  );
+}
+
+/** What opens without a code and what needs one, with where to ask: under the buttons of the home page and at the top of the page that adds calls. */
+export function CodeNote() {
+  return (
+    <span>
+      <WithMail text={HOME.codeNote} />
+    </span>
+  );
+}
+
+/** The links that are not a button's work, in one line under the note (UX-1). */
+export function HeroLinks({ className = "" }: { className?: string }) {
+  return (
+    <p data-hero-links className={`flex flex-wrap items-center gap-x-4 text-[14px] ${className}`}>
+      <a className="ds-link" href={REPOSITORY} rel="noopener noreferrer">
+        {HOME.github}
+      </a>
+      <a className="ds-link" href={CASE_STUDY}>
+        {FOOTER.caseStudy}
+      </a>
     </p>
   );
 }
