@@ -1,0 +1,204 @@
+import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
+import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
+import { bare, fold, memberOf, type Member } from "./team";
+
+// One file becomes one conversation (PQ-58): what is in it, and what the file and its name say about it. Everything read here can be corrected
+// by the person before it is used. Code, not AI. In a line, the role "interviewer" is our side.
+
+export type ConversationType = "sales" | "service";
+export type SalesResult = "won" | "lost" | "open" | "";
+
+export const MAX_FILES = 60;
+/** Messages a chat or an email thread needs, at least one from each side. A call needs MIN_TURNS turns. */
+export const MIN_MESSAGES = 3;
+
+export type Draft = {
+  file: string;
+  format: Format;
+  turns: Turn[];
+  messages: number;
+  /** In the order they first speak. */
+  speakers: string[];
+  type: ConversationType;
+  /** YYYY-MM-DD, or empty when neither the file nor its name says. */
+  date: string;
+  result: SalesResult;
+  /** The customer company: one for each conversation, however many of its people speak. */
+  customer: string;
+  /** The speakers on our side. */
+  ours: string[];
+  /** The team member behind our first speaker, or empty when it is not known. Never shown in a report. */
+  person: string;
+  /** How our side was found. "first": by a first name only, to be checked. "none": the person must choose. "chosen": the person chose. */
+  oursBy: "full" | "first" | "none" | "chosen";
+};
+
+export type Problem = "empty" | "not_text" | "too_long" | "no_speakers" | "one_speaker" | "no_side" | "no_customer" | "short_call" | "short_chat";
+
+export type Conversation = {
+  id: string;
+  type: ConversationType;
+  date: string;
+  result: SalesResult;
+  customer: string;
+  person: string;
+  lines: Line[];
+};
+
+const realDate = (y: number, m: number, d: number): string => {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return y >= 1990 && y < 2100 && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : "";
+};
+
+const ISO_DATE = /(?<!\d)(\d{4})[-._](\d{2})[-._](\d{2})(?!\d)/;
+const DAY_FIRST = /(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/;
+
+/** A date written year first or with dots. "03/04/2026" can mean two days, so it is not read. */
+export function dateIn(text: string): string {
+  const iso = ISO_DATE.exec(text);
+  if (iso) return realDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  const dots = DAY_FIRST.exec(text);
+  return dots ? realDate(Number(dots[3]), Number(dots[2]), Number(dots[1])) : "";
+}
+
+function dateOf(file: string, text: string, format: Format, turns: readonly Turn[]): string {
+  const named = dateIn(file);
+  if (named) return named;
+  if (format === "email" && turns[0]?.start) {
+    const written = dateIn(turns[0].start);
+    const time = Date.parse(turns[0].start);
+    return written || (Number.isNaN(time) ? "" : new Date(time).toISOString().slice(0, 10));
+  }
+  const head = text.split(/\r\n?|\n/).slice(0, 15).find((row) => /^\W*(date|datum)\s*:/i.test(row));
+  return head ? dateIn(head) : "";
+}
+
+// Some ZIP programs read the bytes of an accented file name as an old character set: "café" comes out as "caf├⌐".
+const CP437 = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ";
+
+/** A file name with that damage undone, or the name as it is. */
+export function repairName(name: string): string {
+  if (!/[\u2500-\u257f]/.test(name)) return name;
+  const bytes = [...name].map((char) => (char < "\u0080" ? char.charCodeAt(0) : CP437.indexOf(char) + 128));
+  if (bytes.some((byte) => byte === 127)) return name;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(bytes));
+  } catch {
+    return name;
+  }
+}
+
+const SERVICE_WORDS = /\b(customer service|service|support|ticket|helpdesk|help desk)\b/i;
+const SALES_WORDS = /\b(sales call|sales|discovery|demo)\b/i;
+/** What a program calls a file by itself says nothing about the customer. */
+const NOT_A_CUSTOMER = /^(transcript|call|recording|meeting|zoom|teams|audio|video|chat|email|file|untitled|new|copy|text|document|notes?|closed|caption|gmt|\W|\d)+$/i;
+
+function fromName(file: string): { type: ConversationType | null; result: SalesResult; customer: string } {
+  let name = file.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/_/g, " ");
+  name = name.replace(ISO_DATE, " ").replace(DAY_FIRST, " ").replace(/^\s*\d{1,4}\s*[-.)]?\s+/, " ").trim();
+  const type = SERVICE_WORDS.test(name) ? "service" : SALES_WORDS.test(name) ? "sales" : null;
+  const result = type === "service" ? "" : ((/\W(won|lost)$/i.exec(name)?.[1].toLowerCase() ?? "") as SalesResult);
+  if (result) name = name.replace(/\W+(won|lost)$/i, "");
+  // Only a type word at the start or the end is about the file: "Harbour Room Service" keeps its name when "sales" stands in front.
+  name = name.replace(type === "service" ? SERVICE_WORDS : SALES_WORDS, " ").replace(/^[\s\-–,.]+|[\s\-–,.]+$/g, "").replace(/\s+/g, " ");
+  return { type, result, customer: NOT_A_CUSTOMER.test(name) || !/\p{L}{2}/u.test(name) ? "" : name };
+}
+
+/** A company in brackets after a customer's name, else the first customer's own name. */
+function customerOf(speakers: readonly string[], ours: readonly string[]): string {
+  const theirs = speakers.filter((speaker) => !ours.includes(speaker));
+  const company = theirs.map((speaker) => /\(([^()]+)\)\s*$/.exec(speaker)?.[1].trim()).find((inside) => inside && !/^(guest|external|host|customer|client|unverified)$/i.test(inside));
+  return company ?? (theirs[0] ? bare(theirs[0]) : "");
+}
+
+/** "[0:04]" is a time since a call began, "[09:12]" a time of day: chats have those. */
+const isTimeOfDay = (start: string): boolean => /[ap]\.?m/i.test(start) || Number(/\d+/.exec(start)![0]) >= 1;
+
+/** A chat or email thread may be short. shortcut: text without times is taken for a call, unless it is customer service; ask the person if real files show it matters. */
+export function isShortForm(draft: Pick<Draft, "format" | "turns" | "type">): boolean {
+  if (draft.format !== "text") return draft.format === "email";
+  const start = draft.turns[0]?.start;
+  return start ? isTimeOfDay(start) : draft.type === "service";
+}
+
+export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
+  const file = repairName(fileName).normalize("NFC");
+  const { format, turns, messages } = readTurns(text);
+  const speakers = [...new Set(turns.map((turn) => turn.speaker))];
+  const matches = speakers.map((speaker) => ({ speaker, match: memberOf(speaker, team) }));
+  const full = matches.filter((m) => m.match?.by === "full");
+  let found = full.length > 0 ? full : matches.filter((m) => m.match);
+  // Everybody on our side means that a customer has the name of one of our people: the person says which is which.
+  if (found.length === speakers.length) found = [];
+  const ours = found.map((m) => m.speaker);
+  const name = fromName(file);
+  const type = name.type ?? (format === "email" || (format === "text" && turns[0]?.start && isTimeOfDay(turns[0].start)) ? "service" : "sales");
+  return {
+    file,
+    format,
+    turns,
+    messages,
+    speakers,
+    type,
+    date: dateOf(file, text, format, turns),
+    result: type === "sales" ? name.result : "",
+    customer: name.customer || (ours.length > 0 ? customerOf(speakers, ours) : ""),
+    ours,
+    person: found[0]?.match?.member.name ?? "",
+    oursBy: found.length === 0 ? "none" : full.length > 0 ? "full" : "first",
+  };
+}
+
+/** The person says who is on our side, and, when it is known, which team member it is. */
+export function chooseOurs(draft: Draft, ours: readonly string[], team: readonly Member[], person = ""): Draft {
+  const chosen = draft.speakers.filter((speaker) => ours.includes(speaker));
+  const known = chosen.map((speaker) => memberOf(speaker, team)?.member.name).find(Boolean);
+  // A label such as "Speaker 1" is not a person: which of our people it is stays unknown until the person says so.
+  const label = chosen.map(bare).find((speaker) => !/^(speaker|sprecher|participant|agent|host|user|person|unknown)\b/i.test(speaker));
+  return { ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none" };
+}
+
+export const linesOf = (draft: Pick<Draft, "turns" | "ours">): Line[] =>
+  draft.turns.map((turn, i) => ({ id: `L${i + 1}`, speaker: turn.speaker, role: draft.ours.includes(turn.speaker) ? "interviewer" : "customer", text: turn.text }));
+
+/** Why this conversation cannot be used yet, or null. */
+export function problemOf(draft: Draft): Problem | null {
+  if (draft.speakers.length === 0) return "no_speakers";
+  if (draft.speakers.length === 1) return "one_speaker";
+  const lines = linesOf(draft);
+  if (sizeOf(lines) > MAX_CHARACTERS) return "too_long";
+  if (draft.ours.length === 0) return "no_side";
+  if (draft.ours.length === draft.speakers.length) return "no_customer";
+  if (isShortForm(draft)) return draft.messages < MIN_MESSAGES ? "short_chat" : null;
+  return countTurns({ format: draft.format, lines, speakers: draft.speakers, customer: null, warnings: [] }).length < MIN_TURNS ? "short_call" : null;
+}
+
+export const conversationOf = (draft: Draft, id: string): Conversation => ({
+  id,
+  type: draft.type,
+  date: draft.date,
+  result: draft.type === "sales" ? draft.result : "",
+  customer: draft.customer,
+  person: draft.person,
+  lines: linesOf(draft),
+});
+
+/** One customer company, however it is written: "Smoke & Barrel" and "Smoke and Barrel" are one, "Whitlock's" and "Whitlocks" too. */
+export const customerKey = (name: string): string => fold(name).replace(/&/g, " and ").replace(/['.]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+
+/** The text of a file, or why it is not text. Files are UTF-8, or UTF-16 with its mark; older ones are read as Windows Latin. */
+export function decodeText(bytes: Uint8Array): { text: string } | "empty" | "not_text" {
+  if (bytes.length === 0) return "empty";
+  const utf16 = bytes[0] === 0xff && bytes[1] === 0xfe ? "utf-16le" : bytes[0] === 0xfe && bytes[1] === 0xff ? "utf-16be" : null;
+  if (!utf16 && bytes.subarray(0, 4_096).includes(0)) return "not_text";
+  let text: string;
+  try {
+    text = new TextDecoder(utf16 ?? "utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    text = new TextDecoder("windows-1252").decode(bytes);
+  }
+  // A photo or a document has control characters that no text has.
+  const odd = text.slice(0, 4_096).replace(/[^\u0001-\u0008\u000e-\u001a\u001c-\u001f\ufffd]/g, "").length;
+  if (odd > 4) return "not_text";
+  return text.trim() ? { text } : "empty";
+}

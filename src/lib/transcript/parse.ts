@@ -1,11 +1,15 @@
-// Reads a call transcript into numbered lines (L1, L2, ...). Code, not AI. Three formats: plain text with "Name: words" turns, WebVTT and SRT.
-// In plain text each "Name: words" line is one numbered line. In WebVTT and SRT the cues of one speaker, one after another, are joined into one line.
+// Reads a conversation into numbered lines (L1, L2, ...). Code, not AI. Plain text, WebVTT, SRT and email threads.
+// Plain text comes in two layouts (PQ-58): the name on the line of its words ("Name: words", with or without a time, in bold, with a company in
+// brackets), or on a line of its own with a time ("Name   0:12", "0:12 | Name") and the words below. One layout is chosen for the whole file, so
+// that a colon or a time inside a sentence is not taken for a name.
+// In plain text each named line is one numbered line. In WebVTT and SRT the cues of one speaker, one after another, are joined into one line.
+// In an email thread each paragraph is one numbered line.
 
 export type Role = "interviewer" | "customer";
 
 export type Line = { id: string; speaker: string; role: Role; text: string; start?: string; end?: string };
 
-export type Format = "text" | "vtt" | "srt";
+export type Format = "text" | "vtt" | "srt" | "email";
 
 export type Transcript = {
   format: Format;
@@ -33,47 +37,153 @@ export class UnknownSpeakerError extends Error {
 /** DRAFT wording. */
 export const defaultCustomerWarning = (speaker: string) => `We took "${speaker}" to be the customer, because they did not speak first. Check this before reading the findings.`;
 
-type Turn = { speaker: string; text: string; start?: string; end?: string };
+export type Turn = { speaker: string; text: string; start?: string; end?: string };
 
-// A name: starts with a letter, is short, and holds none of the marks of a sentence.
-const NAMED = /^(\p{L}[^:?!;,"“”<>]{0,39}):(?:\s+|$)(.*)$/u;
+const TIME = /\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:[.,]\d{1,3})?(?:\s?[AaPp]\.?[Mm]\.?)?/.source;
+const DAY = /(?:\d{1,4}[-./]\d{1,2}[-./]\d{1,4},?\s+)?/.source;
+// A name: starts with a letter, is short, and holds none of the marks of a sentence. A company in brackets may follow it, with a comma in it.
+const NAME = String.raw`\p{L}[^:?!;,"“”<>()|]{0,39}(?:\((?!${TIME}\))[^()]{1,80}\))?`;
+const NAMED = new RegExp(`^(${NAME})\\s*(?:[[(](${TIME})[\\])]\\s*)?:(?:\\s+|$)(.*)$`, "u");
 const MAX_NAME_WORDS = 5;
-const CLOCK = /^[[(]?(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)[\])]?\s+/;
-// Labels that head a saved file and are not people. They are skipped before the first turn only.
+/** A time in front of a name: "[0:12] ", "00:00:12 ", "[28.09.2026, 09:12] ", "9:12 AM - ". */
+const CLOCK = new RegExp(`^[[(]?${DAY}(${TIME})[\\])]?\\s+(?:[-–|]\\s+)?`);
+/** A line that holds only a name and a time, in either order. */
+const NAME_TIME = new RegExp(`^(${NAME})\\s+[[(]?(${TIME})[\\])]?$`, "u");
+const TIME_NAME = new RegExp(`^[[(]?(${TIME})[\\])]?\\s*[|–-]\\s*(${NAME})$`, "u");
+// Marks that set the direction of a text and show nothing. Some chat programs put one in front of a line.
+const DIRECTION = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 const HEADER_LABELS = new Set(["date", "time", "title", "meeting", "attendees", "participants", "duration", "subject", "recording", "transcript", "location"]);
+// Words that open a sentence with a colon. Seen once in front of a colon, each is part of the sentence and not a person.
+const NOT_NAMES = new Set(
+  "note notes ps p.s. update edit question answer example reminder warning important total price cost hint summary todo action agenda topic link address phone tel email so well look listen honestly okay ok yes no right anyway but and because also first second third then now meaning result problem issue deal basically".split(" "),
+);
 const TIMING = /^(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})/;
 
-function named(text: string): { speaker: string; words: string } | null {
+type Named = { speaker: string; words: string; start?: string };
+
+function named(text: string): Named | null {
   const m = NAMED.exec(text);
-  if (!m) return null;
-  const speaker = m[1].trim();
-  if (speaker.split(/\s+/).length > MAX_NAME_WORDS) return null;
-  return { speaker, words: m[2].trim() };
+  if (!m || !shortName(m[1])) return null;
+  return { speaker: m[1].trim(), words: m[3].trim(), ...(m[2] ? { start: m[2] } : {}) };
+}
+
+const shortName = (name: string) => name.replace(/\(.*\)/, "").trim().split(/\s+/).length <= MAX_NAME_WORDS;
+
+const keyOf = (name: string) => name.toLowerCase().replace(/\s+/g, " ").trim();
+
+const PARTICLES = new Set("de da di del della der den van von la le el al bin ibn du dos das y e of and the".split(" "));
+
+/** Which labels of a file are people. One that comes up once and reads like the start of a sentence ("One more thing:") is not. */
+function people(labels: readonly string[]): (label: string) => boolean {
+  const count = new Map<string, number>();
+  for (const label of labels) count.set(keyOf(label), (count.get(keyOf(label)) ?? 0) + 1);
+  return (label) => {
+    const words = label.replace(/\(.*\)/, "").trim().split(/\s+/);
+    const often = count.get(keyOf(label))! >= 2;
+    if (words.length === 1) return often || !NOT_NAMES.has(keyOf(label));
+    return words.every((word) => !/^\p{Ll}/u.test(word) || PARTICLES.has(word)) || (often && words.length === 2);
+  };
 }
 
 const join = (a: string, b: string) => (a && b ? `${a} ${b}` : a || b);
 
+const clean = (input: string) => input.replace(/^\uFEFF/, "").replace(DIRECTION, "");
+const rowsOf = (input: string) => clean(input).split(/\r\n?|\n/);
+
+const EMAIL_FROM = /^\**(?:From|Von|De)\s*:\**\s*(.+)$/i;
+const EMAIL_HEADER = /^\**(From|To|Cc|Bcc|Date|Sent|Subject|Reply-To|Von|An|Datum|Gesendet|Betreff|De|À|Envoyé|Objet)\s*:\**\s*(.*)$/iu;
+const EMAIL_SUBJECT = /^\**(?:To|Subject|An|Betreff|À|Objet)\s*:/iu;
+
+/** An email begins at a "From:" line with a "To:" or "Subject:" line close below it. */
+const startsEmail = (rows: readonly string[], i: number): boolean => EMAIL_FROM.test(rows[i].trim()) && rows.slice(i + 1, i + 6).some((row) => EMAIL_SUBJECT.test(row.trim()));
+
 export function detectFormat(input: string): Format {
-  const text = input.replace(/^\uFEFF/, "").trimStart();
-  if (text.startsWith("WEBVTT")) return "vtt";
-  return text.split(/\r\n?|\n/).some((line) => TIMING.test(line.trim())) ? "srt" : "text";
+  const rows = rowsOf(input);
+  if (rows.find((row) => row.trim())?.trim().startsWith("WEBVTT")) return "vtt";
+  if (rows.some((row) => TIMING.test(row.trim()))) return "srt";
+  return rows.some((_, i) => startsEmail(rows, i)) ? "email" : "text";
 }
 
-function textTurns(rows: string[]): Turn[] {
+/** "Noor Haddad <noor@example.org>" is Noor Haddad. An address alone stays as it is. */
+const sender = (from: string): string => from.replace(/\s*[<[(][^<>[\]()]*@[^<>[\]()]*[>\])]\s*$/, "").replace(/^["']|["']$/g, "").trim() || from.replace(/[<>]/g, "").trim();
+
+/** One turn for each paragraph, and how many emails there are. What an email repeats of an earlier one ("> ...") is left out. */
+function emailTurns(rows: string[]): { turns: Turn[]; messages: number } {
   const turns: Turn[] = [];
-  for (const row of rows) {
-    let line = row.trim();
-    if (!line) continue;
-    const clock = CLOCK.exec(line);
-    if (clock) line = line.slice(clock[0].length);
-    const turn = named(line);
-    if (turn) {
+  let messages = 0;
+  let speaker = "";
+  let start: string | undefined;
+  let head = false;
+  let fresh = true;
+  for (const [i, raw] of rows.entries()) {
+    const row = raw.trim();
+    if (startsEmail(rows, i)) {
+      speaker = sender(EMAIL_FROM.exec(row)![1]);
+      start = undefined;
+      messages++;
+      head = true;
+      continue;
+    }
+    if (!messages) continue;
+    const field = head ? EMAIL_HEADER.exec(row) : null;
+    if (field) {
+      if (/^(date|sent|datum|gesendet|envoyé)$/i.test(field[1])) start = field[2];
+      continue;
+    }
+    if (!row) {
+      fresh = true;
+      continue;
+    }
+    head = false;
+    if (/^([-_=*]\s?){4,}|^-+\s*Original Message/i.test(row)) {
+      fresh = true;
+      continue;
+    }
+    if (row.startsWith(">") || /^(On|Am|Le)\b.*\b(wrote|schrieb|a écrit)\b.*:$/i.test(row)) continue;
+    const last = turns[turns.length - 1];
+    if (fresh || !last) turns.push({ speaker, text: row, ...(start ? { start } : {}) });
+    else last.text = join(last.text, row);
+    fresh = false;
+  }
+  return { turns, messages };
+}
+
+/** "**Name:** words" and "**Name**: words" without the stars. */
+const unbold = (row: string) => row.replace(/^(\*\*|__)(.+?)(:?)\1(:?)/, (_, _mark, inner: string, a: string, b: string) => `${inner}${a || b}`);
+
+function textTurns(rows: string[]): Turn[] {
+  const read = rows
+    .map((row) => unbold(row.trim()))
+    .filter(Boolean)
+    .map((row) => {
+      const before = NAME_TIME.exec(row);
+      const after = before ? null : TIME_NAME.exec(row);
+      const head = before ? { speaker: before[1].trim(), start: before[2] } : after ? { speaker: after[2].trim(), start: after[1] } : null;
+      const clock = CLOCK.exec(row);
+      const words = clock ? row.slice(clock[0].length) : row;
+      const turn = named(unbold(words));
+      return { row: words, whole: row, head: head && shortName(head.speaker) ? head : null, turn: turn && clock ? { ...turn, start: clock[1] } : turn };
+    });
+  const isHead = people(read.flatMap((r) => (r.head ? [r.head.speaker] : [])));
+  const isTurn = people(read.flatMap((r) => (r.turn ? [r.turn.speaker] : [])));
+  const heads = read.filter((r) => r.head && isHead(r.head.speaker)).length;
+  // Names on lines of their own: more of them than names in front of words.
+  const own = heads >= 2 && heads > read.filter((r) => r.turn && isTurn(r.turn.speaker)).length;
+
+  const turns: Turn[] = [];
+  for (const { row, whole, head, turn } of read) {
+    if (own) {
+      if (head && isHead(head.speaker)) turns.push({ speaker: head.speaker, text: "", start: head.start });
+      else if (turns.length > 0) turns[turns.length - 1].text = join(turns[turns.length - 1].text, whole);
+      continue;
+    }
+    if (turn && isTurn(turn.speaker)) {
       if (turns.length === 0 && HEADER_LABELS.has(turn.speaker.toLowerCase())) continue;
-      turns.push({ speaker: turn.speaker, text: turn.words, ...(clock ? { start: clock[1] } : {}) });
+      turns.push({ speaker: turn.speaker, text: turn.words, ...(turn.start ? { start: turn.start } : {}) });
     } else if (turns.length > 0) {
       // A line without a name carries on the turn before it. Anything before the first turn is a heading and is left out.
       const last = turns[turns.length - 1];
-      last.text = join(last.text, line);
+      last.text = join(last.text, row);
     }
   }
   return turns;
@@ -81,38 +191,47 @@ function textTurns(rows: string[]): Turn[] {
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&nbsp;": " ", "&quot;": '"' };
 
-function cueTurns(rows: string[]): Turn[] {
-  // Blocks are separated by empty lines. A block is a cue only when it holds a timing line: the header, NOTE and STYLE blocks do not.
-  const blocks: string[][] = [[]];
-  for (const row of rows) {
-    if (row.trim()) blocks[blocks.length - 1].push(row.trim());
-    else blocks.push([]);
+type Cue = { start: string; end: string; rows: string[] };
+
+/** A cue begins at its timing line and ends at an empty line or at the next cue. The header, NOTE and STYLE blocks have no timing and are left out. */
+function cuesOf(rows: string[]): Cue[] {
+  const cues: Cue[] = [];
+  let open: Cue | null = null;
+  for (const raw of rows) {
+    const row = raw.trim();
+    const timing = TIMING.exec(row);
+    if (timing) {
+      // Without an empty line between cues, the number of this cue was read as the last words of the one before.
+      if (open && open.rows.length > 1 && /^\d+$/.test(open.rows[open.rows.length - 1])) open.rows.pop();
+      open = { start: timing[1], end: timing[2], rows: [] };
+      cues.push(open);
+    } else if (!row) open = null;
+    else open?.rows.push(row);
   }
+  return cues;
+}
+
+function cueTurns(rows: string[]): Turn[] {
+  const cues = cuesOf(rows).map((cue) => {
+    const voice = cue.rows.map((row) => /<v(?:\.[^\s>]*)?\s+([^>]+)>/.exec(row)?.[1].trim()).find(Boolean);
+    const text = cue.rows
+      .map((row) =>
+        row
+          .replace(/<[^>]*>/g, "")
+          .replace(/&(amp|lt|gt|nbsp|quot);/g, (entity) => ENTITIES[entity])
+          .trim(),
+      )
+      .reduce(join, "");
+    return { ...cue, voice, text, turn: voice ? null : named(text) };
+  });
+  const isTurn = people(cues.flatMap((cue) => (cue.turn ? [cue.turn.speaker] : [])));
   const turns: Turn[] = [];
-  for (const block of blocks) {
-    const at = block.findIndex((line) => TIMING.test(line));
-    if (at === -1 || block[0].startsWith("NOTE")) continue;
-    const [, start, end] = TIMING.exec(block[at])!;
-    let speaker: string | null = null;
-    let words = "";
-    for (const row of block.slice(at + 1)) {
-      const voice = /<v(?:\.[^\s>]*)?\s+([^>]+)>/.exec(row);
-      let line = row
-        .replace(/<[^>]*>/g, "")
-        .replace(/&(amp|lt|gt|nbsp|quot);/g, (entity) => ENTITIES[entity])
-        .trim();
-      if (voice) speaker = voice[1].trim();
-      else if (!words) {
-        const turn = named(line);
-        if (turn) {
-          speaker = turn.speaker;
-          line = turn.words;
-        }
-      }
-      words = join(words, line);
-    }
+  for (const { start, end, voice, text, turn } of cues) {
+    const own = turn && isTurn(turn.speaker) ? turn : null;
+    const speaker = voice ?? own?.speaker ?? null;
+    const words = own ? own.words : text;
     const last = turns[turns.length - 1];
-    if (last && (speaker === null || speaker === last.speaker)) {
+    if (last && (speaker === null || keyOf(speaker) === keyOf(last.speaker))) {
       last.text = join(last.text, words);
       last.end = end;
     } else if (speaker !== null) {
@@ -122,11 +241,21 @@ function cueTurns(rows: string[]): Turn[] {
   return turns;
 }
 
+/** The turns of a file, each speaker under one spelling, and how many messages it holds: emails in a thread, else turns as written. */
+export function readTurns(input: string): { format: Format; turns: Turn[]; messages: number } {
+  const format = detectFormat(input);
+  const rows = rowsOf(input);
+  const mail = format === "email" ? emailTurns(rows) : null;
+  const turns = (mail ? mail.turns : format === "text" ? textTurns(rows) : cueTurns(rows)).filter((turn) => turn.text);
+  // "DANA" and "Dana" are one person, under the spelling that came first.
+  const spelling = new Map<string, string>();
+  for (const { speaker } of turns) if (!spelling.has(keyOf(speaker))) spelling.set(keyOf(speaker), speaker);
+  return { format, turns: turns.map((turn) => ({ ...turn, speaker: spelling.get(keyOf(turn.speaker))! })), messages: mail ? mail.messages : turns.length };
+}
+
 /** `customer`: the name of the speaker whose words count. Left out: the first speaker who is not the one who speaks first, with a warning. */
 export function parseTranscript(input: string, options: { customer?: string } = {}): Transcript {
-  const format = detectFormat(input);
-  const rows = input.replace(/^\uFEFF/, "").split(/\r\n?|\n/);
-  const turns = (format === "text" ? textTurns(rows) : cueTurns(rows)).filter((turn) => turn.text);
+  const { format, turns } = readTurns(input);
   const speakers = [...new Set(turns.map((turn) => turn.speaker))];
   const warnings: string[] = [];
 

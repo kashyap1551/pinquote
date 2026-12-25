@@ -95,6 +95,7 @@ const inCode = new Set([
 /** The AI's instructions, the checks run on the owner's computer, the build's scan, the settings and the theme's script: no visitor reads them. */
 const NEVER_SHOWN = /^(lib[\\/](ai|day0|build)[\\/]|lib[\\/](ask|spec)[\\/]prompt\.ts|lib[\\/]config\.ts|app[\\/]theme\.ts|app[\\/]wording\.ts)/;
 
+const bytesOf437 = /const CP437 = "(.*)";/.exec(readFileSync("src/lib/business/conversation.ts", "utf8"))![1].trim();
 /** What else looks like words in the site's code. Add to it only what a visitor never reads, or a piece of a sentence already listed above. */
 const NOT_A_SENTENCE = new Set([
   "use client",
@@ -118,6 +119,11 @@ const NOT_A_SENTENCE = new Set([
   "a an the this these those some any no more",
   "again too now then here there once",
   "The",
+  // Word lists of the reader (PQ-58): sentence openers that are not names, and the small words inside a name.
+  "note notes ps p.s. update edit question answer example reminder warning important total price cost hint summary todo action agenda topic link address phone tel email so well look listen honestly okay ok yes no right anyway but and because also first second third then now meaning result problem issue deal basically",
+  "de da di del della der den van von la le el al bin ibn du dos das y e of and the",
+  // The old character set that a damaged file name is put right with (PQ-58).
+  bytesOf437,
   // Pieces of the speaker warning and of "Speaker 1".
   'We took "',
   '" to be the customer, because they did not speak first. Check this before reading the findings.',

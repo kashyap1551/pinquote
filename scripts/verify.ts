@@ -1,25 +1,44 @@
-import { spawnSync } from "node:child_process";
-import { GATES, lastLines } from "./verifySummary";
+import { spawn } from "node:child_process";
+import { GATES, lastLines, type Gate } from "./verifySummary";
 
-// npm run verify: the five checks before a commit, in order, ONE line each. On the first failure it prints the end of that check's output
-// and exits non-zero. The checks run with every key set to empty, whatever the shell or a local settings file says.
+// npm run verify: the five checks before a commit, ONE line each, told in order. The types go first, because that step writes files the others
+// read; the lint, the tests and the build need nothing from each other and run side by side; the scan reads what the build made.
+// On the first failure it prints the end of that check's output and exits non-zero. The checks run with every key set to empty, whatever the shell or a local settings file says.
 
 const env = { ...process.env, FORCE_COLOR: "0", GROQ_API_KEY: "", OPENROUTER_API_KEY: "", PINQUOTE_LIVE_GO: "", ACCESS_CODE: "", LIVE_MODE: "", LIVE_DAILY_CAP: "", AI_PROVIDER: "", ANTHROPIC_API_KEY: "", AI_DAILY_CALL_CAP: "", NEXT_TELEMETRY_DISABLED: "1" };
 
-for (const gate of GATES) {
+const run = (command: string, args: string[]) =>
+  new Promise<{ output: string; status: number | null }>((resolve) => {
+    const child = spawn(command, args, { env, stdio: ["ignore", "pipe", "pipe"] });
+    let output = "";
+    child.stdout.setEncoding("utf8").on("data", (text: string) => (output += text));
+    child.stderr.setEncoding("utf8").on("data", (text: string) => (output += text));
+    child.on("error", (error) => resolve({ output: `${output}${error.message}`, status: null }));
+    child.on("close", (status) => resolve({ output, status }));
+  });
+
+async function check(gate: Gate) {
   let output = "";
   let status: number | null = 0;
   for (const [command, ...args] of gate.commands) {
-    const r = spawnSync(command, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, env });
-    output += `${r.stdout ?? ""}${r.stderr ?? ""}`;
-    status = r.status;
+    const ended = await run(command, args);
+    output += ended.output;
+    status = ended.status;
     if (status !== 0) break;
   }
-  const result = gate.read(output, status);
-  console.log(result.line);
-  if (!result.ok) {
-    console.log(lastLines(output));
-    process.exit(1);
-  }
+  return { ...gate.read(output, status), output };
 }
-console.log("verify OK");
+
+async function main() {
+  const [types, lint, test, build, bundle] = GATES;
+  for (const together of [[types], [lint, test, build], [bundle]]) {
+    const results = await Promise.all(together.map(check));
+    for (const result of results) console.log(result.line);
+    const failed = results.filter((result) => !result.ok);
+    for (const result of failed) console.log(lastLines(result.output));
+    if (failed.length > 0) process.exit(1);
+  }
+  console.log("verify OK");
+}
+
+void main();
