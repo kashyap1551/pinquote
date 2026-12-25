@@ -47,7 +47,7 @@ In Vercel: the project, **Settings**, **Environment Variables**.
 | `OPENROUTER_API_KEY` | Pinquote's own key from step 9 | Production |
 | `ACCESS_CODE` | the code a visitor types before anything is sent | Production **and** Preview, the same code |
 | `LIVE_DAILY_CAP` | how many runs a day, and (counted apart) how many questions a day. 20 if you leave it out; 0 stops both | Production |
-| `OPEN_TRY` | leave it out. With the word `on`, visitors without a code may have 3 conversations read. Not before the counts are in a shared store and the privacy words are changed (`docs/rounds/PQ-64-report.md`) | none |
+| `OPEN_TRY` | leave it out. With the word `on`, visitors without a code may have 3 conversations read. Not before the counts are in a shared store, the privacy words are changed and `AI_DAILY_CALL_CAP` is raised, because these visitors can use up to 240 of its AI calls (`docs/rounds/PQ-64-report.md`) | none |
 | `OPEN_TRY_DAILY_USD` | the most those visitors may cost in a day, in US dollars. 0.5 if you leave it out | none |
 | `LIVE_MODE` | the switch. Live mode runs only when it is the word `on` | Production, added last |
 

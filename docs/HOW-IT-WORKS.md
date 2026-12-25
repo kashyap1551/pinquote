@@ -2,9 +2,47 @@
 
 The longer version of the README's "How it works": the steps, the demo, what happens to your calls, and live mode. For how it was tested, see [EVALUATION.md](EVALUATION.md); for what it does not do, [LIMITS.md](LIMITS.md).
 
-## What it does
+## The business report
 
-1. You add up to 12 calls as text (pasted, or .txt files; WebVTT and SRT text work too), one customer for each. Or you upload a recording (mp3, m4a, wav or webm, at most 25 MB and 60 minutes), tick that you have permission, and check who the transcript says spoke; then it is a call like any other.
+For the owner or team lead of a small company. The pages are `/example` (an invented company, finished, no code needed) and `/report` (your own).
+
+1. **You describe your business once.** What you sell, what you promise, the facts your team should know, and a line with the names of your team. The names tell your side from the customer's. They stay in the browser.
+2. **You add up to 60 conversations.** Text in the usual layouts of meeting programs, .vtt and .srt subtitles, chats, email threads, or recordings. Code reads the speakers, the date, the customer and the result from the file and its name. Every one of these can be corrected. When it is not clear who is on your side, the page asks.
+3. **Code cleans the text.** Email addresses, phone numbers and the list of your team are taken out. You can read exactly what will be sent.
+4. **An AI model reads one conversation at a time** (Claude Haiku 5.5). It lists moments: a problem, an unmet need, an open question, a promise, a weak answer, poor handling, or a good answer. Each comes with an exact quote and its lines. A request that fails loses one conversation, not the run.
+5. **Code checks every quote.** One that isn't in the lines it names, or is on the wrong side, is dropped and counted.
+6. **The AI groups the moments into problems** and says where each fix belongs: the offer, a promise, a missing answer, or how people are handled. It sees one-sentence summaries only.
+7. **Code counts and holds the rules:**
+   - A main problem needs at least two customers. The rest goes to "Mentioned once".
+   - What was seen with one of your people only goes to a closed line, without a name.
+   - It says "came up in 4 lost sales calls", never "was the reason for". With fewer than five sales calls it says that there are too few.
+   - At most five main problems are shown first.
+8. **The answer guide** shows, for each question, what was asked, what was said and the answer that worked. It never writes a new promise, price or fact.
+9. **The follow-up** counts the customers before and after the date of a fix. "Not raised since" needs at least five conversations after it.
+
+Everything is kept in your browser. "This is wrong" marks and fixes are in the file you download.
+
+A hexagon is a step the AI does. Every other step is done by code or by you.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 520, "rankSpacing": 26, "nodeSpacing": 24}}}%%
+flowchart TD
+    accTitle: How Pinquote turns conversations into a business report
+    accDescr: Files are read by code in the browser. An AI model reads one conversation at a time. Code checks every quote. The AI groups what it found. Code counts and ranks.
+    you["You: describe your business once, add up to 60 conversations"]
+    read["Code, in your browser: finds the speakers, the date, the customer and the result,<br/>and asks you when it is not sure"]
+    clean["Code: takes out email addresses, phone numbers and your team's list"]
+    ai{{"AI: Claude Haiku 5.5 reads one conversation at a time<br/>and lists moments, each with an exact quote"}}
+    check["Code: finds each quote in the lines it names, on the right side, or drops it"]
+    group{{"AI: puts the moments together into problems<br/>and says where each fix belongs"}}
+    count["Code: counts customers, won and lost calls and people,<br/>and holds the rules on what may be shown"]
+    out(["Business report, answer guide and follow-up"])
+    you --> read --> clean --> ai --> check --> group --> count --> out
+```
+
+## What the first version does, for product managers
+
+1. You add up to 12 calls as text (pasted, or .txt files; WebVTT and SRT text work too), one customer for each. Or you upload a recording (mp3, m4a, wav, webm, mp4 or mov, at most 800 MB and 60 minutes), tick that you have permission, and check who the transcript says spoke; then it is a call like any other.
 2. Code refuses what is not a conversation, numbers the lines, removes email addresses and phone numbers, and shows you what will be sent.
 3. An AI model lists what the customer raised, with a quote, its lines, a kind and a severity. A second request groups the findings into themes.
 4. Code checks every quote, counts the customers behind each theme and ranks the themes: different customers × average severity.
@@ -38,7 +76,8 @@ On a phone the page is one column, and a theme's quotes fill the screen with a b
 - Code removes email addresses and phone numbers before anything is sent. It can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names are sent as written, so read the lines first.
 - Live mode sends the lines through this site's server and OpenRouter, asking only for providers with zero data retention that do not collect data. A question you ask goes the same way, with your quotes. The server saves and logs nothing of a call.
 - A recording goes through OpenRouter to Mistral's Voxtral Small, asking for zero data retention, which writes it down and marks who spoke. The site saves no recording.
-- A spec draft is an exception: the theme's name and its checked quotes go to Anthropic (Claude Haiku 5.5), which is not zero data retention. The [README](../README.md#your-data) says what Anthropic keeps.
+- A business report goes to Anthropic (Claude Haiku 5.5), which is not zero data retention: your description without the list of your team, and the lines of each conversation. Names inside the lines are sent as written.
+- A spec draft is another exception: the theme's name and its checked quotes go to Anthropic (Claude Haiku 5.5), which is not zero data retention. The [README](../README.md#your-data) says what Anthropic keeps.
 
 The site's privacy page says this in full.
 
@@ -47,3 +86,47 @@ The site's privacy page says this in full.
 Live mode reads your own calls. It is on at https://pinquote.vercel.app (checked 2026-12-09: a request with no code is refused, so it is on), behind an access code that the owner gives out; this page names no way to ask for one. Read the [privacy page](https://pinquote.vercel.app/privacy) before you send anything.
 
 To run your own copy, live mode needs an OpenRouter key of its own with a credit limit, an Anthropic key with a spend limit for the spec draft, an access code of 16 characters or more, and the switch turned on. The steps are in [docs/DEPLOY.md](DEPLOY.md).
+
+## The first version, drawn
+
+- You add up to 12 calls, one customer for each, as text or as a recording that is transcribed and that you check for who spoke. Code takes out email addresses and phone numbers and shows you what will be sent.
+- An AI model lists what each customer raised, with their exact words and the line they said it on.
+- Code checks every quote against its call (a quote it cannot find is never shown), then counts how many different customers raised each theme and ranks the themes.
+- You can filter by plan or country, open any quote in its call, ask a question that is answered only from the quotes, and download a one-page brief.
+- The demo does all of this on 12 invented calls and calls no AI. The demo needs no code. Finding themes in your own calls needs an access code.
+
+With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 520, "rankSpacing": 26, "nodeSpacing": 24}}}%%
+flowchart TD
+    accTitle: How Pinquote turns calls into themes, revenue at stake and a spec draft
+    accDescr: Text or a recording becomes checked lines. AI models list and group what customers raised. Code checks every quote, counts and ranks. Revenue at stake and a spec draft follow from the themes.
+    text["You: paste a call's text or add a .txt file"]
+    rec["You: upload a recording"]
+    file["Code: checks its type, size and length"]
+    hear{{"AI: Voxtral Small writes it down and marks who spoke.<br/>The sound is sent as it is"}}
+    who["Code: cuts it into sentences.<br/>You: check who spoke"]
+    gate["Code: refuses what is not a conversation, numbers the lines"]
+    redact["Code: takes out email addresses and phone numbers,<br/>then shows you what will be sent"]
+    extract{{"AI: gpt-oss-120b lists what each customer raised,<br/>with the quote, its lines, a kind and a severity"}}
+    check["Code: finds each quote in the customer's own lines, or drops it"]
+    clean["Code: rewrites he and she in the summaries,<br/>takes out addresses and numbers again"]
+    group{{"AI: gpt-oss-120b groups the findings into themes"}}
+    once["Code: keeps each finding in one theme at most"]
+    rank["Code: checks the quotes again in your browser, counts different<br/>customers, ranks themes by customers × average severity"]
+    themes(["Themes, ranked"])
+    table["You: each customer's yearly value, and an effort"]
+    money["Code: adds up each customer once, works out a RICE score"]
+    revenue(["Revenue at stake"])
+    fit["Code: leaves out praise and any quote that talks to an AI"]
+    draft{{"AI: Claude Haiku 5.5 drafts from the theme's name and its quotes"}}
+    claims["Code: drops a claim that cites no quote, is more than one sentence,<br/>has a quotation or a number its quotes do not, or says how many customers"]
+    spec(["Spec draft"])
+
+    text --> gate
+    rec --> file --> hear --> who --> gate
+    gate --> redact --> extract --> check --> clean --> group --> once --> rank --> themes
+    themes & table --> money --> revenue
+    themes --> fit --> draft --> claims --> spec
+```

@@ -2,7 +2,28 @@
 
 The longer story behind the README's "Status and limits": how the AI is held to its rules, what the tests found, and what they do not show. Every call here is invented. The README keeps the short version.
 
-## How the AI is used, and checked
+## The business report: 60 invented conversations
+
+One invented company sells a staff app. Its 60 conversations were written with ten planted problems and 20 conversations with nothing wrong. 20 of them were used to improve the instructions. The other 40 were not looked at before the instructions and the model were frozen. Then all 60 were read three times.
+
+| Check | To pass | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| Quotes shown that are not in the conversation | 0 | 0 of 109 | 0 of 114 | 0 of 111 |
+| Planted problems found | at least 8 of 10 | 9 | 9 | 9 |
+| Conversations with nothing wrong used for a main problem | at most 1 of 20 | 0 | 1 | 0 |
+| Fix placed correctly | at least 7 of 10 | 9 | 8 | 9 |
+
+**What this does not show.** It is no test with users. The same family of AI models wrote the conversations, the planted answers and much of the product, so the test may be easier than real life. "0 quotes not in the conversation" is what the code guarantees: it drops every other quote.
+
+**The other checks:**
+
+- Reading files: all 60 were read right, in 12 layouts, and about 360 variations made by code.
+- The follow-up: one planted problem had been fixed on a date. All three runs gave the planted result: still raised, by one customer in 20 conversations after the fix.
+- Recordings: 8 of the conversations, read by computer voices, two with a murmur behind them and two like a phone line. 95.5% of the words and 97.0% of the speakers were right. The worst had 90.2% of its words right (murmur), and 74.8% of its speakers (two customers in one call).
+
+The details are in the reports of [PQ-58](rounds/PQ-58-report.md), [PQ-59](rounds/PQ-59-report.md), [PQ-62](rounds/PQ-62-report.md) and [PQ-63](rounds/PQ-63-report.md).
+
+## The first version: how the AI is used, and checked
 
 The AI reads, rates, groups and words. It does not count, and it does not decide what is a real quote.
 

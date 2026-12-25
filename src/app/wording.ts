@@ -8,7 +8,31 @@ export const UI = {
 } as const;
 
 export const HOME = {
-  headline: "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
+  // PQ-65. DRAFT: the new offer, for the owner or team lead of a small company.
+  headline: "See what is costing you customers, in their own words.",
+  forWhom: "For small companies that can't listen to every call",
+  offer: "Pinquote reads your sales and customer service conversations. It shows the problems that keep coming up, where each fix belongs, and what to say next time.",
+  example: "See the example report",
+  exampleNote: "The example needs no code. Your own conversations need an access code. Ask for one at contact@chinmaykashyap.com.",
+  exampleCard: "Example, an invented company",
+  count: (conversations: number) => plural(conversations, "conversation", "conversations"),
+  numbers: { conversations: "invented conversations in the example", quotes: "quotes, each found in its conversation by code", problems: "main problems at most, so that you know where to start" },
+  getTitle: "What you get",
+  get: [
+    { title: "A business report", text: "The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words." },
+    { title: "An answer guide", text: "For each hard question: what customers asked, what your team said, and the answer that worked." },
+    { title: "A follow-up", text: "Mark a problem as fixed on a date. Later conversations show whether customers still raise it." },
+  ],
+  wallTitle: "Their words, not a summary",
+  wallText: "Every quote opens the conversation it comes from. A quote that code can't find there is never shown.",
+  steps: [
+    "Describe your business once. Then add conversations as text or recordings, and say which sales calls you won or lost.",
+    "An AI model reads one conversation at a time. Code checks every quote and does all the counting.",
+    "Read the report, correct what is wrong, and download it. It names no one on your team.",
+  ],
+  managersTitle: "For product managers",
+  managersNote: "The first version is still here.",
+  managers: "Pinquote turns customer calls into a roadmap you can defend, with the customer's own words behind every line.",
   demo: "Try the demo",
   // PQ-53. Approved by the reviewer (an AI), at the owner's request, 17 December 2026. Under "Try the demo" and at the top of the page that adds calls.
   // UX-1 (PQ-57). Approved by the reviewer (an AI), at the owner's request, 17 December 2026. The note under the hero buttons and at the top of the page that adds calls.
@@ -275,7 +299,7 @@ export const LIVE = {
     conversation: "This conversation cannot be read by the server. Check its file, its length and who is on your side.",
     daily_cap: "Today's limit is used up. Try again tomorrow.",
     // PQ-64, for a visitor without an access code. DRAFT.
-    try_used: `You have used today's ${TRY_CONVERSATIONS} conversations without an access code. Go on tomorrow, or ask for a code.`,
+    try_used: `You have used today's ${TRY_CONVERSATIONS} tries without an access code. Go on tomorrow, or ask for a code.`,
     try_full: "Today's places without an access code are taken. Try again tomorrow, or ask for a code.",
     question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
     failed: "The AI service did not finish. Your calls are still here. Try again.",
@@ -412,7 +436,7 @@ export const PRIVACY = {
       text: [
         "When you start the reading, your browser sends one conversation at a time to this site's server: its lines, whether it is a sales call or customer service, and whether the sale was won or lost. Your description of the business goes with it, without the lines that list your team. The server sends this to Anthropic, to an AI model, Claude Haiku 5.5. A last request sends one-sentence summaries of what was found.",
         "The names of your team, the customer's name, the date and the file's name stay in this browser. Names inside the conversations are sent as written.",
-        "The report does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases.",
+        "If you add a recording, its sound goes through OpenRouter to Mistral first, as with any recording here. The reading itself does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases.",
         "What you mark as fixed or wrong stays in this browser and in the file you download. “Delete everything” under your report removes your description, conversations, report and marks. The results of “Add calls” have a button of their own.",
       ],
     },
@@ -582,6 +606,10 @@ export const OUR_RECORDING = {
   check: "An AI model guessed who said each sentence. Fix any that are wrong: the report depends on who said what.",
   roles: { interviewer: "Our side", customer: "Customer" },
   added: "The recording is in the list below as text. Check its type, date, customer and result there.",
+  full: "There are already 60 conversations. Remove one to add a recording.",
+  oneSide: "All sentences are on one side. Mark who said what.",
+  saveFirst: "Save the words as a text file, change them there, and add that file.",
+  save: "Save the words as a text file",
   person: "Who of your people is it?",
   personUnknown: "Not known",
 } as const;
@@ -590,7 +618,7 @@ export const OUR_RECORDING = {
 export const WORK = {
   pageTitle: "Pinquote: your report",
   heading: "Your report",
-  intro: "Describe your business, add your conversations, and read what is costing you customers. Nothing is sent until you press the button at the end.",
+  intro: "Describe your business, add your conversations, and read what is costing you customers. Your text is sent only when you press the button at the end. A recording is sent earlier, when you ask to have it transcribed.",
   example: "See the example report",
   steps: { business: "1. Your business", files: "2. Your conversations", read: "3. Read them" },
   description: "What do you sell, to whom, and what do you promise?",
@@ -641,7 +669,7 @@ export const WORK = {
   finish: "Make the report",
   about: (minutes: number) => `This takes about ${plural(minutes, "minute", "minutes")}.`,
   stillNeeded: "Still needed:",
-  needs: { description: "a description of your business", files: "at least one conversation that is ready", tick: "the tick in the box above", code: "the access code" },
+  needs: { description: "a description of your business", files: "at least one conversation that is ready", recording: "the end of the transcription", tick: "the tick in the box above", code: "the access code" },
   // PQ-64, only where the site lets visitors try it.
   free: `Without an access code you can have ${TRY_CONVERSATIONS} conversations read today.`,
   freeMost: `at most ${TRY_CONVERSATIONS} conversations, or an access code`,

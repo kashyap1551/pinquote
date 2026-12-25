@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, isUsable, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Entry, type Work } from "../../live/business";
-import { addFiles, addRecording } from "../../live/files";
+import { businessFor, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Entry, type Work } from "../../live/business";
+import { addFiles, addRecording, recordingText } from "../../live/files";
 import { notesStore } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
@@ -13,6 +13,7 @@ import type { Marked } from "../../lib/audio/units";
 import { SpeakerCheck, Upload } from "../add/Recording";
 import { CodeHelp } from "../Chrome";
 import { goTo, leave, useAddress } from "../demo/address";
+import { saveFile } from "../saveFile";
 import { Shell } from "../Shell";
 import { LIVE, OUR_RECORDING, REPORT, WORK } from "../wording";
 import { FileRow } from "./Files";
@@ -103,6 +104,8 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
   const [elsewhere, setElsewhere] = useState(false);
   const [heard, setHeard] = useState<{ units: Marked[]; name: string } | null>(null);
   const [recordingNote, setRecordingNote] = useState("");
+  const [recordingProblem, setRecordingProblem] = useState("");
+  const [transcribing, setTranscribing] = useState(false);
   const stop = useRef<AbortController | null>(null);
   // A page that is left behind sends no more.
   useEffect(() => () => stop.current?.abort(), []);
@@ -114,7 +117,7 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
   const bad = work.entries.filter((entry) => entry.bad).length;
   const over = work.description.length - MAX_DESCRIPTION;
   const running = progress !== null;
-  const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
+  const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, transcribing && WORK.needs.recording, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
 
   async function add(event: ChangeEvent<HTMLInputElement>) {
@@ -155,17 +158,29 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
       <SpeakerCheck
         words={OUR_RECORDING}
         units={heard.units}
-        change={(units) => setHeard({ ...heard, units })}
+        change={(units) => {
+          setRecordingProblem("");
+          setHeard({ ...heard, units });
+        }}
         use={async () => {
           const added = await addRecording(work.entries, heard.units, heard.name, team);
+          const needs = added.leftOut > 0 ? null : needsOf(added.entries.at(-1)!);
+          // The words are paid for: what can't be used stays here, where the sides can be corrected and the text saved.
+          const wrong = added.leftOut > 0 ? OUR_RECORDING.full : needs === "one_speaker" ? OUR_RECORDING.oneSide : needs && needs !== "customer" && needs !== "check" ? `${WORK.problems[needs]} ${OUR_RECORDING.saveFirst}` : "";
+          setRecordingProblem(wrong);
+          if (wrong) return;
           setAgreed(false);
           setHeard(null);
-          setRecordingNote(added.leftOut > 0 ? "" : OUR_RECORDING.added);
+          setRecordingNote(OUR_RECORDING.added);
           keep(added);
         }}
         discard={() => setHeard(null)}
-        problem=""
-      />
+        problem={recordingProblem}
+      >
+        <button type="button" className="k-btn2" onClick={() => saveFile(`${heard.name.replace(/\.\w+$/, "")}.txt`, "text/plain", recordingText(heard.units))}>
+          {OUR_RECORDING.save}
+        </button>
+      </SpeakerCheck>
     );
 
   return (
@@ -248,8 +263,11 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
           <Upload
             code={code}
             setCode={setCode}
+            onBusy={setTranscribing}
+            full={work.entries.length >= MAX_FILES ? OUR_RECORDING.full : ""}
             onDone={(units, name) => {
               setRecordingNote("");
+              setRecordingProblem("");
               setHeard({ units, name });
             }}
           />

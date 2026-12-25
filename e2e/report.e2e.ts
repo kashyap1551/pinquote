@@ -220,12 +220,21 @@ test("a .mov becomes a conversation: the speakers are checked, then type, custom
   await expect(page.getByLabel(RECORDING.who(1), { exact: true })).toHaveValue("interviewer");
   await expect(page.getByText(OUR_RECORDING.check)).toBeVisible();
   await accessible(page);
+  // Words that can't be used stay on the screen, where they can be corrected and saved: they are paid for.
+  for (let i = 1; i <= 12; i += 2) await page.getByLabel(RECORDING.who(i), { exact: true }).selectOption("customer");
+  await page.getByRole("button", { name: RECORDING.use }).click();
+  await expect(page.getByText(OUR_RECORDING.oneSide)).toBeVisible();
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: OUR_RECORDING.save }).click()]);
+  expect(saved.suggestedFilename()).toBe("recording 1.txt");
+  expect(readFileSync(await saved.path(), "utf8")).toContain("Setup took ten days.");
+  for (let i = 1; i <= 12; i += 2) await page.getByLabel(RECORDING.who(i), { exact: true }).selectOption("interviewer");
+  await expect(page.getByText(OUR_RECORDING.oneSide)).toBeHidden();
   await page.getByRole("button", { name: RECORDING.use }).click();
   await expect(page.getByText(OUR_RECORDING.added)).toBeVisible();
   const row = page.locator("[data-file]");
   await expect(row).toHaveAttribute("data-needs", "customer");
   await expect(row.locator("[data-sides]")).toHaveText(WORK.sides(OUR_RECORDING.roles.interviewer, OUR_RECORDING.roles.customer));
-  await row.getByLabel(WORK.customer, { exact: true }).fill("Dana Foods");
+  await row.getByRole("textbox", { name: WORK.customer }).fill("Dana Foods");
   await row.getByLabel(WORK.result).selectOption("lost");
   await row.getByLabel(OUR_RECORDING.person).selectOption("Ana Silva");
   await expect(row).toHaveAttribute("data-needs", "");

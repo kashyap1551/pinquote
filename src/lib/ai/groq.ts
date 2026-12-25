@@ -17,6 +17,8 @@ const GROQ: Service = { name: "Groq", url: GROQ_URL, keySetting: "GROQ_API_KEY",
 export type AiErrorKind = "invalid_answer" | "capacity" | "cap" | "refused" | "unavailable";
 
 export class AiError extends Error {
+  /** How many requests were sent before it failed, where the client knows (ai/claude.ts). */
+  requests?: number;
   constructor(
     readonly kind: AiErrorKind,
     message: string,

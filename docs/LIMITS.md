@@ -2,7 +2,22 @@
 
 The full list behind the README's "Status and limits". Figures are from invented calls; see [EVALUATION.md](EVALUATION.md).
 
-## Known limits
+## The business report
+
+- **Only invented conversations so far.** The same family of AI models wrote them, their planted answers and much of the product. How it does on real ones is not known.
+- **One of ten planted problems was missed in each run.** The test prints totals only, so it is not known which.
+- **English instructions, English checks.** Other languages are read, but nothing was measured with them. The list of names that are also words is English.
+- **Names.** Your team's names are hidden by code. A name that is also a word, such as "Will", stays when it is written in small letters. Names of customers are shown and are sent as written.
+- **A colleague who is missing in your team list counts as a customer.** The row of each file shows who is on which side.
+- **A call with clock times but no seconds is taken for a chat,** so a shorter one is accepted.
+- **Two answers that contradict each other** stand on one card, but code says "Our answers differ" only when one of them was a good one.
+- **"New since" needs 20 earlier conversations** without the problem.
+- **About 3 full reports a day for each server,** because of the cap of 200 AI calls a day (`AI_DAILY_CALL_CAP`). The count is in the server's memory.
+- **An hour of stereo sound needs a lot of memory:** over 4 GB for a moment in Chromium, under 1 GB in WebKit, measured on a Mac. Phones were not tried.
+- **A recording with two customers:** 74.8% of the words were given to the right side in the one that was tried, 99.6% or more in the other seven.
+- **The report is kept in one browser.** Another browser or device does not have it.
+
+## Known limits of the first version
 
 - The ranking can differ from a person's: on the invented calls the model's top three themes were not the key's, because it rated two of the price-rise findings "major" where the key says "blocker", so that theme came fourth, not second ([why](day0/RANKING-GAP.md)).
 - The kind and severity of a finding are the model's judgement; on the invented calls they matched the key in 26 of 31 and 24 of 26 cases (live check, 2026-12-09).
@@ -20,7 +35,7 @@ The full list behind the README's "Status and limits". Figures are from invented
 ## Not built yet
 
 - Filters by company size and role
-- Uploading .vtt or .srt files (their text can be pasted)
+- Uploading .vtt or .srt files in "Add calls" (their text can be pasted; the business report takes the files)
 - A PDF of the brief (Markdown only)
 - Refusing calls in languages other than English
 - A feedback email link

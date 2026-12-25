@@ -145,6 +145,7 @@ export function createClaudeClient(options: {
     } catch (error) {
       const failure = error instanceof AiError ? error : new AiError("unavailable", `The AI step "${request.step}" failed: the service did not answer.`);
       log.outcome = failure.kind;
+      failure.requests = log.requests;
       throw failure;
     } finally {
       log.seconds = (now() - started) / 1000;

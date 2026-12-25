@@ -1,76 +1,70 @@
 # Pinquote
 
-Pinquote turns customer call transcripts into a roadmap a product manager can defend, with the customer's own words behind every line.
+Pinquote reads a small company's sales and customer service conversations. It shows what is costing it customers, where each fix belongs, and what to say next time.
 
-![The home page on a computer: the headline, the buttons Try the demo and Add calls, and under them that the demo needs no code and your own calls need the access code](docs/pictures/showcase/desktop-home.png)
+![The home page on a computer: the headline "See what is costing you customers, in their own words", two buttons, and a card of the example with 5 customers, all of them lost](docs/pictures/showcase/desktop-home.png)
 
-[Live site](https://pinquote.vercel.app) · [Demo, no sign-up](https://pinquote.vercel.app/demo)
+[Live site](https://pinquote.vercel.app) · [The demo for product managers](https://pinquote.vercel.app/demo)
+
+Every conversation, company and customer shown here is invented. Still being built: this is an early version, and more features are on the way. The business report below is on the branch `overnight-1225` and not on the live site yet.
+
+## What it does
+
+For the owner or team lead of a company with about 5 to 50 people, who can't listen to every conversation:
+
+- **Business report.** At most five main problems. Each shows how many customers raised it, how many of them were lost, their exact words, and whether the fix belongs in the offer, in what is promised, in a missing answer or in how people are handled.
+- **Answer guide.** For each hard question: what customers asked, what was said, and the answer that worked. Without one, the words of your own description, or "Nobody has a good answer yet."
+- **Follow-up.** Mark a problem as fixed on a date. Later conversations show whether customers still raise it.
+
+It names nobody on your team and ranks no one. What was seen with one person only stays out of the main problems.
+
+![The example report: the most important problem at the top, then the first main problem with two quotes](docs/pictures/showcase/report.png)
+
+Open `/example` for a finished report on an invented company, with no code and nothing to type. Its result is a real one from the AI. Your own conversations need an access code. Ask for one at [contact@chinmaykashyap.com](mailto:contact@chinmaykashyap.com).
+
+## Tested on 60 invented conversations
+
+Not tested with users yet. One invented company, 60 invented conversations, ten problems planted in them and 20 conversations with nothing wrong. Claude Haiku 5.5 read all 60 three times. These are all three runs:
+
+| Check | To pass | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| Quotes shown that are not in the conversation | 0 | 0 of 109 | 0 of 114 | 0 of 111 |
+| Planted problems found | at least 8 of 10 | 9 | 9 | 9 |
+| Conversations with nothing wrong used for a main problem | at most 1 of 20 | 0 | 1 | 0 |
+| Fix placed correctly | at least 7 of 10 | 9 | 8 | 9 |
+| Cost of reading all 60 | | $0.057 | $0.058 | $0.057 |
+
+**Read these numbers with care.** The same family of AI models wrote the test conversations, the planted answers and much of this product. Real conversations are messier, and real problems are not planted. The example company shows run 1. More in [docs/EVALUATION.md](docs/EVALUATION.md) and the [report of that round](docs/rounds/PQ-59-report.md).
+
+## How the report is made
+
+Your browser reads the files and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
+
+A main problem needs at least two customers. With fewer than five sales calls behind it, the report says that there are too few to conclude anything about won and lost.
+
+## The first version, for product managers
+
+The first version of Pinquote turns customer calls into a roadmap a product manager can defend. It is still here, at `/demo` and `/add`, and it is what the live site shows today.
 
 ![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/showcase/desktop-hero.png)
 
-Every call and customer shown here is invented. Still being built: this is an early version, and more features are on the way.
-
-## What is new in this version
-
+- **Themes ranked by customers.** Up to 12 calls, each quote checked by code, themes ranked by how many different customers raised them.
 - **Revenue at stake.** Each theme adds up the yearly value of the customers who raised it, each customer once. You type an effort and code works out a RICE score. No AI is involved, and the demo's yearly values are invented.
 - **Spec drafts on Claude.** With your own calls, Claude Haiku 5.5 drafts a spec for a theme from its checked quotes, and code leaves out every claim that cites none. The demo's drafts are written by hand.
-- **Upload a call recording.** In live mode: mp3, m4a, wav or webm, up to 25 MB and 60 minutes. Voxtral Small writes it down, and you check who spoke before it is read.
+- **Recordings.** mp3, m4a, wav, webm, mp4 or mov, up to 800 MB and 60 minutes. Voxtral Small writes them down, and you check who spoke. This works for the business report too.
 
-![The revenue view of the demo: each theme with the yearly value of the customers who raised it, the effort typed for it and its RICE score](docs/pictures/showcase/desktop-new.png)
-
-## How it works
-
-- You add up to 12 calls, one customer for each, as text or as a recording that is transcribed and that you check for who spoke. Code takes out email addresses and phone numbers and shows you what will be sent.
-- An AI model lists what each customer raised, with their exact words and the line they said it on.
-- Code checks every quote against its call (a quote it cannot find is never shown), then counts how many different customers raised each theme and ranks the themes.
-- You can filter by plan or country, open any quote in its call, ask a question that is answered only from the quotes, and download a one-page brief.
-- The demo does all of this on 12 invented calls and calls no AI. The demo needs no code. Finding themes in your own calls needs an access code. Ask for one at [contact@chinmaykashyap.com](mailto:contact@chinmaykashyap.com).
-
-With your own calls, this is the path. A hexagon is a step an AI model does; every other step is done by code or by you.
-
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 520, "rankSpacing": 26, "nodeSpacing": 24}}}%%
-flowchart TD
-    accTitle: How Pinquote turns calls into themes, revenue at stake and a spec draft
-    accDescr: Text or a recording becomes checked lines. AI models list and group what customers raised. Code checks every quote, counts and ranks. Revenue at stake and a spec draft follow from the themes.
-    text["You: paste a call's text or add a .txt file"]
-    rec["You: upload a recording"]
-    file["Code: checks its type, size and length"]
-    hear{{"AI: Voxtral Small writes it down and marks who spoke.<br/>The sound is sent as it is"}}
-    who["Code: cuts it into sentences.<br/>You: check who spoke"]
-    gate["Code: refuses what is not a conversation, numbers the lines"]
-    redact["Code: takes out email addresses and phone numbers,<br/>then shows you what will be sent"]
-    extract{{"AI: gpt-oss-120b lists what each customer raised,<br/>with the quote, its lines, a kind and a severity"}}
-    check["Code: finds each quote in the customer's own lines, or drops it"]
-    clean["Code: rewrites he and she in the summaries,<br/>takes out addresses and numbers again"]
-    group{{"AI: gpt-oss-120b groups the findings into themes"}}
-    once["Code: keeps each finding in one theme at most"]
-    rank["Code: checks the quotes again in your browser, counts different<br/>customers, ranks themes by customers × average severity"]
-    themes(["Themes, ranked"])
-    table["You: each customer's yearly value, and an effort"]
-    money["Code: adds up each customer once, works out a RICE score"]
-    revenue(["Revenue at stake"])
-    fit["Code: leaves out praise and any quote that talks to an AI"]
-    draft{{"AI: Claude Haiku 5.5 drafts from the theme's name and its quotes"}}
-    claims["Code: drops a claim that cites no quote, is more than one sentence,<br/>has a quotation or a number its quotes do not, or says how many customers"]
-    spec(["Spec draft"])
-
-    text --> gate
-    rec --> file --> hear --> who --> gate
-    gate --> redact --> extract --> check --> clean --> group --> once --> rank --> themes
-    themes & table --> money --> revenue
-    themes --> fit --> draft --> claims --> spec
-```
+How it works, with a drawing: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 ## Your data
 
-Your calls, names, results, revenue table and marks stay in your browser. There are no accounts and no database, and the server keeps and logs nothing of a call. The demo sends nothing. In live mode, code takes out email addresses and phone numbers from a call's text first (it can miss some, and names are sent as written), and then each step goes to one provider. A recording's sound is sent as it is: nothing can take a spoken name or number out of it.
+Your calls, names, results, revenue table and marks stay in your browser. There are no accounts and no database, and the server keeps and logs nothing of a call or a conversation. The demo sends nothing. In live mode, code takes out email addresses and phone numbers from a call's text first (it can miss some, and names are sent as written), and then each step goes to one provider. A recording's sound is sent as it is: nothing can take a spoken name or number out of it.
 
 | Step | Goes to | What is kept there |
 |---|---|---|
 | A recording: its sound, written down and marked for who spoke | OpenRouter, `mistralai/voxtral-small-24b-2507` | Asked for with zero data retention, as below. This site saves no recording |
 | Finding the themes: the lines of your calls | OpenRouter, `openai/gpt-oss-120b` | Every request asks for providers with zero data retention that do not collect your data |
 | "Ask your customers": your question and the checked quotes | OpenRouter, the same model | The same |
+| The business report: your description without the list of your team, the lines of one conversation at a time, then one-sentence summaries | Anthropic, `claude-haiku-5-5` | **Not zero data retention.** See below |
 | "Draft the spec": the theme's name and its checked quotes | Anthropic, `claude-haiku-5-5` | **Not zero data retention.** See below |
 
 A second way for recordings is kept as a fallback and is **not in use**: Groq writes the words down and Claude Haiku at Anthropic marks who spoke. It is not zero data retention; Groq's [page on your data](https://console.groq.com/docs/your-data) says it may log inputs and outputs to fix errors or look into abuse: "These logs are retained for up to 30 days, unless legally required to retain longer." Read on 2026-12-13.
@@ -110,10 +104,12 @@ Live mode on your own copy needs your own OpenRouter key, an Anthropic key for t
 
 ## Status and limits
 
+- **The business report has only met invented conversations,** and all the paid runs were made on one computer, not on the live site. In a test with 8 recordings read by computer voices, 95.5% of the words and 97.0% of the speakers were right. With two customers in one call only 74.8% of the speakers were right, so check them.
+- **Two providers handle a recording in a report:** its sound goes to OpenRouter and Mistral, its text later to Anthropic.
 - Online at the live site, still being built. Live mode, for your own calls, is on behind the access code; the demo needs none (checked 2026-12-09).
 - Tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test failed now and then in early runs; I have not shown why. Other programs on my computer used the same port for their own tests, which may be the cause: on a port of its own, three full runs in a row all passed (2026-12-16). The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
 - New paths are barely tried. Recordings have been tested only on computer voices, never on a real call. The hardest test so far (2026-12-16) used 12 recordings: two invented calls read by computer voices, with a cafe, a phone line, crosstalk and a quiet customer added by code of mine. Voxtral Small got every speaker and every key quote right, for about $0.05; these are computer voices with added noise, not real calls, real rooms or other accents. Spec drafting with Claude has met the real service twice, once straight to Anthropic and once through OpenRouter (2026-12-16), one draft each, on my computer and not on the live site.
-- Not built: a PDF of the brief, .vtt and .srt uploads, filters by company size or role, a language check, a feedback link. Your results stay in your own browser. The full list is in [docs/LIMITS.md](docs/LIMITS.md).
+- Not built: a PDF of the brief, .vtt and .srt uploads for "Add calls" (the business report takes them), filters by company size or role, a language check, a feedback link. Your results stay in your own browser. The full list is in [docs/LIMITS.md](docs/LIMITS.md).
 
 More: [how it works](docs/HOW-IT-WORKS.md) · [PR/FAQ](docs/PRFAQ.md) · [requirements](docs/PRD.md) · [decisions](docs/DECISIONS.md) · [the work, round by round](docs/rounds/)
 

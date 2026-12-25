@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { GroqClient } from "../ai/groq";
+import { AiError, type GroqClient } from "../ai/groq";
 import { answer, door, aiFailed, readBody, refuse, takeRun, type Counter, type Deps } from "../live/handler";
 import { MAX_LINES } from "../live/limits";
 import { MAX_CHARACTERS, sizeOf } from "../transcript/gate";
@@ -50,22 +50,36 @@ type Chat = GroqClient["chat"];
 type BusinessDeps = Deps & { tries?: Tries };
 const triesHere = noTries();
 
-/** The way to the AI for this caller, or a refusal. Someone without a code gets one that is counted, and paid from the day's dollars. */
-function chatFor(request: Request, deps: BusinessDeps, open: { env: Record<string, string | undefined>; provider: () => { chat: unknown } }, kind: "moments" | "problems", worstUsd: number): Chat | Response {
-  const chat = () => open.provider().chat as Chat;
-  if (!isTry(request, open.env)) return allowed(open.env, deps) ? chat() : refuse(429, "daily_cap");
-  const taken = takeTry(deps.tries ?? triesHere, visitorOf(request), kind, worstUsd, open.env, deps.now?.() ?? new Date());
+/** Does the `work` for this caller, or refuses. Someone without a code is counted, and paid from the day's dollars. */
+async function withChat(request: Request, deps: BusinessDeps, open: { env: Record<string, string | undefined>; log: (line: string) => void; provider: () => { chat: unknown } }, kind: "moments" | "problems", worstUsd: number, work: (chat: Chat) => Promise<object>): Promise<Response> {
+  const tries = deps.tries ?? triesHere;
+  const taken = isTry(request, open.env) ? takeTry(tries, visitorOf(request), kind, worstUsd, open.env, deps.now?.() ?? new Date()) : null;
   if (typeof taken === "string") return refuse(429, taken);
-  if (!allowed(open.env, deps)) {
-    taken.settle(0);
+  if (!allowed(open.env, taken ? { ...deps, counter: tries.runs } : deps)) {
+    taken?.giveBack();
     return refuse(429, "daily_cap");
   }
-  // An answer that failed says no cost: its worst stays counted.
-  return (async (asked: Parameters<Chat>[0]) => {
-    const answered = await chat()(asked);
-    taken.settle(answered.log.costUsd);
-    return answered;
+  // Null: nothing was sent. An answer that failed says no cost: its worst stays counted.
+  let usd: number | null = null;
+  const chat = (async (asked: Parameters<Chat>[0]) => {
+    usd = worstUsd;
+    try {
+      const answered = await (open.provider().chat as Chat)(asked);
+      usd = answered.log.costUsd;
+      return answered;
+    } catch (error) {
+      if (error instanceof AiError && error.requests === 0) usd = null;
+      throw error;
+    }
   }) as Chat;
+  try {
+    return answer(200, await work(chat));
+  } catch (error) {
+    return aiFailed(open.log, error);
+  } finally {
+    if (usd === null) taken?.giveBack();
+    else taken?.settle(usd);
+  }
 }
 
 export async function handleRead(request: Request, deps: BusinessDeps = {}): Promise<Response> {
@@ -79,14 +93,8 @@ export async function handleRead(request: Request, deps: BusinessDeps = {}): Pro
   const lines = conversation.lines.map(({ role, text }, i): Line => ({ id: `L${i + 1}`, speaker: role, role, text: clean(text) }));
   if (sizeOf(lines) > MAX_CHARACTERS || new Set(lines.map((line) => line.role)).size < 2) return refuse(400, "conversation");
   const known = { ...conversation, date: "", customer: "", person: "", lines };
-  const chat = chatFor(request, deps, open, "moments", worstTryUsd("moments", MOMENTS_SYSTEM, momentsUser(business, known)));
-  if (chat instanceof Response) return chat;
-  try {
-    // Only what stands in the lines comes back. The browser checks it once more, and hides the names of our people.
-    return answer(200, await readMoments(business, known, [], chat));
-  } catch (error) {
-    return aiFailed(open.log, error);
-  }
+  // Only what stands in the lines comes back. The browser checks it once more, and hides the names of our people.
+  return withChat(request, deps, open, "moments", worstTryUsd("moments", MOMENTS_SYSTEM, momentsUser(business, known)), (chat) => readMoments(business, known, [], chat));
 }
 
 export async function handleGroup(request: Request, deps: BusinessDeps = {}): Promise<Response> {
@@ -97,13 +105,7 @@ export async function handleGroup(request: Request, deps: BusinessDeps = {}): Pr
   const { moments } = body.data;
   const business = redactText(body.data.business).text;
   if (new Set(moments.map((m) => m.id)).size < moments.length) return refuse(400, "conversation");
-  const chat = chatFor(request, deps, open, "problems", worstTryUsd("problems", PROBLEMS_SYSTEM, JSON.stringify(body.data)));
-  if (chat instanceof Response) return chat;
-  try {
-    const known = moments.map((m) => ({ ...m, conversation: m.id, quote: "", lines: [], severity: "low" as const }));
-    return answer(200, { groups: await groupMoments(business, known, new Map(moments.map((m) => [m.id, m.type])), [], chat) });
-  } catch (error) {
-    return aiFailed(open.log, error);
-  }
+  const known = moments.map((m) => ({ ...m, conversation: m.id, quote: "", lines: [], severity: "low" as const }));
+  return withChat(request, deps, open, "problems", worstTryUsd("problems", PROBLEMS_SYSTEM, JSON.stringify(body.data)), async (chat) => ({ groups: await groupMoments(business, known, new Map(moments.map((m) => [m.id, m.type])), [], chat) }));
 }
 

@@ -1,29 +1,25 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { NONE, Overview } from "../src/app/demo/Overview";
 import { Site } from "../src/app/Site";
-import { DEMO, HOME, LIVE } from "../src/app/wording";
-import { scoreLine } from "../src/demo/brief";
-import { loadDemo } from "../src/demo/load";
-import type { DemoModel } from "../src/demo/view";
-import { findQuote, PART_JOIN } from "../src/lib/evidence/verify";
-import { matches, rankThemes } from "../src/lib/insights/rank";
+import { DEMO, HOME, REPORT } from "../src/app/wording";
+import saved from "../src/demo/rotaplum.json";
+import { modelOf, type Model, type Study } from "../src/live/business";
+import { piecesOf } from "../src/live/reportText";
 
-// The home page's zero-tolerance gates: every number and quote on it is what the code reads from the demo data, and the mosaic's lit squares
-// are the number in its words. The page is also drawn from altered data, where a number typed into it would no longer be right.
+// The home page's zero-tolerance gates (PQ-65): every number, title and quote on it is what the code reads from the example company's report,
+// and the lit squares are that problem's conversations. The page is also drawn from altered data, where a number typed into it would be wrong.
 
-const real = loadDemo();
+const study = saved.study as Study;
+const real = modelOf(study);
 
-/** Without the first three calls, and with two findings taken out of their themes: every number on the page changes. */
-function altered(model: DemoModel): DemoModel {
-  const customers = model.customers.slice(3);
-  const kept = new Set(customers.map((c) => c.id));
-  const findings = model.findings.filter((f) => kept.has(f.customerId));
-  const ids = new Set(findings.map((f) => f.id));
-  const loose = model.themes.at(-1)!.findingIds.filter((id) => ids.has(id)).slice(0, 2);
-  const themes = model.themes.map((t) => ({ ...t, findingIds: t.findingIds.filter((id) => ids.has(id) && !loose.includes(id)) })).filter((t) => t.findingIds.length > 0);
-  return { ...model, customers, findings, themes, ungrouped: [...model.ungrouped.filter((id) => ids.has(id)), ...loose] };
+/** Without the first problem and without seven conversations: every number on the page changes. */
+function altered(): Model {
+  const gone = new Set(study.conversations.filter((c) => !real.top[1].conversations.includes(c.id)).slice(0, 7).map((c) => c.id));
+  const moments = study.moments.filter((m) => !gone.has(m.conversation));
+  const known = new Set(moments.map((m) => m.id));
+  const groups = study.groups.filter((g) => g.title !== real.top[0].title && g.title !== real.top[2].title);
+  return modelOf({ ...study, conversations: study.conversations.filter((c) => !gone.has(c.id)), moments, groups: groups.slice(0, 5).map((g) => ({ ...g, momentIds: g.momentIds.filter((id) => known.has(id)) })) });
 }
 
 /** Each element that carries the attribute, whole. */
@@ -50,83 +46,50 @@ const words = (html: string) =>
     .replace(/\s+/g, "");
 const squash = (...parts: string[]) => parts.join("").replace(/\s+/g, "");
 
-const counted = (model: DemoModel) => {
-  const [top] = rankThemes(model.themes, model.findings, model.customers, {}).problems;
-  return { top, calls: model.customers.filter((c) => matches(c, {})).length, quotes: model.findings.length, ungrouped: model.ungrouped.length };
-};
-
 describe.each([
-  ["the demo's data", real],
-  ["altered data", altered(real)],
+  ["the example's data", real],
+  ["altered data", altered()],
 ])("the home page, drawn from %s", (_, model) => {
   const html = renderToStaticMarkup(createElement(Site, { model }));
-  const { top, calls, quotes, ungrouped } = counted(model);
+  const [first] = model.top;
 
-  it("counts the top theme on its gradient card, with one square for each call", () => {
+  it("counts the first problem on its gradient card, with one square for each conversation", () => {
     const [card, ...more] = blocks(html, "data-hero");
     expect(more).toEqual([]);
-    expect(words(card)).toBe(squash(DEMO.topTheme, DEMO.callCount(calls), DEMO.ofAll(top.customers, calls), DEMO.customersWord(calls), top.name));
+    expect(words(card)).toBe(squash(HOME.exampleCard, HOME.count(model.study.conversations.length), REPORT.customers(first.customers.length, first.lostCustomers), first.title));
     const squares = [...card.matchAll(/data-call="([^"]*)" data-lit="(true|false)"/g)].map((m) => ({ call: m[1], lit: m[2] === "true" }));
-    expect(squares.map((s) => s.call)).toEqual(model.customers.map((c) => c.id));
-    expect(squares.filter((s) => s.lit).length).toBe(top.customers);
-    expect(squares.filter((s) => s.lit).map((s) => s.call).sort()).toEqual([...top.customerIds].sort());
+    expect(squares.map((s) => s.call)).toEqual(model.study.conversations.map((c) => c.id));
+    expect(squares.filter((s) => s.lit).map((s) => s.call).sort()).toEqual([...first.conversations].sort());
   });
 
   it("gives the three numbers", () => {
-    expect(words(blocks(html, "data-numbers")[0])).toBe(
-      squash(DEMO.callCount(calls), DEMO.callsNote, DEMO.quoteCount(quotes), DEMO.quotesNote, DEMO.findings(ungrouped), DEMO.ungrouped),
-    );
+    const { conversations, moments } = model.study;
+    expect(words(blocks(html, "data-numbers")[0])).toBe(squash(`${conversations.length}`, HOME.numbers.conversations, `${moments.length}`, HOME.numbers.quotes, `${model.top.length}`, HOME.numbers.problems));
   });
 
-  it("shows only quotes found in their calls, each once, with who said it", () => {
+  it("shows only customers' quotes of the report, each once, with the company that said it", () => {
     const cards = blocks(html, "data-quote");
     const ids = cards.map((card) => /data-quote="([^"]*)"/.exec(card)![1]);
-    expect(ids.length).toBeGreaterThanOrEqual(4);
+    expect(ids).toHaveLength(model.top.length);
     expect(new Set(ids).size).toBe(ids.length);
     cards.forEach((card, i) => {
-      const finding = model.findings.find((f) => f.id === ids[i])!;
-      const customer = model.customers.find((c) => c.id === finding.customerId)!;
-      const call = model.calls[finding.customerId].filter((line) => finding.lines.includes(line.id));
-      expect(call.every((line) => line.role === "customer"), finding.id).toBe(true);
-      for (const part of finding.quote.split(PART_JOIN)) expect(findQuote(call.map((line) => line.text).join("\n"), part), `${finding.id}: ${part}`).not.toBeNull();
-      const who = `${customer.name}, ${DEMO.planName(customer.tags.plan)}`;
-      // A quote in parts is each part in its own marks, with the words that say so between them (PQ-50).
-      const parts = finding.quote.split(PART_JOIN);
-      const said = parts.map((part) => `“${part}”`).join(DEMO.laterInCall);
-      const expected =
-        i === 0
-          ? // The card's large mark is drawn apart from the words, so a whole quote has none of its own.
-            squash("“", parts.length > 1 ? said : finding.quote, who, ", ", DEMO.lines(finding.lines), DEMO.verified)
-          : squash(DEMO.kinds[finding.kind], DEMO.verified, said, who, ", ", model.countries[customer.tags.country]);
-      expect(words(card), finding.id).toBe(expected);
+      const moment = model.study.moments.find((m) => m.id === ids[i])!;
+      expect(moment.who, moment.id).toBe("customer");
+      expect(model.top[i].moments).toContainEqual(moment);
+      for (const piece of piecesOf(moment.quote)) expect(words(card)).toContain(squash(piece));
+      expect(words(card)).toContain(squash(model.byId.get(moment.conversation)!.customer));
+      expect(words(card)).toContain(squash(DEMO.verified));
     });
   });
 
-  // The first quoted card is the one over the gradient; the rest are the wall.
-  it("quotes four different customers on its wall", () => {
-    const wall = blocks(html, "data-quote")
-      .slice(1)
-      .map((card) => model.findings.find((f) => f.id === /data-quote="([^"]*)"/.exec(card)![1])!.customerId);
-    expect(wall).toHaveLength(4);
-    expect(new Set(wall).size).toBe(4);
-  });
-
-  // The picture's own numbers and quotes are checked on the demo itself; here, that it is the demo drawn from the same data.
-  it("draws its picture of the demo from the same data", () => {
-    expect(blocks(html, "data-picture")[0]).toContain(renderToStaticMarkup(createElement(Overview, { model, filter: NONE })));
-  });
-
-  it("says how it works in sentences the product says elsewhere, the weights read from the ranking", () => {
-    expect(words(blocks(html, "data-method")[0])).toBe(squash(HOME.how, LIVE.speakerNote, DEMO.exactText, scoreLine()));
-  });
-
-  it("types no number in: outside the card, the numbers, the quotes, the picture and the method, only the note has one", () => {
-    const rest = ["data-picture", "data-hero", "data-numbers", "data-quote", "data-method"].flatMap((attribute) => blocks(html, attribute)).reduce((page, block) => page.replace(block, ""), html);
-    expect(words(rest).replace(squash(DEMO.note(model.customers.length)), "")).not.toMatch(/\d/);
+  it("types no number in, outside the card, the numbers and the quotes", () => {
+    const rest = ["data-hero", "data-numbers", "data-quote"].flatMap((attribute) => blocks(html, attribute)).reduce((page, block) => page.replace(block, ""), html);
+    expect(words(rest)).not.toMatch(/\d/);
   });
 });
 
 it("the altered data really changes every number", () => {
-  const [a, b] = [counted(real), counted(altered(real))];
-  expect([a.top.customers, a.calls, a.quotes, a.ungrouped].filter((n, i) => n === [b.top.customers, b.calls, b.quotes, b.ungrouped][i])).toEqual([]);
+  const counted = (m: Model) => [m.top[0].title, m.study.conversations.length, m.study.moments.length, m.top.length];
+  const [a, b] = [counted(real), counted(altered())];
+  expect(a.filter((n, i) => n === b[i])).toEqual([]);
 });

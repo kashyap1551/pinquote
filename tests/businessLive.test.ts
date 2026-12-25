@@ -1,3 +1,4 @@
+import { AiError } from "@/lib/ai/groq";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { FOLLOWUP, REPORT } from "@/app/wording";
@@ -227,6 +228,28 @@ describe("a try without an access code", () => {
     expect([failed.status, broken.tries.usd > 0.005]).toEqual([502, true]);
   });
 
+  it("costs nothing and uses no try when nothing was sent, and leaves the runs with a code alone", async () => {
+    const good = JSON.stringify({ business: "x", moments: [{ id: "a", kind: "good_answer", who: "us", summary: "x", type: "sales" }] });
+    const { deps, tries, asked, read } = opened();
+    for (let i = 0; i < 5; i++) expect((await handleGroup(visitor(good), deps)).status).toBe(200);
+    // The client refused before it sent anything: today's cap on AI calls, or a prompt that is too long.
+    const unsent = Object.assign(new AiError("cap", "no"), { requests: 0 });
+    const body = readBody(await three(), (await three()).entries[0]);
+    for (let i = 0; i < 5; i++) expect((await handleRead(visitor(body), { ...deps, provider: () => ({ chat: (() => Promise.reject(unsent)) as never }) })).status).toBe(429);
+    expect([asked.length, tries.usd]).toEqual([0, 0]);
+    expect(await read(visitor(body))).toBe(200);
+    expect(deps.counter?.runs ?? 0).toBe(0);
+    expect(await opened({ LIVE_DAILY_CAP: "0" }).read(visitor(body))).toBe("daily_cap");
+  });
+
+  it("holds three for ten requests at once, and starts anew after midnight", async () => {
+    const body = readBody(await three(), (await three()).entries[0]);
+    const { deps, asked } = opened();
+    const all = await Promise.all(Array.from({ length: 10 }, () => handleRead(visitor(body), deps)));
+    expect([all.filter((r) => r.status === 200).length, asked.length]).toEqual([3, 3]);
+    expect((await handleRead(visitor(body), { ...deps, now: () => new Date("2026-03-04T00:00:01Z") })).status).toBe(200);
+  });
+
   it("counts reports too", async () => {
     const { deps } = opened();
     const body = JSON.stringify({ business: "x", moments: [{ id: "a", kind: "problem", who: "customer", summary: "x", type: "sales" }] });
@@ -378,7 +401,6 @@ describe("what the round-checker found", () => {
   });
 
   it("the cap on AI calls stops the run with its own sentence", async () => {
-    const { AiError } = await import("@/lib/ai/groq");
     const { send } = server({ provider: () => ({ chat: (() => Promise.reject(new AiError("cap", "used up"))) as never }) });
     const { ended, work } = await run(await three(), { send });
     expect([ended.kind, work.failed]).toEqual(["stopped", []]);

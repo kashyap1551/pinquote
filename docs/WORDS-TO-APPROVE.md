@@ -119,136 +119,165 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 91 | Read your own conversations | The report, the example and yours, and its download | PQ-60 |
 | 92 | The demo for product managers | The report, the example and yours, and its download | PQ-60 |
 | 93 | Pinquote: your report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 94 | Describe your business, add your conversations, and read what is costing you customers. Nothing is sent until you press the button at the end. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 95 | See the example report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 96 | 1. Your business | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 97 | 2. Your conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 98 | 3. Read them | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 99 | What do you sell, to whom, and what do you promise? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 100 | Add prices, contract terms, delivery times and the facts your team should know. Then a line that starts with “Our team:” and the names of your salespeople and customer service. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 101 | Example: “Our team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.” | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 102 | The description is {n} characters too long. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 103 | Your team, as we read it: {names}. We use the names only to tell your side from the customer’s. They stay in this browser and are not in the report. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 104 | No team names found yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 105 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 106 | Text, subtitles (.vtt, .srt) or emails saved as text. Pick many at once. A date, the customer and “won” or “lost” in the file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 107 | 1 file was left out: at most {all} conversations. | The report pages | PQ-60 |
-| 108 | {n} files were left out: at most {all} conversations. | The report pages | PQ-60 |
-| 109 | {n} of 1 conversation ready. | The report pages | PQ-60 |
-| 110 | {n} of {all} conversations ready. | The report pages | PQ-60 |
-| 111 | Show only those that need you | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 112 | Ready | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 113 | Needs you | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 114 | Type | The report pages | PQ-60 |
-| 115 | Date | The report, the example and yours, and its download | PQ-60 |
-| 116 | Result of the sales call | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 117 | Who is on your side? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 118 | Yes, this is right | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 119 | Look and correct | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 120 | Read what will be sent | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 121 | Remove | The report pages | PQ-60 |
-| 122 | Remove {file} | The report pages | PQ-60 |
-| 123 | Remove all files that cannot be used | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 124 | This file is empty. Save the conversation again and add it once more. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 125 | This is not a text file. Photos, PDF and Word files cannot be read. Save the conversation as plain text (.txt). | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 126 | This text is too long for one conversation. Split it into one file for each conversation. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 127 | This file could not be opened. It may have been moved. Add it again. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 128 | The same conversation is in the list already. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 129 | No speakers were found. Write each turn as “Name: words” on a line of its own. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 130 | Only one speaker was found. Write each turn as “Name: words”, with both sides. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 131 | None of the speakers is in your team list. Choose who is on your side. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 132 | Everybody is on your side. Leave out the customer when you choose. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 133 | This call is too short: at least 10 turns. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 134 | This is too short: at least 3 messages, from both sides. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 135 | Type the name of the customer. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 136 | I am allowed to share these conversations. I agree that my description, without the team’s names, and the lines of each conversation go to this site’s server and to Anthropic, to an AI model, Claude Haiku 5.5. The server keeps nothing. Anthropic may keep what is sent for up to 30 days, and longer in some cases. | A message of the server | PQ-60 |
-| 137 | Email addresses and phone numbers are removed first. Code can miss some, and names inside the lines are sent as written. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 138 | Read 1 conversation | The report pages | PQ-60 |
-| 139 | Read {n} conversations | The report pages | PQ-60 |
-| 140 | Go on with 1 conversation | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 141 | Go on with {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 142 | Make the report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 143 | This takes about 1 minute. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 144 | This takes about {n} minutes. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 145 | Still needed: | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 146 | a description of your business | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 147 | at least one conversation that is ready | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 148 | 1 file needs you and will be left out for now. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 149 | {n} files need you and will be left out for now. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 150 | {n} of {all} read. | The report pages | PQ-60 |
-| 151 | About 1 minute left. Keep this page open. | The menu | PQ-60 |
-| 152 | About {n} minutes left. Keep this page open. | The menu | PQ-60 |
-| 153 | Less than a minute left. Keep this page open. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 154 | All read. Putting the problems together. This can take a minute or two. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 155 | Stop | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 156 | Stopped. What is read is kept, and you can go on later. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 157 | 1 conversation could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 158 | {n} conversations could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 159 | Try them again | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 160 | Make the report without them | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 161 | The server cannot be reached. Check your internet connection. What is read is kept, and you can go on from there. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 162 | This browser would not save your work. It stays only until you leave this page. | The report pages | PQ-60 |
-| 163 | What this browser had saved could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 164 | Change or add conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 165 | Back to your report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 166 | Delete your description, conversations, report and marks from this browser? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 167 | This browser would not delete what it saved. Clear this site’s data in your browser’s settings. | The report pages | PQ-60 |
-| 168 | The report does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases. | The privacy page | PQ-60 |
-| 169 | {n} customers, all of them lost | The report pages | PQ-60 |
-| 170 | {n} customers, {lost} of them lost | The report pages | PQ-60 |
-| 171 | Answer guide | The answer guide | PQ-61 |
-| 172 | What to say next time | The answer guide | PQ-61 |
-| 173 | The questions we answered badly, differently or not at all. Every answer here was said in a conversation or stands in your description. None is made up. | The answer guide | PQ-61 |
-| 174 | Customers asked | The answer guide | PQ-61 |
-| 175 | We said | The answer guide | PQ-61 |
-| 176 | This answer worked | The answer guide | PQ-61 |
-| 177 | From your description | The answer guide | PQ-61 |
-| 178 | Nobody has a good answer yet. Decide it once and write it down. | The answer guide | PQ-61 |
-| 179 | Our answers differ. Agree on one. | The answer guide | PQ-61 |
-| 180 | We fixed this | “We fixed this” in the report | PQ-62 |
-| 181 | We fixed this: {problem} | “We fixed this” in the report | PQ-62 |
-| 182 | When was it fixed? | “We fixed this” in the report | PQ-62 |
-| 183 | Keep this date | “We fixed this” in the report | PQ-62 |
-| 184 | Take this back | “We fixed this” in the report | PQ-62 |
-| 185 | You marked this as fixed on {date}. | “We fixed this” in the report | PQ-62 |
-| 186 | Before: 1 customer in 1 conversation. | “We fixed this” in the report | PQ-62 |
-| 187 | Before: {n} customers in {n} conversations. | “We fixed this” in the report | PQ-62 |
-| 188 | Since then: 1 customer in 1 conversation. | “We fixed this” in the report | PQ-62 |
-| 189 | Since then: {n} customers in {n} conversations. | “We fixed this” in the report | PQ-62 |
-| 190 | Still raised. | “We fixed this” in the report | PQ-62 |
-| 191 | Not raised since. | “We fixed this” in the report | PQ-62 |
-| 192 | Too early to say. | “We fixed this” in the report | PQ-62 |
-| 193 | New since {date} | “We fixed this” in the report | PQ-62 |
-| 194 | 1 moment was left out: its quote could not be confirmed in the conversation. | The report, the example and yours, and its download | PQ-60 |
-| 195 | {n} moments were left out: their quotes could not be confirmed in the conversations. | The report, the example and yours, and its download | PQ-60 |
-| 196 | No problem here belongs to the whole business. | The report, the example and yours, and its download | PQ-60 |
-| 197 | In 1 conversation, what came up again was seen with one of your people only. It is in the last line. | The menu | PQ-60 |
-| 198 | In {n} conversations, what came up again was seen with one of your people only. It is in the last line. | The menu | PQ-60 |
-| 199 | There is no question here that the whole team should answer differently. | The answer guide | PQ-60 |
-| 200 | We cannot say: a conversation with this problem has no date. | “We fixed this” in the report | PQ-60 |
-| 201 | 1 conversation has no date and is not counted here. | The report pages | PQ-60 |
-| 202 | {n} conversations have no date and are not counted here. | The report pages | PQ-60 |
-| 203 | This conversation is too long: at most 60,000 characters and 5,000 turns. Leave out parts that do not matter. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 204 | One of the speakers may be on your side. Check who is. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 205 | Something was changed while it was read. What is read is kept. Press the button to go on. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 206 | Your report is being made in another tab. Wait until it is done there. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 207 | The server took too long to answer. Try again in a few minutes. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 208 | Your side: not chosen. Customer: nobody. | The report pages | PQ-60 |
-| 209 | Your side: {names}. Customer: {names}. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 210 | What you mark as fixed or wrong stays in this browser and in the file you download. “Delete everything” under your report removes your description, conversations, report and marks. The results of “Add calls” have a button of their own. | The privacy page | PQ-60 |
-| 211 | mp3, m4a, wav, webm, mp4 or mov, at most 800 MB and 60 minutes. Of a video only the sound is used. A long recording needs a lot of memory, so use a computer for it. Choosing a file sends nothing. | The report pages | PQ-63 |
-| 212 | Choose an mp3, m4a, wav, webm, mp4 or mov file. | Adding a recording | PQ-63 |
-| 213 | This file is over 800 MB. | Adding a recording | PQ-63 |
-| 214 | This browser could not read the sound in this file. Save only the sound as an mp3 or m4a file, or try another browser, and add it again. | Adding a recording | PQ-63 |
-| 215 | An AI model guessed who said each sentence. Fix any that are wrong: the report depends on who said what. | Adding a recording | PQ-63 |
-| 216 | Our side | The report pages | PQ-63 |
-| 217 | The recording is in the list below as text. Check its type, date, customer and result there. | The report pages | PQ-63 |
-| 218 | Who of your people is it? | The report pages | PQ-63 |
-| 219 | Not known | The report pages | PQ-63 |
-| 220 | You have used today's 3 conversations without an access code. Go on tomorrow, or ask for a code. | A message of the server | PQ-64 |
-| 221 | Today's places without an access code are taken. Try again tomorrow, or ask for a code. | A message of the server | PQ-64 |
-| 222 | Without an access code you can have 3 conversations read today. | “Your report”: describing the business, adding and reading conversations | PQ-64 |
-| 223 | at most 3 conversations, or an access code | A message of the server | PQ-64 |
+| 94 | See the example report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 95 | 1. Your business | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 96 | 2. Your conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 97 | 3. Read them | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 98 | What do you sell, to whom, and what do you promise? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 99 | Add prices, contract terms, delivery times and the facts your team should know. Then a line that starts with “Our team:” and the names of your salespeople and customer service. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 100 | Example: “Our team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.” | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 101 | The description is {n} characters too long. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 102 | Your team, as we read it: {names}. We use the names only to tell your side from the customer’s. They stay in this browser and are not in the report. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 103 | No team names found yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 105 | Text, subtitles (.vtt, .srt) or emails saved as text. Pick many at once. A date, the customer and “won” or “lost” in the file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 106 | 1 file was left out: at most {all} conversations. | The report pages | PQ-60 |
+| 107 | {n} files were left out: at most {all} conversations. | The report pages | PQ-60 |
+| 108 | {n} of 1 conversation ready. | The report pages | PQ-60 |
+| 109 | {n} of {all} conversations ready. | The report pages | PQ-60 |
+| 110 | Show only those that need you | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 111 | Ready | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 112 | Needs you | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 113 | Type | The report pages | PQ-60 |
+| 114 | Date | The report, the example and yours, and its download | PQ-60 |
+| 115 | Result of the sales call | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 116 | Who is on your side? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 117 | Yes, this is right | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 118 | Look and correct | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 119 | Read what will be sent | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 120 | Remove | The report pages | PQ-60 |
+| 121 | Remove {file} | The report pages | PQ-60 |
+| 122 | Remove all files that cannot be used | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 123 | This file is empty. Save the conversation again and add it once more. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 124 | This is not a text file. Photos, PDF and Word files cannot be read. Save the conversation as plain text (.txt). | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 125 | This text is too long for one conversation. Split it into one file for each conversation. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 126 | This file could not be opened. It may have been moved. Add it again. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 127 | The same conversation is in the list already. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 128 | No speakers were found. Write each turn as “Name: words” on a line of its own. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 129 | Only one speaker was found. Write each turn as “Name: words”, with both sides. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 130 | None of the speakers is in your team list. Choose who is on your side. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 131 | Everybody is on your side. Leave out the customer when you choose. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 132 | This call is too short: at least 10 turns. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 133 | This is too short: at least 3 messages, from both sides. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 134 | Type the name of the customer. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 135 | I am allowed to share these conversations. I agree that my description, without the team’s names, and the lines of each conversation go to this site’s server and to Anthropic, to an AI model, Claude Haiku 5.5. The server keeps nothing. Anthropic may keep what is sent for up to 30 days, and longer in some cases. | A message of the server | PQ-60 |
+| 136 | Email addresses and phone numbers are removed first. Code can miss some, and names inside the lines are sent as written. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 137 | Read 1 conversation | The report pages | PQ-60 |
+| 138 | Read {n} conversations | The report pages | PQ-60 |
+| 139 | Go on with 1 conversation | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 140 | Go on with {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 141 | Make the report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 142 | This takes about 1 minute. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 143 | This takes about {n} minutes. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 144 | Still needed: | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 145 | a description of your business | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 146 | at least one conversation that is ready | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 147 | 1 file needs you and will be left out for now. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 148 | {n} files need you and will be left out for now. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 149 | {n} of {all} read. | The report pages | PQ-60 |
+| 150 | About 1 minute left. Keep this page open. | The menu | PQ-60 |
+| 151 | About {n} minutes left. Keep this page open. | The menu | PQ-60 |
+| 152 | Less than a minute left. Keep this page open. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 153 | All read. Putting the problems together. This can take a minute or two. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 154 | Stop | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 155 | Stopped. What is read is kept, and you can go on later. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 156 | 1 conversation could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 157 | {n} conversations could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 158 | Try them again | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 159 | Make the report without them | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 160 | The server cannot be reached. Check your internet connection. What is read is kept, and you can go on from there. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 161 | This browser would not save your work. It stays only until you leave this page. | The report pages | PQ-60 |
+| 162 | What this browser had saved could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 163 | Change or add conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 164 | Back to your report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 165 | Delete your description, conversations, report and marks from this browser? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 166 | This browser would not delete what it saved. Clear this site’s data in your browser’s settings. | The report pages | PQ-60 |
+| 167 | {n} customers, all of them lost | The report pages | PQ-60 |
+| 168 | {n} customers, {lost} of them lost | The report pages | PQ-60 |
+| 169 | Answer guide | The answer guide | PQ-61 |
+| 170 | What to say next time | The answer guide | PQ-61 |
+| 171 | The questions we answered badly, differently or not at all. Every answer here was said in a conversation or stands in your description. None is made up. | The answer guide | PQ-61 |
+| 172 | Customers asked | The answer guide | PQ-61 |
+| 173 | We said | The answer guide | PQ-61 |
+| 174 | This answer worked | The answer guide | PQ-61 |
+| 175 | From your description | The answer guide | PQ-61 |
+| 176 | Nobody has a good answer yet. Decide it once and write it down. | The answer guide | PQ-61 |
+| 177 | Our answers differ. Agree on one. | The answer guide | PQ-61 |
+| 178 | We fixed this | “We fixed this” in the report | PQ-62 |
+| 179 | We fixed this: {problem} | “We fixed this” in the report | PQ-62 |
+| 180 | When was it fixed? | “We fixed this” in the report | PQ-62 |
+| 181 | Keep this date | “We fixed this” in the report | PQ-62 |
+| 182 | Take this back | “We fixed this” in the report | PQ-62 |
+| 183 | You marked this as fixed on {date}. | “We fixed this” in the report | PQ-62 |
+| 184 | Before: 1 customer in 1 conversation. | “We fixed this” in the report | PQ-62 |
+| 185 | Before: {n} customers in {n} conversations. | “We fixed this” in the report | PQ-62 |
+| 186 | Since then: 1 customer in 1 conversation. | “We fixed this” in the report | PQ-62 |
+| 187 | Since then: {n} customers in {n} conversations. | “We fixed this” in the report | PQ-62 |
+| 188 | Still raised. | “We fixed this” in the report | PQ-62 |
+| 189 | Not raised since. | “We fixed this” in the report | PQ-62 |
+| 190 | Too early to say. | “We fixed this” in the report | PQ-62 |
+| 191 | New since {date} | “We fixed this” in the report | PQ-62 |
+| 192 | 1 moment was left out: its quote could not be confirmed in the conversation. | The report, the example and yours, and its download | PQ-60 |
+| 193 | {n} moments were left out: their quotes could not be confirmed in the conversations. | The report, the example and yours, and its download | PQ-60 |
+| 194 | No problem here belongs to the whole business. | The report, the example and yours, and its download | PQ-60 |
+| 195 | In 1 conversation, what came up again was seen with one of your people only. It is in the last line. | The menu | PQ-60 |
+| 196 | In {n} conversations, what came up again was seen with one of your people only. It is in the last line. | The menu | PQ-60 |
+| 197 | There is no question here that the whole team should answer differently. | The answer guide | PQ-60 |
+| 198 | We cannot say: a conversation with this problem has no date. | “We fixed this” in the report | PQ-60 |
+| 199 | 1 conversation has no date and is not counted here. | The report pages | PQ-60 |
+| 200 | {n} conversations have no date and are not counted here. | The report pages | PQ-60 |
+| 201 | This conversation is too long: at most 60,000 characters and 5,000 turns. Leave out parts that do not matter. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 202 | One of the speakers may be on your side. Check who is. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 203 | Something was changed while it was read. What is read is kept. Press the button to go on. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 204 | Your report is being made in another tab. Wait until it is done there. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 205 | The server took too long to answer. Try again in a few minutes. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 206 | Your side: not chosen. Customer: nobody. | The report pages | PQ-60 |
+| 207 | Your side: {names}. Customer: {names}. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 208 | What you mark as fixed or wrong stays in this browser and in the file you download. “Delete everything” under your report removes your description, conversations, report and marks. The results of “Add calls” have a button of their own. | The privacy page | PQ-60 |
+| 209 | mp3, m4a, wav, webm, mp4 or mov, at most 800 MB and 60 minutes. Of a video only the sound is used. A long recording needs a lot of memory, so use a computer for it. Choosing a file sends nothing. | The report pages | PQ-63 |
+| 210 | Choose an mp3, m4a, wav, webm, mp4 or mov file. | Adding a recording | PQ-63 |
+| 211 | This file is over 800 MB. | Adding a recording | PQ-63 |
+| 212 | This browser could not read the sound in this file. Save only the sound as an mp3 or m4a file, or try another browser, and add it again. | Adding a recording | PQ-63 |
+| 213 | An AI model guessed who said each sentence. Fix any that are wrong: the report depends on who said what. | Adding a recording | PQ-63 |
+| 214 | Our side | The report pages | PQ-63 |
+| 215 | The recording is in the list below as text. Check its type, date, customer and result there. | The report pages | PQ-63 |
+| 216 | Who of your people is it? | The report pages | PQ-63 |
+| 217 | Not known | The report pages | PQ-63 |
+| 218 | Today's places without an access code are taken. Try again tomorrow, or ask for a code. | A message of the server | PQ-64 |
+| 219 | Without an access code you can have 3 conversations read today. | “Your report”: describing the business, adding and reading conversations | PQ-64 |
+| 220 | at most 3 conversations, or an access code | A message of the server | PQ-64 |
+| 221 | See what is costing you customers, in their own words. | The home page | PQ-65 |
+| 222 | For small companies that can't listen to every call | The home page | PQ-65 |
+| 223 | Pinquote reads your sales and customer service conversations. It shows the problems that keep coming up, where each fix belongs, and what to say next time. | The home page | PQ-65 |
+| 224 | The example needs no code. Your own conversations need an access code. Ask for one at contact@chinmaykashyap.com. | The home page | PQ-65 |
+| 225 | Example, an invented company | The home page | PQ-65 |
+| 226 | 1 conversation | The report, the example and yours, and its download | PQ-65 |
+| 227 | {n} conversations | The report pages | PQ-65 |
+| 228 | invented conversations in the example | The home page | PQ-65 |
+| 229 | quotes, each found in its conversation by code | The home page | PQ-65 |
+| 230 | main problems at most, so that you know where to start | The home page | PQ-65 |
+| 231 | What you get | The home page | PQ-65 |
+| 232 | A business report | The home page | PQ-65 |
+| 233 | The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words. | The home page | PQ-65 |
+| 234 | An answer guide | The home page | PQ-65 |
+| 235 | For each hard question: what customers asked, what your team said, and the answer that worked. | The home page | PQ-65 |
+| 236 | A follow-up | The home page | PQ-65 |
+| 237 | Mark a problem as fixed on a date. Later conversations show whether customers still raise it. | The home page | PQ-65 |
+| 238 | Their words, not a summary | The home page | PQ-65 |
+| 239 | Every quote opens the conversation it comes from. A quote that code can't find there is never shown. | The home page | PQ-65 |
+| 240 | Describe your business once. Then add conversations as text or recordings, and say which sales calls you won or lost. | The home page | PQ-65 |
+| 241 | An AI model reads one conversation at a time. Code checks every quote and does all the counting. | The home page | PQ-65 |
+| 242 | Read the report, correct what is wrong, and download it. It names no one on your team. | The home page | PQ-65 |
+| 243 | For product managers | The home page | PQ-65 |
+| 244 | The first version is still here. | The home page | PQ-65 |
+| 245 | You have used today's 3 tries without an access code. Go on tomorrow, or ask for a code. | A message of the server | PQ-65 |
+| 246 | If you add a recording, its sound goes through OpenRouter to Mistral first, as with any recording here. The reading itself does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases. | The privacy page | PQ-65 |
+| 247 | There are already 60 conversations. Remove one to add a recording. | Adding a recording | PQ-65 |
+| 248 | All sentences are on one side. Mark who said what. | The report pages | PQ-65 |
+| 249 | Save the words as a text file, change them there, and add that file. | The report pages | PQ-65 |
+| 250 | Save the words as a text file | The report pages | PQ-65 |
+| 251 | Describe your business, add your conversations, and read what is costing you customers. Your text is sent only when you press the button at the end. A recording is sent earlier, when you ask to have it transcribed. | “Your report”: describing the business, adding and reading conversations | PQ-65 |
+| 252 | the end of the transcription | “Your report”: describing the business, adding and reading conversations | PQ-65 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 
@@ -264,3 +293,7 @@ Added to the README by PQ-54. The three sentences about the early version, the d
 
 - R4. In "Status and limits", the first sentence: "Online at the live site, still being built. Live mode, for your own calls, is on behind the access code; the demo needs none (checked 2026-12-09)."
 - R5. The alt text of the first picture: "The home page on a computer: the headline, the buttons Try the demo and Add calls, and under them that the demo needs no code and your own calls need the access code". The picture replaces the framed mockup (`docs/pictures/showcase/mockup.jpg`), which still shows the screens from before PQ-50; the file stays for the reviewer.
+
+## README sentences waiting (PQ-65, DRAFT)
+
+- R6. Everything above "The first version, for product managers", that section's own sentences, and the new lines on the business report in "Your data" and "Status and limits".

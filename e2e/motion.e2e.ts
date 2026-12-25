@@ -1,3 +1,5 @@
+import saved from "../src/demo/rotaplum.json";
+import { modelOf, type Study } from "../src/live/business";
 import { expect, test, type Page } from "@playwright/test";
 import { DEMO, FEEDBACK, THEME } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
@@ -19,6 +21,9 @@ const noteStarts = (page: Page) =>
   });
 const started = (page: Page) => page.evaluate(() => (window as unknown as { started: string[] }).started);
 
+/** The conversations of the example's first problem: its lit squares (PQ-65). */
+const lit = modelOf(saved.study as Study).top[0].conversations.length;
+
 test("without a wish for less motion, the home page's load sequence runs, the lit squares shimmer and the quote card floats", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await noteStarts(page);
@@ -29,8 +34,8 @@ test("without a wish for less motion, the home page's load sequence runs, the li
   await expect.poll(async () => (await started(page)).filter((name) => name === "rise").length).toBe(5);
   const endless = all.filter((a) => a.name !== "rise" && a.state === "running").map((a) => a.name);
   expect(endless.filter((name) => name === "float")).toHaveLength(1);
-  expect(endless.filter((name) => name === "shimmer")).toHaveLength(top.customers);
-  expect(endless).toHaveLength(top.customers + 1);
+  expect(endless.filter((name) => name === "shimmer")).toHaveLength(lit);
+  expect(endless).toHaveLength(lit + 1);
 });
 
 test("for a visitor who asks for less motion, nothing moves on either page", async ({ page }) => {
@@ -73,8 +78,8 @@ test("no more than two blurred layers on a page", async ({ page }) => {
     page.evaluate(() => [...document.querySelectorAll("*")].filter((el) => el.getClientRects().length > 0 && !["", "none"].includes(getComputedStyle(el).backdropFilter)).length);
 
   await page.goto("/", { waitUntil: "networkidle" });
-  // The quote card, and the sidebar in the picture of the demo.
-  expect(await blurred()).toBe(2);
+  // The quote card.
+  expect(await blurred()).toBe(1);
 
   await page.goto("/demo", { waitUntil: "networkidle" });
   // The sidebar.

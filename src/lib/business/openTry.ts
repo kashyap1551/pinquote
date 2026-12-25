@@ -3,12 +3,13 @@ import { promptSize } from "../ai/claude";
 import { CLAUDE_LIMITS, CLAUDE_PRICES, STEPS, type ClaudeModel } from "../ai/models";
 import { openTryIsOn, optionalSetting } from "../config";
 import { CODE_HEADER } from "../live/limits";
+import type { Counter } from "../live/handler";
 import { TRY_CONVERSATIONS } from "./limits";
 
 // A few conversations without an access code (PQ-64). Off unless the setting OPEN_TRY is exactly "on". Three limits, each held before anything is
 // sent: conversations for each visitor, visitors a day, and dollars a day.
 // shortcut: all of it is in this server's memory, so a restart or a second server starts at zero, and the dollar limit is not a hard one until
-// the counts are in one store that every server shares. That must come before the switch is turned on (docs/rounds/PQ-64-report.md).
+// the counts and the salt are in one store that every server shares. That must come before the switch is turned on (docs/rounds/PQ-64-report.md).
 
 export const TRY_VISITORS = 20;
 export const TRY_DAILY_USD = 0.5;
@@ -16,10 +17,11 @@ export const TRY_DAILY_USD = 0.5;
 const KINDS = { moments: TRY_CONVERSATIONS, problems: TRY_CONVERSATIONS } as const;
 type Kind = keyof typeof KINDS;
 
-export type Tries = { day: string; usd: number; visitors: Map<string, Record<Kind, number>> };
-export const noTries = (): Tries => ({ day: "", usd: 0, visitors: new Map() });
+/** `runs`: held to the daily cap apart from the runs with a code, so that neither uses up the other's. */
+export type Tries = { day: string; usd: number; visitors: Map<string, Record<Kind, number>>; runs: Counter };
+export const noTries = (): Tries => ({ day: "", usd: 0, visitors: new Map(), runs: { day: "", runs: 0 } });
 
-/** New with every start of the server and never written anywhere, so that a kept hash can't be turned back into an address. */
+/** New with every start of the server and never written anywhere, so that nobody outside this server can turn a hash back into an address. */
 const SALT = randomBytes(32);
 
 /** Someone without a code, while the switch is on. A wrong code is still a wrong code. */
@@ -38,8 +40,8 @@ export function worstTryUsd(kind: Kind, system: string, user: string): number {
   return (2 * (promptSize(system, user) * price.cacheWrite + CLAUDE_LIMITS[kind].maxTokens * price.output)) / 1_000_000;
 }
 
-/** Takes one of the visitor's tries and sets its worst cost aside, or says which limit is reached. `settle` puts the real cost in its place. */
-export function takeTry(tries: Tries, visitor: string, kind: Kind, worstUsd: number, env: Record<string, string | undefined>, now: Date): "try_used" | "try_full" | { settle: (usd: number) => void } {
+/** Takes one of the visitor's tries and sets its worst cost aside, or says which limit is reached. `settle` puts the real cost in its place, `giveBack` undoes both. */
+export function takeTry(tries: Tries, visitor: string, kind: Kind, worstUsd: number, env: Record<string, string | undefined>, now: Date): "try_used" | "try_full" | { settle: (usd: number) => void; giveBack: () => void } {
   const day = now.toISOString().slice(0, 10);
   if (tries.day !== day) Object.assign(tries, { ...noTries(), day });
   const mine = tries.visitors.get(visitor);
@@ -49,10 +51,15 @@ export function takeTry(tries: Tries, visitor: string, kind: Kind, worstUsd: num
   if (!(tries.usd + worstUsd <= Number(optionalSetting("OPEN_TRY_DAILY_USD", env) ?? TRY_DAILY_USD))) return "try_full";
   tries.visitors.set(visitor, { moments: 0, problems: 0, ...mine, [kind]: (mine?.[kind] ?? 0) + 1 });
   tries.usd += worstUsd;
+  // After midnight the counts are new ones.
+  const settle = (usd: number) => {
+    if (tries.day === day) tries.usd += usd - worstUsd;
+  };
   return {
-    settle: (usd) => {
-      // After midnight the sum is a new one.
-      if (tries.day === day) tries.usd += usd - worstUsd;
+    settle,
+    giveBack: () => {
+      settle(0);
+      if (tries.day === day) tries.visitors.get(visitor)![kind]--;
     },
   };
 }

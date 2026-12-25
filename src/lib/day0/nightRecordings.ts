@@ -12,7 +12,7 @@ import { NIGHT_DIR, nightFetch, nightLimit, openLedger, SHARE } from "./night";
 import { readBusiness, readConversations, type Item } from "./rotaplum";
 
 // PQ-63: eight conversations of round 1, read out by this Mac's voices, go once through the product's own transcription step. Paid from the
-// night's ledger, at most $0.50 of it. What was heard is kept, so that nothing is paid twice.
+// night's ledger, at most $0.50 of it in all runs together. A recording that was heard whole is kept and not paid again.
 // npm run recordings -- --rotaplum
 // npm run eval -- --rotaplum --recordings --dry     sends nothing
 // npm run eval -- --rotaplum --recordings           needs PINQUOTE_NIGHT_USD, set by the owner
@@ -70,13 +70,15 @@ export async function nightRecordings({ dry, env, loadSettings, say }: { dry: bo
     }
     const ledger = openLedger();
     const before = ledger.spent();
+    // Only this test uses the transcription model at night.
+    const earlier = ledger.data.requests.reduce((sum, r) => sum + (r.model === TRANSCRIBERS[TRANSCRIBER].model ? r.usd : 0), 0);
     loadSettings();
     const code = "opened-inside-this-process";
     const lines: string[] = [];
     const session: Session = {
       settings: { LIVE_MODE: "on", ACCESS_CODE: code, LIVE_DAILY_CAP: "100", OPENROUTER_API_KEY: requireSetting("OPENROUTER_API_KEY", env) },
       headers: { [CODE_HEADER]: code, [CONSENT_HEADER]: "yes" },
-      guarded: { fetcher: nightFetch(fetch, ledger, Math.min(limitUsd, (before + MAX_USD) / SHARE)), spent: { calls: 0, worstUsd: 0 } },
+      guarded: { fetcher: nightFetch(fetch, ledger, Math.min(limitUsd, (before + Math.max(0, MAX_USD - earlier)) / SHARE)), spent: { calls: 0, worstUsd: 0 } },
       lines,
       log: (line) => void lines.push(line),
     };

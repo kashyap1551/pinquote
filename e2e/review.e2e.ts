@@ -3,18 +3,8 @@ import { DEMO } from "../src/app/wording";
 import { brief, scoreLine } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 
-// PQ-22, from the reviewer's walk over the live site: the home picture, the score's formula, the severity line and the brief, on the
+// PQ-22, from the reviewer's walk over the live site: the score's formula, the severity line and the brief, on the
 // production build of this machine.
-
-test("pressing the picture of the app on the home page opens the demo", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
-  const picture = page.locator("[data-picture]");
-  await picture.scrollIntoViewIfNeeded();
-  const box = (await picture.boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL(/\/demo$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/came up in/);
-});
 
 test("the score's formula stands under the top three themes, before the others, and scores read whole or with one decimal", async ({ page }) => {
   await page.goto("/demo", { waitUntil: "networkidle" });

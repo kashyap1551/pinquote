@@ -2,7 +2,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NONE, Overview } from "../src/app/demo/Overview";
-import { Site } from "../src/app/Site";
 import { brief, mixText, scoreText } from "../src/demo/brief";
 import { loadDemo } from "../src/demo/load";
 import { viewDemo } from "../src/demo/view";
@@ -46,18 +45,6 @@ describe("the brief on the page", () => {
       const plain = line.replace(/^#+ |^> ?/, "").replace(/^"|"$/g, "").replace(/\\(.)/g, "$1");
       expect(words, line).toContain(plain);
     }
-  });
-});
-
-describe("the picture of the app on the home page", () => {
-  const html = renderToStaticMarkup(createElement(Site, { model }));
-  const link = html.slice(html.indexOf("data-picture-link"), html.indexOf("data-picture="));
-
-  it("opens the demo when pressed, and stays out of the keyboard's and a screen reader's way", () => {
-    const anchor = /<a [^>]*>/.exec(link)?.[0] ?? "";
-    for (const part of ['href="/demo"', 'aria-hidden="true"', 'tabindex="-1"']) expect(anchor).toContain(part);
-    // The picture's own parts stay inert: nothing in it is a control that does nothing.
-    expect(html).toMatch(/<div data-picture="true" aria-hidden="true" inert=""/);
   });
 });
 

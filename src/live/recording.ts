@@ -52,14 +52,16 @@ const heard = z.object({ units: z.array(z.object({ text: z.string(), role: role.
 const marked = z.object({ units: z.array(z.object({ text: z.string(), role })) });
 const refusal = z.object({ message: z.string() });
 
-type Sending = { code: string; say: (progress: string) => void; fetcher?: typeof fetch };
+/** `signal`: once it is aborted, no further piece is sent. */
+type Sending = { code: string; say: (progress: string) => void; fetcher?: typeof fetch; signal?: AbortSignal };
 
-export async function transcribeRecording(samples: Int16Array, { code, say, fetcher = fetch }: Sending): Promise<Marked[]> {
+export async function transcribeRecording(samples: Int16Array, { code, say, fetcher = fetch, signal }: Sending): Promise<Marked[]> {
   if (secondsOf(samples.length) > MAX_AUDIO_MINUTES * 60) throw new RecordingProblem(RECORDING.tooLong);
 
   async function post<T>(path: string, type: string, body: BodyInit, schema: z.ZodType<T>): Promise<T> {
     try {
-      const response = await fetcher(path, { method: "POST", headers: { "Content-Type": type, [CODE_HEADER]: code, [CONSENT_HEADER]: "yes" }, body });
+      signal?.throwIfAborted();
+      const response = await fetcher(path, { method: "POST", signal, headers: { "Content-Type": type, [CODE_HEADER]: code, [CONSENT_HEADER]: "yes" }, body });
       const answer: unknown = await response.json();
       if (!response.ok) throw new RecordingProblem(refusal.parse(answer).message);
       return schema.parse(answer);

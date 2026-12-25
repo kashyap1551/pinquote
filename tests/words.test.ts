@@ -83,6 +83,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "REPORT.once": [["{n}"]],
   "REPORT.marked": [["{reason}"]],
   "REPORT.wrongAbout": [["{words}"]],
+  "HOME.count": [[1], ["{n}"]],
   "FOLLOWUP.about": [["{problem}"]],
   "FOLLOWUP.fixedOn": [["{date}"]],
   "FOLLOWUP.before": [[1, 1], ["{n}", "{n}"]],

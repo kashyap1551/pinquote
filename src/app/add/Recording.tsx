@@ -11,7 +11,9 @@ import { LIVE, RECORDING, SAMPLE } from "../wording";
 // The two screens of a recording (PQ-29): the upload, and "Check the speakers". The file is never saved: once it is transcribed, the
 // only thing left is its text, on this page. The sample (PQ-31) is the second screen over a recording and a transcript kept in the site.
 
-export function Upload({ code, setCode, onDone }: { code: string; setCode: (code: string) => void; onDone: (units: Marked[], fileName: string) => void }) {
+type UploadProps = { code: string; setCode: (code: string) => void; onDone: (units: Marked[], fileName: string) => void; /** Told when the sending starts and ends. */ onBusy?: (busy: boolean) => void; /** Why no recording can be added now. */ full?: string };
+
+export function Upload({ code, setCode, onDone, onBusy, full = "" }: UploadProps) {
   // The fields are made only while the panel is open: closed, the page has one access code field, its own.
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -19,6 +21,9 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
   const [progress, setProgress] = useState("");
   const [problem, setProblem] = useState("");
   const picker = useRef<HTMLInputElement>(null);
+  const stop = useRef<AbortController | null>(null);
+  // A page that is left behind, or emptied, sends no more.
+  useEffect(() => () => stop.current?.abort(), []);
 
   function choose(event: ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0] ?? null;
@@ -30,11 +35,13 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
   }
 
   async function send() {
-    if (!file || !allowed || !code || progress) return;
+    if (!file || !allowed || !code || progress || full) return;
     setProblem("");
     setProgress(RECORDING.reading);
+    onBusy?.(true);
+    const { signal } = (stop.current = new AbortController());
     try {
-      const units = await transcribeRecording(await decodeRecording(file), { code, say: setProgress });
+      const units = await transcribeRecording(await decodeRecording(file), { code, say: setProgress, signal });
       // The page lets go of the file.
       if (picker.current) picker.current.value = "";
       setFile(null);
@@ -44,6 +51,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
       setProblem(error instanceof RecordingProblem ? error.message : RECORDING.unreadable);
     } finally {
       setProgress("");
+      onBusy?.(false);
     }
   }
 
@@ -96,10 +104,11 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
               />
             </label>
             <CodeHelp id="recording-code-help" />
-            <button type="button" className="k-btn2" disabled={!file || !allowed || !code} onClick={() => void send()}>
+            <button type="button" className="k-btn2" disabled={!file || !allowed || !code || full !== ""} onClick={() => void send()}>
               {RECORDING.send}
             </button>
           </fieldset>
+          {full && <p className="k-problem">{full}</p>}
           <p role="status">{progress}</p>
           {problem && (
             <p role="alert" className="k-problem">
@@ -112,7 +121,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
   );
 }
 
-export function SpeakerCheck({ units, change, use, discard, problem, sample, words = RECORDING }: { /** What the page calls the two sides, and why they matter there. */ words?: { check: string; roles: Record<Role, string> }; units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string; sample?: boolean }) {
+export function SpeakerCheck({ units, change, use, discard, problem, sample, words = RECORDING, children }: { /** More buttons. */ children?: React.ReactNode; /** What the page calls the two sides, and why they matter there. */ words?: { check: string; roles: Record<Role, string> }; units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string; sample?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // This screen takes the place of the form: start at its top, with the keyboard and a screen reader on its heading.
   useEffect(() => {
@@ -175,6 +184,7 @@ export function SpeakerCheck({ units, change, use, discard, problem, sample, wor
         <button type="button" className="k-btn2" onClick={discard}>
           {RECORDING.discard}
         </button>
+        {children}
       </div>
     </section>
   );

@@ -37,8 +37,11 @@ export async function addFiles(entries: readonly Entry[], files: readonly Source
   return { entries: added, leftOut: files.length - Math.min(files.length, room) };
 }
 
+/** The words of a recording as a text file: one that is added like any other. */
+export const recordingText = (units: readonly Marked[]): string => transcriptText(units, OUR_RECORDING.roles);
+
 /** A recording that was written down and checked: from here on it is a text like the others, with the recording's own name. */
 export async function addRecording(entries: readonly Entry[], units: readonly Marked[], fileName: string, team: readonly Member[]): Promise<{ entries: Entry[]; leftOut: number }> {
-  const added = await addFiles(entries, [new File([transcriptText(units, OUR_RECORDING.roles)], fileName)], team);
+  const added = await addFiles(entries, [new File([recordingText(units)], fileName)], team);
   return { ...added, entries: added.entries.map((entry, i) => (i < entries.length || !entry.draft ? entry : choose(entry, [OUR_RECORDING.roles.interviewer], team))) };
 }

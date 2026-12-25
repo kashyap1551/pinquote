@@ -253,6 +253,14 @@ describe("the browser's side", () => {
     expect(units).toEqual([{ text: "Why?", role: "interviewer" }, { text: "It breaks.", role: "customer" }]);
   });
 
+  it("sends no further piece once the page is left", async () => {
+    const { asked, fetcher } = server(groqSays("One.").send);
+    const stop = new AbortController();
+    const say = (p: string) => p === RECORDING.progress(2, 3) && stop.abort();
+    await expect(transcribeRecording(tone(PIECE_SECONDS * 2 + 5), { code: CODE, say, fetcher, signal: stop.signal })).rejects.toThrow();
+    expect(asked).toHaveLength(1);
+  });
+
   it("says the server's own reason, and refuses a recording over an hour before sending any of it", async () => {
     const { asked, fetcher } = server(groqSays("One.").send);
     await expect(transcribeRecording(tone(1), { code: "wrong", say: () => {}, fetcher })).rejects.toThrow(LIVE.errors.access_code);

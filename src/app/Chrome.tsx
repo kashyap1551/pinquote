@@ -82,10 +82,10 @@ export function CodeHelp({ id }: { id: string }) {
 }
 
 /** What opens without a code and what needs one, with where to ask: under the buttons of the home page and at the top of the page that adds calls. */
-export function CodeNote() {
+export function CodeNote({ text = HOME.codeNote }: { text?: string }) {
   return (
     <span>
-      <WithMail text={HOME.codeNote} />
+      <WithMail text={text} />
     </span>
   );
 }
