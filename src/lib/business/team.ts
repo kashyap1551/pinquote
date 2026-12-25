@@ -90,6 +90,14 @@ export const mayBeOurs = (speaker: string, team: readonly Member[]): boolean => 
   return team.some((member) => parts(member.name).some((part) => theirs.has(part)));
 };
 
+/** A customer's name without one of our people beside it: "Ana Silva - Dana Foods" and "Dana Foods with Ana Silva" are Dana Foods. */
+export function customerOnly(customer: string, team: readonly Member[]): string {
+  const parts = customer.split(/(\s+[-–—|]\s+|\s*,\s+|\s+(?:with|and|und|et|y|&)\s+)/i);
+  const kept = parts.filter((part, i) => i % 2 === 0 && part.trim() && !memberOf(part, team));
+  // Nobody of ours in it: as it was written, its "and" and commas with it.
+  return kept.length === Math.ceil(parts.length / 2) ? customer : kept.join(" ").trim();
+}
+
 /** DRAFT wording: what stands in place of an employee's name. */
 export const COLLEAGUE = "[our colleague]";
 

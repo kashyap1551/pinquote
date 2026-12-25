@@ -1,7 +1,8 @@
 import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
 import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
 import { redactText } from "../transcript/redact";
-import { bare, fold, mayBeOurs, memberOf, type Member } from "./team";
+import { MAX_LINES } from "../live/limits";
+import { bare, customerOnly, fold, mayBeOurs, memberOf, type Member } from "./team";
 
 // One file becomes one conversation (PQ-58): what is in it, and what the file and its name say about it. Everything read here can be corrected
 // by the person before it is used. Code, not AI. In a line, the role "interviewer" is our side.
@@ -160,7 +161,7 @@ function sideOf(speakers: readonly string[], turns: readonly Turn[], team: reado
 /** The same file after the team in the description changed. */
 export function rematch(draft: Draft, team: readonly Member[]): Draft {
   const side = sideOf(draft.speakers, draft.turns, team);
-  return { ...draft, ...side, customer: draft.customer || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "") };
+  return { ...draft, ...side, customer: customerOnly(draft.customer, team) || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "") };
 }
 
 export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
@@ -179,13 +180,19 @@ export function readDraft(fileName: string, text: string, team: readonly Member[
     type,
     date: dateOf(file, text, format, turns),
     result: type === "sales" ? name.result : "",
-    customer: name.customer || (side.ours.length > 0 ? customerOf(speakers, side.ours) : ""),
+    customer: customerOnly(name.customer, team) || (side.ours.length > 0 ? customerOf(speakers, side.ours) : ""),
     ...side,
   };
 }
 
-/** What stands for a person without naming one. */
-export const isLabel = (speaker: string): boolean => /^(speaker|sprecher|participant|agent|host|user|person|unknown|sales|service|support|customer service|we|us|me|you|team|interviewer|customer)\b/i.test(speaker);
+const LABEL_WORD = "(?:speaker|sprecher|participant|agent|host|user|person|unknown|sales|sales(?:man|woman|person)|service|support|representative|rep|manager|we|us|me|you|team|interviewer|customer)";
+const LABEL = new RegExp(`^${LABEL_WORD}(?:[\\s#-]+(?:${LABEL_WORD}|\\d+|\\p{L}))*$`, "iu");
+
+/** What stands for a person without naming one: "Speaker 1", "Customer service". "Support Maria" names one. */
+export const isLabel = (speaker: string): boolean => LABEL.test(speaker.trim());
+
+/** The name behind a label: "Support Maria" is Maria. */
+export const nameIn = (speaker: string): string => (isLabel(speaker) ? "" : speaker.replace(new RegExp(`^(?:${LABEL_WORD}[\\s#-]+)+`, "iu"), "").trim());
 
 /** The person says who is on our side, and, when it is known, which team member it is. */
 export function chooseOurs(draft: Draft, ours: readonly string[], team: readonly Member[], person = ""): Draft {
@@ -205,7 +212,8 @@ export function problemOf(draft: Draft): Problem | null {
   if (draft.speakers.length === 0) return "no_speakers";
   if (draft.speakers.length === 1) return "one_speaker";
   const lines = linesOf(draft);
-  if (sizeOf(lines) > MAX_CHARACTERS) return "too_long";
+  // The server counts a line with its side in place of the name: the longer of the two must fit.
+  if (lines.length > MAX_LINES || Math.max(sizeOf(lines), sizeOf(lines.map((line) => ({ ...line, speaker: line.role })))) > MAX_CHARACTERS) return "too_long";
   if (draft.ours.length === 0) return "no_side";
   if (draft.ours.length === draft.speakers.length) return "no_customer";
   if (isShortForm(draft)) return draft.messages < MIN_MESSAGES ? "short_chat" : null;

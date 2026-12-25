@@ -13,21 +13,26 @@ export const MIN_BEFORE_NEW = 20;
 export type FixMark = { momentIds: string[]; title: string; date: string };
 
 export type Side = { customers: number; conversations: number };
-export type FollowUp = { date: string; before: Side; after: Side; state: "raised" | "not_raised" | "too_early" };
+export type FollowUp = { date: string; before: Side; after: Side; /** Conversations without a date, which are on neither side. */ undated: number; state: "raised" | "not_raised" | "too_early" | "no_date" };
 
 /** Conversations on the day itself count as after it. One without a date is in neither count. */
 export function followUp(problem: Pick<Problem, "conversations">, conversations: readonly Conversation[], date: string): FollowUp {
   const raised = new Set(problem.conversations);
   const side = (of: readonly Conversation[]): Side => ({ customers: new Set(of.filter((c) => raised.has(c.id)).map((c) => customerKey(c.customer))).size, conversations: of.length });
   const dated = conversations.filter((c) => c.date);
+  // One of its own conversations has no date: it may be after the fix, so nothing is concluded from silence.
+  const unsure = conversations.some((c) => !c.date && raised.has(c.id));
   const before = side(dated.filter((c) => c.date < date));
   const after = side(dated.filter((c) => c.date >= date));
-  return { date, before, after, state: after.customers > 0 ? "raised" : after.conversations >= MIN_AFTER ? "not_raised" : "too_early" };
+  return { date, before, after, undated: conversations.length - dated.length, state: after.customers > 0 ? "raised" : unsure ? "no_date" : after.conversations >= MIN_AFTER ? "not_raised" : "too_early" };
 }
 
 /** The date of the problem's first conversation, when it was not there from the start; else null. */
-export function newSince(problem: Pick<Problem, "firstDate">, conversations: readonly Conversation[]): string | null {
-  return problem.firstDate && conversations.filter((c) => c.date && c.date < problem.firstDate).length >= MIN_BEFORE_NEW ? problem.firstDate : null;
+export function newSince(problem: Pick<Problem, "firstDate" | "conversations">, conversations: readonly Conversation[]): string | null {
+  const own = new Set(problem.conversations);
+  // A conversation without a date may be the first one.
+  if (!problem.firstDate || conversations.some((c) => own.has(c.id) && !c.date)) return null;
+  return conversations.filter((c) => c.date && c.date < problem.firstDate).length >= MIN_BEFORE_NEW ? problem.firstDate : null;
 }
 
 /** The mark that belongs to a problem: the one that shares the most moments with it, and at least half of the mark's own. */

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FOLLOWUP, REPORT } from "@/app/wording";
 import saved from "@/demo/rotaplum.json";
 import savedLines from "@/demo/rotaplum-lines.json";
@@ -14,10 +14,11 @@ import { COLLEAGUE, fold, teamOf } from "@/lib/business/team";
 import { CODE_HEADER } from "@/lib/live/limits";
 import type { Counter, Deps } from "@/lib/live/handler";
 import type { Line } from "@/lib/transcript/parse";
-import { modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, twoQuotes, waitingOf, withDescription, withEntries, type Study, type Work } from "@/live/business";
+import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, twoQuotes, waitingOf, withDescription, withEntries, type Study, type Work } from "@/live/business";
 import { addFiles } from "@/live/files";
+import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
-import { factsOf, headline, plain, problemTarget, reportMarkdown } from "@/live/reportText";
+import { factsOf, headline, noProblem, plain, problemTarget, reportMarkdown } from "@/live/reportText";
 import { runWork, type Progress } from "@/live/run";
 
 // The business report from files to page, with a made-up AI (PQ-60). Every person and company is invented.
@@ -224,6 +225,131 @@ describe("a run", () => {
     const { ended, work } = await run(await three(), { send: (async (path: string) => (path.endsWith("group") ? Promise.reject(new Error("asked")) : { answer: { ...good, dropped: 0 } })) as never });
     expect(ended.kind).toBe("report");
     expect(headline(modelOf(studyOf(work)))).toBe(REPORT.noneTitle);
+  });
+});
+
+describe("what the round-checker found", () => {
+  it("one of our people in a file's name is not the customer's, and counts no customer twice", async () => {
+    const work = await workWith([file("2026-03-01 Ana Silva - Dana Foods lost.txt", call("Ana Silva", "Dana")), file("2026-03-02 Dana Foods with Bo Li won.txt", call("Bo Li", "Dana", "Ok, late.")), file("Smoke and Barrel lost.txt", call("Bo Li", "Sam", "Hm, late."))]);
+    expect(work.entries.map((e) => e.draft!.customer)).toEqual(["Dana Foods", "Dana Foods", "Smoke and Barrel"]);
+    // Typed by hand, or chosen by hand: hidden where it is shown.
+    const typed = withEntries(work, (list) => list.map((e) => ({ ...e, draft: { ...e.draft!, customer: "Ana Silva, Dana Foods" } })));
+    const { work: done } = await run(typed, server());
+    // `person` stays, for the counting; no screen reads it.
+    expect(JSON.stringify(studyOf(done).conversations.map(({ customer, lines }) => [customer, lines]))).not.toContain("Silva");
+    expect(new Set(studyOf(done).conversations.map((c) => c.customer))).toEqual(new Set(["Dana Foods"]));
+  });
+
+  it("a person behind a label, chosen by hand, is hidden in quotes, lines, facts and what is sent", async () => {
+    const description = "We sell ovens. Maria handles refunds in ten days.";
+    const work = await workWith([file("sales Dana Foods lost.txt", call("Support Maria", "Dana", "Thanks Maria, it took ten days."))], description);
+    const chosen = withEntries(work, (list) => list.map((e) => choose(e, ["Support Maria"], [])));
+    expect(businessFor(chosen)).toBe(`We sell ovens. ${COLLEAGUE} handles refunds in ten days.`);
+    const quote = "Thanks Maria, it took ten days.";
+    const { work: done } = await run(chosen, { send: (async (path: string, body: string) => ({ answer: path.endsWith("group") ? { groups: [{ title: "Maria is late", fix: "promise", momentIds: JSON.parse(body).moments.map((m: { id: string }) => m.id), question: "", fact: "" }] } : { dropped: 0, moments: [{ kind: "problem", who: "customer", quote, lines: ["L4"], summary: "Maria was late.", severity: "high" }] } })) as never });
+    const study = studyOf({ ...done, groups: done.groups!.map((g) => ({ ...g, fact: "Maria handles refunds in ten days." })) });
+    expect(study.moments).toHaveLength(1);
+    expect(JSON.stringify([study.groups, study.moments, study.conversations.map((c) => c.lines)])).not.toContain("Maria");
+  });
+
+  it("a mark stays with its words when conversations are read again, and never moves to others", async () => {
+    const { work } = await run(await three(), server());
+    const [problem] = modelOf(studyOf(work)).top;
+    const mark = markFor(problem, "2026-03-02");
+    const again = await run(withDescription(work, `${DESCRIPTION}\nMore.`), server());
+    expect(markOf(modelOf(studyOf(again.work)).top[0], [mark])).toEqual(mark);
+    const other = { dropped: 0, moments: [{ kind: "problem", who: "customer", quote: "Yes, write to [email removed]", lines: ["L6"], summary: "x", severity: "high" }] };
+    const { send } = server();
+    const moved = await run(withDescription(work, `${DESCRIPTION}\nMore.`), { send: (async (path: string, body: string, code: string) => (path.endsWith("group") ? send(path, body, code) : { answer: other })) as never });
+    const now = modelOf(studyOf(moved.work)).top[0];
+    expect(now.moments.length).toBeGreaterThan(1);
+    expect(markOf(now, [mark])).toBeNull();
+  });
+
+  const many = (n: number) => workWith(Array.from({ length: n }, (_, i) => file(`sales Firm ${String.fromCharCode(65 + i)} lost.txt`, call("Bo Li", "Dana", `It took ten days, ana. ${i}`))));
+  async function runWhile(work: Work, between: (now: Work, sent: number) => Work, over?: typeof ask) {
+    let now = work;
+    let sent = 0;
+    const { send } = server();
+    const go = (async (path: string, body: string, code: string) => {
+      const answer = await (over ? over(path as never, body, code) : send(path, body, code));
+      now = between(now, ++sent);
+      return answer;
+    }) as never;
+    const ended = await runWork({ read: () => now, change: (change) => ((now = change(now)), true), code: CODE, say: () => {}, signal: new AbortController().signal, send: go });
+    return { work: now, ended, sent };
+  }
+
+  it("sends nothing more after everything was deleted", async () => {
+    const { ended, sent } = await runWhile(await many(20), (now, n) => (n >= 4 ? NO_WORK : now));
+    expect(ended.kind).toBe("changed");
+    expect(sent).toBeLessThanOrEqual(8);
+  });
+
+  it("keeps no answer made with another description, and makes no report without what was added meanwhile", async () => {
+    const boats = await runWhile(await three(), (now, n) => (n === 1 ? withDescription(now, "We sell boats.\nOur team: Ana Silva, Bo Li") : now));
+    expect([boats.ended.kind, boats.work.groups]).toEqual(["changed", null]);
+    expect(waitingOf(boats.work).length).toBeGreaterThan(0);
+    const extra = (await workWith([file("sales New Firm won.txt", call("Bo Li", "Nia", "Late."))])).entries.map((e) => ({ ...e, key: "c9" }));
+    const added = await runWhile(await three(), (now, n) => (n === 1 ? withEntries(now, (list) => [...list, ...extra]) : now));
+    expect([added.ended.kind, waitingOf(added.work).map((e) => e.key)]).toEqual(["changed", ["c9"]]);
+  });
+
+  it("a page of the host in place of an answer loses one conversation and not the run", async () => {
+    const { send } = server();
+    const over = (async (path: string, body: string, code: string) => {
+      if (!body.includes('"id":"c2"') || path.endsWith("group")) return send(path, body, code);
+      vi.stubGlobal("fetch", async () => new Response("<html>504</html>", { status: 504 }));
+      return ask(path as never, body, code).finally(() => vi.unstubAllGlobals());
+    }) as never;
+    const { ended, work } = await runWhile(await many(8), (now) => now, over);
+    expect([ended.kind, work.failed, Object.keys(work.read).length]).toEqual(["failed", ["c2"], 7]);
+  });
+
+  it("the cap on AI calls stops the run with its own sentence", async () => {
+    const { AiError } = await import("@/lib/ai/groq");
+    const { send } = server({ provider: () => ({ chat: (() => Promise.reject(new AiError("cap", "used up"))) as never }) });
+    const { ended, work } = await run(await three(), { send });
+    expect([ended.kind, work.failed]).toEqual(["stopped", []]);
+  });
+
+  it("what was seen with one person only is not called nothing", async () => {
+    const files = [1, 2, 3].map((n) => file(`2026-03-0${n} sales Firm ${"ABC"[n - 1]} lost.txt`, call("Bo Li", "Dana", `It took ten days, ana. ${n}`)));
+    const { work } = await run(await workWith(files), server());
+    const model = modelOf(studyOf(work));
+    // Three calls with one of two salespeople, and our words among the evidence.
+    expect([model.top.length, model.report.onePerson.length]).toEqual([0, 1]);
+    expect([headline(model), noProblem(model)]).toEqual([REPORT.onePersonTitle, REPORT.onePersonOnly(3)]);
+  });
+
+  it("removes addresses and numbers from the description, in the browser and on the server", async () => {
+    const work = withDescription(await three(), `We sell ovens. Complaints: boss@ovens.example or +44 20 7946 0958.\nOur team: Ana Silva, Bo Li`);
+    const body = readBody(work, work.entries[0]);
+    expect(body).not.toMatch(/boss@|7946/);
+    const last = server();
+    await handleRead(post(JSON.stringify({ ...JSON.parse(body), business: "Ring +44 20 7946 0958" })), last.deps);
+    expect(last.asked[0].user).toContain("Ring [phone removed]");
+  });
+
+  it("puts the note on a good answer into the download, and says nothing of calls without a result", async () => {
+    const example = modelOf(saved.study as Study);
+    const good = guideOf(example.report).find((card) => card.good.length > 0)!.good[0];
+    expect(reportMarkdown(example, { ...NO_NOTES, wrong: [{ target: good.id, about: good.quote, reason: "other", note: "MYNOTE" }] }, "x", "x")).toContain("MYNOTE");
+    const problem = { ...example.top[0], salesCalls: 5, tooFewCalls: false, lostCalls: 0, wonCalls: 0 };
+    expect(factsOf(example, problem).join()).not.toContain("lost sales calls");
+  });
+
+  it("refuses in the browser what the server would refuse", async () => {
+    const work = await workWith([file("sales Dana Foods lost.txt", "Bo Li: a\nDana: b\n".repeat(3_000)), file("sales Rio lost.txt", `Bo Li: ${"word ".repeat(11_975)}\nDana: b\n${"Bo Li: a\nDana: b\n".repeat(8)}`)]);
+    expect(work.entries.map(needsOf)).toEqual(["too_long", "too_long"]);
+    expect(businessFor({ ...NO_WORK, description: "Our team: Ana Silva, Bo Li" })).toBe("");
+  });
+
+  it("a report made without one that failed stays when a date is corrected", async () => {
+    const { send } = server({}, (step) => step === "moments-c2");
+    const { work } = await run((await run(await three(), { send })).work, { send, without: true });
+    expect(work.groups).not.toBeNull();
+    expect(withEntries(work, (list) => list.map((e) => ({ ...e, draft: { ...e.draft!, date: "2026-04-01" } }))).groups).toEqual(work.groups);
   });
 });
 

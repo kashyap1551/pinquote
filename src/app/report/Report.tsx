@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { markOf, newSince, type FixMark } from "../../lib/business/followup";
 import type { Problem } from "../../lib/business/report";
 import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
 import { modelOf, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
-import { factsOf, headline, piecesOf, problemTarget, reportMarkdown, sourceOf } from "../../live/reportText";
+import { factsOf, headline, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Drawer } from "../demo/Drawer";
 import { QuoteText } from "../QuoteText";
@@ -166,7 +166,7 @@ export function useNotes(owner: Owner) {
   return { notes: notes ?? NO_NOTES, unreadable: notes === null };
 }
 
-export function Report({ study, owner, heading, note, load, children }: { study: Study; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; children?: ReactNode }) {
+export function Report({ study, owner, heading, note, load, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; children?: ReactNode }) {
   const model = useMemo(() => modelOf(study), [study]);
   const own = useMemo(() => () => Promise.resolve(Object.fromEntries(study.conversations.map((c) => [c.id, c.lines]))), [study]);
   const address = useAddress();
@@ -180,6 +180,15 @@ export function Report({ study, owner, heading, note, load, children }: { study:
   const on: On = { model, flat, marked, wrong: setAsked, fixed: notes.fixed, keepFixed: (mark, old) => setSaved(changeNotes(owner, (now) => ({ ...now, fixed: [...now.fixed.filter((other) => JSON.stringify(other) !== JSON.stringify(old)), ...(mark ? [mark] : [])] }))) };
   const guide = address.get("view") === "guide";
 
+  // The button that was pressed is gone with its view: the keyboard goes on at the top of the new one.
+  const top = useRef<HTMLDivElement>(null);
+  const shown = `${flat} ${guide} ${made}`;
+  const before = useRef(made ? "" : shown);
+  useEffect(() => {
+    if (before.current !== shown) top.current?.focus({ preventScroll: true });
+    before.current = shown;
+  }, [shown]);
+
   const view = (name: string) => {
     const params = new URLSearchParams(window.location.search);
     if (name) params.set("view", name);
@@ -190,7 +199,7 @@ export function Report({ study, owner, heading, note, load, children }: { study:
   const quotesOf = (problems: readonly Problem[], level: "h2" | "h3") => problems.map((problem) => <ProblemCard key={problemTarget(problem) + problem.title} on={on} problem={problem} level={level} />);
 
   return (
-    <div className="space-y-5" data-report={owner}>
+    <div ref={top} tabIndex={-1} role="group" aria-label={heading} className="space-y-5 outline-none" data-report={owner}>
       {flat && (
         <div className="flex flex-wrap gap-3 print:hidden">
           <button type="button" className="k-btn" onClick={() => window.print()}>
@@ -221,7 +230,7 @@ export function Report({ study, owner, heading, note, load, children }: { study:
             <p data-headline className="font-serif text-[28px] leading-[34px]">
               {headline(model)}
             </p>
-            {model.top.length === 0 && <p className="mt-2">{REPORT.none(report.conversations)}</p>}
+            {model.top.length === 0 && <p className="mt-2">{noProblem(model)}</p>}
           </section>
 
           <div className="space-y-4">{quotesOf(model.top, "h2")}</div>

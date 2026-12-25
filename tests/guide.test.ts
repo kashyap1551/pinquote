@@ -34,7 +34,7 @@ describe("the follow-up", () => {
   const raised = (...conversations: string[]) => problem({ conversations });
 
   it("counts customers before and after the date, out of the conversations on each side", () => {
-    expect(followUp(raised("1", "2", "3", "20"), talks, "2026-01-11")).toEqual({ date: "2026-01-11", before: { customers: 3, conversations: 10 }, after: { customers: 1, conversations: 20 }, state: "raised" });
+    expect(followUp(raised("1", "2", "3", "20"), talks, "2026-01-11")).toEqual({ date: "2026-01-11", before: { customers: 3, conversations: 10 }, after: { customers: 1, conversations: 20 }, undated: 0, state: "raised" });
     const same = talks.map((t) => ({ ...t, customer: "One" }));
     expect(followUp(raised("1", "2"), same, "2026-01-11").before.customers).toBe(1);
   });
@@ -43,13 +43,16 @@ describe("the follow-up", () => {
     expect(followUp(raised("1", "2"), talks, "2026-01-26").state).toBe("not_raised");
     expect(followUp(raised("1", "2"), talks, "2026-01-27").state).toBe("too_early");
     expect(followUp(raised("1", "30"), talks, "2026-01-30").state).toBe("raised");
-    expect(followUp(raised("1"), talks.map((t) => ({ ...t, date: "" })), "2026-01-01")).toMatchObject({ state: "too_early", before: { conversations: 0 } });
+    expect(followUp(raised("1"), talks.map((t) => ({ ...t, date: "" })), "2026-01-01")).toMatchObject({ state: "no_date", undated: talks.length, before: { conversations: 0 } });
+    // Undated conversations without the problem are named and conclude nothing.
+    expect(followUp(raised("1"), talks.map((t) => (t.id === "2" ? { ...t, date: "" } : t)), "2026-01-20")).toMatchObject({ state: "not_raised", undated: 1 });
   });
 
   it("calls a problem new only when many conversations before it did not have it", () => {
     expect(newSince(problem({ firstDate: "2026-01-21" }), talks)).toBe("2026-01-21");
     expect(newSince(problem({ firstDate: "2026-01-20" }), talks)).toBeNull();
     expect(newSince(problem({}), talks)).toBeNull();
+    expect(newSince(problem({ firstDate: "2026-01-21", conversations: ["1", "21"] }), talks.map((t) => (t.id === "1" ? { ...t, date: "" } : t)))).toBeNull();
   });
 
   it("finds a marked problem again after the groups are made anew", () => {

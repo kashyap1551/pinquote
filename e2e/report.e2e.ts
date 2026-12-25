@@ -94,6 +94,7 @@ test("files: a bad one says what to do and stops no other, and each can be corre
   await expect(page.getByText(WORK.problems.empty)).toBeVisible();
   await expect(page.getByText(WORK.problems.not_text)).toBeVisible();
   await expect(page.locator("[data-team]")).toContainText("Ana Silva, Bo Li");
+  await expect(page.locator("[data-sides]").first()).toHaveText(WORK.sides("Ana Silva", "Dana"));
   await accessible(page);
   const other = page.locator("[data-needs=no_side]");
   await other.getByLabel("Zed").check();
@@ -157,9 +158,48 @@ test("a fix with a date shows customers before and after, stays, and can be take
   await page.getByLabel(FOLLOWUP.date).fill("2027-01-01");
   await page.getByRole("button", { name: FOLLOWUP.save }).click();
   await expect(problem.locator("[data-fixed=too_early]")).toContainText(FOLLOWUP.after(0, 0));
+  expect(await problem.evaluate((card) => card.contains(document.activeElement))).toBe(true);
   await accessible(page);
   await page.reload();
   await expect(problem.locator("[data-fixed=too_early]")).toBeVisible();
   await problem.getByRole("button", { name: FOLLOWUP.remove }).click();
   await expect(page.locator("[data-fixed]")).toHaveCount(0);
+});
+
+test("Delete everything during a run stops it, and nothing comes back", async ({ page }) => {
+  let read = 0;
+  await page.route("**/api/business/read", async (route) => {
+    read++;
+    await new Promise((go) => setTimeout(go, 400));
+    await route.fulfill({ json: { dropped: 0, moments: [] } }).catch(() => {});
+  });
+  await fill(page, many(12));
+  await ready(page);
+  await page.getByRole("button", { name: WORK.start(12) }).click();
+  await expect.poll(() => read).toBeGreaterThan(0);
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: WORK.deleteAll }).click();
+  await expect(page.getByLabel(WORK.description)).toHaveValue("");
+  const sent = read;
+  await page.waitForTimeout(1_200);
+  expect(read).toBe(sent);
+  await expect(page.locator("[data-file]")).toHaveCount(0);
+});
+
+test("a second tab does not read the same conversations again, and the keyboard stays where it was", async ({ page, context }) => {
+  const slow = async (tab: Page) => tab.route("**/api/business/read", async (route) => void setTimeout(() => route.fulfill({ json: { dropped: 0, moments: [] } }).catch(() => {}), 1_500));
+  await slow(page);
+  await fill(page, many(3));
+  const other = await context.newPage();
+  await slow(other);
+  await other.goto("/report");
+  await ready(page);
+  await ready(other);
+  await page.getByRole("button", { name: WORK.start(3) }).click();
+  await expect(page.locator("progress")).toBeVisible();
+  await other.getByRole("button", { name: WORK.start(3) }).click();
+  await expect(other.getByText(WORK.otherTab)).toBeVisible();
+  // The finished report takes the place of the form, and the keyboard goes with it.
+  await expect(page.locator("[data-headline]")).toBeVisible();
+  await expect(page.locator("[data-report]")).toBeFocused();
 });

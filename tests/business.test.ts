@@ -43,7 +43,8 @@ describe("the moments of one conversation", () => {
       said({ kind: "problem", who: "us", quote: "you would be live tomorrow", lines: ["L1"] }),
     ])
       expect(check(wrong)).toEqual({ moments: [], dropped: 1 });
-    expect(check(said(), said())).toMatchObject({ dropped: 1 });
+    const twice = check(said(), said());
+    expect([twice.moments.length, twice.dropped]).toEqual([1, 0]);
   });
 
   it("names nobody of ours in a summary", () => {

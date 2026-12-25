@@ -100,6 +100,7 @@ export function FileRow({ entry, team, set, remove }: { entry: Entry; team: read
         <div className="min-w-0">
           <p className="font-medium break-words text-ink">{entry.file}</p>
           <p className="k-meta">{said}</p>
+          {draft && draft.speakers.length > 1 && <p data-sides className="k-meta">{WORK.sides(draft.ours.join(", "), draft.speakers.filter((speaker) => !draft.ours.includes(speaker)).join(", "))}</p>}
         </div>
         <span className={`k-pill ${needs ? "k-neu" : "k-up"}`}>{needs ? WORK.needsYou : WORK.ready}</span>
       </div>

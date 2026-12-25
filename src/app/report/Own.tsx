@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION } from "../../lib/business/limits";
-import { isUsable, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Work } from "../../live/business";
+import { businessFor, isUsable, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Work } from "../../live/business";
 import { addFiles } from "../../live/files";
 import { notesStore } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
-import { changeWork, workStore } from "../../live/workStore";
+import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
 import { CodeHelp } from "../Chrome";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Shell } from "../Shell";
@@ -25,6 +25,10 @@ export function Own() {
   // The code is held while the page is open, and never saved.
   const [code, setCode] = useState("");
   const [saved, setSaved] = useState(true);
+  // A new number makes the form anew: what runs in the old one stops with it.
+  const [round, setRound] = useState(0);
+  // The report was made while this page was open.
+  const [made, setMade] = useState(false);
   const change = (next: (work: Work) => Work) => {
     const kept = changeWork(next);
     setSaved(kept);
@@ -35,6 +39,8 @@ export function Own() {
     if (!window.confirm(WORK.confirmDelete)) return;
     const gone = [workStore.remove(), notesStore.own.remove()].every(Boolean);
     setSaved(true);
+    setMade(false);
+    setRound(round + 1);
     if (!gone) window.alert(WORK.notDeleted);
     else if (window.location.search) leave("edit", "view", "call", "lines");
   }
@@ -58,20 +64,20 @@ export function Own() {
         </div>
       </Shell>
     );
-  if (work.groups && !address.has("edit")) return <Finished work={work} notSaved={notSaved} deleteButton={deleteButton} />;
+  if (work.groups && !address.has("edit")) return <Finished work={work} made={made} notSaved={notSaved} deleteButton={deleteButton} />;
   return (
     <Shell title={WORK.heading} here="report">
-      <Form work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} />
+      <Form key={round} done={() => setMade(true)} work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} />
     </Shell>
   );
 }
 
-function Finished({ work, notSaved, deleteButton }: { work: Work; notSaved: React.ReactNode; deleteButton: React.ReactNode }) {
+function Finished({ work, made, notSaved, deleteButton }: { work: Work; made: boolean; notSaved: React.ReactNode; deleteButton: React.ReactNode }) {
   const study = useMemo(() => studyOf(work), [work]);
   return (
     <Shell title={REPORT.heading} here="report">
       {notSaved}
-      <Report study={study} owner="own" heading={REPORT.heading} note={REPORT.ownNote(study.conversations.length)}>
+      <Report study={study} made={made} owner="own" heading={REPORT.heading} note={REPORT.ownNote(study.conversations.length)}>
         <button type="button" className="k-btn2" onClick={() => goTo(new URLSearchParams({ edit: "1" }))}>
           {WORK.change}
         </button>
@@ -81,14 +87,15 @@ function Finished({ work, notSaved, deleteButton }: { work: Work; notSaved: Reac
   );
 }
 
-type FormProps = { work: Work; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode };
+type FormProps = { work: Work; done: () => void; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode };
 
-function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps) {
+function Form({ work, done, change, code, setCode, notSaved, deleteButton }: FormProps) {
   const [agreed, setAgreed] = useState(false);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [note, setNote] = useState("");
   const [progress, setProgress] = useState<Progress | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
+  const [elsewhere, setElsewhere] = useState(false);
   const stop = useRef<AbortController | null>(null);
   // A page that is left behind sends no more.
   useEffect(() => () => stop.current?.abort(), []);
@@ -100,7 +107,7 @@ function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps
   const bad = work.entries.filter((entry) => entry.bad).length;
   const over = work.description.length - MAX_DESCRIPTION;
   const running = progress !== null;
-  const needs = [(!work.description.trim() || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, !agreed && WORK.needs.tick, !code && WORK.needs.code].filter(Boolean);
+  const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, !agreed && WORK.needs.tick, !code && WORK.needs.code].filter(Boolean);
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
 
   async function add(event: ChangeEvent<HTMLInputElement>) {
@@ -117,12 +124,17 @@ function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps
 
   async function start(without = false) {
     if (needs.length > 0 || running) return;
-    stop.current = new AbortController();
+    const { signal } = (stop.current = new AbortController());
     setEnded(null);
-    const result = await runWork({ read: () => parseWork(workStore.read()) ?? NO_WORK, change, code, say: setProgress, signal: stop.current.signal }, without);
+    const go = () => runWork({ read: () => parseWork(workStore.read()) ?? NO_WORK, change, code, say: setProgress, signal }, without);
+    // Two tabs would pay for every conversation twice. A browser without locks reads as it is.
+    const result = navigator.locks ? await navigator.locks.request(WORK_KEY, { ifAvailable: true }, (lock) => (lock ? go() : null)) : await go();
+    setElsewhere(result === null);
     setProgress(null);
     setEnded(result);
-    if (result.kind === "report") {
+    // The form itself is gone by now. Left meanwhile for another page: that one is not touched.
+    if (result?.kind === "report" && window.location.pathname === "/report") {
+      done();
       if (window.location.search) leave("edit");
       window.scrollTo(0, 0);
     }
@@ -153,7 +165,7 @@ function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps
               dir="auto"
               rows={9}
               className="k-input"
-              aria-describedby="description-hint"
+              aria-describedby={over > 0 ? "description-long" : "description-hint"}
               aria-invalid={over > 0}
               value={work.description}
               onChange={(e) => {
@@ -166,7 +178,7 @@ function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps
           <p id="description-hint" className="k-meta">
             {WORK.descriptionHint} {WORK.descriptionExample}
           </p>
-          {over > 0 && <p className="k-problem">{WORK.descriptionLong(over)}</p>}
+          {over > 0 && <p id="description-long" className="k-problem">{WORK.descriptionLong(over)}</p>}
           {work.description.trim() && <p data-team className="text-ink-2">{team.length > 0 ? WORK.team(team.map((member) => member.name).join(", ")) : WORK.noTeam}</p>}
         </section>
 
@@ -268,13 +280,17 @@ function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps
                 <p className="k-meta">{progress.all - progress.done > 0 && minutesLeft(progress.all - progress.done, progress.seconds) > 1 ? WORK.left(minutesLeft(progress.all - progress.done, progress.seconds)) : WORK.leftLess}</p>
               </>
             )}
-            <button type="button" className="k-btn2" onClick={() => stop.current?.abort()}>
-              {WORK.stop}
-            </button>
           </div>
         )}
-        {ended && ended.kind !== "report" && ended.kind !== "failed" && <p className="k-problem">{ended.kind === "stopped" ? ended.message : ended.kind === "unreachable" ? WORK.unreachable : WORK.stopped}</p>}
+        {elsewhere && <p className="k-problem">{WORK.otherTab}</p>}
+        {ended && ended.kind !== "report" && ended.kind !== "failed" && <p className="k-problem">{ended.kind === "stopped" ? ended.message : ended.kind === "unreachable" ? WORK.unreachable : ended.kind === "changed" ? WORK.changed : WORK.stopped}</p>}
       </div>
+      {/* The last request is one, and paid once it is sent: there is nothing to stop. */}
+      {progress && !progress.grouping && (
+        <button type="button" className="k-btn2" onClick={() => stop.current?.abort()}>
+          {WORK.stop}
+        </button>
+      )}
       {!running && work.failed.length > 0 && (
         <div className="k-card space-y-3">
           <p>{WORK.failed(work.failed.length)}</p>

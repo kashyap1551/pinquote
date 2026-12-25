@@ -44,11 +44,12 @@ export function checkMoments(said: readonly Said[], conversation: Pick<Conversat
   for (const moment of said) {
     const side = SIDE[moment.kind];
     const [kept] = side && side !== moment.who ? [] : verifyFindings([moment], seenBy(conversation.lines, moment.who)).kept;
-    // The same words twice are one moment.
-    if (!kept || moments.some((other) => other.kind === moment.kind && other.quote === kept.quote)) {
+    if (!kept) {
       dropped++;
       continue;
     }
+    // The same words twice are one moment.
+    if (moments.some((other) => other.kind === moment.kind && other.quote === kept.quote)) continue;
     const speaker = moment.who === "us" ? conversation.lines.find((line) => line.id === kept.lines[0])?.speaker : undefined;
     // A label such as "Speaker 1" names nobody: then it is the conversation's own person who counts.
     const person = speaker && memberOf(speaker, team)?.member.name;

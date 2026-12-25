@@ -14,15 +14,18 @@ export const problemTarget = (problem: Problem): string => `problem:${problem.mo
 /** What a problem says about itself under its title. "Came up in", never "was the reason for". */
 export function factsOf(model: Model, problem: Problem): string[] {
   return [
-    ...(problem.salesCalls === 0 ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
+    ...(problem.salesCalls === 0 || (!problem.tooFewCalls && problem.lostCalls + problem.wonCalls === 0) ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
     ...seenWith(model, problem).map(({ role, seen, of }) => REPORT.seenWith[role](seen, of)),
   ];
 }
 
 export const headline = (model: Model): string => {
   const [first] = model.top;
-  return first ? REPORT.first(first.title, REPORT.customers(first.customers.length, first.lostCustomers)) : REPORT.noneTitle;
+  return first ? REPORT.first(first.title, REPORT.customers(first.customers.length, first.lostCustomers)) : model.report.onePerson.length > 0 ? REPORT.onePersonTitle : REPORT.noneTitle;
 };
+
+/** The sentence under it when there is no main problem. */
+export const noProblem = (model: Model): string => (model.report.onePerson.length > 0 ? REPORT.onePersonOnly(model.report.conversations) : REPORT.none(model.report.conversations));
 
 /** Whose words a quote is, where and when. Our side has a role and never a name. */
 export function sourceOf(model: Model, moment: Moment): string {
@@ -45,12 +48,12 @@ function followUpLines(model: Model, problem: Problem, notes: Notes): string[] {
   const seen = mark && followUp(problem, conversations, mark.date);
   return [
     ...(since && problem.customers.length > 1 ? [`${FOLLOWUP.newSince(since)}.`] : []),
-    ...(seen ? [`${FOLLOWUP.fixedOn(seen.date)} ${FOLLOWUP.states[seen.state]} ${FOLLOWUP.before(seen.before.customers, seen.before.conversations)} ${FOLLOWUP.after(seen.after.customers, seen.after.conversations)}`] : []),
+    ...(seen ? [`${FOLLOWUP.fixedOn(seen.date)} ${FOLLOWUP.states[seen.state]} ${FOLLOWUP.before(seen.before.customers, seen.before.conversations)} ${FOLLOWUP.after(seen.after.customers, seen.after.conversations)}${seen.undated > 0 ? ` ${FOLLOWUP.undated(seen.undated)}` : ""}`] : []),
   ];
 }
 
-function guideLines(model: Model): string[] {
-  const part = (title: string, moments: readonly Moment[]) => (moments.length > 0 ? [`${title}:`, "", ...moments.map((m) => quoted(model, m)), ""] : []);
+function guideLines(model: Model, quote: (m: Moment) => string[]): string[] {
+  const part = (title: string, moments: readonly Moment[]) => (moments.length > 0 ? [`${title}:`, "", ...moments.flatMap(quote), ""] : []);
   return [
     `## ${GUIDE.heading}`,
     "",
@@ -93,12 +96,12 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     "",
     `**${plain(headline(model))}**`,
     "",
-    ...(model.top.length === 0 ? [REPORT.none(report.conversations), ""] : []),
+    ...(model.top.length === 0 ? [noProblem(model), ""] : []),
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),
     ...(report.once.length > 0 ? [`## ${REPORT.once(report.once.length)}`, "", REPORT.onceNote, "", ...report.once.flatMap((p) => block(p, "###"))] : []),
     ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)}`]), ""] : []),
-    ...guideLines(model),
+    ...guideLines(model, quote),
     ...(notes.wrong.length > 0 ? [FEEDBACK.stays, ""] : []),
   ].join("\n");
 }

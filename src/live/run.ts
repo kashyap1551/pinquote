@@ -1,4 +1,5 @@
 import { AT_ONCE, GROUP_PATH, READ_PATH } from "../lib/business/limits";
+import { WORK } from "../app/wording";
 import { ask, groupBody, hasProblems, readBody, takeGroups, takeMoments, waitingOf, type Work } from "./business";
 
 // The reading of the visitor's conversations (PQ-60): one request each, so that a failure loses one conversation and not the run. What is
@@ -6,7 +7,7 @@ import { ask, groupBody, hasProblems, readBody, takeGroups, takeMoments, waiting
 
 /** Where the run is. `seconds`: how long one conversation took so far, or 0 before the first. */
 export type Progress = { done: number; all: number; seconds: number; grouping: boolean };
-export type Ended = { kind: "report" } | { kind: "failed" } | { kind: "stopped"; message: string } | { kind: "asked" } | { kind: "unreachable" };
+export type Ended = { kind: "report" } | { kind: "failed" } | { kind: "stopped"; message: string } | { kind: "asked" } | { kind: "unreachable" } | /** Something was added, corrected or deleted in another tab meanwhile. */ { kind: "changed" };
 
 /** What one conversation takes, before any was read: measured in the final runs of PQ-59, at 12 side by side. */
 export const FIRST_GUESS_SECONDS = 9;
@@ -31,10 +32,14 @@ export async function runWork({ read, change, code, say, signal, send = ask, now
   async function worker() {
     for (let entry = queue.shift(); entry && !ended && !signal.aborted; entry = queue.shift()) {
       const { key } = entry;
+      // Taken out or deleted meanwhile: it is not sent.
+      const current = read().entries.find((other) => other.key === key);
+      if (!current?.draft) continue;
+      const sent = readBody(read(), current);
       const started = now();
       let result;
       try {
-        result = await send(READ_PATH, readBody(read(), entry), code);
+        result = await send(READ_PATH, sent, code);
       } catch {
         // No answer at all: the next would get none either. This one stays to be read.
         ended ??= { kind: "unreachable" };
@@ -47,8 +52,8 @@ export async function runWork({ read, change, code, say, signal, send = ask, now
       const answer = "answer" in result ? result.answer : null;
       change((work) => {
         const now = work.entries.find((other) => other.key === key);
-        // Removed or corrected in another tab meanwhile: this answer is for words that are no longer there.
-        if (!now || readBody(work, now) !== readBody(work, { ...entry! })) return work;
+        // Removed or corrected in another tab meanwhile, or the description was: this answer is for words that are no longer there.
+        if (!now?.draft || readBody(work, now) !== sent) return work;
         const failed = work.failed.filter((other) => other !== key);
         try {
           return { ...work, failed, read: { ...work.read, [key]: takeMoments(work, now, answer) }, groups: null };
@@ -64,7 +69,9 @@ export async function runWork({ read, change, code, say, signal, send = ask, now
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
   if (ended) return ended;
   if (signal.aborted) return { kind: "asked" };
-  if (read().failed.length > 0 && !alsoWithout) return { kind: "failed" };
+  const failed = new Set(read().failed);
+  if (read().entries.length === 0 || waitingOf(read()).some((entry) => !failed.has(entry.key))) return { kind: "changed" };
+  if (failed.size > 0 && !alsoWithout) return { kind: "failed" };
   if (Object.keys(read().read).length === 0) return { kind: "failed" };
 
   if (!hasProblems(read())) {
@@ -72,15 +79,21 @@ export async function runWork({ read, change, code, say, signal, send = ask, now
     return { kind: "report" };
   }
   progress(true);
+  const body = groupBody(read());
+  let result;
   try {
-    const body = groupBody(read());
-    const result = await send(GROUP_PATH, body, code);
-    if ("status" in result) return { kind: "stopped", message: result.message };
-    if (signal.aborted) return { kind: "asked" };
-    const same = groupBody(read()) === body;
-    if (same) change((work) => ({ ...work, groups: takeGroups(work, result.answer) }));
-    return same ? { kind: "report" } : { kind: "asked" };
+    result = await send(GROUP_PATH, body, code);
   } catch {
     return { kind: "unreachable" };
+  }
+  if ("status" in result) return { kind: "stopped", message: result.message };
+  const { answer } = result;
+  try {
+    if (groupBody(read()) !== body) return { kind: "changed" };
+    change((work) => ({ ...work, groups: takeGroups(work, answer) }));
+    return { kind: "report" };
+  } catch {
+    // An answer that is not ours.
+    return { kind: "stopped", message: WORK.noAnswer };
   }
 }

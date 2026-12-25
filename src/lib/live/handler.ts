@@ -100,7 +100,8 @@ export function takeRun(env: Record<string, string | undefined>, counter: Counte
 /** The kind of failure only: a message from the service could repeat what was sent. */
 export function aiFailed(log: (line: string) => void, error: unknown): Response {
   log(`live outcome=failed kind=${error instanceof AiError ? error.kind : "unexpected"}`);
-  return refuse(502, "failed");
+  // The day's cap on AI calls: every next request would end the same way.
+  return error instanceof AiError && error.kind === "cap" ? refuse(429, "daily_cap") : refuse(502, "failed");
 }
 
 export async function handleLive(request: Request, deps: Deps = {}): Promise<Response> {

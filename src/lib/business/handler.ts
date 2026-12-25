@@ -50,7 +50,8 @@ export async function handleRead(request: Request, deps: Deps = {}): Promise<Res
   if (open instanceof Response) return open;
   const body = await readBody(request, MAX_BODY, readSchema);
   if (typeof body === "number") return refuse(body, "conversation");
-  const { business, conversation } = body.data;
+  const { conversation } = body.data;
+  const business = redactText(body.data.business).text;
   // A line stays one line, so that no line of a prompt can be made up inside another. The browser has removed addresses and numbers already.
   const lines = conversation.lines.map(({ role, text }, i): Line => ({ id: `L${i + 1}`, speaker: role, role, text: clean(text) }));
   if (sizeOf(lines) > MAX_CHARACTERS || new Set(lines.map((line) => line.role)).size < 2) return refuse(400, "conversation");
@@ -68,7 +69,8 @@ export async function handleGroup(request: Request, deps: Deps = {}): Promise<Re
   if (open instanceof Response) return open;
   const body = await readBody(request, MAX_BODY, groupSchema);
   if (typeof body === "number") return refuse(body, "conversation");
-  const { business, moments } = body.data;
+  const { moments } = body.data;
+  const business = redactText(body.data.business).text;
   if (new Set(moments.map((m) => m.id)).size < moments.length) return refuse(400, "conversation");
   if (!allowed(open.env, deps)) return refuse(429, "daily_cap");
   try {

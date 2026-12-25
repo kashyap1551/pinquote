@@ -10,7 +10,7 @@ import { Quote, type On } from "./Report";
 function Part({ title, moments, on }: { title: string; moments: readonly Moment[]; on: On }) {
   return (
     <div className="min-w-0 space-y-3">
-      <h3 className="font-semibold text-ink">{title}</h3>
+      <h4 className="font-semibold text-ink">{title}</h4>
       {moments.map((moment) => (
         <Quote key={moment.id} on={on} moment={moment} />
       ))}
@@ -39,7 +39,7 @@ export function Guide({ on }: { on: On }) {
               <div className="min-w-0 space-y-3">
                 {card.fact ? (
                   <>
-                    <h3 className="font-semibold text-ink">{GUIDE.fromDescription}</h3>
+                    <h4 className="font-semibold text-ink">{GUIDE.fromDescription}</h4>
                     <blockquote data-fact className="border-l-2 border-(--border-control) pl-3 text-[15px] leading-[23px] text-ink">
                       “{card.fact}”
                     </blockquote>
