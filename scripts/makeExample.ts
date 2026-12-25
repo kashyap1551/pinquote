@@ -26,7 +26,8 @@ const alias = (person: string) => {
 };
 const study: Study = { ...shown, team: team.map(({ name, role }) => ({ name: alias(name), role })), conversations: shown.conversations.map((c) => ({ ...c, person: alias(c.person), lines: [] })) };
 
+const ABOUT = "Rotaplum, its customers and these conversations are invented.";
 const write = (name: string, value: unknown) => writeFileSync(join("src", "demo", name), `${JSON.stringify(value)}\n`);
-write("rotaplum.json", { prompt: run.prompt, models: run.models, study });
-write("rotaplum-lines.json", Object.fromEntries(shown.conversations.map((c) => [c.id, c.lines])));
+write("rotaplum.json", { about: ABOUT, prompt: run.prompt, models: run.models, study });
+write("rotaplum-lines.json", { about: ABOUT, lines: Object.fromEntries(shown.conversations.map((c) => [c.id, c.lines])) });
 console.log(`${conversations.length} conversations, ${run.moments.length} moments, ${run.groups.length} groups`);

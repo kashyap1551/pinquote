@@ -77,8 +77,11 @@ async function withChat(request: Request, deps: BusinessDeps, open: { env: Recor
   } catch (error) {
     return aiFailed(open.log, error);
   } finally {
-    if (usd === null) taken?.giveBack();
-    else taken?.settle(usd);
+    if (usd !== null) taken?.settle(usd);
+    else if (taken) {
+      taken.giveBack();
+      tries.runs.runs = Math.max(0, tries.runs.runs - 1);
+    }
   }
 }
 

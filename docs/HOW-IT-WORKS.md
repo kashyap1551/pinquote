@@ -11,7 +11,7 @@ For the owner or team lead of a small company. The pages are `/example` (an inve
 3. **Code cleans the text.** Email addresses, phone numbers and the list of your team are taken out. You can read exactly what will be sent.
 4. **An AI model reads one conversation at a time** (Claude Haiku 5.5). It lists moments: a problem, an unmet need, an open question, a promise, a weak answer, poor handling, or a good answer. Each comes with an exact quote and its lines. A request that fails loses one conversation, not the run.
 5. **Code checks every quote.** One that isn't in the lines it names, or is on the wrong side, is dropped and counted.
-6. **The AI groups the moments into problems** and says where each fix belongs: the offer, a promise, a missing answer, or how people are handled. It sees one-sentence summaries only.
+6. **The AI groups the moments into problems** and says where each fix belongs: the offer, a promise, a missing answer, or how people are handled. It sees your description and one-sentence summaries, with the kind, the side and the type of each. It does not see the conversations again.
 7. **Code counts and holds the rules:**
    - A main problem needs at least two customers. The rest goes to "Mentioned once".
    - What was seen with one of your people only goes to a closed line, without a name.
@@ -65,7 +65,7 @@ On a phone the page is one column, and a theme's quotes fill the screen with a b
 
 ![The demo on a phone in dark colours: a theme's quotes filling the screen, with a button back to the themes](pictures/phone-theme-dark.jpg)
 
-![The home page on a computer in dark colours, with the top theme card and one verified quote](pictures/home-desktop.jpg)
+![The home page on a computer: the headline, two buttons, and a card of the example with its first problem and one verified quote](pictures/home-desktop.jpg)
 
 ![The home page on a phone](pictures/home-phone.jpg)
 
@@ -85,7 +85,7 @@ The site's privacy page says this in full.
 
 Live mode reads your own calls. It is on at https://pinquote.vercel.app (checked 2026-12-09: a request with no code is refused, so it is on), behind an access code that the owner gives out; this page names no way to ask for one. Read the [privacy page](https://pinquote.vercel.app/privacy) before you send anything.
 
-To run your own copy, live mode needs an OpenRouter key of its own with a credit limit, an Anthropic key with a spend limit for the spec draft, an access code of 16 characters or more, and the switch turned on. The steps are in [docs/DEPLOY.md](DEPLOY.md).
+To run your own copy, live mode needs an OpenRouter key of its own with a credit limit, an Anthropic key with a spend limit for the business report and the spec draft, an access code of 16 characters or more, and the switch turned on. The steps are in [docs/DEPLOY.md](DEPLOY.md).
 
 ## The first version, drawn
 

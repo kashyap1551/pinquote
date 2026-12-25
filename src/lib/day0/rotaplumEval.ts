@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ZodError } from "zod";
 import { anthropicClient, anthropicSend, LONG_ANSWER_MS } from "../ai/anthropic";
@@ -228,8 +228,3 @@ function details(run: Run, s: Score, answers: Answers, say: (line: string) => vo
   }
   if (s.falseAlarms.length > 0) say(`  nothing wrong, but used: ${s.falseAlarms.join(" ")}`);
 }
-
-export const savedRun = (name: string, folder: string): Run | null => {
-  const path = join(folder, `${name}.json`);
-  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Run) : null;
-};

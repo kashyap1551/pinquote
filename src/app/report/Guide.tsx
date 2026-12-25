@@ -40,7 +40,7 @@ export function Guide({ on }: { on: On }) {
                 {card.fact ? (
                   <>
                     <h4 className="font-semibold text-ink">{GUIDE.fromDescription}</h4>
-                    <blockquote data-fact className="border-l-2 border-(--border-control) pl-3 text-[15px] leading-[23px] text-ink">
+                    <blockquote dir="auto" data-fact className="border-l-2 border-(--border-control) pl-3 text-[15px] leading-[23px] text-ink">
                       “{card.fact}”
                     </blockquote>
                   </>

@@ -4,7 +4,7 @@ import { STEPS, TRANSCRIBER, TRANSCRIBERS } from "@/lib/ai/models";
 import { OPENROUTER_URL, PROVIDER } from "@/lib/ai/openrouter";
 import { GROQ_AUDIO_URL, transcribePiece } from "@/lib/ai/transcribe";
 import { handleSpeakers, handleTranscribe, transcriberFor, type AudioDeps } from "@/lib/audio/handler";
-import { markTurns, sentences, swapRoles, transcriptText } from "@/lib/audio/units";
+import { markTurns, sentences, swapRoles, transcriptText, type Unit } from "@/lib/audio/units";
 import { cutPieces, encodeWav, readWav, SAMPLE_RATE, toMono } from "@/lib/audio/wav";
 import { CODE_HEADER, CONSENT_HEADER, MAX_PIECE_BYTES, PIECE_SECONDS } from "@/lib/live/limits";
 import { checkInput } from "@/lib/transcript/gate";
@@ -251,6 +251,18 @@ describe("the browser's side", () => {
     const units = await transcribeRecording(tone(1), { code: CODE, say: () => {}, fetcher });
     expect(asked).toEqual(["/api/transcribe"]);
     expect(units).toEqual([{ text: "Why?", role: "interviewer" }, { text: "It breaks.", role: "customer" }]);
+  });
+
+  it("keeps the pieces before a failure, and sends only the others on a second try", async () => {
+    const { asked, fetcher } = server(groqSays("One. Two. Three. Four. Five.").send);
+    let cut = true;
+    const failing = ((path: string, init: RequestInit) => (cut && asked.length === 2 ? Promise.reject(new Error("offline")) : fetcher(path, init))) as typeof fetch;
+    const kept: Unit[][] = [];
+    const again = () => transcribeRecording(tone(PIECE_SECONDS * 2 + 5), { code: CODE, say: () => {}, fetcher: failing, kept });
+    await expect(again()).rejects.toThrow(LIVE.unreachable);
+    cut = false;
+    expect(await again()).toHaveLength(15);
+    expect(asked).toEqual(["/api/transcribe", "/api/transcribe", "/api/transcribe", "/api/speakers"]);
   });
 
   it("sends no further piece once the page is left", async () => {

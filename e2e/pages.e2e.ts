@@ -4,7 +4,7 @@ import { FOOTER, HOME, REPORT } from "../src/app/wording";
 // PQ-53: every page, at the computer's width and the phone's, carries the top menu and the footer (with its line that the site is still
 // being built), and leaves a way out: the name at the top leads home, and the menu is in reach. Nothing here calls an AI.
 
-const PAGES = ["/", "/demo", "/demo?view=quotes", "/demo?view=brief", "/demo?view=revenue", "/demo?view=spec", "/add", "/privacy", "/no-such-page"];
+const PAGES = ["/", "/demo", "/demo?view=quotes", "/demo?view=brief", "/demo?view=revenue", "/demo?view=spec", "/add", "/example", "/report", "/privacy", "/no-such-page"];
 
 for (const path of PAGES) {
   test(`${path}: the top menu, the footer, a way home`, async ({ page }) => {

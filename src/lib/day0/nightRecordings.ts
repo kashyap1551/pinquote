@@ -39,6 +39,13 @@ export function spoken({ row, text, name }: Item): { speaker: string; text: stri
   return draft.turns.map((turn) => ({ speaker: turn.speaker, text: turn.text, role: draft.ours.includes(turn.speaker) ? "interviewer" : "customer" }));
 }
 
+/** What the night's ledger may reach in this test: MAX_USD for all its runs together, and never more than the night's limit. Only this test uses the transcription model at night. */
+export function recordingsLimit(limitUsd: number, requests: readonly { model: string; usd: number }[]): number {
+  const before = requests.reduce((sum, r) => sum + r.usd, 0);
+  const earlier = requests.reduce((sum, r) => sum + (r.model === TRANSCRIBERS[TRANSCRIBER].model ? r.usd : 0), 0);
+  return Math.min(limitUsd, (before + Math.max(0, MAX_USD - earlier)) / SHARE);
+}
+
 type Heard = Record<string, { units: Marked[] | null; seconds: number }>;
 
 export async function nightRecordings({ dry, env, loadSettings, say }: { dry: boolean; env: Record<string, string | undefined>; loadSettings: () => void; say: (line: string) => void }): Promise<number> {
@@ -70,15 +77,13 @@ export async function nightRecordings({ dry, env, loadSettings, say }: { dry: bo
     }
     const ledger = openLedger();
     const before = ledger.spent();
-    // Only this test uses the transcription model at night.
-    const earlier = ledger.data.requests.reduce((sum, r) => sum + (r.model === TRANSCRIBERS[TRANSCRIBER].model ? r.usd : 0), 0);
     loadSettings();
     const code = "opened-inside-this-process";
     const lines: string[] = [];
     const session: Session = {
       settings: { LIVE_MODE: "on", ACCESS_CODE: code, LIVE_DAILY_CAP: "100", OPENROUTER_API_KEY: requireSetting("OPENROUTER_API_KEY", env) },
       headers: { [CODE_HEADER]: code, [CONSENT_HEADER]: "yes" },
-      guarded: { fetcher: nightFetch(fetch, ledger, Math.min(limitUsd, (before + Math.max(0, MAX_USD - earlier)) / SHARE)), spent: { calls: 0, worstUsd: 0 } },
+      guarded: { fetcher: nightFetch(fetch, ledger, recordingsLimit(limitUsd, ledger.data.requests)), spent: { calls: 0, worstUsd: 0 } },
       lines,
       log: (line) => void lines.push(line),
     };

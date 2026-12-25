@@ -1,8 +1,9 @@
 import { expect, type Page } from "@playwright/test";
-import { ASK, DEMO, FEEDBACK, LIVE, RECORDING, SAMPLE } from "../src/app/wording";
+import { ASK, DEMO, FEEDBACK, LIVE, RECORDING, REPORT, SAMPLE, WORK } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { themeSlugs, viewDemo } from "../src/demo/view";
 import { handleAsk } from "../src/lib/ask/handler";
+import { READ_PATH } from "../src/lib/business/limits";
 import { handleLive } from "../src/lib/live/handler";
 import { ASK_PATH, CODE_HEADER, LIVE_PATH, SPEC_PATH } from "../src/lib/live/limits";
 import { readLive } from "../src/lib/live/pipeline";
@@ -29,6 +30,15 @@ const rowChosen = (page: Page) => expect(page.locator('#themes [aria-current="tr
 async function themeShown(page: Page) {
   if (page.viewportSize()!.width < 876) await modal(page);
   else await rowChosen(page);
+}
+
+/** The report page with a description and two conversations, one of which still needs its customer's name (PQ-60). */
+async function added(page: Page) {
+  const talk = (them: string, days: number) => `Bo Li: Hello, you would be live tomorrow.\n${them}: Fine.\nBo Li: Good.\n${them}: It took ${days} days.\n${`Bo Li: Right.\n${them}: Yes.\n`.repeat(4)}`;
+  const file = (name: string, text: string) => ({ name, mimeType: "text/plain", buffer: Buffer.from(text) });
+  await page.getByLabel(WORK.description).fill("We sell ovens. Setup takes three days.\n\nOur team: Ana Silva (sales), Bo Li (sales)");
+  await page.getByLabel(WORK.add(60)).setInputFiles([file("a sales Firm A lost.txt", talk("Dana", 9)), file("transcript.txt", talk("Speaker 2", 10)), file("empty.txt", ""), file("photo.txt", "\u0000")]);
+  await expect(page.locator("[data-file]")).toHaveCount(4);
 }
 
 export const STATES: State[] = [
@@ -126,12 +136,44 @@ export const STATES: State[] = [
       await page.locator('section[aria-labelledby="spec"]').getByLabel(LIVE.code).fill(CODE);
     },
   },
+  { name: "the example report", path: "/example" },
+  { name: "the example report, the answer guide", path: "/example?view=guide" },
+  { name: "the example report, the page to print", path: "/example?view=print" },
+  {
+    name: "the example report, a conversation",
+    path: "/example",
+    ready: async (page) => {
+      await page.getByRole("button", { name: REPORT.open }).first().click();
+      await modal(page);
+    },
+  },
+  {
+    name: "the example report, \"This is wrong\"",
+    path: "/example",
+    ready: async (page) => {
+      await page.getByRole("button", { name: FEEDBACK.button }).first().click();
+      await modal(page);
+    },
+  },
+  { name: "your report, empty", path: "/report" },
+  { name: "your report, conversations added", path: "/report", ready: added },
+  {
+    name: "your report, ready to read",
+    path: "/report",
+    ready: async (page) => {
+      await added(page);
+      await page.getByLabel(WORK.consent).check();
+      await page.getByLabel(LIVE.code, { exact: true }).fill(CODE);
+      await expect(page.getByRole("button", { name: WORK.start(1) })).toBeEnabled();
+    },
+  },
   { name: "privacy", path: "/privacy" },
   { name: "a page that is not there", path: "/no-such-page" },
 ];
 
 /** The routes, answered as a server with everything set would, with a made-up service. */
 export async function stubRoutes(page: Page) {
+  await page.route(`**${READ_PATH}`, (route) => route.fulfill({ json: { moments: [], dropped: 0 } }));
   const env = { LIVE_MODE: "on", ACCESS_CODE: CODE, OPENROUTER_API_KEY: "invented-key", ANTHROPIC_API_KEY: "invented-key" };
   for (const [path, handle, provider] of [
     [LIVE_PATH, handleLive, () => fakeProvider().provider],

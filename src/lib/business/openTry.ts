@@ -59,7 +59,11 @@ export function takeTry(tries: Tries, visitor: string, kind: Kind, worstUsd: num
     settle,
     giveBack: () => {
       settle(0);
-      if (tries.day === day) tries.visitors.get(visitor)![kind]--;
+      const used = tries.day === day && tries.visitors.get(visitor);
+      if (!used) return;
+      used[kind]--;
+      // The place is free again too.
+      if (Object.values(used).every((n) => n === 0)) tries.visitors.delete(visitor);
     },
   };
 }

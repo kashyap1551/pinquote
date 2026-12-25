@@ -34,8 +34,6 @@ const SAMPLES: Record<string, unknown[][]> = {
   "DEMO.seeAll": [[1], ["{n}"]],
   "DEMO.whoRaised": [["{theme}"]],
   "DEMO.planName": [["{plan}"], [""]],
-  "DEMO.ofAll": [["{n}", "{all}"]],
-  "DEMO.customersWord": [[1], [2]],
   "DEMO.brief.filters": [[[]], [["{filters}"]]],
   "REVENUE.perYear": [["{total}"]],
   "REVENUE.noValue": [[["{names}"]]],

@@ -121,7 +121,7 @@ export function FileRow({ entry, team, set, remove }: { entry: Entry; team: read
       {needs && <p className="k-problem mt-3">{WORK.problems[needs]}</p>}
       <div className="mt-1 flex flex-wrap items-center gap-x-5">
         {draft && (
-          <button type="button" className="ds-link" aria-expanded={open} aria-label={`${open ? WORK.closeOne : WORK.open}: ${entry.file}`} onClick={() => setOpen(!open)}>
+          <button type="button" className="ds-link min-w-10 text-left" aria-expanded={open} aria-label={`${open ? WORK.closeOne : WORK.open}: ${entry.file}`} onClick={() => setOpen(!open)}>
             {open ? WORK.closeOne : WORK.open}
           </button>
         )}

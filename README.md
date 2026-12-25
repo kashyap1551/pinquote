@@ -16,7 +16,7 @@ For the owner or team lead of a company with about 5 to 50 people, who can't lis
 - **Answer guide.** For each hard question: what customers asked, what was said, and the answer that worked. Without one, the words of your own description, or "Nobody has a good answer yet."
 - **Follow-up.** Mark a problem as fixed on a date. Later conversations show whether customers still raise it.
 
-It names nobody on your team and ranks no one. What was seen with one person only stays out of the main problems.
+It hides your team's names and ranks no one. What was seen with one person only stays out of the main problems.
 
 ![The example report: the most important problem at the top, then the first main problem with two quotes](docs/pictures/showcase/report.png)
 
@@ -44,7 +44,7 @@ A main problem needs at least two customers. With fewer than five sales calls be
 
 ## The first version, for product managers
 
-The first version of Pinquote turns customer calls into a roadmap a product manager can defend. It is still here, at `/demo` and `/add`, and it is what the live site shows today.
+The first version of Pinquote turns customer calls into a roadmap a product manager can defend. It is still here, at `/demo` and `/add`, and it is what the live site shows today (there, recordings are mp3, m4a, wav or webm, up to 25 MB; the branch takes more).
 
 ![The demo on a computer: the top themes ranked by how many customers raised them, with the customers' exact quotes for the chosen theme beside them](docs/pictures/showcase/desktop-hero.png)
 
@@ -78,12 +78,12 @@ The spec step can instead go through OpenRouter, to Claude Haiku 5.5 on endpoint
 ## What I'm proud of
 
 - **The AI has to show its proof.** It reads and groups; code finds each quote in the customer's own lines and computes every count. On the first test run, quotes the model had stitched together across the interviewer were refused by the code, which is what it is there for.
-- **Nothing paid runs without my say-so.** Tests never call an AI or the network. A live run needs an explicit go and prints its tokens, time and cost first; the first live check cost $0.0043 (2026-12-09), and the three paid runs since cost $0.14 in all, and the two on 2026-12-16 about $0.06 more.
+- **Nothing paid runs without my say-so.** Tests never call an AI or the network. A live run needs an explicit go and prints its tokens, time and cost first; the first live check cost $0.0043 (2026-12-09), and the three paid runs since cost $0.14 in all, and the two on 2026-12-16 about $0.06 more. The night of 2026-12-25 cost $0.70, under a limit of $10 that I set: the tests of the business report and of eight recordings.
 - **A click shows its result where you are looking.** A walk through an early demo found a click that jumped 1,600 px down the page. Now everything opens in place, and a browser test presses every control it finds: 793 of 921 on 2026-12-09, the rest skipped with a stated reason, none with no visible result.
 
 ## Built with
 
-Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the spec draft; Voxtral Small through OpenRouter for recordings (Whisper through Groq with Claude Haiku kept as a fallback); hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
+Next.js, React, TypeScript and Tailwind; `openai/gpt-oss-120b` through Groq (the Day 0 test runs) and OpenRouter (live mode); Claude Haiku 5.5 through Anthropic's API for the business report and the spec draft; Voxtral Small through OpenRouter for recordings (Whisper through Groq with Claude Haiku kept as a fallback); hosted on Vercel; Playwright and vitest for the checks. The checks in [docs/qa-kit/](docs/qa-kit/) are adapted from [ECC](https://github.com/affaan-m/ECC) (MIT licence, © 2026 Affaan Mustafa).
 
 ## Credits
 
@@ -100,14 +100,14 @@ npm run verify                       # types, lint, tests, build, a scan of what
 npm run e2e:install && npm run e2e   # the pages in a real browser
 ```
 
-Live mode on your own copy needs your own OpenRouter key, an Anthropic key for the spec draft, and an access code, kept in `.env.local` and never committed. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+Live mode on your own copy needs your own OpenRouter key, an Anthropic key for the business report and the spec draft, and an access code, kept in `.env.local` and never committed. The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Status and limits
 
 - **The business report has only met invented conversations,** and all the paid runs were made on one computer, not on the live site. In a test with 8 recordings read by computer voices, 95.5% of the words and 97.0% of the speakers were right. With two customers in one call only 74.8% of the speakers were right, so check them.
 - **Two providers handle a recording in a report:** its sound goes to OpenRouter and Mistral, its text later to Anthropic.
 - Online at the live site, still being built. Live mode, for your own calls, is on behind the access code; the demo needs none (checked 2026-12-09).
-- Tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test failed now and then in early runs; I have not shown why. Other programs on my computer used the same port for their own tests, which may be the cause: on a port of its own, three full runs in a row all passed (2026-12-16). The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
+- The first version was tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test failed now and then in early runs; I have not shown why. Other programs on my computer used the same port for their own tests, which may be the cause: on a port of its own, three full runs in a row all passed (2026-12-16). The details are in [docs/EVALUATION.md](docs/EVALUATION.md).
 - New paths are barely tried. Recordings have been tested only on computer voices, never on a real call. The hardest test so far (2026-12-16) used 12 recordings: two invented calls read by computer voices, with a cafe, a phone line, crosstalk and a quiet customer added by code of mine. Voxtral Small got every speaker and every key quote right, for about $0.05; these are computer voices with added noise, not real calls, real rooms or other accents. Spec drafting with Claude has met the real service twice, once straight to Anthropic and once through OpenRouter (2026-12-16), one draft each, on my computer and not on the live site.
 - Not built: a PDF of the brief, .vtt and .srt uploads for "Add calls" (the business report takes them), filters by company size or role, a language check, a feedback link. Your results stay in your own browser. The full list is in [docs/LIMITS.md](docs/LIMITS.md).
 

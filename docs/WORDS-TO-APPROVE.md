@@ -254,30 +254,32 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 226 | 1 conversation | The report, the example and yours, and its download | PQ-65 |
 | 227 | {n} conversations | The report pages | PQ-65 |
 | 228 | invented conversations in the example | The home page | PQ-65 |
-| 229 | quotes, each found in its conversation by code | The home page | PQ-65 |
-| 230 | main problems at most, so that you know where to start | The home page | PQ-65 |
-| 231 | What you get | The home page | PQ-65 |
-| 232 | A business report | The home page | PQ-65 |
-| 233 | The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words. | The home page | PQ-65 |
-| 234 | An answer guide | The home page | PQ-65 |
-| 235 | For each hard question: what customers asked, what your team said, and the answer that worked. | The home page | PQ-65 |
-| 236 | A follow-up | The home page | PQ-65 |
-| 237 | Mark a problem as fixed on a date. Later conversations show whether customers still raise it. | The home page | PQ-65 |
-| 238 | Their words, not a summary | The home page | PQ-65 |
-| 239 | Every quote opens the conversation it comes from. A quote that code can't find there is never shown. | The home page | PQ-65 |
-| 240 | Describe your business once. Then add conversations as text or recordings, and say which sales calls you won or lost. | The home page | PQ-65 |
-| 241 | An AI model reads one conversation at a time. Code checks every quote and does all the counting. | The home page | PQ-65 |
-| 242 | Read the report, correct what is wrong, and download it. It names no one on your team. | The home page | PQ-65 |
-| 243 | For product managers | The home page | PQ-65 |
-| 244 | The first version is still here. | The home page | PQ-65 |
-| 245 | You have used today's 3 tries without an access code. Go on tomorrow, or ask for a code. | A message of the server | PQ-65 |
-| 246 | If you add a recording, its sound goes through OpenRouter to Mistral first, as with any recording here. The reading itself does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases. | The privacy page | PQ-65 |
-| 247 | There are already 60 conversations. Remove one to add a recording. | Adding a recording | PQ-65 |
-| 248 | All sentences are on one side. Mark who said what. | The report pages | PQ-65 |
-| 249 | Save the words as a text file, change them there, and add that file. | The report pages | PQ-65 |
-| 250 | Save the words as a text file | The report pages | PQ-65 |
-| 251 | Describe your business, add your conversations, and read what is costing you customers. Your text is sent only when you press the button at the end. A recording is sent earlier, when you ask to have it transcribed. | “Your report”: describing the business, adding and reading conversations | PQ-65 |
-| 252 | the end of the transcription | “Your report”: describing the business, adding and reading conversations | PQ-65 |
+| 229 | What you get | The home page | PQ-65 |
+| 230 | A business report | The home page | PQ-65 |
+| 231 | The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words. | The home page | PQ-65 |
+| 232 | An answer guide | The home page | PQ-65 |
+| 233 | For each hard question: what customers asked, what your team said, and the answer that worked. | The home page | PQ-65 |
+| 234 | A follow-up | The home page | PQ-65 |
+| 235 | Mark a problem as fixed on a date. Later conversations show whether customers still raise it. | The home page | PQ-65 |
+| 236 | Their words, not a summary | The home page | PQ-65 |
+| 237 | Describe your business once. Then add conversations as text or recordings, and say which sales calls you won or lost. | The home page | PQ-65 |
+| 238 | An AI model reads one conversation at a time. Code checks every quote and does all the counting. | The home page | PQ-65 |
+| 239 | For product managers | The home page | PQ-65 |
+| 240 | The first version is still here. | The home page | PQ-65 |
+| 241 | You have used today's 3 tries without an access code. Go on tomorrow, or ask for a code. | A message of the server | PQ-65 |
+| 242 | If you add a recording, its sound goes through OpenRouter to Mistral first, as with any recording here. The reading itself does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases. | The privacy page | PQ-65 |
+| 243 | There are already 60 conversations. Remove one to add a recording. | Adding a recording | PQ-65 |
+| 244 | All sentences are on one side. Mark who said what. | The report pages | PQ-65 |
+| 245 | Save the words as a text file, change them there, and add that file. | The report pages | PQ-65 |
+| 246 | Save the words as a text file | The report pages | PQ-65 |
+| 247 | Describe your business, add your conversations, and read what is costing you customers. Your text is sent only when you press the button at the end. A recording is sent earlier, when you ask to have it transcribed. | “Your report”: describing the business, adding and reading conversations | PQ-65 |
+| 248 | the end of the transcription | “Your report”: describing the business, adding and reading conversations | PQ-65 |
+| 249 | quotes in its report, each found in its conversation by code | The home page | PQ-65 |
+| 250 | main problems first, so that you know where to start | The home page | PQ-65 |
+| 251 | In the report, every quote opens the conversation it comes from. A quote that code can't find there is never shown. | The home page | PQ-65 |
+| 252 | Read the report, mark what is wrong, and download it. Your team's names are hidden, and nobody is scored. | The home page | PQ-65 |
+| 253 | The parts that were transcribed are kept: press the button again to go on from there. | Adding a recording | PQ-65 |
+| 254 | There are already 60 conversations. Save the words as a text file, throw this transcript away, remove a conversation, and add the file. | Adding a recording | PQ-65 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

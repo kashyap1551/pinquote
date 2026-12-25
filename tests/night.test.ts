@@ -1,3 +1,6 @@
+import { SHARE } from "@/lib/day0/night";
+import { TRANSCRIBER, TRANSCRIBERS } from "@/lib/ai/models";
+import { recordingsLimit } from "@/lib/day0/nightRecordings";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -85,5 +88,16 @@ describe("the night's money", () => {
     const code = await rotaplumEval({ args: ["--rotaplum", "--round-1"], env: {}, loadSettings: () => { throw new Error("read"); }, say: (line) => said.push(line), keep: () => {} });
     expect([code, said.at(-1)]).toEqual([1, expect.stringContaining("Nothing was sent")]);
     expect(await rotaplumEval({ args: ["--rotaplum"], env: {}, loadSettings: () => {}, say: () => {}, keep: () => {} })).toBe(1);
+  });
+});
+
+describe("the recordings test", () => {
+  it("may cost 50 cents in all its runs together, and never passes the night's limit", () => {
+    const other = { model: "claude-haiku-5-5", usd: 0.6 };
+    const heard = { model: TRANSCRIBERS[TRANSCRIBER].model, usd: 0.4 };
+    expect(recordingsLimit(10, [other]) * SHARE).toBeCloseTo(1.1);
+    expect(recordingsLimit(10, [other, heard]) * SHARE).toBeCloseTo(1.1);
+    expect(recordingsLimit(10, [other, heard, heard]) * SHARE).toBeCloseTo(1.4);
+    expect(recordingsLimit(1, [other])).toBe(1);
   });
 });

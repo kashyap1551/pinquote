@@ -52,10 +52,10 @@ const heard = z.object({ units: z.array(z.object({ text: z.string(), role: role.
 const marked = z.object({ units: z.array(z.object({ text: z.string(), role })) });
 const refusal = z.object({ message: z.string() });
 
-/** `signal`: once it is aborted, no further piece is sent. */
-type Sending = { code: string; say: (progress: string) => void; fetcher?: typeof fetch; signal?: AbortSignal };
+/** `signal`: once it is aborted, no further piece is sent. `kept`: what each piece gave, so that a second try goes on where the first one stopped. */
+type Sending = { kept?: Unit[][]; code: string; say: (progress: string) => void; fetcher?: typeof fetch; signal?: AbortSignal };
 
-export async function transcribeRecording(samples: Int16Array, { code, say, fetcher = fetch, signal }: Sending): Promise<Marked[]> {
+export async function transcribeRecording(samples: Int16Array, { code, say, fetcher = fetch, signal, kept = [] }: Sending): Promise<Marked[]> {
   if (secondsOf(samples.length) > MAX_AUDIO_MINUTES * 60) throw new RecordingProblem(RECORDING.tooLong);
 
   async function post<T>(path: string, type: string, body: BodyInit, schema: z.ZodType<T>): Promise<T> {
@@ -74,8 +74,11 @@ export async function transcribeRecording(samples: Int16Array, { code, say, fetc
   const pieces = cutPieces(samples, PIECE_SECONDS);
   const units: Unit[] = [];
   for (const [i, piece] of pieces.entries()) {
-    say(RECORDING.progress(i + 1, pieces.length));
-    units.push(...(await post(TRANSCRIBE_PATH, "audio/wav", encodeWav(piece), heard)).units);
+    if (!kept[i]) {
+      say(RECORDING.progress(i + 1, pieces.length));
+      kept[i] = (await post(TRANSCRIBE_PATH, "audio/wav", encodeWav(piece), heard)).units;
+    }
+    units.push(...kept[i]);
   }
   if (units.length === 0) throw new RecordingProblem(RECORDING.silent);
   if (units.every((unit): unit is Marked => unit.role !== undefined)) return units;

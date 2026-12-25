@@ -35,6 +35,17 @@ export function Own() {
   const [round, setRound] = useState(0);
   // The report was made while this page was open.
   const [made, setMade] = useState(false);
+  // A recording is being transcribed or checked: a report finished in another tab does not take its place.
+  const [holding, setHolding] = useState(false);
+  // Deleted here or in another tab: what runs stops.
+  const [had, setHad] = useState(text !== null);
+  if (had !== (text !== null)) {
+    setHad(text !== null);
+    if (text === null) {
+      setRound(round + 1);
+      setHolding(false);
+    }
+  }
   const change = (next: (work: Work) => Work) => {
     const kept = changeWork(next);
     setSaved(kept);
@@ -70,10 +81,10 @@ export function Own() {
         </div>
       </Shell>
     );
-  if (work.groups && !address.has("edit")) return <Finished work={work} made={made} notSaved={notSaved} deleteButton={deleteButton} />;
+  if (work.groups && !address.has("edit") && !holding) return <Finished work={work} made={made} notSaved={notSaved} deleteButton={deleteButton} />;
   return (
     <Shell title={WORK.heading} here="report">
-      <Form key={round} done={() => setMade(true)} work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} />
+      <Form key={round} hold={setHolding} done={() => setMade(true)} work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} />
     </Shell>
   );
 }
@@ -93,9 +104,9 @@ function Finished({ work, made, notSaved, deleteButton }: { work: Work; made: bo
   );
 }
 
-type FormProps = { work: Work; done: () => void; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode };
+type FormProps = { work: Work; done: () => void; hold: (holding: boolean) => void; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode };
 
-function Form({ work, done, change, code, setCode, notSaved, deleteButton }: FormProps) {
+function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton }: FormProps) {
   const [agreed, setAgreed] = useState(false);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -109,6 +120,15 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
   const stop = useRef<AbortController | null>(null);
   // A page that is left behind sends no more.
   useEffect(() => () => stop.current?.abort(), []);
+  // The words of a recording are paid for and not saved yet: the browser asks before the page goes.
+  const unsaved = transcribing || heard !== null;
+  useEffect(() => {
+    hold(unsaved);
+    if (!unsaved) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [unsaved, hold]);
 
   const team = useMemo(() => teamIn(work), [work]);
   const usable = work.entries.filter(isUsable);
@@ -166,7 +186,7 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
           const added = await addRecording(work.entries, heard.units, heard.name, team);
           const needs = added.leftOut > 0 ? null : needsOf(added.entries.at(-1)!);
           // The words are paid for: what can't be used stays here, where the sides can be corrected and the text saved.
-          const wrong = added.leftOut > 0 ? OUR_RECORDING.full : needs === "one_speaker" ? OUR_RECORDING.oneSide : needs && needs !== "customer" && needs !== "check" ? `${WORK.problems[needs]} ${OUR_RECORDING.saveFirst}` : "";
+          const wrong = added.leftOut > 0 ? OUR_RECORDING.fullNow : needs === "one_speaker" ? OUR_RECORDING.oneSide : needs && needs !== "customer" && needs !== "check" ? `${WORK.problems[needs]} ${OUR_RECORDING.saveFirst}` : "";
           setRecordingProblem(wrong);
           if (wrong) return;
           setAgreed(false);

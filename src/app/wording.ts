@@ -16,7 +16,7 @@ export const HOME = {
   exampleNote: "The example needs no code. Your own conversations need an access code. Ask for one at contact@chinmaykashyap.com.",
   exampleCard: "Example, an invented company",
   count: (conversations: number) => plural(conversations, "conversation", "conversations"),
-  numbers: { conversations: "invented conversations in the example", quotes: "quotes, each found in its conversation by code", problems: "main problems at most, so that you know where to start" },
+  numbers: { conversations: "invented conversations in the example", quotes: "quotes in its report, each found in its conversation by code", problems: "main problems first, so that you know where to start" },
   getTitle: "What you get",
   get: [
     { title: "A business report", text: "The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words." },
@@ -24,11 +24,11 @@ export const HOME = {
     { title: "A follow-up", text: "Mark a problem as fixed on a date. Later conversations show whether customers still raise it." },
   ],
   wallTitle: "Their words, not a summary",
-  wallText: "Every quote opens the conversation it comes from. A quote that code can't find there is never shown.",
+  wallText: "In the report, every quote opens the conversation it comes from. A quote that code can't find there is never shown.",
   steps: [
     "Describe your business once. Then add conversations as text or recordings, and say which sales calls you won or lost.",
     "An AI model reads one conversation at a time. Code checks every quote and does all the counting.",
-    "Read the report, correct what is wrong, and download it. It names no one on your team.",
+    "Read the report, mark what is wrong, and download it. Your team's names are hidden, and nobody is scored.",
   ],
   managersTitle: "For product managers",
   managersNote: "The first version is still here.",
@@ -125,8 +125,6 @@ export const DEMO = {
   markdown: "Markdown",
   markdownNote: "The download is a plain text file that ends in .md. Any text editor opens it.",
   // "5 of 12 customers" (approved in PQ-06), in two parts: the home page's card sets the numbers large and the word under them.
-  ofAll: (customers: number, calls: number) => `${customers} of ${calls}`,
-  customersWord: (calls: number) => (calls === 1 ? "customer" : "customers"),
   brief: {
     file: "pinquote-brief.md",
     title: "Pinquote brief",
@@ -328,6 +326,7 @@ export const RECORDING = {
   tooBig: `This file is over ${megabytes} MB.`,
   tooLong: `This recording is over ${MAX_AUDIO_MINUTES} minutes. Cut it into shorter parts.`,
   unreadable: "This browser could not read the sound in this file. Save only the sound as an mp3 or m4a file, or try another browser, and add it again.",
+  goesOn: "The parts that were transcribed are kept: press the button again to go on from there.",
   silent: "No speech was found in this recording.",
   full: `There are already ${MAX_CALLS} calls. Remove one to add this transcript.`,
   added: (call: number) => `The transcript is in call ${call}. Add the customer's name, then read the lines before you send them.`,
@@ -607,6 +606,7 @@ export const OUR_RECORDING = {
   roles: { interviewer: "Our side", customer: "Customer" },
   added: "The recording is in the list below as text. Check its type, date, customer and result there.",
   full: "There are already 60 conversations. Remove one to add a recording.",
+  fullNow: "There are already 60 conversations. Save the words as a text file, throw this transcript away, remove a conversation, and add the file.",
   oneSide: "All sentences are on one side. Mark who said what.",
   saveFirst: "Save the words as a text file, change them there, and add that file.",
   save: "Save the words as a text file",

@@ -240,3 +240,29 @@ test("a .mov becomes a conversation: the speakers are checked, then type, custom
   await expect(row).toHaveAttribute("data-needs", "");
   await accessible(page);
 });
+
+test("a recording that is being checked stays when another tab finishes a report, and goes when another tab deletes everything", async ({ page, context }) => {
+  await server(page);
+  const turns = Array.from({ length: 12 }, (_, i) => ({ text: `Sentence ${i}.`, role: i % 2 ? "customer" : "interviewer" }));
+  await page.route("**/api/transcribe", (route) => route.fulfill({ json: { units: turns } }));
+  await fill(page, many(3));
+  await page.getByText(RECORDING.open).click();
+  await page.getByLabel(RECORDING.file).setInputFiles({ name: "recording 1.mov", mimeType: "video/quicktime", buffer: readFileSync("tests/fixtures/tone.mov") });
+  await page.getByLabel(RECORDING.consent).check();
+  await page.getByLabel(RECORDING.code).fill("invented-code-0123456789");
+  await page.getByRole("button", { name: RECORDING.send }).click();
+  const heading = page.getByRole("heading", { name: RECORDING.heading });
+  await expect(heading).toBeVisible();
+
+  const other = await context.newPage();
+  await server(other);
+  await other.goto("/report");
+  await ready(other);
+  await other.getByRole("button", { name: WORK.start(3) }).click();
+  await expect(other.locator("[data-report]")).toBeVisible();
+  await expect(heading).toBeVisible();
+  other.on("dialog", (dialog) => dialog.accept());
+  await other.getByRole("button", { name: WORK.deleteAll }).click();
+  await expect(heading).toBeHidden();
+  await expect(page.getByLabel(WORK.description)).toHaveValue("");
+});

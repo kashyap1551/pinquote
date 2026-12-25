@@ -15,7 +15,7 @@ Pinquote is now for the owner or team lead of a small company. Each round has it
 - PQ-64: a try without a code. Built, and **switched off**.
 - PQ-65: the new home page and these documents.
 
-The first version for product managers is unchanged at `/demo` and `/add`.
+The first version for product managers is still at `/demo` and `/add`. New there: recordings may be .mp4 or .mov and up to 800 MB.
 
 ## Waiting for the owner
 - Read the words marked DRAFT: `docs/WORDS-TO-APPROVE.md`, `private/PRD-2.md` and `private/PRIVACY-OPEN-TRY.md`.

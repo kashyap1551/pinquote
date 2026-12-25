@@ -5,7 +5,7 @@ import { HOME, LIVE } from "../src/app/wording";
 // of this machine; no call to the network but its own.
 
 test("every page names itself for a pasted link, with a picture that is served, and has a tab icon that is served", async ({ page, request }) => {
-  for (const path of ["/", "/demo", "/add", "/privacy"]) {
+  for (const path of ["/", "/demo", "/add", "/example", "/report", "/privacy"]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     const content = (selector: string) => page.locator(selector).getAttribute("content");
     expect(await content('meta[property="og:title"]'), path).toBeTruthy();

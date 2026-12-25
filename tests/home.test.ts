@@ -13,6 +13,9 @@ import { piecesOf } from "../src/live/reportText";
 const study = saved.study as Study;
 const real = modelOf(study);
 
+/** The quotes the report shows. What came up in no problem, such as a good answer nobody asked for, is not among them. */
+const shownIn = (m: Model) => [...m.report.main, ...m.report.once].reduce((sum, p) => sum + p.moments.length + p.good.length, 0);
+
 /** Without the first problem and without seven conversations: every number on the page changes. */
 function altered(): Model {
   const gone = new Set(study.conversations.filter((c) => !real.top[1].conversations.includes(c.id)).slice(0, 7).map((c) => c.id));
@@ -63,8 +66,8 @@ describe.each([
   });
 
   it("gives the three numbers", () => {
-    const { conversations, moments } = model.study;
-    expect(words(blocks(html, "data-numbers")[0])).toBe(squash(`${conversations.length}`, HOME.numbers.conversations, `${moments.length}`, HOME.numbers.quotes, `${model.top.length}`, HOME.numbers.problems));
+    const { conversations } = model.study;
+    expect(words(blocks(html, "data-numbers")[0])).toBe(squash(`${conversations.length}`, HOME.numbers.conversations, `${shownIn(model)}`, HOME.numbers.quotes, `${model.top.length}`, HOME.numbers.problems));
   });
 
   it("shows only customers' quotes of the report, each once, with the company that said it", () => {
@@ -89,7 +92,7 @@ describe.each([
 });
 
 it("the altered data really changes every number", () => {
-  const counted = (m: Model) => [m.top[0].title, m.study.conversations.length, m.study.moments.length, m.top.length];
+  const counted = (m: Model) => [m.top[0].title, m.study.conversations.length, shownIn(m), m.top.length];
   const [a, b] = [counted(real), counted(altered())];
   expect(a.filter((n, i) => n === b[i])).toEqual([]);
 });

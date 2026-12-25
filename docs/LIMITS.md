@@ -15,6 +15,7 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **About 3 full reports a day for each server,** because of the cap of 200 AI calls a day (`AI_DAILY_CALL_CAP`). The count is in the server's memory.
 - **An hour of stereo sound needs a lot of memory:** over 4 GB for a moment in Chromium, under 1 GB in WebKit, measured on a Mac. Phones were not tried.
 - **A recording with two customers:** 74.8% of the words were given to the right side in the one that was tried, 99.6% or more in the other seven.
+- **A transcript of a recording is not saved until you use it.** The browser asks before the page is closed.
 - **The report is kept in one browser.** Another browser or device does not have it.
 
 ## Known limits of the first version
@@ -30,7 +31,7 @@ The full list behind the README's "Status and limits". Figures are from invented
 - A spec draft goes to Anthropic, which is not zero data retention: what it keeps, and for how long, is on the privacy page. The live path to Claude has met the real service once, in a smoke test of one draft, run on the owner's computer and not on the deployed site.
 - One browser test, that a click on a theme must not move the page, failed once in its first run on 2026-12-09 and 7 of 35 of its repeats, with the page jumping to the bottom; it passed in the full run after that. The cause is not found. The test and the page are from PQ-15.
 - Results are kept in one browser: another browser or device does not have them.
-- Every figure in this repository comes from invented calls, one model and two routes. It does not show how the product does on your calls.
+- Every figure of the first version comes from invented calls, one model and two routes. It does not show how the product does on your calls.
 
 ## Not built yet
 

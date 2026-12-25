@@ -202,7 +202,7 @@ export function Report({ study, owner, heading, note, load, made = false, childr
     <div ref={top} tabIndex={-1} role="group" aria-label={heading} className="space-y-5 outline-none" data-report={owner}>
       {flat && (
         <div className="flex flex-wrap gap-3 print:hidden">
-          <button type="button" className="k-btn" onClick={() => window.print()}>
+          <button type="button" className="k-btn" data-qa-skip="the browser's own print window" onClick={() => window.print()}>
             {REPORT.printNow}
           </button>
           <button type="button" className="k-btn2" onClick={() => leave("view")}>
@@ -216,7 +216,7 @@ export function Report({ study, owner, heading, note, load, made = false, childr
       {!flat && (
         <nav aria-label={REPORT.views} className="flex flex-wrap gap-2">
           {(["", "guide"] as const).map((name) => (
-            <button key={name} type="button" className="ds-chip" aria-pressed={guide === (name === "guide")} onClick={() => guide !== (name === "guide") && view(name)}>
+            <button key={name} type="button" className="ds-chip" aria-pressed={guide === (name === "guide")} data-qa-skip={guide === (name === "guide") ? "the view already shown" : undefined} onClick={() => guide !== (name === "guide") && view(name)}>
               {name ? GUIDE.view : REPORT.report}
             </button>
           ))}

@@ -4,7 +4,7 @@ The longer story behind the README's "Status and limits": how the AI is held to 
 
 ## The business report: 60 invented conversations
 
-One invented company sells a staff app. Its 60 conversations were written with ten planted problems and 20 conversations with nothing wrong. 20 of them were used to improve the instructions. The other 40 were not looked at before the instructions and the model were frozen. Then all 60 were read three times.
+One invented company sells a staff app. Its 60 conversations were written with ten planted problems and 20 conversations with nothing wrong. 20 of them were used to improve the instructions. Nobody read the other 40, and no AI did, before the instructions and the model were frozen. The code that reads files was tried on all 60 before that: one of the 40 was read wrongly, and that code was corrected. Then all 60 were read three times.
 
 | Check | To pass | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|---|

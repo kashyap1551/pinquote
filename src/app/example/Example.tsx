@@ -9,7 +9,7 @@ import { REPORT } from "../wording";
 
 const study = saved.study as Study;
 /** The conversations themselves, asked for when the first one is opened. */
-const load = () => import("../../demo/rotaplum-lines.json").then((file) => file.default as unknown as Lines);
+const load = () => import("../../demo/rotaplum-lines.json").then((file) => file.default.lines as unknown as Lines);
 
 export function Example() {
   return (

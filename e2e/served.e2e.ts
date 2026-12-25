@@ -27,7 +27,7 @@ test("no page, script or answer the server sends holds the value of a secret set
     sent.push(JSON.stringify(response.headers()) + (await response.text()));
     await route.fulfill({ response });
   });
-  for (const path of ["/", "/demo", "/add", "/privacy", "/no-such-page"]) await page.goto(path, { waitUntil: "networkidle" });
+  for (const path of ["/", "/demo", "/add", "/example", "/report", "/privacy", "/no-such-page"]) await page.goto(path, { waitUntil: "networkidle" });
   for (const path of [LIVE_PATH, ASK_PATH]) {
     const refused = await request.post(path, { headers: { [CODE_HEADER]: "a-wrong-code" }, data: {} });
     sent.push(JSON.stringify(refused.headers()) + (await refused.text()));

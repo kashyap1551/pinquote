@@ -25,7 +25,7 @@ export function QuoteText({
           {DEMO.laterInCall}
         </p>
       )}
-      <blockquote className={className}>{children(part.quote)}</blockquote>
+      <blockquote dir="auto" className={className}>{children(part.quote)}</blockquote>
       {parts.length > 1 && after?.(part)}
     </Fragment>
   ));

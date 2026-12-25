@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import type { Marked } from "../../lib/audio/units";
+import type { Marked, Unit } from "../../lib/audio/units";
 import { AUDIO_EXTENSIONS } from "../../lib/live/limits";
 import type { Role } from "../../lib/transcript/parse";
 import { decodeRecording, fileProblem, RecordingProblem, swapRoles, transcribeRecording } from "../../live/recording";
@@ -22,6 +22,8 @@ export function Upload({ code, setCode, onDone, onBusy, full = "" }: UploadProps
   const [problem, setProblem] = useState("");
   const picker = useRef<HTMLInputElement>(null);
   const stop = useRef<AbortController | null>(null);
+  /** The parts of the chosen file that are transcribed already. */
+  const kept = useRef<Unit[][]>([]);
   // A page that is left behind, or emptied, sends no more.
   useEffect(() => () => stop.current?.abort(), []);
 
@@ -30,6 +32,7 @@ export function Upload({ code, setCode, onDone, onBusy, full = "" }: UploadProps
     const wrong = chosen && fileProblem(chosen);
     setProblem(wrong ?? "");
     setFile(wrong ? null : chosen);
+    kept.current = [];
     // The permission was given for the file as it was chosen.
     setAllowed(false);
   }
@@ -41,14 +44,14 @@ export function Upload({ code, setCode, onDone, onBusy, full = "" }: UploadProps
     onBusy?.(true);
     const { signal } = (stop.current = new AbortController());
     try {
-      const units = await transcribeRecording(await decodeRecording(file), { code, say: setProgress, signal });
+      const units = await transcribeRecording(await decodeRecording(file), { code, say: setProgress, signal, kept: kept.current });
       // The page lets go of the file.
       if (picker.current) picker.current.value = "";
       setFile(null);
       setAllowed(false);
       onDone(units, file.name);
     } catch (error) {
-      setProblem(error instanceof RecordingProblem ? error.message : RECORDING.unreadable);
+      setProblem(`${error instanceof RecordingProblem ? error.message : RECORDING.unreadable}${kept.current.length > 0 ? ` ${RECORDING.goesOn}` : ""}`);
     } finally {
       setProgress("");
       onBusy?.(false);
@@ -61,6 +64,7 @@ export function Upload({ code, setCode, onDone, onBusy, full = "" }: UploadProps
       onToggle={(e) => {
         setOpen(e.currentTarget.open);
         setFile(null);
+        kept.current = [];
         setAllowed(false);
         setProblem("");
       }}
@@ -168,7 +172,7 @@ export function SpeakerCheck({ units, change, use, discard, problem, sample, wor
                 </option>
               ))}
             </select>
-            <p className={`wrap-anywhere ${unit.role === "customer" ? "font-medium" : "text-ink-2"}`}>{unit.text}</p>
+            <p dir="auto" className={`wrap-anywhere ${unit.role === "customer" ? "font-medium" : "text-ink-2"}`}>{unit.text}</p>
           </li>
         ))}
       </ol>

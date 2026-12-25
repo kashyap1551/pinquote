@@ -236,7 +236,8 @@ describe("a try without an access code", () => {
     const unsent = Object.assign(new AiError("cap", "no"), { requests: 0 });
     const body = readBody(await three(), (await three()).entries[0]);
     for (let i = 0; i < 5; i++) expect((await handleRead(visitor(body), { ...deps, provider: () => ({ chat: (() => Promise.reject(unsent)) as never }) })).status).toBe(429);
-    expect([asked.length, tries.usd]).toEqual([0, 0]);
+    // No visitor's place and no run of the day is used up either, so nobody can close it for the others at no cost.
+    expect([asked.length, tries.usd, tries.visitors.size, tries.runs.runs]).toEqual([0, 0, 0, 0]);
     expect(await read(visitor(body))).toBe(200);
     expect(deps.counter?.runs ?? 0).toBe(0);
     expect(await opened({ LIVE_DAILY_CAP: "0" }).read(visitor(body))).toBe("daily_cap");
@@ -448,7 +449,7 @@ describe("what the round-checker found", () => {
 
 describe("the example", () => {
   const study = saved.study as Study;
-  const lines = savedLines as unknown as Record<string, Line[]>;
+  const lines = savedLines.lines as unknown as Record<string, Line[]>;
   const model = modelOf(study);
 
   it("shows only quotes that stand in the conversation they name", () => {

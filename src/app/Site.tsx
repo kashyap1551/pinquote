@@ -20,7 +20,7 @@ export function Site({ model }: { model: Model }) {
   const conversations = model.study.conversations.length;
   const numbers = [
     { figure: String(conversations), label: HOME.numbers.conversations },
-    { figure: String(model.study.moments.length), label: HOME.numbers.quotes },
+    { figure: String([...model.report.main, ...model.report.once].flatMap((p) => [...p.moments, ...p.good]).length), label: HOME.numbers.quotes },
     { figure: String(model.top.length), label: HOME.numbers.problems },
   ];
 
