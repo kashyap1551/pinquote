@@ -23,8 +23,8 @@ export const REASONING = { reasoning_effort: "low", include_reasoning: false } a
 // Claude (PQ-27), beside the model above.
 // Ids, efforts and prices read on 2026-12-11 at https://platform.claude.com/docs/en/about-claude/models/overview and /pricing.
 
-export type ClaudeModel = "claude-haiku-5-5" | "claude-sonnet-5-5";
-export type Step = "extract" | "group" | "ask" | "spec" | "label";
+export type ClaudeModel = "claude-haiku-5-5" | "claude-sonnet-5-5" | "claude-sonnet-5-6";
+export type Step = "extract" | "group" | "ask" | "spec" | "label" | "moments" | "problems";
 export type ProviderName = "openrouter" | "anthropic";
 export type StepSetting = { provider: "openrouter"; model: typeof MODEL } | { provider: "anthropic"; model: ClaudeModel };
 
@@ -39,6 +39,9 @@ export const STEPS: Record<Step, StepSetting> = {
   spec: { provider: "anthropic", model: "claude-haiku-5-5" },
   // Marks who spoke in a recording that Groq wrote down (PQ-29): the fallback only, see TRANSCRIBER.
   label: { provider: "anthropic", model: "claude-haiku-5-5" },
+  // The business report (PQ-59): the moments in one conversation, then the problems they make together.
+  moments: { provider: "anthropic", model: "claude-haiku-5-5" },
+  problems: { provider: "anthropic", model: "claude-haiku-5-5" },
 };
 
 /**
@@ -56,12 +59,18 @@ export const CLAUDE_LIMITS: Record<Step, Omit<ClaudeSetting, "model">> = {
   ask: { effort: "low", maxTokens: 4_000 },
   spec: { effort: "medium", maxTokens: 6_000 },
   label: { effort: "low", maxTokens: 8_000 },
+  // Chosen on round 1 of the invented company (PQ-59): reading at high effort missed nothing that medium missed; grouping at high took 55
+  // seconds for 20 conversations and scored no better.
+  moments: { effort: "high", maxTokens: 12_000 },
+  problems: { effort: "medium", maxTokens: 40_000 },
 };
 
 /** Dollars for a million tokens. Haiku's prices are those for prompts up to 100,000 tokens, and no longer prompt is sent. */
 export const CLAUDE_PRICES: Record<ClaudeModel, { input: number; output: number; cacheWrite: number; cacheRead: number }> = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
+  // Read on 2026-12-25 at https://platform.claude.com/docs/en/models/sonnet-5-6/overview.
+  "claude-sonnet-5-6": { input: 2, output: 10, cacheWrite: 2.5, cacheRead: 0.1 },
 };
 
 export type ClaudeUsage = { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null };

@@ -66,6 +66,8 @@ describe("the table", () => {
       ask: { provider: "openrouter", model: MODEL },
       spec: { provider: "anthropic", model: "claude-haiku-5-5" },
       label: { provider: "anthropic", model: "claude-haiku-5-5" },
+      moments: { provider: "anthropic", model: "claude-haiku-5-5" },
+      problems: { provider: "anthropic", model: "claude-haiku-5-5" },
     });
     expect(MODEL).toBe("openai/gpt-oss-120b");
   });

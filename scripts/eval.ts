@@ -20,6 +20,8 @@ import { prepare } from "../src/lib/day0/pipeline";
 import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
 import { audioEval, RECORDINGS_DIR } from "../src/lib/day0/audioEval";
 import { HARD_DIR } from "../src/lib/day0/hardSet";
+import { NIGHT_DIR } from "../src/lib/day0/night";
+import { rotaplumEval } from "../src/lib/day0/rotaplumEval";
 import { hardAudioEval } from "../src/lib/day0/hardEval";
 import { specZdrCheck } from "../src/lib/day0/specZdrCheck";
 import { typeSecret } from "../src/lib/day0/secret";
@@ -32,6 +34,11 @@ import { audioStandIn } from "../tests/fixtures/audioStandIn";
 import { siteStandIn } from "../tests/fixtures/siteStandIn";
 import { standIn } from "../tests/fixtures/smokeStandIn";
 
+// PQ-59: the business report on the invented company Rotaplum, scored against its planted problems (src/lib/day0/rotaplumEval.ts).
+// npm run eval -- --rotaplum --round-1 --dry        shows the plan; nothing is sent
+// npm run eval -- --rotaplum --round-1 [--model=x]  20 conversations. Paid: only with PINQUOTE_NIGHT_USD set by the owner, the most the night may cost
+// npm run eval -- --rotaplum --all                  all 60, three times, totals only
+//
 // PQ-37: the live site, walked once by the owner: the sample recording uploaded and a spec drafted, with his access code typed at the prompt.
 // npm run eval -- --site --dry                      made-up answers; nothing is sent and no code is asked for
 // PINQUOTE_LIVE_GO=yes npm run eval -- --site       the live run, typed by the owner: at most 4 requests and $0.20
@@ -96,6 +103,13 @@ const kept =
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
+  if (args.includes("--rotaplum")) {
+    const loadSettings = () => {
+      if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+    };
+    // The amount is taken from the shell here, before any settings file is read, so that a file cannot set it.
+    return rotaplumEval({ args, env: process.env, loadSettings, say: (line) => console.log(line), keep: (name, value) => writeJson(join(NIGHT_DIR, `run-${name}.json`), value) });
+  }
   const modes: string[] = args.filter((a) => a === "--smoke" || a === "--audio" || a === "--audio-hard" || a === "--spec-zdr" || a === "--site");
   if (args.some((a) => a !== "--dry" && !modes.includes(a)) || modes.length > 1) {
     console.error("Unknown argument. Use: npm run eval -- [--smoke | --audio | --audio-hard | --spec-zdr | --site] [--dry], with PINQUOTE_LIVE_GO=yes for a live run");

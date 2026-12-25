@@ -7,12 +7,15 @@ import { AiError } from "./groq";
 
 export const ANTHROPIC_URL = "https://api.anthropic.com";
 
+/** Grouping the moments of 60 conversations takes longer than any other step (PQ-59). Under the 300 seconds the host allows a request. */
+export const LONG_ANSWER_MS = 280_000;
+
 /**
  * What the SDK would otherwise take from the environment is said here: where requests go, how they are signed, and that it logs nothing
  * (its debug log holds whole requests). It tries a busy or failing service (429, 529 and the like) twice more, waiting longer each time.
  */
-export const anthropicClient = (apiKey: string, fetcher?: typeof fetch): Anthropic =>
-  new Anthropic({ apiKey, authToken: null, baseURL: ANTHROPIC_URL, logLevel: "off", maxRetries: 2, timeout: 90_000, ...(fetcher ? { fetch: fetcher } : {}) });
+export const anthropicClient = (apiKey: string, fetcher?: typeof fetch, timeout = 90_000): Anthropic =>
+  new Anthropic({ apiKey, authToken: null, baseURL: ANTHROPIC_URL, logLevel: "off", maxRetries: 2, timeout, ...(fetcher ? { fetch: fetcher } : {}) });
 
 function failure(error: unknown): AiError {
   const status = error instanceof Anthropic.APIError ? error.status : undefined;

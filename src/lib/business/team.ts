@@ -25,9 +25,8 @@ const roleOf = (label: string): Role => (/sales|sell|vertrieb|verkauf|vente|vent
 function namesIn(text: string, role: Role): Member[] {
   return text
     .split(/[,;•]|\s(?:and|und|et|y|&)\s/)
-    .map((part) => bare(part.replace(/[*_]/g, "").replace(/\s+[-–—:]\s.*$/, "").replace(/\.$/, "").trim()))
-    .filter((name) => /^\p{L}/u.test(name) && !/^\p{Ll}/u.test(name) && name.length <= 60 && name.split(/\s+/).length <= 4)
-    .map((name) => ({ name, role }));
+    .map((part) => ({ name: bare(part.replace(/[*_]/g, "").replace(/\s+[-–—:]\s.*$/, "").replace(/\.$/, "").trim()), role: roleOf(/\(([^()]*)\)/.exec(part)?.[1] ?? "") || role }))
+    .filter(({ name }) => /^\p{L}/u.test(name) && !/^\p{Ll}/u.test(name) && name.length <= 60 && name.split(/\s+/).length <= 4);
 }
 
 /** The team in a business description: the line "Our team: A, B" or the lines below such a heading, each with or without "Sales:" in front. */

@@ -92,6 +92,8 @@ export function createClaudeClient(options: {
   dailyCalls?: number;
   counter?: Calls;
   limit?: ReturnType<typeof createLimiter>;
+  /** Other models and efforts than the table's: for a comparison (PQ-59). */
+  settings?: Partial<Record<Step, ClaudeSetting>>;
   now?: () => number;
   onLog?: (line: string, log: CallLog) => void;
 }) {
@@ -111,7 +113,7 @@ export function createClaudeClient(options: {
     // "extract-3" is the extraction step's third request.
     const step = request.step.split("-")[0] as Step;
     const entry = STEPS[step];
-    const setting: ClaudeSetting | undefined = entry?.provider === "anthropic" ? { model: entry.model, ...CLAUDE_LIMITS[step] } : undefined;
+    const setting: ClaudeSetting | undefined = options.settings?.[step] ?? (entry?.provider === "anthropic" ? { model: entry.model, ...CLAUDE_LIMITS[step] } : undefined);
     const started = now();
     const log: CallLog = { step: request.step, promptHash: request.promptHash, model: setting?.model ?? "none", promptTokens: 0, completionTokens: 0, seconds: 0, costUsd: 0, requests: 0, answerSeconds: 0, outcome: "ok" };
     try {
