@@ -1,0 +1,217 @@
+import { z } from "zod";
+import { checkGroups, checkMoments, holds, momentsSchema } from "../lib/business/analyse";
+import { chooseOurs, conversationOf, customerKey, isLabel, linesOf, problemOf, rematch, type Conversation, type Draft } from "../lib/business/conversation";
+import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
+import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
+import { bare, hideTeam, teamOf, withoutTeam, type Member } from "../lib/business/team";
+import { FIXES, MOMENT_KINDS, type Group, type Moment } from "../lib/business/types";
+import { CODE_HEADER } from "../lib/live/limits";
+
+// The business report in the browser (PQ-60). Pure code: what the person has added, what is sent, and what the page shows of the answers.
+
+/** A file as the page holds it. `bad`: why nothing could be read from it at all. */
+export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | null; /** The person has checked who is on our side. */ checked: boolean };
+
+export type Read = { moments: Moment[]; dropped: number };
+
+/** Everything the person has done so far, kept in this browser. */
+export type Work = { description: string; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null };
+
+export const NO_WORK: Work = { description: "", entries: [], read: {}, failed: [], groups: null };
+
+/** What an entry still needs before it can be read, or null. */
+export type Needs = Exclude<Entry["bad"], null> | Exclude<ReturnType<typeof problemOf>, null> | "customer" | "check";
+
+export function needsOf(entry: Entry): Needs | null {
+  if (entry.bad) return entry.bad;
+  const draft = entry.draft!;
+  const problem = problemOf(draft);
+  if (problem) return problem;
+  if (!entry.checked && (draft.oursBy === "first" || draft.check.length > 0)) return "check";
+  return customerKey(draft.customer) ? null : "customer";
+}
+
+export const isUsable = (entry: Entry): boolean => needsOf(entry) === null;
+
+/** A changed description names another team: every file whose side the person did not choose is matched again. */
+export function withDescription(work: Work, description: string): Work {
+  const team = teamOf(description);
+  const same = JSON.stringify(team) === JSON.stringify(teamOf(work.description));
+  const entries = same ? work.entries : work.entries.map((entry) => (entry.draft && entry.draft.oursBy !== "chosen" ? { ...entry, checked: false, draft: rematch(entry.draft, team) } : entry));
+  // What was read was read with the old description.
+  return { ...work, description, entries, read: {}, failed: [], groups: null };
+}
+
+/** A changed file is read again, and the problems are grouped again. */
+export function withEntries(work: Work, change: (entries: Entry[]) => Entry[]): Work {
+  const entries = change(work.entries);
+  const before = new Map(work.entries.map((entry) => [entry.key, entry]));
+  const same = new Set(entries.filter((entry) => sentOf(before.get(entry.key)) === sentOf(entry)).map((entry) => entry.key));
+  const read = Object.fromEntries(Object.entries(work.read).filter(([key]) => same.has(key)));
+  // A conversation taken out takes its moments with it; the problems of the others stand.
+  const kept = entries.every((entry) => !work.read[entry.key] || read[entry.key]) && entries.filter(isUsable).every((entry) => read[entry.key]);
+  return { ...work, entries, read, failed: work.failed.filter((key) => same.has(key)), groups: kept ? work.groups : null };
+}
+
+/** The part of an entry that the AI is given. A corrected name or date changes only what code counts. */
+const sentOf = (entry: Entry | undefined): string => (entry?.draft && isUsable(entry) ? JSON.stringify([entry.draft.type, entry.draft.result, entry.draft.ours]) : "");
+
+export const waitingOf = (work: Work): Entry[] => work.entries.filter((entry) => isUsable(entry) && !work.read[entry.key]);
+
+export const teamIn = (work: Work): Member[] => teamOf(work.description);
+
+const conversationIn = (entry: Entry): Conversation => conversationOf(entry.draft!, entry.key);
+
+export const choose = (entry: Entry, ours: readonly string[], team: readonly Member[]): Entry => ({ ...entry, checked: true, draft: chooseOurs(entry.draft!, ours, team) });
+
+// What goes to the server. The names of the team, the customer's name, the date and the file's name stay here.
+
+export function readBody(work: Work, entry: Entry): string {
+  const { id, type, result } = conversationIn(entry);
+  return JSON.stringify({ business: businessFor(work), conversation: { id, type, result, lines: linesOf(entry.draft!).map(({ role, text }) => ({ role, text })) } });
+}
+
+/** What the AI is told of the business: the description without the line that names the team. */
+export const businessFor = (work: Work): string => withoutTeam(work.description, teamIn(work)).trim();
+
+export function groupBody(work: Work): string {
+  const types = new Map(work.entries.flatMap((entry) => (entry.draft ? [[entry.key, entry.draft.type] as const] : [])));
+  const moments = momentsIn(work).map(({ id, kind, who, summary, conversation }) => ({ id, kind, who, summary: summary.slice(0, 600), type: types.get(conversation)! }));
+  return JSON.stringify({ business: businessFor(work), moments });
+}
+
+const momentsIn = (work: Work): Moment[] => work.entries.flatMap((entry) => work.read[entry.key]?.moments ?? []);
+
+const readAnswer = momentsSchema.extend({ dropped: z.number().int().nonnegative() });
+const groupAnswer = z.object({ groups: z.array(z.object({ title: z.string().min(1), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() })) });
+
+/** The server's answer for one conversation. Every quote is looked for again here, and the names of our people are hidden. */
+export function takeMoments(work: Work, entry: Entry, answer: unknown): Read {
+  const said = readAnswer.parse(answer);
+  const { moments, dropped } = checkMoments(said.moments, conversationIn(entry), teamIn(work));
+  return { moments, dropped: dropped + said.dropped };
+}
+
+export const takeGroups = (work: Work, answer: unknown): Group[] =>
+  checkGroups({ problems: groupAnswer.parse(answer).groups.map(({ momentIds, ...group }) => ({ ...group, moment_ids: momentIds })) }, momentsIn(work), businessFor(work), teamIn(work));
+
+/** With nothing but good answers there is nothing to group. */
+export const hasProblems = (work: Work): boolean => momentsIn(work).some((m) => m.kind !== "good_answer");
+
+export type Refusal = { status: number; message: string };
+const refusalSchema = z.object({ message: z.string() });
+
+/** One request. A refusal is the server's own sentence; what cannot be reached at all throws. */
+export async function ask(path: typeof READ_PATH | typeof GROUP_PATH, body: string, code: string): Promise<{ answer: unknown } | Refusal> {
+  const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", [CODE_HEADER]: code }, body });
+  const answer: unknown = await response.json();
+  if (response.ok) return { answer };
+  return { status: response.status, message: refusalSchema.parse(answer).message };
+}
+
+const momentSchema: z.ZodType<Moment> = z.object({
+  id: z.string(),
+  conversation: z.string(),
+  kind: z.enum(MOMENT_KINDS),
+  who: z.enum(["customer", "us"]),
+  quote: z.string(),
+  lines: z.array(z.string()),
+  summary: z.string(),
+  severity: z.enum(["high", "medium", "low"]),
+  person: z.string().optional(),
+});
+const draftSchema: z.ZodType<Draft> = z.object({
+  file: z.string(),
+  format: z.enum(["text", "vtt", "srt", "email"]),
+  turns: z.array(z.object({ speaker: z.string(), text: z.string(), start: z.string().optional() })),
+  messages: z.number(),
+  speakers: z.array(z.string()),
+  type: z.enum(["sales", "service"]),
+  date: z.string(),
+  result: z.enum(["won", "lost", "open", ""]),
+  customer: z.string(),
+  ours: z.array(z.string()),
+  person: z.string(),
+  oursBy: z.enum(["full", "first", "none", "chosen"]),
+  check: z.array(z.string()),
+});
+const workSchema: z.ZodType<Work> = z.object({
+  description: z.string(),
+  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice"]).nullable(), checked: z.boolean() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
+  read: z.record(z.string(), z.object({ moments: z.array(momentSchema), dropped: z.number() })),
+  failed: z.array(z.string()),
+  groups: z.array(z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() })).nullable(),
+});
+
+/** What is saved, or null when it cannot be read. */
+export function parseWork(text: string | null): Work | null {
+  if (text === null) return NO_WORK;
+  try {
+    return workSchema.parse(JSON.parse(text));
+  } catch {
+    // Not what this version saves. The page says so and offers to delete it.
+    return null;
+  }
+}
+
+// What the page shows.
+
+/** A finished reading: the visitor's own, or the example's. `lines` may come later (the example's do). */
+export type Study = { team: Member[]; conversations: Conversation[]; moments: Moment[]; groups: Group[]; dropped: number; /** Conversations that could not be read. */ failed: number };
+
+/**
+ * A study as a report may show it: no name of one of our people in a quote, a summary, a title or a line. Our own speakers have a label in
+ * place of their name; who they are stays in `person`, which only code counts with.
+ */
+export function hideNames(study: Study): Study {
+  // Someone the person chose by hand may be missing in the team's list. A label such as "Speaker 1" is no name.
+  const chosen = study.conversations.flatMap((c) => [c.person, ...c.lines.filter((line) => line.role === "interviewer").map((line) => bare(line.speaker))]);
+  const team = [...study.team, ...[...new Set(chosen)].filter((name) => name && !isLabel(name)).map((name) => ({ name, role: "" as const }))];
+  const theirs = new Map(study.conversations.map((c) => [c.id, [...new Set(c.lines.filter((line) => line.role === "customer").map((line) => line.speaker))]]));
+  const hide = (text: string, id: string) => hideTeam(text, team, theirs.get(id));
+  return {
+    ...study,
+    conversations: study.conversations.map((c) => ({ ...c, lines: c.lines.map((line) => ({ ...line, speaker: line.role === "customer" ? line.speaker : "", text: hide(line.text, c.id) })) })),
+    moments: study.moments.map((m) => ({ ...m, quote: hide(m.quote, m.conversation), summary: hide(m.summary, m.conversation) })),
+    groups: study.groups.map((g) => ({ ...g, title: hideTeam(g.title, team), question: hideTeam(g.question, team) })),
+  };
+}
+
+export function studyOf(work: Work): Study {
+  const entries = work.entries.filter((entry) => work.read[entry.key] && isUsable(entry));
+  const conversations = entries.map(conversationIn);
+  const all = entries.flatMap((entry) => work.read[entry.key].moments);
+  const lines = new Map(conversations.map((c) => [c.id, c.lines]));
+  // Kept in the browser since: looked for once more before it is shown.
+  const moments = all.filter((m) => holds(m, lines.get(m.conversation)!));
+  const known = new Set(moments.map((m) => m.id));
+  const groups = (work.groups ?? []).map((g) => ({ ...g, momentIds: g.momentIds.filter((id) => known.has(id)) })).filter((g) => g.momentIds.length > 0);
+  const dropped = entries.reduce((sum, entry) => sum + work.read[entry.key].dropped, 0) + all.length - moments.length;
+  return hideNames({ team: teamIn(work), conversations, moments, groups, dropped, failed: work.failed.length });
+}
+
+/** The most main problems the report shows. */
+export const MAX_MAIN = 5;
+
+export type Model = { study: Study; report: Report; /** The main problems shown, and those past the fifth. */ top: Problem[]; more: Problem[]; byId: Map<string, Conversation> };
+
+export function modelOf(study: Study): Model {
+  const report = buildReport(study.conversations, study.moments, study.groups);
+  return { study, report, top: report.main.slice(0, MAX_MAIN), more: report.main.slice(MAX_MAIN), byId: new Map(study.conversations.map((c) => [c.id, c])) };
+}
+
+export const seenWith = (model: Model, problem: Problem) =>
+  (["sales", "service"] as const).flatMap((role) => {
+    const people = peopleOf(problem, model.study.conversations, model.study.team, role);
+    return people ? [{ role, ...people }] : [];
+  });
+
+const WEIGHT = { high: 3, medium: 2, low: 1 } as const;
+
+/** The two quotes that show a problem best: a customer's words first, the most serious, from two different customers when there are two. */
+export function twoQuotes(model: Model, problem: Problem): Moment[] {
+  const customer = (m: Moment) => customerKey(model.byId.get(m.conversation)!.customer);
+  const order = [...problem.moments].sort((a, b) => Number(b.who === "customer") - Number(a.who === "customer") || WEIGHT[b.severity] - WEIGHT[a.severity]);
+  const second = order.find((m) => customer(m) !== customer(order[0])) ?? order[1];
+  return [order[0], second].filter(Boolean);
+}

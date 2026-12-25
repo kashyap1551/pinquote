@@ -1,0 +1,296 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { MAX_FILES } from "../../lib/business/conversation";
+import { MAX_DESCRIPTION } from "../../lib/business/limits";
+import { isUsable, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Work } from "../../live/business";
+import { addFiles } from "../../live/files";
+import { notesStore } from "../../live/notes";
+import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
+import { changeWork, workStore } from "../../live/workStore";
+import { CodeHelp } from "../Chrome";
+import { goTo, leave, useAddress } from "../demo/address";
+import { Shell } from "../Shell";
+import { LIVE, REPORT, WORK } from "../wording";
+import { FileRow } from "./Files";
+import { Report } from "./Report";
+
+// The visitor's own report (PQ-60): describe the business, add conversations, read the report. All of it is kept in this browser.
+
+export function Own() {
+  const text = useSyncExternalStore(workStore.subscribe, workStore.read, () => null);
+  const work = useMemo(() => parseWork(text), [text]);
+  const address = useAddress();
+  // The code is held while the page is open, and never saved.
+  const [code, setCode] = useState("");
+  const [saved, setSaved] = useState(true);
+  const change = (next: (work: Work) => Work) => {
+    const kept = changeWork(next);
+    setSaved(kept);
+    return kept;
+  };
+
+  function deleteAll() {
+    if (!window.confirm(WORK.confirmDelete)) return;
+    const gone = [workStore.remove(), notesStore.own.remove()].every(Boolean);
+    setSaved(true);
+    if (!gone) window.alert(WORK.notDeleted);
+    else if (window.location.search) leave("edit", "view", "call", "lines");
+  }
+  const deleteButton = (
+    <button type="button" className="k-btn2" onClick={deleteAll}>
+      {WORK.deleteAll}
+    </button>
+  );
+  const notSaved = !saved && (
+    <p role="alert" className="k-problem">
+      {WORK.notSaved}
+    </p>
+  );
+
+  if (!work)
+    return (
+      <Shell title={WORK.heading} here="report">
+        <div className="k-card space-y-3">
+          <p role="alert">{WORK.broken}</p>
+          {deleteButton}
+        </div>
+      </Shell>
+    );
+  if (work.groups && !address.has("edit")) return <Finished work={work} notSaved={notSaved} deleteButton={deleteButton} />;
+  return (
+    <Shell title={WORK.heading} here="report">
+      <Form work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} />
+    </Shell>
+  );
+}
+
+function Finished({ work, notSaved, deleteButton }: { work: Work; notSaved: React.ReactNode; deleteButton: React.ReactNode }) {
+  const study = useMemo(() => studyOf(work), [work]);
+  return (
+    <Shell title={REPORT.heading} here="report">
+      {notSaved}
+      <Report study={study} owner="own" heading={REPORT.heading} note={REPORT.ownNote(study.conversations.length)}>
+        <button type="button" className="k-btn2" onClick={() => goTo(new URLSearchParams({ edit: "1" }))}>
+          {WORK.change}
+        </button>
+        {deleteButton}
+      </Report>
+    </Shell>
+  );
+}
+
+type FormProps = { work: Work; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode };
+
+function Form({ work, change, code, setCode, notSaved, deleteButton }: FormProps) {
+  const [agreed, setAgreed] = useState(false);
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [ended, setEnded] = useState<Ended | null>(null);
+  const stop = useRef<AbortController | null>(null);
+  // A page that is left behind sends no more.
+  useEffect(() => () => stop.current?.abort(), []);
+
+  const team = useMemo(() => teamIn(work), [work]);
+  const usable = work.entries.filter(isUsable);
+  const waiting = waitingOf(work);
+  const open = work.entries.length - usable.length;
+  const bad = work.entries.filter((entry) => entry.bad).length;
+  const over = work.description.length - MAX_DESCRIPTION;
+  const running = progress !== null;
+  const needs = [(!work.description.trim() || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, !agreed && WORK.needs.tick, !code && WORK.needs.code].filter(Boolean);
+  const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
+
+  async function add(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const files = [...(input.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+    // So that the same file can be chosen again.
+    input.value = "";
+    setAgreed(false);
+    const { entries, leftOut } = await addFiles(work.entries, files, team);
+    setNote(leftOut > 0 ? WORK.leftOut(leftOut, MAX_FILES) : "");
+    const had = new Set(work.entries.map((entry) => entry.key));
+    change((now) => withEntries(now, (list) => [...list, ...entries.filter((entry) => !had.has(entry.key))]));
+  }
+
+  async function start(without = false) {
+    if (needs.length > 0 || running) return;
+    stop.current = new AbortController();
+    setEnded(null);
+    const result = await runWork({ read: () => parseWork(workStore.read()) ?? NO_WORK, change, code, say: setProgress, signal: stop.current.signal }, without);
+    setProgress(null);
+    setEnded(result);
+    if (result.kind === "report") {
+      if (window.location.search) leave("edit");
+      window.scrollTo(0, 0);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <p className="text-ink-2">{WORK.intro}</p>
+      <p>
+        <Link href="/example" prefetch={false} className="ds-link">
+          {WORK.example}
+        </Link>
+      </p>
+      {work.groups && (
+        <button type="button" className="k-btn2" onClick={() => leave("edit")}>
+          {WORK.toReport}
+        </button>
+      )}
+      {notSaved}
+      <fieldset disabled={running} className="min-w-0 space-y-5">
+        <section aria-labelledby="business" className="k-card space-y-2">
+          <h2 id="business" className="k-h">
+            {WORK.steps.business}
+          </h2>
+          <label className="block font-medium">
+            {WORK.description}
+            <textarea
+              dir="auto"
+              rows={9}
+              className="k-input"
+              aria-describedby="description-hint"
+              aria-invalid={over > 0}
+              value={work.description}
+              onChange={(e) => {
+                const { value } = e.target;
+                setAgreed(false);
+                change((now) => withDescription(now, value));
+              }}
+            />
+          </label>
+          <p id="description-hint" className="k-meta">
+            {WORK.descriptionHint} {WORK.descriptionExample}
+          </p>
+          {over > 0 && <p className="k-problem">{WORK.descriptionLong(over)}</p>}
+          {work.description.trim() && <p data-team className="text-ink-2">{team.length > 0 ? WORK.team(team.map((member) => member.name).join(", ")) : WORK.noTeam}</p>}
+        </section>
+
+        <section aria-labelledby="files" className="space-y-3">
+          <div className="k-card space-y-2">
+            <h2 id="files" className="k-h">
+              {WORK.steps.files}
+            </h2>
+            <label className="block font-medium">
+              {WORK.add(MAX_FILES)}
+              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,text/plain" className="k-input" aria-describedby="files-hint" onChange={add} />
+            </label>
+            <p id="files-hint" className="k-meta">
+              {WORK.addHint}
+            </p>
+            {note && (
+              <p role="alert" className="k-problem">
+                {note}
+              </p>
+            )}
+            {work.entries.length > 0 && (
+              <p role="status" data-count className="font-medium">
+                {WORK.count(usable.length, work.entries.length)}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {(open > 0 || onlyOpen) && (
+                <button type="button" className="ds-chip" aria-pressed={onlyOpen} onClick={() => setOnlyOpen(!onlyOpen)}>
+                  {WORK.onlyOpen}
+                </button>
+              )}
+              {bad > 1 && (
+                <button type="button" className="ds-link" onClick={() => change((now) => withEntries(now, (list) => list.filter((entry) => !entry.bad)))}>
+                  {WORK.removeBad}
+                </button>
+              )}
+            </div>
+          </div>
+          <ul className="space-y-3">
+            {shown.map((entry) => (
+              <FileRow
+                key={entry.key}
+                entry={entry}
+                team={team}
+                set={(next) => {
+                  setAgreed(false);
+                  change((now) => withEntries(now, (list) => list.map((other) => (other.key === next.key ? next : other))));
+                }}
+                remove={() => change((now) => withEntries(now, (list) => list.filter((other) => other.key !== entry.key)))}
+              />
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="read" className="k-card space-y-3">
+          <h2 id="read" className="k-h">
+            {WORK.steps.read}
+          </h2>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--accent)" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <span>{WORK.consent}</span>
+          </label>
+          <p className="k-meta">{WORK.consentNote}</p>
+          <p>
+            <a href="/privacy" target="_blank" rel="noopener" className="ds-link">
+              {LIVE.privacyLink}
+            </a>
+          </p>
+          <label className="block font-medium">
+            {LIVE.code}
+            <input type="password" autoComplete="off" className="k-input" aria-describedby="code-help" value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+          <CodeHelp id="code-help" />
+          {needs.length > 0 && !running && (
+            <p id="needs" className="k-meta">
+              {WORK.stillNeeded} {needs.join(", ")}.
+            </p>
+          )}
+          {open > 0 && usable.length > 0 && <p className="k-meta">{WORK.skips(open)}</p>}
+          {!running && (
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" className="k-btn" disabled={needs.length > 0} aria-describedby={needs.length > 0 ? "needs" : undefined} onClick={() => start()}>
+                {waiting.length === 0 ? WORK.finish : Object.keys(work.read).length > 0 ? WORK.goOn(waiting.length) : WORK.start(waiting.length)}
+              </button>
+              {waiting.length > 0 && <span className="k-meta">{WORK.about(minutesLeft(waiting.length, 0) + 1)}</span>}
+            </div>
+          )}
+        </section>
+      </fieldset>
+
+      {/* Always there, so that a screen reader hears what changes in it. */}
+      <div role="status" data-progress>
+        {progress && (
+          <div className="k-card space-y-3">
+            <p className="font-medium">{progress.grouping ? WORK.grouping : WORK.progress(progress.done, progress.all)}</p>
+            {!progress.grouping && (
+              <>
+                <progress className="w-full accent-(--accent)" aria-label={WORK.progress(progress.done, progress.all)} max={progress.all} value={progress.done} />
+                <p className="k-meta">{progress.all - progress.done > 0 && minutesLeft(progress.all - progress.done, progress.seconds) > 1 ? WORK.left(minutesLeft(progress.all - progress.done, progress.seconds)) : WORK.leftLess}</p>
+              </>
+            )}
+            <button type="button" className="k-btn2" onClick={() => stop.current?.abort()}>
+              {WORK.stop}
+            </button>
+          </div>
+        )}
+        {ended && ended.kind !== "report" && ended.kind !== "failed" && <p className="k-problem">{ended.kind === "stopped" ? ended.message : ended.kind === "unreachable" ? WORK.unreachable : WORK.stopped}</p>}
+      </div>
+      {!running && work.failed.length > 0 && (
+        <div className="k-card space-y-3">
+          <p>{WORK.failed(work.failed.length)}</p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="k-btn2" disabled={needs.length > 0} onClick={() => start()}>
+              {WORK.retry}
+            </button>
+            {Object.keys(work.read).length > 0 && (
+              <button type="button" className="k-btn2" disabled={needs.length > 0} onClick={() => start(true)}>
+                {WORK.without}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {deleteButton}
+    </div>
+  );
+}

@@ -87,12 +87,12 @@ export async function readBody<T>(request: Request, max: number, schema: z.ZodTy
   }
 }
 
-/** Counts one more of today's runs, or says there is none left. A cap that cannot be read allows nothing. */
-export function takeRun(env: Record<string, string | undefined>, counter: Counter, now: Date): boolean {
+/** Counts one more of today's runs, or says there is none left. A cap that cannot be read allows nothing. `perRun`: the requests one run is made of. */
+export function takeRun(env: Record<string, string | undefined>, counter: Counter, now: Date, perRun = 1): boolean {
   const cap = Number(optionalSetting("LIVE_DAILY_CAP", env) ?? DEFAULT_DAILY_CAP);
   const today = now.toISOString().slice(0, 10);
   if (counter.day !== today) Object.assign(counter, { day: today, runs: 0 });
-  if (!(counter.runs < cap)) return false;
+  if (!(counter.runs < cap * perRun)) return false;
   counter.runs++;
   return true;
 }

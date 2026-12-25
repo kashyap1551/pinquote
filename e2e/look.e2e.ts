@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMO, FOOTER, HOME, THEME } from "../src/app/wording";
+import { DEMO, FOOTER, HOME, THEME, REPORT } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { matches, rankThemes, type Filter } from "../src/lib/insights/rank";
 import { accessible, watch } from "./helpers";
@@ -172,7 +172,7 @@ for (const theme of ["light", "dark"] as const) {
     await accessible(page);
     await fits();
     // The picture is only a picture: the links on the page are the real ones.
-    await expect(page.getByRole("link")).toHaveText([HOME.how, DEMO.nav.privacy, HOME.github, HOME.demo, DEMO.nav.add, "contact@chinmaykashyap.com", HOME.github, FOOTER.caseStudy, FOOTER.caseStudy]);
+    await expect(page.getByRole("link")).toHaveText([HOME.how, DEMO.nav.privacy, HOME.github, HOME.demo, DEMO.nav.add, "contact@chinmaykashyap.com", HOME.github, FOOTER.caseStudy, FOOTER.caseStudy, REPORT.oldDemo]);
     await expect(page.getByRole("navigation", { name: HOME.menu }).getByRole("link", { name: HOME.github })).toHaveAttribute("href", "https://github.com/kashyap1551/pinquote");
     await shot("home");
     await shot("home-full", true);

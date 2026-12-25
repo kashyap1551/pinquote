@@ -14,14 +14,15 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   forbidOnly: Boolean(process.env.CI),
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
-  outputDir: "test-results",
+  outputDir: `test-results/${PORT}`,
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },
     { name: "phone", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
   ],
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    // PINQUOTE_E2E_BUILT=yes: `npm run build` has just been run, so that several parts (--shard=1/4, each on a port of its own) can share it.
+    command: `${process.env.PINQUOTE_E2E_BUILT === "yes" ? "" : "npm run build && "}npm run start -- -p ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 300_000,

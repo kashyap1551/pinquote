@@ -49,7 +49,8 @@ describe("SPEC_ZDR on: the words say the spec step goes through OpenRouter", () 
   it("change the note, the consent sentence and the summary, and no longer say Anthropic has the spec step's quotes", () => {
     expect(specNote(true)).toBe(ZDR.specNote);
     expect(consent(true)).toBe(ZDR.consent);
-    for (const words of [specNote(true), consent(true), on.inShort.join("\n")]) {
+    // The line on the business report (PQ-60) is not about the spec step.
+    for (const words of [specNote(true), consent(true), on.inShort.slice(0, 5).join("\n")]) {
       expect(words).not.toContain("Anthropic");
       expect(words).not.toContain("30 days");
       expect(words).not.toContain("longer in some cases");
@@ -73,8 +74,8 @@ describe("SPEC_ZDR on: the words say the spec step goes through OpenRouter", () 
     expect(on.sections[4].text).toHaveLength(PRIVACY.sections[4].text.length - 1);
     expect(on.sections[4].text.slice(0, 3)).toEqual(PRIVACY.sections[4].text.slice(0, 3));
     expect(on.sections[4].text.at(-1)).toBe(PRIVACY.sections[4].text.at(-1));
-    expect(on.inShort).toHaveLength(5);
-    expect([0, 1, 4].map((at) => on.inShort[at])).toEqual([0, 1, 4].map((at) => PRIVACY.inShort[at]));
+    expect(on.inShort).toHaveLength(6);
+    expect([0, 1, 4, 5].map((at) => on.inShort[at])).toEqual([0, 1, 4, 5].map((at) => PRIVACY.inShort[at]));
   });
 
   it("drop every sentence that says the spec step goes to Anthropic or is kept for 30 days", () => {
@@ -90,6 +91,8 @@ describe("SPEC_ZDR on: the words say the spec step goes through OpenRouter", () 
       "What OpenRouter and the companies behind it keep",
       "What is sent, and to whom",
       "Who runs the model that drafts the spec",
+      // PQ-60: not the spec step.
+      "If you make a report on your business",
     ]);
     expect(text).toContain("Claude Haiku 5.5, after emails and phone numbers are removed");
     expect(text).toContain("If neither answers, the draft fails");

@@ -19,11 +19,18 @@ const WAYS = [
   { href: "/add", label: DEMO.nav.add, here: "add" },
 ] as const;
 
-export function Shell({ title, children, here }: { title: string; children: ReactNode; here?: "add" | "privacy" }) {
+/** The pages of the business report (PQ-60). */
+const REPORT_WAYS = [
+  { href: "/example", label: DEMO.nav.example, here: "example" },
+  { href: "/report", label: DEMO.nav.report, here: "report" },
+] as const;
+
+export function Shell({ title, children, here }: { title: string; children: ReactNode; here?: "add" | "privacy" | "example" | "report" }) {
+  const ways = here === "example" || here === "report" ? REPORT_WAYS : WAYS;
   return (
-    <div className="app-ground">
+    <div className="app-ground print:bg-white">
       <div className="mx-auto max-w-3xl px-4 py-5 pb-16 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="print:hidden flex flex-wrap items-center justify-between gap-3">
           <Link href="/" prefetch={false} className="inline-flex min-h-10 items-center rounded-lg">
             <Brand />
           </Link>
@@ -32,8 +39,8 @@ export function Shell({ title, children, here }: { title: string; children: Reac
             <ThemeSwitch />
           </div>
         </header>
-        <nav aria-label={DEMO.nav.label} className="mt-3 flex flex-wrap gap-1">
-          {WAYS.map((way) => (
+        <nav aria-label={DEMO.nav.label} className="mt-3 flex flex-wrap gap-1 print:hidden">
+          {ways.map((way) => (
             <Link key={way.href} href={way.href} prefetch={false} className="k-navi px-3! text-[15px]"
               aria-current={"here" in way && way.here === here ? "page" : undefined}
               data-qa-skip={"here" in way && way.here === here ? "the page already shown" : undefined}
@@ -46,7 +53,7 @@ export function Shell({ title, children, here }: { title: string; children: Reac
           <h1 className="mb-3 font-serif text-[40px] leading-[44px] tracking-[-0.01em] text-ink">{title}</h1>
           {children}
         </main>
-        <Footer className="mt-12" />
+        <Footer className="mt-12 print:hidden" />
       </div>
     </div>
   );

@@ -24,5 +24,5 @@ export function privacyWords(on = zdrWordsOn()) {
     if (section === anthropic) return ZDR.whoRuns;
     return section;
   });
-  return { ...PRIVACY, inShort: [PRIVACY.inShort[0], PRIVACY.inShort[1], ZDR.inShort[0], ZDR.inShort[1], PRIVACY.inShort[4]], sections };
+  return { ...PRIVACY, inShort: [PRIVACY.inShort[0], PRIVACY.inShort[1], ZDR.inShort[0], ZDR.inShort[1], PRIVACY.inShort[4], PRIVACY.inShort[5]], sections };
 }

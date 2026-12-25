@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DEMO, FOOTER, HOME, LIVE } from "./wording";
+import { DEMO, FOOTER, HOME, LIVE, REPORT } from "./wording";
 
 // What every page carries (PQ-50): one top menu, one footer, and the line that stands under each access code field.
 
@@ -33,7 +33,8 @@ export function SiteMenu({ here }: { here?: "privacy" }) {
   );
 }
 
-export function Footer({ className = "" }: { className?: string }) {
+/** `onDemo`: the demo for product managers itself, where a link to it would lead nowhere. */
+export function Footer({ className = "", onDemo = false }: { className?: string; onDemo?: boolean }) {
   return (
     <footer className={`k-meta ${className}`}>
       <p className="flex flex-wrap items-center gap-x-1.5">
@@ -42,6 +43,14 @@ export function Footer({ className = "" }: { className?: string }) {
         <a className="ds-link" href={CASE_STUDY}>
           {FOOTER.caseStudy}
         </a>
+        {!onDemo && (
+          <>
+            <span aria-hidden="true">·</span>
+            <Link className="ds-link" href="/demo" prefetch={false}>
+              {REPORT.oldDemo}
+            </Link>
+          </>
+        )}
       </p>
       <p className="mt-1">{FOOTER.early}</p>
     </footer>

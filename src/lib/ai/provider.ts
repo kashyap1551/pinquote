@@ -1,5 +1,5 @@
 import { optionalSetting, specZdrIsOn } from "../config";
-import { anthropicClient, anthropicSend } from "./anthropic";
+import { anthropicClient, anthropicSend, LONG_ANSWER_MS } from "./anthropic";
 import { createClaudeClient } from "./claude";
 import { AiError, type GroqClient } from "./groq";
 import { DEFAULT_DAILY_CALLS, SPEC_ZDR_MODEL, STEPS, type ProviderName, type Step } from "./models";
@@ -41,7 +41,7 @@ export function createProvider(picked: Picked, env: Environment, log: (line: str
   const build = (name: ProviderName, apiKey: string): Client =>
     name === "openrouter"
       ? createOpenRouterClient({ apiKey, onLog: log })
-      : createClaudeClient({ send: anthropicSend(anthropicClient(apiKey)), dailyCalls: Number(optionalSetting("AI_DAILY_CALL_CAP", env) ?? DEFAULT_DAILY_CALLS), onLog: log });
+      : createClaudeClient({ send: anthropicSend(picked.problems ? anthropicClient(apiKey, undefined, LONG_ANSWER_MS) : anthropicClient(apiKey)), dailyCalls: Number(optionalSetting("AI_DAILY_CALL_CAP", env) ?? DEFAULT_DAILY_CALLS), onLog: log });
   return {
     chat: async (request) => {
       // "extract-3" is the extraction step's third request.

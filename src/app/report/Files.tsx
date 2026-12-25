@@ -1,0 +1,124 @@
+"use client";
+
+import { useState } from "react";
+import { bare, type Member } from "../../lib/business/team";
+import { linesOf, type ConversationType, type Draft, type SalesResult } from "../../lib/business/conversation";
+import { choose, needsOf, type Entry } from "../../live/business";
+import { REPORT, WORK } from "../wording";
+
+// The list of conversations (PQ-58 item 5, PQ-60): each shows its type, date, customer, our side and result, and each can be corrected.
+
+const PICK = "k-input h-11";
+
+function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void }) {
+  const draft = entry.draft!;
+  const change = (values: Partial<Draft>) => set({ ...entry, draft: { ...draft, ...values } });
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="font-medium">
+          {WORK.type}
+          <select className={PICK} value={draft.type} onChange={(e) => change({ type: e.target.value as ConversationType })}>
+            {(["sales", "service"] as const).map((type) => (
+              <option key={type} value={type}>
+                {REPORT.types[type]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {draft.type === "sales" && (
+          <label className="font-medium">
+            {WORK.result}
+            <select className={PICK} value={draft.result} onChange={(e) => change({ result: e.target.value as SalesResult })}>
+              {(["", "won", "lost", "open"] as const).map((result) => (
+                <option key={result} value={result}>
+                  {REPORT.results[result]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="font-medium">
+          {WORK.customer}
+          <input className={PICK} value={draft.customer} maxLength={200} onChange={(e) => change({ customer: e.target.value })} />
+        </label>
+        <label className="font-medium">
+          {WORK.date}
+          <input type="date" className={PICK} value={draft.date} onChange={(e) => change({ date: e.target.value })} />
+        </label>
+      </div>
+      {draft.speakers.length > 1 && (
+        <fieldset>
+          <legend className="font-medium">{WORK.ours}</legend>
+          <div className="mt-1 flex flex-wrap gap-x-5">
+            {draft.speakers.map((speaker) => (
+              <label key={speaker} className="flex min-h-10 items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-(--accent)"
+                  checked={draft.ours.includes(speaker)}
+                  onChange={(e) => set(choose(entry, e.target.checked ? [...draft.ours, speaker] : draft.ours.filter((other) => other !== speaker), team))}
+                />
+                {speaker}
+              </label>
+            ))}
+          </div>
+          {needsOf(entry) === "check" && (
+            <button type="button" className="k-btn2 mt-2" onClick={() => set({ ...entry, checked: true })}>
+              {WORK.sideRight}
+            </button>
+          )}
+        </fieldset>
+      )}
+      <details onToggle={(e) => setSent(e.currentTarget.open)}>
+        <summary className="ds-link">{WORK.sent}</summary>
+        {sent && (
+          <ol tabIndex={0} aria-label={WORK.sent} className="max-h-80 space-y-1 overflow-y-auto rounded-lg bg-sunken p-3">
+            {linesOf(draft).map((line) => (
+              <li key={line.id} dir="auto">
+                <span className="k-meta">{line.role === "customer" ? REPORT.who.customer : REPORT.who[draft.type]}: </span>
+                {line.text}
+              </li>
+            ))}
+          </ol>
+        )}
+      </details>
+    </div>
+  );
+}
+
+export function FileRow({ entry, team, set, remove }: { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void }) {
+  const needs = needsOf(entry);
+  const { draft } = entry;
+  const said = draft ? [REPORT.types[draft.type], draft.date || REPORT.noDate, bare(draft.customer), draft.type === "sales" ? REPORT.results[draft.result] : ""].filter(Boolean).join(", ") : "";
+  // Open while it needs something, and it stays as the person leaves it.
+  const [open, setOpen] = useState(needs !== null);
+  return (
+    <li data-file={entry.key} data-needs={needs ?? ""} className="k-card p-4!">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium break-words text-ink">{entry.file}</p>
+          <p className="k-meta">{said}</p>
+        </div>
+        <span className={`k-pill ${needs ? "k-neu" : "k-up"}`}>{needs ? WORK.needsYou : WORK.ready}</span>
+      </div>
+      {needs && <p className="k-problem mt-3">{WORK.problems[needs]}</p>}
+      <div className="mt-1 flex flex-wrap items-center gap-x-5">
+        {draft && (
+          <button type="button" className="ds-link" aria-expanded={open} aria-label={`${open ? WORK.closeOne : WORK.open}: ${entry.file}`} onClick={() => setOpen(!open)}>
+            {open ? WORK.closeOne : WORK.open}
+          </button>
+        )}
+        <button type="button" className="ds-link" aria-label={WORK.removeOne(entry.file)} onClick={remove}>
+          {WORK.remove}
+        </button>
+      </div>
+      {draft && open && (
+        <div className="mt-3">
+          <Fields entry={entry} team={team} set={set} />
+        </div>
+      )}
+    </li>
+  );
+}

@@ -1,0 +1,165 @@
+import { expect, test, type Page } from "@playwright/test";
+import { FOLLOWUP, GUIDE, REPORT, WORK } from "../src/app/wording";
+import { accessible, watch } from "./helpers";
+
+// The business report (PQ-60) in a real browser. The server's answers are made up here: nothing can reach an AI.
+
+const talk = (us: string, them: string, days: number) => `${us}: Hello, you would be live tomorrow.\n${them}: Fine.\n${us}: Good.\n${them}: It took ${days} days.\n${`${us}: Right.\n${them}: Yes.\n`.repeat(4)}`;
+const upload = (name: string, text: string | Buffer) => ({ name, mimeType: "text/plain", buffer: Buffer.isBuffer(text) ? text : Buffer.from(text) });
+const DESCRIPTION = "We sell ovens. Setup takes three days.\n\nOur team: Ana Silva (sales), Bo Li (sales)";
+
+/** A made-up server. `fail`: the status for a conversation, or "cut" for no answer at all. */
+async function server(page: Page, fail: (id: string, n: number) => number | "cut" | null = () => null) {
+  const read: string[] = [];
+  let grouped = 0;
+  await page.route("**/api/business/read", async (route) => {
+    const { conversation } = route.request().postDataJSON() as { conversation: { id: string; lines: { role: string; text: string }[] } };
+    read.push(conversation.id);
+    const how = fail(conversation.id, read.length);
+    if (how === "cut") return route.abort("internetdisconnected");
+    if (how) return route.fulfill({ status: how, json: { error: "failed", message: "The AI service did not finish." } });
+    return route.fulfill({ json: { dropped: 0, moments: [{ kind: "problem", who: "customer", quote: conversation.lines[3].text, lines: ["L4"], summary: "Setup was late.", severity: "high" }] } });
+  });
+  await page.route("**/api/business/group", async (route) => {
+    grouped++;
+    const { moments } = route.request().postDataJSON() as { moments: { id: string }[] };
+    return route.fulfill({ json: { groups: [{ title: "Setup takes longer than we say", fix: "promise", momentIds: moments.map((m) => m.id), question: "How long does setup take?", fact: "Setup takes three days." }] } });
+  });
+  return { read, grouped: () => grouped };
+}
+
+async function fill(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]) {
+  await page.goto("/report");
+  await page.getByLabel(WORK.description).fill(DESCRIPTION);
+  await page.getByLabel(WORK.add(60)).setInputFiles(files);
+  await expect(page.locator("[data-file]")).toHaveCount(files.length);
+}
+async function ready(page: Page) {
+  await page.getByLabel(WORK.consent).check();
+  await page.getByLabel("Access code").fill("invented-code-0123456789");
+}
+const many = (n: number) => Array.from({ length: n }, (_, i) => upload(`2026-03-${String(i + 1).padStart(2, "0")} sales Firm ${String.fromCharCode(65 + i)} lost.txt`, talk(i % 2 ? "Ana Silva" : "Bo Li", "Dana", i + 4)));
+
+test("the example opens finished, with nothing typed and nothing asked of another host", async ({ page, baseURL }) => {
+  const seen = watch(page, baseURL!);
+  await seen.start();
+  await page.goto("/example");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(REPORT.exampleHeading);
+  await expect(page.getByText(REPORT.exampleNote(60))).toBeVisible();
+  await expect(page.locator("[data-problem]:visible")).toHaveCount(5);
+  await expect(page.locator("[data-one-person]")).toBeHidden();
+  await accessible(page);
+  // A quote opens its conversation at the line, and Back closes it.
+  const quote = page.locator("[data-quote]").first();
+  const words = (await quote.locator("blockquote").first().textContent())!.replace(/[“”]/g, "");
+  await quote.getByRole("button", { name: REPORT.open }).click();
+  const line = page.locator("[data-line][data-marked=true]").first();
+  await expect(line).toBeInViewport();
+  expect((await page.locator("[data-marked=true]").allTextContents()).join(" ")).toContain(words);
+  await accessible(page);
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page).toHaveURL(/\/example$/);
+  expect([seen.outside, seen.problems]).toEqual([[], []]);
+});
+
+test("a mark says why, stays after a reload and is in the download; the page to print is open", async ({ page }) => {
+  await page.goto("/example");
+  const problem = page.locator("[data-problem]").first();
+  const title = (await problem.getByRole("heading").textContent())!;
+  await problem.getByRole("button", { name: REPORT.wrongAbout(title), exact: true }).click();
+  await page.getByLabel(REPORT.reasons.fix).check();
+  await accessible(page);
+  await page.getByRole("button", { name: "Keep this mark" }).click();
+  await expect(problem.getByText(REPORT.marked(REPORT.reasons.fix))).toBeVisible();
+  await page.reload();
+  await expect(problem.getByText(REPORT.marked(REPORT.reasons.fix))).toBeVisible();
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: REPORT.download }).click();
+  const file = await saved;
+  expect(file.suggestedFilename()).toBe(REPORT.file);
+  const text = Buffer.concat(await (await file.createReadStream()).toArray()).toString();
+  expect(text).toContain(REPORT.marked(REPORT.reasons.fix));
+  await page.getByRole("button", { name: REPORT.print, exact: true }).click();
+  expect(await page.locator("[data-problem]:visible").count()).toBeGreaterThan(5);
+  await accessible(page);
+  await page.getByRole("button", { name: REPORT.back }).click();
+  await expect(page.getByRole("button", { name: REPORT.print, exact: true })).toBeVisible();
+});
+
+test("files: a bad one says what to do and stops no other, and each can be corrected", async ({ page }) => {
+  await server(page);
+  await fill(page, [upload("2026-03-01 sales Dana Foods lost.txt", talk("Ana Silva", "Dana", 9)), upload("empty.txt", ""), upload("photo.txt", Buffer.from([0xff, 0xd8, 0, 1, 2])), upload("other.txt", talk("Zed", "Rio", 8))]);
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(1, 4));
+  await expect(page.getByText(WORK.problems.empty)).toBeVisible();
+  await expect(page.getByText(WORK.problems.not_text)).toBeVisible();
+  await expect(page.locator("[data-team]")).toContainText("Ana Silva, Bo Li");
+  await accessible(page);
+  const other = page.locator("[data-needs=no_side]");
+  await other.getByLabel("Zed").check();
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 4));
+  await page.getByRole("button", { name: WORK.removeBad }).click();
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 2));
+  await page.reload();
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 2));
+});
+
+test("one's own report: a failure loses one, the internet stops, a reload goes on, and Delete everything clears it", async ({ page }) => {
+  const made = await server(page, (id, n) => (n === 8 ? "cut" : id === "c3" ? 502 : null));
+  await fill(page, many(12));
+  await ready(page);
+  await page.getByRole("button", { name: WORK.start(12) }).click();
+  await expect(page.getByText(WORK.unreachable)).toBeVisible();
+  await page.reload();
+  const left = Number(/\d+/.exec((await page.getByRole("button", { name: /^Go on with/ }).textContent())!)![0]);
+  expect(left).toBeLessThan(12);
+  await ready(page);
+  await page.getByRole("button", { name: /^Go on with/ }).click();
+  await expect(page.getByText(WORK.failed(1)).first()).toBeVisible();
+  expect(made.grouped()).toBe(0);
+  await page.getByRole("button", { name: WORK.without }).click();
+  await expect(page.locator("[data-headline]")).toContainText("11 customers, all of them lost");
+  await expect(page.getByText(REPORT.notRead(1))).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("Ana Silva");
+  await accessible(page);
+  await page.getByRole("button", { name: REPORT.allQuotes(11) }).click();
+  await expect(page.locator("[data-quote]")).toHaveCount(11);
+  await page.getByRole("button", { name: WORK.change }).click();
+  await expect(page.getByLabel(WORK.description)).toHaveValue(DESCRIPTION);
+  await page.goBack();
+  await expect(page.locator("[data-headline]")).toBeVisible();
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: WORK.deleteAll }).click();
+  await expect(page.getByLabel(WORK.description)).toHaveValue("");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("pinquote-")))).toEqual([]);
+});
+
+test("the answer guide shows what was asked, said and what worked, and opens a conversation", async ({ page }) => {
+  await page.goto("/example");
+  await page.getByRole("button", { name: GUIDE.view }).click();
+  await expect(page).toHaveURL(/view=guide/);
+  expect(await page.locator("[data-card]").count()).toBeGreaterThan(5);
+  await expect(page.getByText(GUIDE.nothing).first()).toBeVisible();
+  await expect(page.locator("[data-fact]").first()).toBeVisible();
+  await accessible(page);
+  await page.getByRole("button", { name: REPORT.open }).first().click();
+  await expect(page.locator("[data-line][data-marked=true]").first()).toBeInViewport();
+  await page.goBack();
+  await page.goBack();
+  await expect(page.locator("[data-headline]")).toBeVisible();
+});
+
+test("a fix with a date shows customers before and after, stays, and can be taken back", async ({ page }) => {
+  await page.goto("/example");
+  const problem = page.locator("[data-problem]").first();
+  await expect(page.locator("[data-fixed]")).toHaveCount(0);
+  await problem.getByRole("button", { name: FOLLOWUP.button }).click();
+  await page.getByLabel(FOLLOWUP.date).fill("2027-01-01");
+  await page.getByRole("button", { name: FOLLOWUP.save }).click();
+  await expect(problem.locator("[data-fixed=too_early]")).toContainText(FOLLOWUP.after(0, 0));
+  await accessible(page);
+  await page.reload();
+  await expect(problem.locator("[data-fixed=too_early]")).toBeVisible();
+  await problem.getByRole("button", { name: FOLLOWUP.remove }).click();
+  await expect(page.locator("[data-fixed]")).toHaveCount(0);
+});

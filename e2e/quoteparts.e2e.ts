@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DEMO, FEEDBACK, FOOTER, HOME, LIVE, RECORDING } from "../src/app/wording";
+import { DEMO, FEEDBACK, FOOTER, HOME, LIVE, RECORDING, REPORT } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // PQ-50 in a real browser: joined quotes shown in parts, one top menu, one footer, and where the access code is found. No AI is called.
@@ -60,7 +60,7 @@ for (const path of ["/", "/demo", "/add", "/privacy", "/no-such-page"]) {
     await expect(page.getByRole("link", { name: DEMO.nav.privacy, exact: true })).toHaveCount(1);
 
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toHaveText(`${FOOTER.by}·${FOOTER.caseStudy}${FOOTER.early}`);
+    await expect(footer).toHaveText(`${FOOTER.by}·${FOOTER.caseStudy}${path === "/demo" ? "" : `·${REPORT.oldDemo}`}${FOOTER.early}`);
     await expect(footer.getByRole("link", { name: FOOTER.caseStudy })).toHaveAttribute("href", CASE_STUDY);
     await accessible(page);
     expect(seen.outside, "requests to other hosts").toEqual([]);

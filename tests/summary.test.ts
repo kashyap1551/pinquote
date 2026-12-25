@@ -87,7 +87,8 @@ describe("a summary reaches a page, the results file or an export through the ga
     // day0/pipeline.ts (PQ-12) speaks to the model too: the live check has it send summaries through the gate, as live mode does.
     // Feedback.tsx and feedback/store.ts (PQ-10) put in the exported file the summary of a finding the page shows, which is a ShownSummary already.
     // business/analyse.ts (PQ-59) sends every summary through the gate when it takes it; business/report.ts takes it from there; businessPrompts.ts speaks to the model.
-    expect(takes.sort()).toEqual(["src/app/demo/Demo.tsx", "src/app/demo/Feedback.tsx", "src/demo/load.ts", "src/feedback/store.ts", "src/lib/ai/businessPrompts.ts", "src/lib/ai/prompts.ts", "src/lib/ai/schemas.ts", "src/lib/business/analyse.ts", "src/lib/business/report.ts", "src/lib/day0/pipeline.ts", "src/lib/day0/report.ts", "src/lib/day0/score.ts", "src/lib/live/pipeline.ts", "src/live/model.ts"].map((f) => join(f)));
+    // live/business.ts (PQ-60) takes them through checkMoments, and only hides names in them after that. lib/business/handler.ts is handed summaries to group.
+    expect(takes.sort()).toEqual(["src/app/demo/Demo.tsx", "src/app/demo/Feedback.tsx", "src/demo/load.ts", "src/feedback/store.ts", "src/lib/ai/businessPrompts.ts", "src/lib/ai/prompts.ts", "src/lib/ai/schemas.ts", "src/lib/business/analyse.ts", "src/lib/business/handler.ts", "src/lib/business/report.ts", "src/lib/day0/pipeline.ts", "src/lib/day0/report.ts", "src/lib/day0/score.ts", "src/lib/live/pipeline.ts", "src/live/business.ts", "src/live/model.ts"].map((f) => join(f)));
   });
 
   // Live mode (PQ-09): the server gates what it returns, and the browser gates what it was given.

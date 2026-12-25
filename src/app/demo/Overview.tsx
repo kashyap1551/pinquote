@@ -609,7 +609,7 @@ export function Overview({ model, filter, actions, place = "themes", chosen, men
             {place !== "brief" && children}
           </Main>
         </div>
-        {actions && <Footer className="px-4 pb-6 @4xl:pl-[254px]" />}
+        {actions && <Footer onDemo className="px-4 pb-6 @4xl:pl-[254px]" />}
       </div>
     </div>
   );

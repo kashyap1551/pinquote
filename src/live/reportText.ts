@@ -1,0 +1,104 @@
+import { FEEDBACK, FOLLOWUP, GUIDE, REPORT } from "../app/wording";
+import { followUp, markOf, newSince } from "../lib/business/followup";
+import { guideOf } from "../lib/business/guide";
+import type { Problem } from "../lib/business/report";
+import type { Moment } from "../lib/business/types";
+import { PART_JOIN } from "../lib/evidence/verify";
+import { seenWith, type Model } from "./business";
+import type { Notes } from "./notes";
+
+// The sentences of the report that hold a number, and the report as Markdown. Made by code from what the page shows: no AI call.
+
+export const problemTarget = (problem: Problem): string => `problem:${problem.moments[0].id}`;
+
+/** What a problem says about itself under its title. "Came up in", never "was the reason for". */
+export function factsOf(model: Model, problem: Problem): string[] {
+  return [
+    ...(problem.salesCalls === 0 ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
+    ...seenWith(model, problem).map(({ role, seen, of }) => REPORT.seenWith[role](seen, of)),
+  ];
+}
+
+export const headline = (model: Model): string => {
+  const [first] = model.top;
+  return first ? REPORT.first(first.title, REPORT.customers(first.customers.length, first.lostCustomers)) : REPORT.noneTitle;
+};
+
+/** Whose words a quote is, where and when. Our side has a role and never a name. */
+export function sourceOf(model: Model, moment: Moment): string {
+  const { customer, type, date } = model.byId.get(moment.conversation)!;
+  return moment.who === "customer" ? [REPORT.who.customer, customer, date].filter(Boolean).join(", ") : [`${REPORT.who[type]} ${REPORT.with(customer)}`, date].filter(Boolean).join(", ");
+}
+
+/** The pieces of a quote that was joined from two places of a conversation. */
+export const piecesOf = (quote: string): string[] => quote.split(PART_JOIN);
+
+/** Words that Markdown would read as a heading, a list, a link or a picture stay words. */
+export const plain = (text: string): string => text.replace(/\s+/g, " ").replace(/([\\`*_[\]<>#|~])/g, "\\$1").replace(/^([-+]|\d+(?=[.)]))/, "\\$1");
+
+const quoted = (model: Model, m: Moment) => `- “${piecesOf(m.quote).map(plain).join("” … “")}” (${plain(sourceOf(model, m))})`;
+
+function followUpLines(model: Model, problem: Problem, notes: Notes): string[] {
+  const { conversations } = model.study;
+  const since = newSince(problem, conversations);
+  const mark = markOf(problem, notes.fixed);
+  const seen = mark && followUp(problem, conversations, mark.date);
+  return [
+    ...(since && problem.customers.length > 1 ? [`${FOLLOWUP.newSince(since)}.`] : []),
+    ...(seen ? [`${FOLLOWUP.fixedOn(seen.date)} ${FOLLOWUP.states[seen.state]} ${FOLLOWUP.before(seen.before.customers, seen.before.conversations)} ${FOLLOWUP.after(seen.after.customers, seen.after.conversations)}`] : []),
+  ];
+}
+
+function guideLines(model: Model): string[] {
+  const part = (title: string, moments: readonly Moment[]) => (moments.length > 0 ? [`${title}:`, "", ...moments.map((m) => quoted(model, m)), ""] : []);
+  return [
+    `## ${GUIDE.heading}`,
+    "",
+    ...guideOf(model.report).flatMap((card) => [
+      `### ${plain(card.question)}`,
+      "",
+      ...part(GUIDE.asked, card.asked.slice(0, 2)),
+      ...part(GUIDE.said, card.said),
+      ...part(GUIDE.worked, card.good),
+      ...(card.good.length > 0 ? [] : card.fact ? [`${GUIDE.fromDescription}: “${plain(card.fact)}”`, ""] : [GUIDE.nothing, ""]),
+    ]),
+  ];
+}
+
+export function reportMarkdown(model: Model, notes: Notes, heading: string, note: string): string {
+  const { study, report } = model;
+  const wrong = new Map(notes.wrong.map((mark) => [mark.target, mark]));
+  const mark = (target: string) => {
+    const found = wrong.get(target);
+    return found ? [`  ${REPORT.marked(REPORT.reasons[found.reason])}${found.note ? `. ${plain(found.note)}` : ""}`] : [];
+  };
+  const quote = (m: Moment) => [quoted(model, m), ...mark(m.id)];
+  const block = (problem: Problem, level: string) => [
+    `${level} ${plain(problem.title)}`,
+    "",
+    `${REPORT.fixes[problem.fix]}. ${REPORT.customers(problem.customers.length, problem.lostCustomers)}.`,
+    ...factsOf(model, problem),
+    ...followUpLines(model, problem, notes),
+    ...mark(problemTarget(problem)).map((line) => line.trim()),
+    "",
+    ...problem.moments.flatMap(quote),
+    "",
+  ];
+  return [
+    `# ${plain(heading)}`,
+    "",
+    note,
+    ...(study.dropped > 0 ? [REPORT.leftOut(study.dropped)] : []),
+    ...(study.failed > 0 ? [REPORT.notRead(study.failed)] : []),
+    "",
+    `**${plain(headline(model))}**`,
+    "",
+    ...(model.top.length === 0 ? [REPORT.none(report.conversations), ""] : []),
+    ...model.top.flatMap((p) => block(p, "##")),
+    ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),
+    ...(report.once.length > 0 ? [`## ${REPORT.once(report.once.length)}`, "", REPORT.onceNote, "", ...report.once.flatMap((p) => block(p, "###"))] : []),
+    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)}`]), ""] : []),
+    ...guideLines(model),
+    ...(notes.wrong.length > 0 ? [FEEDBACK.stays, ""] : []),
+  ].join("\n");
+}
