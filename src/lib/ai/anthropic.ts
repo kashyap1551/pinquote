@@ -14,8 +14,8 @@ export const LONG_ANSWER_MS = 280_000;
  * What the SDK would otherwise take from the environment is said here: where requests go, how they are signed, and that it logs nothing
  * (its debug log holds whole requests). It tries a busy or failing service (429, 529 and the like) twice more, waiting longer each time.
  */
-export const anthropicClient = (apiKey: string, fetcher?: typeof fetch, timeout = 90_000): Anthropic =>
-  new Anthropic({ apiKey, authToken: null, baseURL: ANTHROPIC_URL, logLevel: "off", maxRetries: 2, timeout, ...(fetcher ? { fetch: fetcher } : {}) });
+export const anthropicClient = (apiKey: string, fetcher?: typeof fetch, timeout = 90_000, maxRetries = 2): Anthropic =>
+  new Anthropic({ apiKey, authToken: null, baseURL: ANTHROPIC_URL, logLevel: "off", maxRetries, timeout, ...(fetcher ? { fetch: fetcher } : {}) });
 
 function failure(error: unknown): AiError {
   const status = error instanceof Anthropic.APIError ? error.status : undefined;

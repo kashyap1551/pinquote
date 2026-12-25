@@ -47,7 +47,7 @@ const fromTable = (step: "moments" | "problems"): Setting => {
 const nameOf = (setting: Setting) => (setting === "open" ? MODEL : `${setting.model}, effort ${setting.effort}`);
 const keyOf = (candidate: Candidate) => `${nameOf(candidate.moments)} | ${nameOf(candidate.problems)}`;
 
-/** Requests under way at one time in one run. */
+/** Requests under way at one time, in all runs together. */
 const CALLS_AT_ONCE = 12;
 
 export type Run = { conversations: Conversation[]; moments: Moment[]; dropped: number; groups: Group[]; report: Report };
@@ -56,8 +56,7 @@ export type Run = { conversations: Conversation[]; moments: Moment[]; dropped: n
 export async function readAll(conversations: Conversation[], description: string, chat: Chat): Promise<Run> {
   const team = teamOf(description);
   const business = withoutTeam(description, team);
-  const limit = createLimiter(CALLS_AT_ONCE);
-  const read = await Promise.all(conversations.map((conversation) => limit(() => readMoments(business, conversation, team, chat))));
+  const read = await Promise.all(conversations.map((conversation) => readMoments(business, conversation, team, chat)));
   const moments = read.flatMap((r) => r.moments);
   const groups = await groupMoments(business, moments, new Map(conversations.map((c) => [c.id, c.type])), team, chat);
   return { conversations, moments, dropped: read.reduce((sum, r) => sum + r.dropped, 0), groups, report: buildReport(conversations, moments, groups) };
@@ -149,17 +148,19 @@ export async function rotaplumEval({ args, env, loadSettings, say, keep }: Rotap
   const fetcher = nightFetch(fetch, ledger, limitUsd);
   const uses = chosen.flatMap(({ candidate }) => [candidate.moments, candidate.problems]);
   const openRouter = uses.includes("open") ? createOpenRouterClient({ apiKey: requireSetting("OPENROUTER_API_KEY", env), fetcher }) : null;
-  const anthropic = uses.some((s) => s !== "open") ? anthropicSend(anthropicClient(requireSetting("ANTHROPIC_API_KEY", env), fetcher, LONG_ANSWER_MS)) : null;
+  const anthropic = uses.some((s) => s !== "open") ? anthropicSend(anthropicClient(requireSetting("ANTHROPIC_API_KEY", env), fetcher, LONG_ANSWER_MS, 8)) : null;
 
   // Side by side in this one process, so that they share the one ledger. Each says its lines when it is done.
   const jobs = chosen.flatMap((c) => Array.from({ length: times }, (_, i) => ({ ...c, n: i + 1 })));
+  // One limit for all of them: 36 requests at once were refused as too many.
+  const shared = createLimiter(CALLS_AT_ONCE);
   const ended = await Promise.allSettled(
     jobs.map(async ({ name, candidate, n }) => {
       const claude = createClaudeClient({
         send: anthropic ?? (() => Promise.reject(new Error("no Claude"))),
         dailyCalls: 2_000,
         counter: { day: "", calls: 0 },
-        limit: createLimiter(CALLS_AT_ONCE),
+        limit: shared,
         settings: Object.fromEntries((["moments", "problems"] as const).flatMap((step) => (candidate[step] === "open" ? [] : [[step, candidate[step]]]))),
       });
       const chat: Chat = (request) => (candidate[request.step.split("-")[0] as "moments" | "problems"] === "open" ? openRouter!.chat({ ...request, model: MODEL }) : claude.chat(request));

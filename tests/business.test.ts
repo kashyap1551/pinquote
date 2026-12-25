@@ -47,6 +47,7 @@ describe("the moments of one conversation", () => {
 
   it("names nobody of ours in a summary", () => {
     expect(check(said({ summary: "Ana Silva said one day, and ANA was wrong, Anab was not." })).moments[0].summary).toBe("[our colleague] said one day, and [our colleague] was wrong, Anab was not.");
+    expect(check(said({ summary: "She waited for her account." })).moments[0].summary).toBe("The customer waited for the customer's account.");
     expect(hideTeam("Ana told me", team, ["Ana Costa"])).toBe("Ana told me");
     expect(hideTeam("Hi Zoë!", [{ name: "Zoe\u0308 Kahn", role: "" }])).toBe("Hi [our colleague]!");
   });
