@@ -44,6 +44,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 16 | Google's page on abuse monitoring | Privacy, “Who runs the model that drafts the spec”, a link, only with the spec step on zero data retention | PQ-49 |
 | 17 | Amazon's page on data retention in Bedrock | Privacy, “Who runs the model that drafts the spec”, a link, only with the spec step on zero data retention | PQ-49 |
 | 18 | Amazon Bedrock's FAQ | Privacy, “Who runs the model that drafts the spec”, a link, only with the spec step on zero data retention | PQ-49 |
+| 19 | [our colleague] | The business report, wherever the name of one of our people stood | PQ-59 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

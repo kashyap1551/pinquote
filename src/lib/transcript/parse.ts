@@ -42,11 +42,12 @@ export type Turn = { speaker: string; text: string; start?: string; end?: string
 const TIME = /\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:[.,]\d{1,3})?(?:\s?[AaPp]\.?[Mm]\.?)?/.source;
 const DAY = /(?:\d{1,4}[-./]\d{1,2}[-./]\d{1,4},?\s+)?/.source;
 // A name: starts with a letter, is short, and holds none of the marks of a sentence. A company in brackets may follow it, with a comma in it.
-const NAME = String.raw`\p{L}[^:?!;,"“”<>()|]{0,39}(?:\((?!${TIME}\))[^()]{1,80}\))?`;
+// A comma may stand in it ("Dana Whitlock, GM") when it comes up again, and a caller may be a phone number.
+const NAME = String.raw`(?:\p{L}[^:?!;"“”<>()|]{0,39}|\+?\d[\d ()-]{6,18}\d)(?:\((?!${TIME}\))[^()]{1,80}\))?`;
 const NAMED = new RegExp(`^(${NAME})\\s*(?:[[(](${TIME})[\\])]\\s*)?:(?:\\s+|$)(.*)$`, "u");
 const MAX_NAME_WORDS = 5;
 /** A time in front of a name: "[0:12] ", "00:00:12 ", "[28.09.2026, 09:12] ", "9:12 AM - ". */
-const CLOCK = new RegExp(`^[[(]?${DAY}(${TIME})[\\])]?\\s+(?:[-–|]\\s+)?`);
+const CLOCK = new RegExp(`^[[(]?(${DAY}${TIME})[\\])]?\\s+(?:[-–|]\\s+)?`);
 /** A line that holds only a name and a time, in either order. */
 const NAME_TIME = new RegExp(`^(${NAME})\\s+[[(]?(${TIME})[\\])]?$`, "u");
 const TIME_NAME = new RegExp(`^[[(]?(${TIME})[\\])]?\\s*[|–-]\\s*(${NAME})$`, "u");
@@ -73,15 +74,30 @@ const keyOf = (name: string) => name.toLowerCase().replace(/\s+/g, " ").trim();
 
 const PARTICLES = new Set("de da di del della der den van von la le el al bin ibn du dos das y e of and the".split(" "));
 
-/** Which labels of a file are people. One that comes up once and reads like the start of a sentence ("One more thing:") is not. */
-function people(labels: readonly string[]): (label: string) => boolean {
+const ROLE = /\b(agent|service|support|customer|manager|caller|owner|sales)\b/i;
+
+type Label = { speaker: string; start?: string };
+
+/**
+ * Which labels of a file are people. One that comes up once and reads like the start of a sentence ("One more thing:") is not, and neither is
+ * one that is not written as the names that come up often are: "Plus: five dollars" between two people with first and last names, or without a
+ * time where the others have one.
+ */
+function people(labels: readonly Label[]): (label: Label) => boolean {
   const count = new Map<string, number>();
-  for (const label of labels) count.set(keyOf(label), (count.get(keyOf(label)) ?? 0) + 1);
-  return (label) => {
-    const words = label.replace(/\(.*\)/, "").trim().split(/\s+/);
-    const often = count.get(keyOf(label))! >= 2;
-    if (words.length === 1) return often || !NOT_NAMES.has(keyOf(label));
-    return words.every((word) => !/^\p{Ll}/u.test(word) || PARTICLES.has(word)) || (often && words.length === 2);
+  for (const { speaker } of labels) count.set(keyOf(speaker), (count.get(keyOf(speaker)) ?? 0) + 1);
+  const wordsOf = (speaker: string) => speaker.replace(/\(.*\)/, "").trim().split(/\s+/);
+  const regular = labels.filter(({ speaker }) => count.get(keyOf(speaker))! >= 3);
+  const timed = regular.length > 0 && regular.every(({ start }) => start);
+  const longNames = regular.length > 0 && regular.every(({ speaker }) => wordsOf(speaker).length > 1);
+  return ({ speaker, start }) => {
+    const words = wordsOf(speaker);
+    const times = count.get(keyOf(speaker))!;
+    if (times >= 3) return true;
+    if (timed && !start) return false;
+    if (speaker.replace(/\(.*\)/, "").includes(",")) return times >= 2;
+    if (words.length === 1) return times >= 2 || (!longNames && !NOT_NAMES.has(keyOf(speaker)));
+    return words.every((word) => !/^\p{Ll}/u.test(word) || PARTICLES.has(word)) || ROLE.test(speaker) || (times >= 2 && words.length === 2);
   };
 }
 
@@ -94,6 +110,8 @@ const EMAIL_FROM = /^\**(?:From|Von|De)\s*:\**\s*(.+)$/i;
 const EMAIL_HEADER = /^\**(From|To|Cc|Bcc|Date|Sent|Subject|Reply-To|Von|An|Datum|Gesendet|Betreff|De|À|Envoyé|Objet)\s*:\**\s*(.*)$/iu;
 const EMAIL_SUBJECT = /^\**(?:To|Subject|An|Betreff|À|Objet)\s*:/iu;
 
+const SEPARATOR = /^([-_=*]\s?){4,}|^-+\s*Original Message/i;
+
 /** An email begins at a "From:" line with a "To:" or "Subject:" line close below it. */
 const startsEmail = (rows: readonly string[], i: number): boolean => EMAIL_FROM.test(rows[i].trim()) && rows.slice(i + 1, i + 6).some((row) => EMAIL_SUBJECT.test(row.trim()));
 
@@ -101,7 +119,10 @@ export function detectFormat(input: string): Format {
   const rows = rowsOf(input);
   if (rows.find((row) => row.trim())?.trim().startsWith("WEBVTT")) return "vtt";
   if (rows.some((row) => TIMING.test(row.trim()))) return "srt";
-  return rows.some((_, i) => startsEmail(rows, i)) ? "email" : "text";
+  // A call may hold one "From:" line. A thread opens with its headers, or has several.
+  const emails = rows.filter((_, i) => startsEmail(rows, i)).length;
+  const first = rows.find((row) => row.trim() && !SEPARATOR.test(row.trim()))?.trim() ?? "";
+  return emails >= 2 || (emails === 1 && EMAIL_HEADER.test(first)) ? "email" : "text";
 }
 
 /** "Noor Haddad <noor@example.org>" is Noor Haddad. An address alone stays as it is. */
@@ -135,7 +156,7 @@ function emailTurns(rows: string[]): { turns: Turn[]; messages: number } {
       continue;
     }
     head = false;
-    if (/^([-_=*]\s?){4,}|^-+\s*Original Message/i.test(row)) {
+    if (SEPARATOR.test(row)) {
       fresh = true;
       continue;
     }
@@ -148,12 +169,15 @@ function emailTurns(rows: string[]): { turns: Turn[]; messages: number } {
   return { turns, messages };
 }
 
+/** Zoom's saved chat: "10:02:11 From Dana Whitlock to Everyone: words". */
+const unzoom = (row: string) => row.replace(new RegExp(`^(${TIME})\\s+From\\s+(.{1,60}?)\\s+to\\s+.{1,60}?:\\s*`, "i"), "$1 $2: ");
+
 /** "**Name:** words" and "**Name**: words" without the stars. */
 const unbold = (row: string) => row.replace(/^(\*\*|__)(.+?)(:?)\1(:?)/, (_, _mark, inner: string, a: string, b: string) => `${inner}${a || b}`);
 
 function textTurns(rows: string[]): Turn[] {
   const read = rows
-    .map((row) => unbold(row.trim()))
+    .map((row) => unzoom(unbold(row.trim())))
     .filter(Boolean)
     .map((row) => {
       const before = NAME_TIME.exec(row);
@@ -164,20 +188,20 @@ function textTurns(rows: string[]): Turn[] {
       const turn = named(unbold(words));
       return { row: words, whole: row, head: head && shortName(head.speaker) ? head : null, turn: turn && clock ? { ...turn, start: clock[1] } : turn };
     });
-  const isHead = people(read.flatMap((r) => (r.head ? [r.head.speaker] : [])));
-  const isTurn = people(read.flatMap((r) => (r.turn ? [r.turn.speaker] : [])));
-  const heads = read.filter((r) => r.head && isHead(r.head.speaker)).length;
+  const isHead = people(read.flatMap((r) => (r.head ? [r.head] : [])));
+  const isTurn = people(read.flatMap((r) => (r.turn ? [r.turn] : [])));
+  const heads = read.filter((r) => r.head && isHead(r.head)).length;
   // Names on lines of their own: more of them than names in front of words.
-  const own = heads >= 2 && heads > read.filter((r) => r.turn && isTurn(r.turn.speaker)).length;
+  const own = heads >= 2 && heads > read.filter((r) => r.turn && isTurn(r.turn)).length;
 
   const turns: Turn[] = [];
   for (const { row, whole, head, turn } of read) {
     if (own) {
-      if (head && isHead(head.speaker)) turns.push({ speaker: head.speaker, text: "", start: head.start });
+      if (head && isHead(head)) turns.push({ speaker: head.speaker, text: "", start: head.start });
       else if (turns.length > 0) turns[turns.length - 1].text = join(turns[turns.length - 1].text, whole);
       continue;
     }
-    if (turn && isTurn(turn.speaker)) {
+    if (turn && isTurn(turn)) {
       if (turns.length === 0 && HEADER_LABELS.has(turn.speaker.toLowerCase())) continue;
       turns.push({ speaker: turn.speaker, text: turn.words, ...(turn.start ? { start: turn.start } : {}) });
     } else if (turns.length > 0) {
@@ -212,22 +236,25 @@ function cuesOf(rows: string[]): Cue[] {
 }
 
 function cueTurns(rows: string[]): Turn[] {
-  const cues = cuesOf(rows).map((cue) => {
-    const voice = cue.rows.map((row) => /<v(?:\.[^\s>]*)?\s+([^>]+)>/.exec(row)?.[1].trim()).find(Boolean);
-    const text = cue.rows
-      .map((row) =>
-        row
+  const cues = cuesOf(rows).flatMap((cue) =>
+    // One cue may hold two people's voices.
+    cue.rows
+      .join(" ")
+      .split(/(?=<v[.\s])/)
+      .filter((piece) => piece.trim())
+      .map((piece) => {
+        const voice = /<v(?:\.[^\s>]*)?\s+([^>]+)>/.exec(piece)?.[1].trim();
+        const text = piece
           .replace(/<[^>]*>/g, "")
           .replace(/&(amp|lt|gt|nbsp|quot);/g, (entity) => ENTITIES[entity])
-          .trim(),
-      )
-      .reduce(join, "");
-    return { ...cue, voice, text, turn: voice ? null : named(text) };
-  });
-  const isTurn = people(cues.flatMap((cue) => (cue.turn ? [cue.turn.speaker] : [])));
+          .trim();
+        return { ...cue, voice, text, turn: voice ? null : named(text) };
+      }),
+  );
+  const isTurn = people(cues.flatMap((cue) => (cue.turn ? [cue.turn] : [])));
   const turns: Turn[] = [];
   for (const { start, end, voice, text, turn } of cues) {
-    const own = turn && isTurn(turn.speaker) ? turn : null;
+    const own = turn && isTurn(turn) ? turn : null;
     const speaker = voice ?? own?.speaker ?? null;
     const words = own ? own.words : text;
     const last = turns[turns.length - 1];

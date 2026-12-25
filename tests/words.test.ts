@@ -9,6 +9,7 @@ import { SECTIONS } from "@/lib/spec/gate";
 import { REFUSALS } from "@/lib/transcript/gate";
 import { defaultCustomerWarning, parseTranscript, promptLine } from "@/lib/transcript/parse";
 import { EMAIL_REMOVED, PHONE_REMOVED, redactTranscript } from "@/lib/transcript/redact";
+import { COLLEAGUE } from "@/lib/business/team";
 import approvedWords from "./fixtures/approved-words.json";
 
 // Every sentence a visitor can see is either approved by the owner or listed in docs/WORDS-TO-APPROVE.md (CLAUDE.md, rule 9). A new or
@@ -85,6 +86,7 @@ const inCode = new Set([
   defaultCustomerWarning("{name}"),
   EMAIL_REMOVED,
   PHONE_REMOVED,
+  COLLEAGUE,
   renamed,
   // The word in brackets before each line of "What will be sent".
   ...(["customer", "interviewer"] as const).map((role) => /\[\w+\]/.exec(promptLine({ id: "L1", speaker: "x", role, text: "y" }))![0]),

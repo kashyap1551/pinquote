@@ -141,6 +141,51 @@ describe("who is on our side", () => {
   });
 });
 
+// Found by the round-checker: files that were taken with the words on the wrong side, and nobody was told.
+describe("whose words they are, in harder files", () => {
+  const us = "Aisha Rahman";
+  const lines = (them: string, middle = "") => `${us}: Hello, how are you?\n${them}: Fine, thanks.\n`.repeat(3) + middle + `${us}: Good.\n${them}: Bye.\n`;
+  const who = (text: string) => [...new Set(readTurns(text).turns.map((turn) => turn.speaker))];
+
+  it("a caller shown by a number, a role in small letters, a job after a comma", () => {
+    expect(who(lines("+1 555 010 0199"))).toEqual([us, "+1 555 010 0199"]);
+    expect(linesOf(readDraft("a.txt", lines("+1 555 010 0199"), team))[1].speaker).toBe("[phone removed]");
+    expect(who(lines("Head of kitchen"))).toEqual([us, "Head of kitchen"]);
+    expect(who("Customer service agent: Hi.\nDana: Hello?\nCustomer service agent: Yes.")).toEqual(["Customer service agent", "Dana"]);
+    expect(who(lines("x").replace(/^(.*?): /gm, "$1   0:05\n").replace(/^x /gm, "Dana Whitlock, GM "))).toEqual([us, "Dana Whitlock, GM"]);
+  });
+
+  it("a price list and a day with a time are not people", () => {
+    expect(who(lines("Dana Whitlock", `${us}: We have two plans.\nBasic: three dollars\nPlus: five dollars\n`))).toEqual([us, "Dana Whitlock"]);
+    const below = `${us}   0:01\nWhen?\n\nRob Castellano   0:05\nWe open at\nMonday 9:30\nas always.\n\n${`${us}   0:09\nAh.\n\nRob Castellano   0:12\nYes.\n\n`.repeat(3)}`;
+    expect(who(below)).toEqual([us, "Rob Castellano"]);
+    expect(readTurns(below).turns[1].text).toBe("We open at Monday 9:30 as always.");
+  });
+
+  it("two voices in one cue, and one From: line in a call", () => {
+    expect(readTurns("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v Aisha Rahman>So?</v> <v Dana>No.</v>\n").turns.map((t) => [t.speaker, t.text])).toEqual([[us, "So?"], ["Dana", "No."]]);
+    expect(who(lines("Dana", "From: sales\nSubject: x\n"))).toContain("Dana");
+    expect(readTurns("10:02:11 From Dana Whitlock to Everyone: hi").turns[0]).toMatchObject({ speaker: "Dana Whitlock", text: "hi", start: "10:02:11" });
+  });
+
+  it("a colleague shown by a first name is to be checked", () => {
+    expect(readDraft("a.txt", lines("Dana", "Tom: I can help.\n"), team)).toMatchObject({ ours: [us], check: ["Tom"] });
+    expect(readDraft("a.txt", lines("Dana"), team).check).toEqual([]);
+  });
+
+  it("a call with clock times stays a call", () => {
+    const timed = (t: string) => `[${t}] Aisha Rahman: Hello.\n[${t}] Dana: Hi.\n[${t}] Aisha Rahman: Bye.`;
+    for (const start of ["01:05", "10:02:11", "0:04"]) expect(problemOf(readDraft("a.txt", timed(start), team)), start).toBe("short_call");
+    for (const start of ["09:12", "28/09/2026, 09:12:33", "1:05 PM"]) expect(problemOf(readDraft("a.txt", timed(start), team)), start).toBeNull();
+  });
+
+  it("an email's date is the day written in it", () => {
+    const mail = (date: string) => `From: Dana <d@example.org>\nTo: Aisha Rahman\nDate: ${date}\n\nHi\n`;
+    const dates = ["Mon, 28 Sep 2026 00:30:00 +0200", "September 28, 2026 11:59 PM", "03/04/2026 10:00", "2026-09-28"].map((date) => readDraft("a.txt", mail(date), team).date);
+    expect(dates).toEqual(["2026-09-28", "2026-09-28", "", "2026-09-28"]);
+  });
+});
+
 describe("what is refused, and why", () => {
   const chat = "[09:12] Dana: hi, is anyone there\n[09:13] Tom Keller: Yes, hello.\n[09:14] Dana: ok thanks";
   it("a chat and an email need 3 messages, a call 10 turns", () => {

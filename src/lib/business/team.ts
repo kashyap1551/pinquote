@@ -69,3 +69,37 @@ export function memberOf(speaker: string, team: readonly Member[]): Match | null
   });
   return first.length === 1 ? { member: first[0], by: "first" } : null;
 }
+
+/** DRAFT wording: what stands in place of an employee's name. */
+export const COLLEAGUE = "[our colleague]";
+
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * A text without the names of our people: whole names, and first names written with a capital. `others`: the customer's people in this
+ * conversation, whose first names stay.
+ * shortcut: a first name that is also a word ("Will", "Mark") is hidden where the word opens a sentence; ask for initials if real teams show it matters.
+ */
+export function hideTeam(text: string, team: readonly Member[], others: readonly string[] = []): string {
+  const theirs = new Set(others.map((name) => fold(bare(name)).split(" ")[0]));
+  const names = team.flatMap(({ name }) => {
+    const parts = name.split(/\s+/);
+    const first = theirs.has(fold(parts[0])) ? [] : [parts[0]];
+    return parts.length > 1 ? [parts.join(" "), ...first, ...(parts[parts.length - 1].length > 2 && !theirs.has(fold(parts[parts.length - 1])) ? [parts[parts.length - 1]] : [])] : first;
+  });
+  if (names.length === 0) return text;
+  // The longest first, so that "Tom Keller" is not left as "[our colleague] Keller". NFC on both sides, so that an accent is one character.
+  const pattern = [...new Set(names.flatMap((name) => [name.normalize("NFC"), name.toUpperCase().normalize("NFC")]))].sort((a, b) => b.length - a.length).map(escaped).join("|");
+  return text.normalize("NFC").replace(new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, "gu"), COLLEAGUE);
+}
+
+/** The description without the part that names the team: what the AI is given. */
+export function withoutTeam(description: string, team: readonly Member[]): string {
+  return hideTeam(
+    description
+      .split(/\r\n?|\n/)
+      .filter((row) => !team.some(({ name }) => row.includes(name)))
+      .join("\n"),
+    team,
+  );
+}

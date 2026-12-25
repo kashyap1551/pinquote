@@ -1,5 +1,6 @@
 import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
 import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
+import { redactText } from "../transcript/redact";
 import { bare, fold, memberOf, type Member } from "./team";
 
 // One file becomes one conversation (PQ-58): what is in it, and what the file and its name say about it. Everything read here can be corrected
@@ -31,6 +32,8 @@ export type Draft = {
   person: string;
   /** How our side was found. "first": by a first name only, to be checked. "none": the person must choose. "chosen": the person chose. */
   oursBy: "full" | "first" | "none" | "chosen";
+  /** Speakers counted as customers who have the first name of one of our people: the person must check them. */
+  check: string[];
 };
 
 export type Problem = "empty" | "not_text" | "too_long" | "no_speakers" | "one_speaker" | "no_side" | "no_customer" | "short_call" | "short_chat";
@@ -61,14 +64,21 @@ export function dateIn(text: string): string {
   return dots ? realDate(Number(dots[3]), Number(dots[2]), Number(dots[1])) : "";
 }
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** "Mon, 28 Sep 2026 10:21" and "September 28, 2026". shortcut: English months only; the person fills in the rest. */
+export function dateInWords(text: string): string {
+  const [, day, month, year] = /(?<!\d)(\d{1,2})\.?\s+(\p{L}{3,})\.?\s+(\d{4})/u.exec(text) ?? (/(\p{L}{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/u.exec(text) ?? []).map((part, i, all) => all[[0, 2, 1, 3][i]]);
+  const at = month ? MONTHS.indexOf(month.slice(0, 3).toLowerCase()) : -1;
+  return at === -1 ? "" : realDate(Number(year), at + 1, Number(day));
+}
+
 function dateOf(file: string, text: string, format: Format, turns: readonly Turn[]): string {
   const named = dateIn(file);
   if (named) return named;
-  if (format === "email" && turns[0]?.start) {
-    const written = dateIn(turns[0].start);
-    const time = Date.parse(turns[0].start);
-    return written || (Number.isNaN(time) ? "" : new Date(time).toISOString().slice(0, 10));
-  }
+  // An email's date, or the day in front of a chat's time, as written: no time zone can move it.
+  const written = turns[0]?.start ? dateIn(turns[0].start) || (format === "email" ? dateInWords(turns[0].start) : "") : "";
+  if (written) return written;
   const head = text.split(/\r\n?|\n/).slice(0, 15).find((row) => /^\W*(date|datum)\s*:/i.test(row));
   return head ? dateIn(head) : "";
 }
@@ -111,8 +121,11 @@ function customerOf(speakers: readonly string[], ours: readonly string[]): strin
   return company ?? (theirs[0] ? bare(theirs[0]) : "");
 }
 
-/** "[0:04]" is a time since a call began, "[09:12]" a time of day: chats have those. */
-const isTimeOfDay = (start: string): boolean => /[ap]\.?m/i.test(start) || Number(/\d+/.exec(start)![0]) >= 1;
+/**
+ * Chats have a day, "AM" or "PM", or hours and minutes: "[09:12]". A call has the time since it began, "[0:04]", or a time with seconds.
+ * shortcut: "[06:10]" and later is taken for a time of day, so a recording cut to begin after its sixth minute may be short and still pass.
+ */
+const isTimeOfDay = (start: string): boolean => /[ap]\.?m/i.test(start) || /\d[-./]\d{1,2}[-./]\d/.test(start) || (/^\d{1,2}[:.]\d{2}$/.test(start) && Number.parseInt(start, 10) >= 6);
 
 /** A chat or email thread may be short. shortcut: text without times is taken for a call, unless it is customer service; ask the person if real files show it matters. */
 export function isShortForm(draft: Pick<Draft, "format" | "turns" | "type">): boolean {
@@ -146,6 +159,7 @@ export function readDraft(fileName: string, text: string, team: readonly Member[
     ours,
     person: found[0]?.match?.member.name ?? "",
     oursBy: found.length === 0 ? "none" : full.length > 0 ? "full" : "first",
+    check: full.length > 0 ? matches.filter((m) => m.match?.by === "first" && !ours.includes(m.speaker)).map((m) => m.speaker) : [],
   };
 }
 
@@ -155,11 +169,12 @@ export function chooseOurs(draft: Draft, ours: readonly string[], team: readonly
   const known = chosen.map((speaker) => memberOf(speaker, team)?.member.name).find(Boolean);
   // A label such as "Speaker 1" is not a person: which of our people it is stays unknown until the person says so.
   const label = chosen.map(bare).find((speaker) => !/^(speaker|sprecher|participant|agent|host|user|person|unknown)\b/i.test(speaker));
-  return { ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none" };
+  return { ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none", check: [] };
 }
 
+/** The numbered lines, without email addresses and phone numbers: nothing after this step sees one. */
 export const linesOf = (draft: Pick<Draft, "turns" | "ours">): Line[] =>
-  draft.turns.map((turn, i) => ({ id: `L${i + 1}`, speaker: turn.speaker, role: draft.ours.includes(turn.speaker) ? "interviewer" : "customer", text: turn.text }));
+  draft.turns.map((turn, i) => ({ id: `L${i + 1}`, speaker: redactText(turn.speaker).text, role: draft.ours.includes(turn.speaker) ? "interviewer" : "customer", text: redactText(turn.text).text }));
 
 /** Why this conversation cannot be used yet, or null. */
 export function problemOf(draft: Draft): Problem | null {
