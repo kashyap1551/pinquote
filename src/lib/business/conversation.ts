@@ -119,7 +119,8 @@ function fromName(file: string): { type: ConversationType | null; result: SalesR
 function customerOf(speakers: readonly string[], ours: readonly string[]): string {
   const theirs = speakers.filter((speaker) => !ours.includes(speaker));
   const company = theirs.map((speaker) => /\(([^()]+)\)\s*$/.exec(speaker)?.[1].trim()).find((inside) => inside && !/^(guest|external|host|customer|client|unverified)$/i.test(inside));
-  return company ?? (theirs[0] ? bare(theirs[0]) : "");
+  // "Speaker 2" is no customer: with it, every such conversation would count as one and the same.
+  return company ?? (theirs[0] && !isLabel(bare(theirs[0])) ? bare(theirs[0]) : "");
 }
 
 /**
@@ -185,7 +186,7 @@ export function readDraft(fileName: string, text: string, team: readonly Member[
   };
 }
 
-const LABEL_WORD = "(?:speaker|sprecher|participant|agent|host|user|person|unknown|sales|sales(?:man|woman|person)|service|support|representative|rep|manager|we|us|me|you|team|interviewer|customer)";
+const LABEL_WORD = `(?:${["our", "side", "speaker", "sprecher", "participant", "agent", "host", "user", "person", "unknown", "sales", "sales(?:man|woman|person)", "service", "support", "representative", "rep", "manager", "we", "us", "me", "you", "team", "interviewer", "customer"].join("|")})`;
 const LABEL = new RegExp(`^${LABEL_WORD}(?:[\\s#-]+(?:${LABEL_WORD}|\\d+|\\p{L}))*$`, "iu");
 
 /** What stands for a person without naming one: "Speaker 1", "Customer service". "Support Maria" names one. */

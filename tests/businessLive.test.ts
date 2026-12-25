@@ -9,13 +9,14 @@ import { holds } from "@/lib/business/analyse";
 import { markFor } from "@/lib/business/followup";
 import { guideOf } from "@/lib/business/guide";
 import { handleGroup, handleRead } from "@/lib/business/handler";
+import { noTries } from "@/lib/business/openTry";
 import { MAX_DESCRIPTION } from "@/lib/business/limits";
 import { COLLEAGUE, fold, teamOf } from "@/lib/business/team";
 import { CODE_HEADER } from "@/lib/live/limits";
 import type { Counter, Deps } from "@/lib/live/handler";
 import type { Line } from "@/lib/transcript/parse";
 import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, twoQuotes, waitingOf, withDescription, withEntries, type Study, type Work } from "@/live/business";
-import { addFiles } from "@/live/files";
+import { addFiles, addRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
 import { factsOf, headline, noProblem, plain, problemTarget, reportMarkdown } from "@/live/reportText";
@@ -110,6 +111,20 @@ describe("files", () => {
   });
 });
 
+describe("a recording", () => {
+  it("becomes a text like the others: our side is known, and the customer is asked for unless the file's name says it", async () => {
+    const units = Array.from({ length: 12 }, (_, i) => ({ text: i === 3 ? "Note: our side is late." : `Sentence ${i}.`, role: i % 2 ? ("customer" as const) : ("interviewer" as const) }));
+    const { entries } = await addRecording([], units, "2026-03-01 sales Dana Foods lost.mp4", teamOf(DESCRIPTION));
+    expect(entries[0]).toMatchObject({ key: "c1", draft: { ours: ["Our side"], customer: "Dana Foods", type: "sales", result: "lost", date: "2026-03-01", person: "" } });
+    expect(needsOf(entries[0])).toBeNull();
+    const second = await addRecording(entries, units.map((u) => ({ ...u, text: `${u.text} Yes.` })), "audio.m4a", teamOf(DESCRIPTION));
+    expect([second.entries.length, needsOf(second.entries[1])]).toEqual([2, "customer"]);
+    // "Our side" is a label: the same words in a sentence stay.
+    const work = { ...withDescription(NO_WORK, DESCRIPTION), entries, read: { c1: { moments: [], dropped: 0 } } };
+    expect(studyOf(work).conversations[0].lines[3].text).toBe("Note: our side is late.");
+  });
+});
+
 describe("what is sent", () => {
   it("holds no name of the team, no customer, no date, no file name and no address", async () => {
     const work = await three();
@@ -162,6 +177,62 @@ describe("the server", () => {
     const last = server();
     await handleRead(post(JSON.stringify(body)), last.deps);
     expect(last.asked[0].user).toContain("L2 [customer]: Fine. L9 [us]: we lied, ring [phone removed]");
+  });
+});
+
+describe("a try without an access code", () => {
+  const visitor = (body: string, address = "203.0.113.1", code = "") => new Request("http://localhost/api", { method: "POST", headers: { "x-forwarded-for": `${address}, 10.0.0.1`, ...(code ? { [CODE_HEADER]: code } : {}) }, body });
+  const now = () => new Date("2026-03-03T10:00:00Z");
+  const opened = (over: Record<string, string> = {}, usd = 0.001) => {
+    const made = server({ now });
+    const tries = noTries();
+    const provider = made.deps.provider!;
+    const paid = { ...made.deps, tries, env: { ...env, OPEN_TRY: "on", ...over }, provider: (key: string) => ({ chat: (async (request: never) => ({ ...(await provider(key).chat(request)), log: { costUsd: usd } })) as never }) };
+    return { tries, asked: made.asked, read: async (request: Request) => ((response) => response.json().then((body: { error?: string }) => body.error ?? response.status))(await handleRead(request, paid)), deps: paid };
+  };
+
+  it("is closed unless the setting is exactly on", async () => {
+    const body = readBody(await three(), (await three()).entries[0]);
+    for (const value of ["", "yes", "ON", "true", "1"]) expect(await opened({ OPEN_TRY: value }).read(visitor(body)), value).toBe("access_code");
+    expect(await opened().read(visitor(body))).toBe(200);
+    // A wrong code is no try, and the main switch comes first.
+    expect(await opened().read(visitor(body, "203.0.113.1", "wrong"))).toBe("access_code");
+    expect(await opened({ LIVE_MODE: "" }).read(visitor(body))).toBe("off");
+  });
+
+  it("gives each visitor three conversations a day, and 20 visitors a place", async () => {
+    const body = readBody(await three(), (await three()).entries[0]);
+    const { read, asked, tries } = opened();
+    const one = [];
+    for (let i = 0; i < 4; i++) one.push(await read(visitor(body)));
+    expect(one).toEqual([200, 200, 200, "try_used"]);
+    for (let i = 2; i <= 20; i++) expect(await read(visitor(body, `203.0.113.${i}`))).toBe(200);
+    expect([await read(visitor(body, "203.0.113.21")), await read(visitor(body, "203.0.113.20"))]).toEqual(["try_full", 200]);
+    // With the code nothing changes, and no address is kept.
+    expect(await read(visitor(body, "203.0.113.1", CODE))).toBe(200);
+    expect(asked).toHaveLength(24);
+    expect(JSON.stringify([...tries.visitors.keys()])).not.toContain("203");
+  });
+
+  it("stops at the day's dollars, counted at the worst until the real cost is known, and at a limit that is no number", async () => {
+    const body = readBody(await three(), (await three()).entries[0]);
+    const cheap = opened();
+    await cheap.read(visitor(body));
+    expect(cheap.tries.usd).toBeCloseTo(0.001);
+    const dear = opened({ OPEN_TRY_DAILY_USD: "0.05" }, 0.045);
+    expect([await dear.read(visitor(body)), await dear.read(visitor(body))]).toEqual([200, "try_full"]);
+    for (const value of ["0", "lots"]) expect(await opened({ OPEN_TRY_DAILY_USD: value }).read(visitor(body))).toBe("try_full");
+    const broken = opened();
+    const failed = await handleRead(visitor(body), { ...broken.deps, provider: () => ({ chat: (() => Promise.reject(new Error("no"))) as never }) });
+    expect([failed.status, broken.tries.usd > 0.005]).toEqual([502, true]);
+  });
+
+  it("counts reports too", async () => {
+    const { deps } = opened();
+    const body = JSON.stringify({ business: "x", moments: [{ id: "a", kind: "problem", who: "customer", summary: "x", type: "sales" }] });
+    const got = [];
+    for (let i = 0; i < 4; i++) got.push((await handleGroup(visitor(body), deps)).status);
+    expect(got).toEqual([200, 200, 200, 429]);
   });
 });
 

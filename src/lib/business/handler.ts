@@ -5,9 +5,11 @@ import { MAX_LINES } from "../live/limits";
 import { MAX_CHARACTERS, sizeOf } from "../transcript/gate";
 import type { Line } from "../transcript/parse";
 import { redactText } from "../transcript/redact";
+import { MOMENTS_SYSTEM, momentsUser, PROBLEMS_SYSTEM } from "../ai/businessPrompts";
 import { groupMoments, readMoments } from "./analyse";
 import { MAX_FILES } from "./conversation";
 import { MAX_DESCRIPTION, MAX_MOMENTS, MAX_SUMMARY } from "./limits";
+import { isTry, noTries, takeTry, visitorOf, worstTryUsd, type Tries } from "./openTry";
 import { MOMENT_KINDS } from "./types";
 
 // The two requests of the business report (PQ-60), through live mode's door: one conversation in, its moments out; then all the moments in,
@@ -44,9 +46,30 @@ const allowed = (env: Record<string, string | undefined>, deps: Deps) => takeRun
 const clean = (text: string) => redactText(text.replace(/[\r\n\p{Zl}\p{Zp}]+/gu, " ").trim()).text;
 
 type Chat = GroqClient["chat"];
+/** `tries`: what visitors without a code have used today (PQ-64). */
+type BusinessDeps = Deps & { tries?: Tries };
+const triesHere = noTries();
 
-export async function handleRead(request: Request, deps: Deps = {}): Promise<Response> {
-  const open = door(request, deps, ["moments"]);
+/** The way to the AI for this caller, or a refusal. Someone without a code gets one that is counted, and paid from the day's dollars. */
+function chatFor(request: Request, deps: BusinessDeps, open: { env: Record<string, string | undefined>; provider: () => { chat: unknown } }, kind: "moments" | "problems", worstUsd: number): Chat | Response {
+  const chat = () => open.provider().chat as Chat;
+  if (!isTry(request, open.env)) return allowed(open.env, deps) ? chat() : refuse(429, "daily_cap");
+  const taken = takeTry(deps.tries ?? triesHere, visitorOf(request), kind, worstUsd, open.env, deps.now?.() ?? new Date());
+  if (typeof taken === "string") return refuse(429, taken);
+  if (!allowed(open.env, deps)) {
+    taken.settle(0);
+    return refuse(429, "daily_cap");
+  }
+  // An answer that failed says no cost: its worst stays counted.
+  return (async (asked: Parameters<Chat>[0]) => {
+    const answered = await chat()(asked);
+    taken.settle(answered.log.costUsd);
+    return answered;
+  }) as Chat;
+}
+
+export async function handleRead(request: Request, deps: BusinessDeps = {}): Promise<Response> {
+  const open = door(request, deps, ["moments"], isTry(request, deps.env ?? process.env));
   if (open instanceof Response) return open;
   const body = await readBody(request, MAX_BODY, readSchema);
   if (typeof body === "number") return refuse(body, "conversation");
@@ -55,27 +78,30 @@ export async function handleRead(request: Request, deps: Deps = {}): Promise<Res
   // A line stays one line, so that no line of a prompt can be made up inside another. The browser has removed addresses and numbers already.
   const lines = conversation.lines.map(({ role, text }, i): Line => ({ id: `L${i + 1}`, speaker: role, role, text: clean(text) }));
   if (sizeOf(lines) > MAX_CHARACTERS || new Set(lines.map((line) => line.role)).size < 2) return refuse(400, "conversation");
-  if (!allowed(open.env, deps)) return refuse(429, "daily_cap");
+  const known = { ...conversation, date: "", customer: "", person: "", lines };
+  const chat = chatFor(request, deps, open, "moments", worstTryUsd("moments", MOMENTS_SYSTEM, momentsUser(business, known)));
+  if (chat instanceof Response) return chat;
   try {
     // Only what stands in the lines comes back. The browser checks it once more, and hides the names of our people.
-    return answer(200, await readMoments(business, { ...conversation, date: "", customer: "", person: "", lines }, [], open.provider().chat as Chat));
+    return answer(200, await readMoments(business, known, [], chat));
   } catch (error) {
     return aiFailed(open.log, error);
   }
 }
 
-export async function handleGroup(request: Request, deps: Deps = {}): Promise<Response> {
-  const open = door(request, deps, ["problems"]);
+export async function handleGroup(request: Request, deps: BusinessDeps = {}): Promise<Response> {
+  const open = door(request, deps, ["problems"], isTry(request, deps.env ?? process.env));
   if (open instanceof Response) return open;
   const body = await readBody(request, MAX_BODY, groupSchema);
   if (typeof body === "number") return refuse(body, "conversation");
   const { moments } = body.data;
   const business = redactText(body.data.business).text;
   if (new Set(moments.map((m) => m.id)).size < moments.length) return refuse(400, "conversation");
-  if (!allowed(open.env, deps)) return refuse(429, "daily_cap");
+  const chat = chatFor(request, deps, open, "problems", worstTryUsd("problems", PROBLEMS_SYSTEM, JSON.stringify(body.data)));
+  if (chat instanceof Response) return chat;
   try {
     const known = moments.map((m) => ({ ...m, conversation: m.id, quote: "", lines: [], severity: "low" as const }));
-    return answer(200, { groups: await groupMoments(business, known, new Map(moments.map((m) => [m.id, m.type])), [], open.provider().chat as Chat) });
+    return answer(200, { groups: await groupMoments(business, known, new Map(moments.map((m) => [m.id, m.type])), [], chat) });
   } catch (error) {
     return aiFailed(open.log, error);
   }

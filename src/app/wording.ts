@@ -1,4 +1,5 @@
 // Every sentence a visitor sees. DRAFT until the owner approves it (CLAUDE.md, rule 9).
+import { TRY_CONVERSATIONS } from "../lib/business/limits";
 import { MAX_AUDIO_FILE_BYTES, MAX_AUDIO_MINUTES, MAX_CALLS, MAX_LINES, MAX_QUESTION } from "../lib/live/limits";
 import { MAX_CHARACTERS, MIN_TURNS } from "../lib/transcript/gate";
 
@@ -273,6 +274,9 @@ export const LIVE = {
     gate: "One of these calls cannot be read.",
     conversation: "This conversation cannot be read by the server. Check its file, its length and who is on your side.",
     daily_cap: "Today's limit is used up. Try again tomorrow.",
+    // PQ-64, for a visitor without an access code. DRAFT.
+    try_used: `You have used today's ${TRY_CONVERSATIONS} conversations without an access code. Go on tomorrow, or ask for a code.`,
+    try_full: "Today's places without an access code are taken. Try again tomorrow, or ask for a code.",
     question: `This question is outside the limits: up to ${MAX_QUESTION} characters, with at most one follow-up.`,
     failed: "The AI service did not finish. Your calls are still here. Try again.",
     spec: "This theme is too large to draft.",
@@ -286,7 +290,7 @@ const megabytes = MAX_AUDIO_FILE_BYTES / 1024 / 1024;
 // A call recording (PQ-29). DRAFT until the owner approves it.
 export const RECORDING = {
   open: "Upload a call recording",
-  limits: `mp3, m4a, wav or webm, at most ${megabytes} MB and ${MAX_AUDIO_MINUTES} minutes. Choosing a file sends nothing.`,
+  limits: `mp3, m4a, wav, webm, mp4 or mov, at most ${megabytes} MB and ${MAX_AUDIO_MINUTES} minutes. Of a video only the sound is used. A long recording needs a lot of memory, so use a computer for it. Choosing a file sends nothing.`,
   where: "When you press “Transcribe this recording”, the sound goes to this site's server and, through OpenRouter, to Mistral's model Voxtral Small, which writes it down and marks who spoke, with zero data retention. This site does not save the recording.",
   unredacted: "Names, emails and phone numbers said aloud cannot be taken out of the sound.",
   consent: "I have permission to upload this recording",
@@ -296,10 +300,10 @@ export const RECORDING = {
   reading: "Reading the file in your browser.",
   progress: (part: number, parts: number) => `Transcribing part ${part} of ${parts}. Keep this page open.`,
   marking: "Marking who spoke.",
-  wrongType: "Choose an mp3, m4a, wav or webm file.",
+  wrongType: "Choose an mp3, m4a, wav, webm, mp4 or mov file.",
   tooBig: `This file is over ${megabytes} MB.`,
   tooLong: `This recording is over ${MAX_AUDIO_MINUTES} minutes. Cut it into shorter parts.`,
-  unreadable: "This browser could not read the sound in this file.",
+  unreadable: "This browser could not read the sound in this file. Save only the sound as an mp3 or m4a file, or try another browser, and add it again.",
   silent: "No speech was found in this recording.",
   full: `There are already ${MAX_CALLS} calls. Remove one to add this transcript.`,
   added: (call: number) => `The transcript is in call ${call}. Add the customer's name, then read the lines before you send them.`,
@@ -573,6 +577,15 @@ export const FOLLOWUP = {
   newSince: (date: string) => `New since ${date}`,
 } as const;
 
+// A recording in a business report (PQ-63): the same two screens with these words. DRAFT.
+export const OUR_RECORDING = {
+  check: "An AI model guessed who said each sentence. Fix any that are wrong: the report depends on who said what.",
+  roles: { interviewer: "Our side", customer: "Customer" },
+  added: "The recording is in the list below as text. Check its type, date, customer and result there.",
+  person: "Who of your people is it?",
+  personUnknown: "Not known",
+} as const;
+
 // The way from files to a report (PQ-60, and PQ-58 item 5). DRAFT.
 export const WORK = {
   pageTitle: "Pinquote: your report",
@@ -629,6 +642,9 @@ export const WORK = {
   about: (minutes: number) => `This takes about ${plural(minutes, "minute", "minutes")}.`,
   stillNeeded: "Still needed:",
   needs: { description: "a description of your business", files: "at least one conversation that is ready", tick: "the tick in the box above", code: "the access code" },
+  // PQ-64, only where the site lets visitors try it.
+  free: `Without an access code you can have ${TRY_CONVERSATIONS} conversations read today.`,
+  freeMost: `at most ${TRY_CONVERSATIONS} conversations, or an access code`,
   skips: (files: number) => `${plural(files, "file needs", "files need")} you and will be left out for now.`,
   progress: (done: number, all: number) => `${done} of ${all} read.`,
   left: (minutes: number) => `About ${plural(minutes, "minute", "minutes")} left. Keep this page open.`,

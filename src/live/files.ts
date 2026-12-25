@@ -1,7 +1,9 @@
 import { decodeText, MAX_FILES, readDraft } from "../lib/business/conversation";
+import { OUR_RECORDING } from "../app/wording";
+import { transcriptText, type Marked } from "../lib/audio/units";
 import type { Member } from "../lib/business/team";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
-import type { Entry } from "./business";
+import { choose, type Entry } from "./business";
 
 // Files become entries (PQ-60). One that cannot be read says why and stops no other.
 
@@ -33,4 +35,10 @@ export async function addFiles(entries: readonly Entry[], files: readonly Source
     added.push(entry);
   }
   return { entries: added, leftOut: files.length - Math.min(files.length, room) };
+}
+
+/** A recording that was written down and checked: from here on it is a text like the others, with the recording's own name. */
+export async function addRecording(entries: readonly Entry[], units: readonly Marked[], fileName: string, team: readonly Member[]): Promise<{ entries: Entry[]; leftOut: number }> {
+  const added = await addFiles(entries, [new File([transcriptText(units, OUR_RECORDING.roles)], fileName)], team);
+  return { ...added, entries: added.entries.map((entry, i) => (i < entries.length || !entry.draft ? entry : choose(entry, [OUR_RECORDING.roles.interviewer], team))) };
 }

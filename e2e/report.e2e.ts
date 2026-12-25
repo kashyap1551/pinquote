@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { FOLLOWUP, GUIDE, REPORT, WORK } from "../src/app/wording";
+import { FOLLOWUP, GUIDE, OUR_RECORDING, RECORDING, REPORT, WORK } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // The business report (PQ-60) in a real browser. The server's answers are made up here: nothing can reach an AI.
@@ -202,4 +203,31 @@ test("a second tab does not read the same conversations again, and the keyboard 
   // The finished report takes the place of the form, and the keyboard goes with it.
   await expect(page.locator("[data-headline]")).toBeVisible();
   await expect(page.locator("[data-report]")).toBeFocused();
+});
+
+test("a .mov becomes a conversation: the speakers are checked, then type, customer and our person are asked", async ({ page }) => {
+  await server(page);
+  const turns = Array.from({ length: 12 }, (_, i) => ({ text: i === 3 ? "Setup took ten days." : `Sentence ${i}.`, role: i % 2 ? "customer" : "interviewer" }));
+  await page.route("**/api/transcribe", (route) => route.fulfill({ json: { units: turns } }));
+  await page.goto("/report");
+  await page.getByLabel(WORK.description).fill(DESCRIPTION);
+  await page.getByText(RECORDING.open).click();
+  await page.getByLabel(RECORDING.file).setInputFiles({ name: "recording 1.mov", mimeType: "video/quicktime", buffer: readFileSync("tests/fixtures/tone.mov") });
+  await page.getByLabel(RECORDING.consent).check();
+  await page.getByLabel(RECORDING.code).fill("invented-code-0123456789");
+  await page.getByRole("button", { name: RECORDING.send }).click();
+  await expect(page.getByRole("heading", { name: RECORDING.heading })).toBeFocused();
+  await expect(page.getByLabel(RECORDING.who(1), { exact: true })).toHaveValue("interviewer");
+  await expect(page.getByText(OUR_RECORDING.check)).toBeVisible();
+  await accessible(page);
+  await page.getByRole("button", { name: RECORDING.use }).click();
+  await expect(page.getByText(OUR_RECORDING.added)).toBeVisible();
+  const row = page.locator("[data-file]");
+  await expect(row).toHaveAttribute("data-needs", "customer");
+  await expect(row.locator("[data-sides]")).toHaveText(WORK.sides(OUR_RECORDING.roles.interviewer, OUR_RECORDING.roles.customer));
+  await row.getByLabel(WORK.customer, { exact: true }).fill("Dana Foods");
+  await row.getByLabel(WORK.result).selectOption("lost");
+  await row.getByLabel(OUR_RECORDING.person).selectOption("Ana Silva");
+  await expect(row).toHaveAttribute("data-needs", "");
+  await accessible(page);
 });

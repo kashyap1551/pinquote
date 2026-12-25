@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { bare, type Member } from "../../lib/business/team";
-import { linesOf, type ConversationType, type Draft, type SalesResult } from "../../lib/business/conversation";
+import { isLabel, linesOf, type ConversationType, type Draft, type SalesResult } from "../../lib/business/conversation";
 import { choose, needsOf, type Entry } from "../../live/business";
-import { REPORT, WORK } from "../wording";
+import { OUR_RECORDING, REPORT, WORK } from "../wording";
 
 // The list of conversations (PQ-58 item 5, PQ-60): each shows its type, date, customer, our side and result, and each can be corrected.
 
@@ -64,6 +64,20 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
               </label>
             ))}
           </div>
+          {/* "Speaker 1" and "Our side" name nobody: who it is counts for what was seen with one person only. */}
+          {team.length > 0 && draft.ours.length > 0 && draft.ours.every((speaker) => isLabel(bare(speaker))) && (
+            <label className="mt-1 block font-medium">
+              {OUR_RECORDING.person}
+              <select className={PICK} value={draft.person} onChange={(e) => change({ person: e.target.value })}>
+                <option value="">{OUR_RECORDING.personUnknown}</option>
+                {team.map(({ name }) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {needsOf(entry) === "check" && (
             <button type="button" className="k-btn2 mt-2" onClick={() => set({ ...entry, checked: true })}>
               {WORK.sideRight}

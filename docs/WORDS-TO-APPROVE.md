@@ -236,6 +236,19 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 208 | Your side: not chosen. Customer: nobody. | The report pages | PQ-60 |
 | 209 | Your side: {names}. Customer: {names}. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 210 | What you mark as fixed or wrong stays in this browser and in the file you download. “Delete everything” under your report removes your description, conversations, report and marks. The results of “Add calls” have a button of their own. | The privacy page | PQ-60 |
+| 211 | mp3, m4a, wav, webm, mp4 or mov, at most 800 MB and 60 minutes. Of a video only the sound is used. A long recording needs a lot of memory, so use a computer for it. Choosing a file sends nothing. | The report pages | PQ-63 |
+| 212 | Choose an mp3, m4a, wav, webm, mp4 or mov file. | Adding a recording | PQ-63 |
+| 213 | This file is over 800 MB. | Adding a recording | PQ-63 |
+| 214 | This browser could not read the sound in this file. Save only the sound as an mp3 or m4a file, or try another browser, and add it again. | Adding a recording | PQ-63 |
+| 215 | An AI model guessed who said each sentence. Fix any that are wrong: the report depends on who said what. | Adding a recording | PQ-63 |
+| 216 | Our side | The report pages | PQ-63 |
+| 217 | The recording is in the list below as text. Check its type, date, customer and result there. | The report pages | PQ-63 |
+| 218 | Who of your people is it? | The report pages | PQ-63 |
+| 219 | Not known | The report pages | PQ-63 |
+| 220 | You have used today's 3 conversations without an access code. Go on tomorrow, or ask for a code. | A message of the server | PQ-64 |
+| 221 | Today's places without an access code are taken. Try again tomorrow, or ask for a code. | A message of the server | PQ-64 |
+| 222 | Without an access code you can have 3 conversations read today. | “Your report”: describing the business, adding and reading conversations | PQ-64 |
+| 223 | at most 3 conversations, or an access code | A message of the server | PQ-64 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

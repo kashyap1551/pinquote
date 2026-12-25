@@ -21,7 +21,7 @@ describe("which words show", () => {
     expect(specZdrIsOn({ SPEC_ZDR: " on " })).toBe(true);
     for (const value of [undefined, "", "off", "true", "1", "ON"]) expect(specZdrIsOn({ SPEC_ZDR: value })).toBe(false);
     // The tests run with the setting cleared (tests/setup/cleanEnv.ts): the site as it is built here has the old words.
-    expect(nextConfig.env).toEqual({ PINQUOTE_ZDR_WORDS: "" });
+    expect(nextConfig.env).toEqual({ PINQUOTE_ZDR_WORDS: "", PINQUOTE_FREE: "" });
   });
 });
 

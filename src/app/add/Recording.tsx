@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Marked } from "../../lib/audio/units";
+import { AUDIO_EXTENSIONS } from "../../lib/live/limits";
 import type { Role } from "../../lib/transcript/parse";
 import { decodeRecording, fileProblem, RecordingProblem, swapRoles, transcribeRecording } from "../../live/recording";
 import { CodeHelp } from "../Chrome";
@@ -10,7 +11,7 @@ import { LIVE, RECORDING, SAMPLE } from "../wording";
 // The two screens of a recording (PQ-29): the upload, and "Check the speakers". The file is never saved: once it is transcribed, the
 // only thing left is its text, on this page. The sample (PQ-31) is the second screen over a recording and a transcript kept in the site.
 
-export function Upload({ code, setCode, onDone }: { code: string; setCode: (code: string) => void; onDone: (units: Marked[]) => void }) {
+export function Upload({ code, setCode, onDone }: { code: string; setCode: (code: string) => void; onDone: (units: Marked[], fileName: string) => void }) {
   // The fields are made only while the panel is open: closed, the page has one access code field, its own.
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -38,7 +39,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
       if (picker.current) picker.current.value = "";
       setFile(null);
       setAllowed(false);
-      onDone(units);
+      onDone(units, file.name);
     } catch (error) {
       setProblem(error instanceof RecordingProblem ? error.message : RECORDING.unreadable);
     } finally {
@@ -71,7 +72,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
           <fieldset disabled={progress !== ""} className="min-w-0 space-y-3">
             <label className="block font-medium">
               {RECORDING.file}
-              <input ref={picker} type="file" accept=".mp3,.m4a,.wav,.webm" className="k-input" onChange={choose} />
+              <input ref={picker} type="file" accept={AUDIO_EXTENSIONS.map((extension) => `.${extension}`).join(",")} className="k-input" onChange={choose} />
             </label>
             <label className="flex items-start gap-3">
               <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--accent)" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} />
@@ -111,7 +112,7 @@ export function Upload({ code, setCode, onDone }: { code: string; setCode: (code
   );
 }
 
-export function SpeakerCheck({ units, change, use, discard, problem, sample }: { units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string; sample?: boolean }) {
+export function SpeakerCheck({ units, change, use, discard, problem, sample, words = RECORDING }: { /** What the page calls the two sides, and why they matter there. */ words?: { check: string; roles: Record<Role, string> }; units: Marked[]; change: (units: Marked[]) => void; use: () => void; discard: () => void; problem: string; sample?: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   // This screen takes the place of the form: start at its top, with the keyboard and a screen reader on its heading.
   useEffect(() => {
@@ -135,7 +136,7 @@ export function SpeakerCheck({ units, change, use, discard, problem, sample }: {
           </>
         ) : (
           <>
-            <p className="text-ink-2">{RECORDING.check}</p>
+            <p className="text-ink-2">{words.check}</p>
             <p className="k-meta">{RECORDING.kept}</p>
           </>
         )}
@@ -152,7 +153,7 @@ export function SpeakerCheck({ units, change, use, discard, problem, sample }: {
               value={unit.role}
               onChange={(e) => change(units.map((other, j) => (j === i ? { ...other, role: e.target.value as Role } : other)))}
             >
-              {Object.entries(RECORDING.roles).map(([role, name]) => (
+              {Object.entries(words.roles).map(([role, name]) => (
                 <option key={role} value={role}>
                   {name}
                 </option>

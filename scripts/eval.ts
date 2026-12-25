@@ -18,6 +18,7 @@ import { anthropicBatch } from "../src/lib/day0/batch";
 import { readFixtures } from "../src/lib/day0/key";
 import { prepare } from "../src/lib/day0/pipeline";
 import { blindOrder, CHALLENGERS, currentTokens, firstBatch, plannedUsd, rematchReport, REMATCH_CAP_USD, runChallengers, runCurrent, worstCaseUsd, type Batch, type Inputs } from "../src/lib/day0/rematch";
+import { nightRecordings } from "../src/lib/day0/nightRecordings";
 import { audioEval, RECORDINGS_DIR } from "../src/lib/day0/audioEval";
 import { HARD_DIR } from "../src/lib/day0/hardSet";
 import { NIGHT_DIR } from "../src/lib/day0/night";
@@ -107,6 +108,7 @@ async function main(): Promise<number> {
     const loadSettings = () => {
       if (existsSync(".env.local")) process.loadEnvFile(".env.local");
     };
+    if (args.includes("--recordings")) return nightRecordings({ dry: args.includes("--dry"), env: process.env, loadSettings, say: (line) => console.log(line) });
     // The amount is taken from the shell here, before any settings file is read, so that a file cannot set it.
     return rotaplumEval({ args, env: process.env, loadSettings, say: (line) => console.log(line), keep: (name, value) => writeJson(join(NIGHT_DIR, `run-${name}.json`), value) });
   }

@@ -8,7 +8,7 @@ import { markTurns, sentences, swapRoles, transcriptText } from "@/lib/audio/uni
 import { cutPieces, encodeWav, readWav, SAMPLE_RATE, toMono } from "@/lib/audio/wav";
 import { CODE_HEADER, CONSENT_HEADER, MAX_PIECE_BYTES, PIECE_SECONDS } from "@/lib/live/limits";
 import { checkInput } from "@/lib/transcript/gate";
-import { fileProblem, transcribeRecording } from "@/live/recording";
+import { fileProblem, relabelled, transcribeRecording } from "@/live/recording";
 import { LIVE, RECORDING } from "@/app/wording";
 
 // A call recording (PQ-29): the sound's form and its cutting, the sentences and who said them, and the two routes. The services are
@@ -211,10 +211,16 @@ describe("the route that marks who spoke", () => {
 });
 
 describe("the browser's side", () => {
-  it("takes only the four kinds of file, up to 25 MB", () => {
-    for (const name of ["a.mp3", "a.M4A", "a.wav", "a.webm"]) expect(fileProblem({ name, size: 25 * 1024 * 1024 })).toBeNull();
+  it("takes only the six kinds of file, up to 800 MB", () => {
+    for (const name of ["a.mp3", "a.M4A", "a.wav", "a.webm", "a.mp4", "a.MOV"]) expect(fileProblem({ name, size: 800 * 1024 * 1024 })).toBeNull();
     expect(fileProblem({ name: "a.ogg", size: 1 })).toBe(RECORDING.wrongType);
-    expect(fileProblem({ name: "a.mp3", size: 25 * 1024 * 1024 + 1 })).toBe(RECORDING.tooBig);
+    expect(fileProblem({ name: "a.mp3", size: 800 * 1024 * 1024 + 1 })).toBe(RECORDING.tooBig);
+  });
+
+  it("changes the label of a .mov for the browser that wants it, and of nothing else", () => {
+    const file = (label: string) => new TextEncoder().encode(`\0\0\0\u0014ftyp${label}rest`).buffer as ArrayBuffer;
+    expect(new TextDecoder().decode(relabelled(file("qt  "))!)).toBe("\0\0\0\u0014ftypmp42rest");
+    expect([relabelled(file("mp42")), relabelled(new ArrayBuffer(3))]).toEqual([null, null]);
   });
 
   /** The product's own routes, answering in place of the network. */

@@ -3,20 +3,25 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
-import { MAX_DESCRIPTION } from "../../lib/business/limits";
-import { businessFor, isUsable, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Work } from "../../live/business";
-import { addFiles } from "../../live/files";
+import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
+import { businessFor, isUsable, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Entry, type Work } from "../../live/business";
+import { addFiles, addRecording } from "../../live/files";
 import { notesStore } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
+import type { Marked } from "../../lib/audio/units";
+import { SpeakerCheck, Upload } from "../add/Recording";
 import { CodeHelp } from "../Chrome";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Shell } from "../Shell";
-import { LIVE, REPORT, WORK } from "../wording";
+import { LIVE, OUR_RECORDING, REPORT, WORK } from "../wording";
 import { FileRow } from "./Files";
 import { Report } from "./Report";
 
 // The visitor's own report (PQ-60): describe the business, add conversations, read the report. All of it is kept in this browser.
+
+/** PQ-64: whether visitors may try it without a code, fixed when the site is built (next.config.ts). */
+const FREE = process.env.PINQUOTE_FREE === "on";
 
 export function Own() {
   const text = useSyncExternalStore(workStore.subscribe, workStore.read, () => null);
@@ -96,6 +101,8 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
   const [progress, setProgress] = useState<Progress | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
   const [elsewhere, setElsewhere] = useState(false);
+  const [heard, setHeard] = useState<{ units: Marked[]; name: string } | null>(null);
+  const [recordingNote, setRecordingNote] = useState("");
   const stop = useRef<AbortController | null>(null);
   // A page that is left behind sends no more.
   useEffect(() => () => stop.current?.abort(), []);
@@ -107,7 +114,7 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
   const bad = work.entries.filter((entry) => entry.bad).length;
   const over = work.description.length - MAX_DESCRIPTION;
   const running = progress !== null;
-  const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, !agreed && WORK.needs.tick, !code && WORK.needs.code].filter(Boolean);
+  const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
 
   async function add(event: ChangeEvent<HTMLInputElement>) {
@@ -116,7 +123,10 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
     // So that the same file can be chosen again.
     input.value = "";
     setAgreed(false);
-    const { entries, leftOut } = await addFiles(work.entries, files, team);
+    keep(await addFiles(work.entries, files, team));
+  }
+
+  function keep({ entries, leftOut }: { entries: Entry[]; leftOut: number }) {
     setNote(leftOut > 0 ? WORK.leftOut(leftOut, MAX_FILES) : "");
     const had = new Set(work.entries.map((entry) => entry.key));
     change((now) => withEntries(now, (list) => [...list, ...entries.filter((entry) => !had.has(entry.key))]));
@@ -139,6 +149,24 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
       window.scrollTo(0, 0);
     }
   }
+
+  if (heard)
+    return (
+      <SpeakerCheck
+        words={OUR_RECORDING}
+        units={heard.units}
+        change={(units) => setHeard({ ...heard, units })}
+        use={async () => {
+          const added = await addRecording(work.entries, heard.units, heard.name, team);
+          setAgreed(false);
+          setHeard(null);
+          setRecordingNote(added.leftOut > 0 ? "" : OUR_RECORDING.added);
+          keep(added);
+        }}
+        discard={() => setHeard(null)}
+        problem=""
+      />
+    );
 
   return (
     <div className="space-y-5">
@@ -217,6 +245,15 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
               )}
             </div>
           </div>
+          <Upload
+            code={code}
+            setCode={setCode}
+            onDone={(units, name) => {
+              setRecordingNote("");
+              setHeard({ units, name });
+            }}
+          />
+          <p role="status">{recordingNote}</p>
           <ul className="space-y-3">
             {shown.map((entry) => (
               <FileRow
@@ -251,6 +288,7 @@ function Form({ work, done, change, code, setCode, notSaved, deleteButton }: For
             {LIVE.code}
             <input type="password" autoComplete="off" className="k-input" aria-describedby="code-help" value={code} onChange={(e) => setCode(e.target.value)} />
           </label>
+          {FREE && <p>{WORK.free}</p>}
           <CodeHelp id="code-help" />
           {needs.length > 0 && !running && (
             <p id="needs" className="k-meta">

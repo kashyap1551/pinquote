@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -7,6 +7,8 @@ import sample from "../src/demo/sample.json";
 import { babble, gain, layOut, mixAtSnr, phoneLine, resample, rms, whiteNoise } from "../src/lib/audio/degrade";
 import { encodeWav, readWav, SAMPLE_RATE, secondsOf } from "../src/lib/audio/wav";
 import { CONDITIONS, HARD_DIR, readHardKey, type ConditionId } from "../src/lib/day0/hardSet";
+import { NIGHT_RECORDINGS, NIGHT_RECORDINGS_DIR, spoken } from "../src/lib/day0/nightRecordings";
+import { readConversations } from "../src/lib/day0/rotaplum";
 import { RECORDED, RECORDINGS_DIR, turnsOf, type Turn } from "../src/lib/day0/audioEval";
 
 // PQ-29: makes test recordings from three of the invented calls with macOS "say", one voice for the interviewer and another for the
@@ -20,6 +22,8 @@ import { RECORDED, RECORDINGS_DIR, turnsOf, type Turn } from "../src/lib/day0/au
 // PQ-42: with --hard it makes the 12 hard recordings of docs/rounds/PQ-42.md (two scripts, six conditions) into recordings/hard/, from Kokoro voices
 // (American and British) and the noise of src/lib/audio/degrade.ts. The same files every time: the noise has fixed seeds. Not committed (.gitignore).
 // npm run recordings -- --hard
+// PQ-63: with --rotaplum it makes eight recordings of the invented company into recordings/rotaplum/, with "say", a voice for each speaker.
+// npm run recordings -- --rotaplum
 
 const VOICES = { interviewer: "Daniel", customer: "Samantha" } as const;
 const SAMPLE_VOICES = { interviewer: "am_michael", customer: "af_heart" } as const;
@@ -146,9 +150,42 @@ async function recordHard() {
   }
 }
 
+const MANY_VOICES = ["Daniel", "Samantha", "Karen", "Moira", "Rishi", "Tessa"];
+
+/** Eight conversations of round 1, each speaker with a voice of their own, two with a murmur behind them and two as a phone line gives them. */
+async function recordRotaplum() {
+  mkdirSync(NIGHT_RECORDINGS_DIR, { recursive: true });
+  const items = readConversations(false);
+  const read = async (voice: string, text: string, file: string) => {
+    await new Promise<void>((done, failed) => {
+      execFile("say", ["-v", voice, "--file-format=WAVE", "--data-format=LEI16@16000", "-o", file, "-f", "-"], (error) => (error ? failed(error) : done())).stdin!.end(text);
+    });
+    const samples = readWav(readFileSync(file));
+    if (!samples?.length) throw new Error(`"say" made no sound with the voice ${voice}.`);
+    return samples;
+  };
+  const speech = await Promise.all(
+    NIGHT_RECORDINGS.map(async ({ id }, n) => {
+      const turns = spoken(items.find((item) => item.row.id === id)!);
+      const speakers = [...new Set(turns.map((turn) => turn.speaker))];
+      const sounds: Int16Array[] = [];
+      for (const [i, turn] of turns.entries()) sounds.push(await read(MANY_VOICES[(n + speakers.indexOf(turn.speaker)) % MANY_VOICES.length], turn.text, join(temporary, `r${id}-${i}.wav`)));
+      return layOut(sounds, { gap: PAUSE_SECONDS, overlap: 0, overlapEvery: 1 }).samples;
+    }),
+  );
+  for (const [n, { id, sound }] of NIGHT_RECORDINGS.entries()) {
+    const clear = speech[n];
+    const others = speech.filter((_, i) => i !== n).map((other) => other.subarray(0, 60 * SAMPLE_RATE));
+    const samples = sound === "noisy" ? mixAtSnr(clear, babble(others, clear.length, seedOf(id)), 8) : sound === "phone" ? phoneLine(clear, seedOf(id)) : clear;
+    writeFileSync(join(NIGHT_RECORDINGS_DIR, `${id}.wav`), encodeWav(samples));
+    console.log(`${id}.wav: ${sound}, ${(secondsOf(samples.length) / 60).toFixed(1)} minutes`);
+  }
+}
+
 async function main() {
   try {
-    if (process.argv.includes("--hard")) await recordHard();
+    if (process.argv.includes("--rotaplum")) await recordRotaplum();
+    else if (process.argv.includes("--hard")) await recordHard();
     else if (process.argv.includes("--sample")) await recordSample(sample.units as Pick<Turn, "role" | "text">[]);
     else {
       mkdirSync(RECORDINGS_DIR, { recursive: true });

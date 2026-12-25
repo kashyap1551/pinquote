@@ -127,7 +127,7 @@ describe("who is on our side", () => {
 
   it("keeps a person unknown behind a label until somebody says who it is", () => {
     const draft = readDraft("a.txt", call("Speaker 1", "Speaker 2"), team);
-    expect(chooseOurs(draft, ["Speaker 1"], team)).toMatchObject({ person: "", oursBy: "chosen", customer: "Speaker 2" });
+    expect(chooseOurs(draft, ["Speaker 1"], team)).toMatchObject({ person: "", oursBy: "chosen", customer: "" });
     expect(chooseOurs(draft, ["Speaker 1"], team, "Tom Keller").person).toBe("Tom Keller");
   });
 

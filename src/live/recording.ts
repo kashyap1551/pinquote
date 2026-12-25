@@ -18,11 +18,28 @@ export function fileProblem(file: { name: string; size: number }): string | null
 /** Said to the visitor, word for word. */
 export class RecordingProblem extends Error {}
 
+/**
+ * WebKit reads the sound of an .mp4 but refuses the same bytes when their label says "qt", as a .mov's does (tried in PQ-63): so the label is
+ * changed, in memory only. Null when the file is no such file.
+ */
+export function relabelled(bytes: ArrayBuffer): ArrayBuffer | null {
+  const head = new TextDecoder("latin1").decode(bytes.slice(0, 12));
+  if (head.slice(4) !== "ftypqt  ") return null;
+  new Uint8Array(bytes).set(new TextEncoder().encode("mp42"), 8);
+  return bytes;
+}
+
 /** The browser's own decoder, which also brings the sound to the one rate everything here uses. */
 export async function decodeRecording(file: Blob): Promise<Int16Array> {
+  const decode = (bytes: ArrayBuffer) => new OfflineAudioContext(1, 1, SAMPLE_RATE).decodeAudioData(bytes);
   let buffer: AudioBuffer;
   try {
-    buffer = await new OfflineAudioContext(1, 1, SAMPLE_RATE).decodeAudioData(await file.arrayBuffer());
+    buffer = await decode(await file.arrayBuffer()).catch(async (error: unknown) => {
+      // The decoder has taken the first bytes away: they are read again.
+      const second = relabelled(await file.arrayBuffer());
+      if (!second) throw error;
+      return decode(second);
+    });
   } catch {
     throw new RecordingProblem(RECORDING.unreadable);
   }

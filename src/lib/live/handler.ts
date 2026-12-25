@@ -58,8 +58,8 @@ function transcriptOf(call: z.infer<typeof bodySchema>["calls"][number]): Transc
   return { format: "text", lines, speakers: [...new Set(lines.map((line) => line.speaker))], customer, warnings: [] };
 }
 
-/** The switch, the settings for the AI steps this route takes, and the access code. A Response is a refusal; otherwise the caller is in. */
-export function door(request: Request, deps: Deps, steps: readonly Step[]) {
+/** The switch, the settings for the AI steps this route takes, and the access code, unless the route lets this caller in `withoutCode`. A Response is a refusal; otherwise the caller is in. */
+export function door(request: Request, deps: Deps, steps: readonly Step[], withoutCode = false) {
   const env = deps.env ?? process.env;
   const log = deps.log ?? ((line: string) => console.log(line));
 
@@ -70,7 +70,7 @@ export function door(request: Request, deps: Deps, steps: readonly Step[]) {
   // The server's log says which setting is wrong; the visitor is told only that live mode is not set up.
   if (typeof picked === "string") log(picked);
   if (!code || code.length < MIN_CODE_LENGTH || typeof picked === "string") return refuse(503, "not_set_up");
-  if (!sameCode(request.headers.get(CODE_HEADER) ?? "", code)) return refuse(401, "access_code");
+  if (!withoutCode && !sameCode(request.headers.get(CODE_HEADER) ?? "", code)) return refuse(401, "access_code");
   return { env, log, provider: (): Provider => deps.provider?.(picked[steps[0]]!.apiKey) ?? createProvider(picked, env, log) };
 }
 
