@@ -1,6 +1,6 @@
 import { customerKey, type Conversation } from "./conversation";
 import { fold, type Member } from "./team";
-import type { Fix, Group, Moment } from "./types";
+import type { Fix, Group, Moment, MomentKind } from "./types";
 
 // The business report, counted and ordered by code from the checked moments and their groups (PQ-59). The AI has no say in any of it.
 
@@ -49,16 +49,28 @@ const SEVERITY = { high: 3, medium: 2, low: 1 } as const;
 
 const byDate = (a: Conversation, b: Conversation) => (a.date || "9999").localeCompare(b.date || "9999") || a.id.localeCompare(b.id, "en", { numeric: true });
 
-/** Behaviour of one person, unknown people counted as no other person. What the offer lacks is nobody's behaviour, whoever was on the call. */
-export function isOnePerson(fix: Fix, behind: readonly Pick<Conversation, "person">[]): boolean {
-  return fix !== "offer" && new Set(behind.map((c) => fold(c.person)).filter(Boolean)).size <= 1;
+/** Whose doing a moment is: the one of ours who said it, else the one who had the conversation. */
+const personOf = (moment: Moment, conversation: Pick<Conversation, "person">) => fold(moment.person ?? conversation.person);
+
+/**
+ * Seen with one of our people only. Someone unknown counts as no other person, but when nobody at all is known this cannot be said.
+ * What customers say the offer lacks is nobody's doing, whoever was on the call; as soon as our own words or our handling show it, it is.
+ */
+export function isOnePerson(fix: Fix, moments: readonly Pick<Moment, "kind" | "who">[], people: readonly string[]): boolean {
+  if (fix === "offer" && moments.every((m) => m.who === "customer" && m.kind !== "poor_handling")) return false;
+  return new Set(people.filter(Boolean)).size === 1;
 }
+
+/** Where the fix of a moment that is in no group belongs, by its kind. */
+const FIX_OF: Record<MomentKind, Fix> = { problem: "offer", need: "offer", open_question: "missing_answer", promise: "promise", weak_answer: "missing_answer", poor_handling: "conversation", good_answer: "missing_answer" };
 
 export function buildReport(conversations: readonly Conversation[], moments: readonly Moment[], groups: readonly Group[]): Report {
   const ordered = [...conversations].sort(byDate);
   const place = new Map(ordered.map((c, i) => [c.id, i]));
   const byId = new Map(moments.map((m) => [m.id, m]));
   const lost = new Set(ordered.filter((c) => c.result === "lost").map((c) => customerKey(c.customer)));
+
+  const peopleBehind = (shown: readonly Moment[]) => shown.map((m) => personOf(m, ordered[place.get(m.conversation)!])).filter(Boolean);
 
   const problemOf = (group: Group): Problem => {
     const mine = group.momentIds.map((id) => byId.get(id)!).sort((a, b) => place.get(a.conversation)! - place.get(b.conversation)!);
@@ -82,14 +94,14 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
       lostCalls: sales.filter((c) => c.result === "lost").length,
       wonCalls: sales.filter((c) => c.result === "won").length,
       tooFewCalls: sales.length < MIN_SALES_CALLS,
-      people: new Set(behind.map((c) => fold(c.person)).filter(Boolean)).size,
+      people: new Set(peopleBehind(shown)).size,
       firstDate: behind.find((c) => c.date)?.date ?? "",
     };
   };
 
   const grouped = new Set(groups.flatMap((g) => g.momentIds));
   // What the AI put in no group is not lost: it stands alone, and so among what was mentioned once.
-  const loose = moments.filter((m) => m.kind !== "good_answer" && m.who === "customer" && !grouped.has(m.id)).map((m): Group => ({ title: m.summary, fix: "offer", momentIds: [m.id], question: "", fact: "" }));
+  const loose = moments.filter((m) => m.kind !== "good_answer" && m.who === "customer" && !grouped.has(m.id)).map((m): Group => ({ title: m.summary, fix: FIX_OF[m.kind], momentIds: [m.id], question: "", fact: "" }));
   const problems = [...groups, ...loose]
     .map(problemOf)
     // Our side's words alone are no problem: a customer must be hurt by it. Their own words show it, or, when they were handled poorly, that the call was lost.
@@ -100,7 +112,7 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
   const severity = (p: Problem) => p.moments.reduce((sum, m) => sum + SEVERITY[m.severity], 0) / p.moments.length;
   problems.sort((a, b) => weight(b) - weight(a) || severity(b) - severity(a) || a.firstDate.localeCompare(b.firstDate) || a.title.localeCompare(b.title, "en"));
 
-  const alone = (p: Problem) => isOnePerson(p.fix, p.conversations.map((id) => ordered[place.get(id)!]));
+  const alone = (p: Problem) => isOnePerson(p.fix, p.moments, peopleBehind(p.moments));
   const many = problems.filter((p) => p.customers.length >= MIN_CUSTOMERS);
   const calls = ordered.filter((c) => c.type === "sales");
   return {
@@ -119,6 +131,7 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
 export function peopleOf(problem: Problem, conversations: readonly Conversation[], team: readonly Member[], role: "sales" | "service"): { seen: number; of: number } | null {
   const members = new Set(team.filter((m) => m.role === role).map((m) => fold(m.name)));
   if (members.size === 0) return null;
-  const seen = new Set(conversations.filter((c) => problem.conversations.includes(c.id) && members.has(fold(c.person))).map((c) => fold(c.person)));
+  const byId = new Map(conversations.map((c) => [c.id, c]));
+  const seen = new Set(problem.moments.map((m) => personOf(m, byId.get(m.conversation)!)).filter((person) => members.has(person)));
   return seen.size === 0 ? null : { seen: seen.size, of: members.size };
 }

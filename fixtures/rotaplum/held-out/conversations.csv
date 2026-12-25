@@ -1,0 +1,41 @@
+id,file,round,date,type,sales result,customer,our person,our speaker in the file,layout
+21,21 2026-10-05 sales Glenmoor Farm Shop.txt,2,2026-10-05,sales call,lost,"Glenmoor Farm Shop, Highlands, Scotland, 28 staff",Daniel Ruiz,Daniel Ruiz,zoom
+22,22 2026-10-06 sales Cedar Row Cinemas.txt,2,2026-10-06,sales call,won,"Cedar Row Cinemas, Nova Scotia, Canada, 49 staff in 3 cinemas",Grace Okafor,Grace Okafor,teams
+23,23 2026-10-07 sales Castellan Security.txt,2,2026-10-07,sales call,lost,"Castellan Security, Toronto, Canada, 73 staff",Aisha Rahman,Aisha Rahman,brackets
+24,24 2026-10-08 sales Paper Lantern Stationery.vtt,2,2026-10-08,sales call,won,"Paper Lantern Stationery, Toronto, Canada, 33 staff in 4 shops",Marco Bellini,Marco Bellini,zoomvtt
+25,25 2026-10-09 sales Playa Norte Beach Club.txt,2,2026-10-09,sales call,lost,"Playa Norte Beach Club, Valencia, Spain, 90 staff in summer, 9 in winter",Marco Bellini,Marco Bellini,fireflies
+26,26 2026-10-12 sales Pflegeheim Haus Lindenhof.txt,2,2026-10-12,sales call,lost,"Pflegeheim Haus Lindenhof, Kassel, Germany, 71 staff",Hannah Lindqvist,Hannah Lindqvist,zoom
+27,27 2026-10-13 sales Acacia Grill House.txt,2,2026-10-13,sales call,won,"Acacia Grill House, Nairobi, Kenya, 52 staff in 2 restaurants",Daniel Ruiz,Daniel Ruiz,gong
+28,28 2026-10-14 sales Hotel Thalassa.vtt,2,2026-10-14,sales call,lost,"Hotel Thalassa, Naxos, Greece, 44 staff",Hannah Lindqvist,Hannah Lindqvist,teamsvtt
+29,29 2026-10-15 sales Quickfix Bike Repair.txt,2,2026-10-15,sales call,open,"Quickfix Bike Repair, Portland, USA, 36 staff in 5 workshops",Tom Keller,Tom Keller,bold
+30,30 2026-10-16 sales Brightline Laundry Services.txt,2,2026-10-16,sales call,lost,"Brightline Laundry Services, Birmingham, UK, 67 staff",Daniel Ruiz,Daniel Ruiz,otter
+31,31 2026-10-19 sales Sanjeevani Pharmacies.txt,2,2026-10-19,sales call,won,"Sanjeevani Pharmacies, Pune, India, 84 staff in 12 shops",Aisha Rahman,Speaker 1,speaker
+32,32 2026-10-20 service Marigold Bakeries.txt,2,2026-10-20,customer service,,"Marigold Bakeries, Melbourne, Australia, 47 staff in 5 shops",Sofie Brandt,Sofie Brandt,fireflies
+33,33 2026-10-20 service Orchard Barn Weddings.txt,2,2026-10-20,customer service,,"Orchard Barn Weddings, Vermont, USA, 40 staff",Luca Moretti,Luca Moretti,email
+34,34 2026-10-21 service Acacia Grill House.txt,2,2026-10-21,customer service,,"Acacia Grill House, Nairobi, Kenya, 52 staff in 2 restaurants",Priya Nair,Priya Nair,zoom
+35,35 2026-10-22 service Blue Heron Yoga.txt,2,2026-10-22,customer service,,"Blue Heron Yoga, Austin, USA, 22 staff",Ben Carter,Ben Carter,chat
+36,36 2026-10-23 service Titan Fitness Club.txt,2,2026-10-23,customer service,,"Titan Fitness Club, Cape Town, South Africa, 35 staff",Sofie Brandt,Sofie Brandt,gong
+37,37 2026-10-26 service Golden Spoon Canteens.txt,2,2026-10-26,customer service,,"Golden Spoon Canteens, Singapore, 58 staff",Priya Nair,Priya Nair,chat
+38,38 2026-10-27 service Café Zeitgeist.txt,2,2026-10-27,customer service,,"Café Zeitgeist, Berlin, Germany, 18 staff",Luca Moretti,Luca Moretti,teams
+39,39 2026-10-28 service Fernwood Veterinary Clinic.txt,2,2026-10-28,customer service,,"Fernwood Veterinary Clinic, Devon, UK, 21 staff",Ben Carter,Ben Carter,bold
+40,40 2026-10-30 service Mango Tree Resort.txt,2,2026-10-30,customer service,,"Mango Tree Resort, Phuket, Thailand, 76 staff",Ben Carter,Ben Carter,chat
+41,41 2026-11-04 sales Lumen Eyewear.txt,3,2026-11-04,sales call,won,"Lumen Eyewear, Dublin, Ireland, 39 staff in 6 shops",Aisha Rahman,Aisha Rahman,zoom
+42,42 2026-11-05 sales Bergblick Mountain Huts.txt,3,2026-11-05,sales call,lost,"Bergblick Mountain Huts, Valais, Switzerland, 37 staff",Marco Bellini,Marco Bellini,brackets
+43,43 2026-11-11 sales Greenline Couriers.txt,3,2026-11-11,sales call,lost,"Greenline Couriers, Bristol, UK, 66 staff",Daniel Ruiz,Daniel Ruiz,fireflies
+44,44 2026-11-12 sales Tidewater Aquarium.txt,3,2026-11-12,sales call,won,"Tidewater Aquarium, Virginia, USA, 57 staff",Grace Okafor,Grace Okafor,teams
+45,45 2026-11-17 sales Kanaalzicht Logistics.txt,3,2026-11-17,sales call,lost,"Kanaalzicht Logistics, Rotterdam, Netherlands, 120 staff",Aisha Rahman,Aisha Rahman,gong
+46,46 2026-11-18 sales Snowglobe Market Stalls.txt,3,2026-11-18,sales call,lost,"Snowglobe Market Stalls, Quebec City, Canada, 80 staff for 7 weeks, 5 otherwise",Hannah Lindqvist,Hannah Lindqvist,otter
+47,47 2026-11-19 sales Kloofsig Wine Estate.txt,3,2026-11-19,sales call,won,"Kloofsig Wine Estate, Stellenbosch, South Africa, 43 staff",Grace Okafor,Speaker 1,speaker
+48,48 2026-11-20 sales Willow and Finch Florists.txt,3,2026-11-20,sales call,lost,"Willow & Finch Florists, Seattle, USA, 25 staff in 3 shops",Tom Keller,Tom Keller,bold
+49,49 2026-11-24 sales Solace Physiotherapy.vtt,3,2026-11-24,sales call,open,"Solace Physiotherapy, Auckland, New Zealand, 30 staff in 4 clinics",Daniel Ruiz,Daniel Ruiz,zoomvtt
+50,50 2026-11-25 sales Sundial Senior Living Kitchens.vtt,3,2026-11-25,sales call,won,"Sundial Senior Living Kitchens, Arizona, USA, 69 staff",Hannah Lindqvist,Hannah Lindqvist,teamsvtt
+51,51 2026-11-26 sales Meridian Car Rental.txt,3,2026-11-26,sales call,lost,"Meridian Car Rental, Lisbon, Portugal, 92 staff",Marco Bellini,Marco Bellini,zoom
+52,52 2026-11-16 service Petals and Pots Garden Centres.txt,3,2026-11-16,customer service,,"Petals & Pots Garden Centres, Nottingham, UK, 45 staff",Priya Nair,Priya Nair,zoom
+53,53 2026-11-23 service Casa Ramos Tapas.txt,3,2026-11-23,customer service,,"Casa Ramos Tapas, Miami, USA, 48 staff",Sofie Brandt,Sofie Brandt,chat
+54,54 2026-11-24 service Lakeside Animal Shelter.txt,3,2026-11-24,customer service,,"Lakeside Animal Shelter, Minnesota, USA, 23 staff",Luca Moretti,Luca Moretti,gong
+55,55 2026-11-06 service Copperfield Bistro.txt,3,2026-11-06,customer service,,"Copperfield Bistro, Perth, Australia, 29 staff",Ben Carter,Ben Carter,fireflies
+56,56 2026-11-19 service Tidewater Aquarium.txt,3,2026-11-19,customer service,,"Tidewater Aquarium, Virginia, USA, 57 staff",Sofie Brandt,Sofie Brandt,email
+57,57 2026-11-26 service Meadowbrook Residential Care.txt,3,2026-11-26,customer service,,"Meadowbrook Residential Care, Kilkenny, Ireland, 83 staff",Sofie Brandt,Sofie Brandt,teams
+58,58 2026-12-01 service Sanjeevani Pharmacies.txt,3,2026-12-01,customer service,,"Sanjeevani Pharmacies, Pune, India, 84 staff in 12 shops",Priya Nair,Speaker 1,speaker
+59,59 2026-12-02 service Harbour Lights Hotel.txt,3,2026-12-02,customer service,,"Harbour Lights Hotel, Galway, Ireland, 62 staff",Ben Carter,Ben Carter,brackets
+60,60 2026-12-03 service Nordlys Cleaning.txt,3,2026-12-03,customer service,,"Nordlys Cleaning, Bergen, Norway, 78 staff",Ben Carter,Ben Carter,email

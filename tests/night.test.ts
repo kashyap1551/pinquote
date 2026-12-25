@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -25,6 +25,18 @@ describe("the night's money", () => {
     await nightFetch(reply({ input_tokens: 1_000, output_tokens: 100 }), ledger, 1)(CLAUDE, body());
     expect(ledger.spent()).toBeCloseTo(0.003, 9);
     expect(openLedger(folder).spent()).toBeCloseTo(0.003, 9);
+  });
+
+  it("is counted by one process at a time, and a killed run has counted what it sent", async () => {
+    const ledger = openLedger(folder);
+    void nightFetch(() => new Promise(() => {}), ledger, 1)(CLAUDE, body());
+    await Promise.resolve();
+    expect(JSON.parse(readFileSync(join(folder, "ledger.json"), "utf8")).requests).toMatchObject([{ known: false }]);
+    // Process 1 is always there and is not this one.
+    writeFileSync(join(folder, "ledger.lock"), "1");
+    expect(() => openLedger(folder)).toThrow("another paid run");
+    writeFileSync(join(folder, "ledger.lock"), "99999999");
+    expect(() => openLedger(folder)).not.toThrow();
   });
 
   it("refuses the request that could pass 95% of the limit, those on their way counted too", async () => {

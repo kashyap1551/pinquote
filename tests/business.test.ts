@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { WORK } from "@/app/wording";
 import { momentsUser, problemsUser } from "@/lib/ai/businessPrompts";
 import { checkGroups, checkMoments, groupMoments, type Said } from "@/lib/business/analyse";
 import type { Conversation } from "@/lib/business/conversation";
 import { buildReport, isOnePerson, peopleOf } from "@/lib/business/report";
-import { hideTeam, teamOf, withoutTeam } from "@/lib/business/team";
+import { COLLEAGUE, hideTeam, teamOf, withoutTeam } from "@/lib/business/team";
 import type { Fix, Group, Moment, MomentKind } from "@/lib/business/types";
 
 const description = "We sell bread.\nSetup takes three days.\n\nOur team: Ana Silva (sales), Bo Li (sales), Cem Kaya (service)";
@@ -48,12 +49,27 @@ describe("the moments of one conversation", () => {
   it("names nobody of ours in a summary", () => {
     expect(check(said({ summary: "Ana Silva said one day, and ANA was wrong, Anab was not." })).moments[0].summary).toBe("[our colleague] said one day, and [our colleague] was wrong, Anab was not.");
     expect(check(said({ summary: "She waited for her account." })).moments[0].summary).toBe("The customer waited for the customer's account.");
+    expect(hideTeam("haha true. thanks ben, will do. ben's right, bend it", [{ name: "Ben Okafor", role: "" }, { name: "Will Marsh", role: "" }])).toBe(`haha true. thanks ${COLLEAGUE}, will do. ${COLLEAGUE}'s right, bend it`);
     expect(hideTeam("Ana told me", team, ["Ana Costa"])).toBe("Ana told me");
+    expect(hideTeam("Zoe and Mr Li met Élise Zoé", [{ name: "Zoë Kahn", role: "" }, { name: "Bo Li", role: "" }])).toBe(`${COLLEAGUE} and Mr ${COLLEAGUE} met Élise ${COLLEAGUE}`);
     expect(hideTeam("Hi Zoë!", [{ name: "Zoe\u0308 Kahn", role: "" }])).toBe("Hi [our colleague]!");
   });
 });
 
+describe("the team on one line", () => {
+  it("is read as the page's own example writes it", () => {
+    const members = [{ name: "Ana Ruiz", role: "sales" }, { name: "Ben Cole", role: "sales" }, { name: "Mia Lund", role: "service" }];
+    expect(teamOf("Our team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.")).toEqual(members);
+    expect(teamOf(WORK.descriptionExample.split("“")[1].split("”")[0])).toEqual(members);
+  });
+});
+
 describe("what the AI is given", () => {
+  it("keeps a fact that stands beside a name or begins like one", () => {
+    const text = "Same-day replies cost US$5.\nSetup takes three days, ask Grace Okafor.\nOur team: Sam Cole, Grace Okafor";
+    expect(withoutTeam(text, teamOf(text))).toBe(`Same-day replies cost US$5.\nSetup takes three days, ask ${COLLEAGUE}.`);
+  });
+
   it("holds no name of our people outside the words spoken, and no text can close its own tags", () => {
     const business = withoutTeam(description, team);
     expect(business).toBe("We sell bread.\nSetup takes three days.\n");
@@ -70,6 +86,11 @@ const moment = (id: string, conversation: string, kind: MomentKind = "problem", 
 const group = (fix: Fix, ...momentIds: string[]): Group => ({ title: momentIds.join("+"), fix, momentIds, question: "", fact: "" });
 
 describe("the groups", () => {
+  it("has titles without the AI's counts and guesses about a person", () => {
+    const [g] = checkGroups({ problems: [{ title: "Seven customers waited for her answer", fix: "offer", moment_ids: ["a"] }] }, [moment("a", "1")], description, team);
+    expect(g.title).toBe("Customers waited for the customer's answer");
+  });
+
   it("holds each known id once, and a fact to the description's own words", () => {
     const answer = {
       problems: [
@@ -122,10 +143,25 @@ describe("the report", () => {
     const report = buildReport(talks, [moment("a", "2", "poor_handling"), moment("b", "4", "poor_handling")], [group("conversation", "a", "b")]);
     expect([report.main.length, report.onePerson.length]).toEqual([0, 1]);
     // What the offer lacks is not one person's doing.
-    expect(isOnePerson("offer", [talk("1"), talk("2")])).toBe(false);
-    // An unknown person may be the same one.
-    expect(isOnePerson("promise", [talk("1"), talk("2", { person: "" })])).toBe(true);
-    expect(isOnePerson("promise", [talk("1"), talk("2", { person: "Bo Li" })])).toBe(false);
+    expect(isOnePerson("offer", [moment("a", "1"), moment("b", "2")], ["ana", "ana"])).toBe(false);
+    // But how a customer was handled is, whatever place the AI gave the fix.
+    expect(isOnePerson("offer", [moment("a", "1"), moment("b", "2", "poor_handling")], ["ana", "ana"])).toBe(true);
+    // An unknown person may be the same one. With nobody known, it cannot be said.
+    expect(isOnePerson("promise", [moment("a", "1")], ["ana", ""])).toBe(true);
+    expect(isOnePerson("promise", [moment("a", "1")], ["", ""])).toBe(false);
+    expect(isOnePerson("promise", [moment("a", "1")], ["ana", "bo"])).toBe(false);
+  });
+
+  it("counts the one of ours who said it, not the one who opened the call", () => {
+    const calls = [talk("1", { person: "Ana Silva" }), talk("2", { person: "Cem Kaya" })];
+    const by = (id: string, conversation: string, person: string) => moment(id, conversation, "poor_handling", { who: "us", person });
+    expect(buildReport(calls, [by("a", "1", "Bo Li"), by("b", "2", "Bo Li")], [group("conversation", "a", "b")])).toMatchObject({ main: [], onePerson: [{ people: 1 }] });
+    const opened = calls.map((c) => ({ ...c, person: "Ana Silva" }));
+    expect(buildReport(opened, [by("a", "1", "Bo Li"), by("b", "2", "Cem Kaya")], [group("conversation", "a", "b")]).main[0].people).toBe(2);
+  });
+
+  it("puts a moment that is in no group where its kind belongs", () => {
+    expect(buildReport(talks, [moment("a", "1", "open_question"), moment("b", "2", "poor_handling")], []).once.map((p) => p.fix).sort()).toEqual(["conversation", "missing_answer"]);
   });
 
   it("puts lost customers first, and what is in no group under what was mentioned once", () => {

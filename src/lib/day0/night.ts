@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { ANTHROPIC_URL } from "../ai/anthropic";
@@ -34,9 +34,27 @@ export function nightLimit(env: Record<string, string | undefined>): number | nu
   return Number.isFinite(usd) && usd > 0 ? usd : null;
 }
 
+/** One process at a time: two would each count only their own requests. A lock whose process is gone is taken over. */
+function lock(path: string): void {
+  const holder = existsSync(path) ? Number(readFileSync(path, "utf8")) : 0;
+  if (holder && holder !== process.pid) {
+    let alive = true;
+    try {
+      process.kill(holder, 0);
+    } catch (error) {
+      alive = (error as NodeJS.ErrnoException).code === "EPERM";
+    }
+    if (alive) throw new Error("Nothing was sent: another paid run is using the night's ledger. Wait until it ends.");
+    rmSync(path, { force: true });
+  }
+  // "wx" fails when another process was quicker.
+  if (holder !== process.pid) writeFileSync(path, String(process.pid), { flag: "wx" });
+}
+
 export function openLedger(folder = NIGHT_DIR) {
   mkdirSync(folder, { recursive: true });
   const path = join(folder, "ledger.json");
+  lock(join(folder, "ledger.lock"));
   const data: Ledger = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Ledger) : { requests: [], round1Runs: [] };
   return {
     data,
@@ -64,27 +82,24 @@ export function worstUsd(url: string, body: Body): number | null {
 
 /** A fetch that counts what each request really cost and refuses the one that could pass the limit. Retries go through it too. */
 export function nightFetch(send: typeof fetch, ledger: NightLedger, limitUsd: number): typeof fetch {
-  let waiting = 0;
   return async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
     const body = JSON.parse(String(init?.body)) as Body;
     const worst = worstUsd(url, body);
     if (worst === null) throw new AiError("refused", "A request to an address or a model that the night does not use was not sent.");
-    if (!(ledger.spent() + waiting + worst <= limitUsd * SHARE)) throw new AiError("cap", `Not sent: the night could pass ${SHARE * 100}% of $${limitUsd}.`);
-    waiting += worst;
-    // Without an answer that says what it cost, the worst is counted.
-    let usd = worst;
-    let known = false;
+    if (!(ledger.spent() + worst <= limitUsd * SHARE)) throw new AiError("cap", `Not sent: the night could pass ${SHARE * 100}% of $${limitUsd}.`);
+    // Written down before it leaves, at its worst cost, so that a run that is killed has counted it. It stays so without an answer that says the cost.
+    const entry: Ledger["requests"][number] = { at: new Date().toISOString(), url: url === OPENROUTER_URL ? "openrouter" : "anthropic", model: body.model, usd: worst, known: false };
+    ledger.data.requests.push(entry);
+    ledger.save();
     try {
       const response = await send(input, init);
       const answer = (await response.clone().json().catch(() => null)) as { usage?: ClaudeUsage & { cost?: number } } | null;
       const cost = url === OPENROUTER_URL ? answer?.usage?.cost : answer?.usage ? claudeCostUsd(body.model as ClaudeModel, answer.usage) : undefined;
-      if (typeof cost === "number") [usd, known] = [cost, true];
-      else if (!response.ok) [usd, known] = [0, true];
+      if (typeof cost === "number") Object.assign(entry, { usd: cost, known: true });
+      else if (!response.ok) Object.assign(entry, { usd: 0, known: true });
       return response;
     } finally {
-      waiting -= worst;
-      ledger.data.requests.push({ at: new Date().toISOString(), url: url === OPENROUTER_URL ? "openrouter" : "anthropic", model: body.model, usd, known });
       ledger.save();
     }
   };

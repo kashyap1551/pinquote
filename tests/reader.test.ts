@@ -156,7 +156,9 @@ describe("whose words they are, in harder files", () => {
   });
 
   it("a price list and a day with a time are not people", () => {
-    expect(who(lines("Dana Whitlock", `${us}: We have two plans.\nBasic: three dollars\nPlus: five dollars\n`))).toEqual([us, "Dana Whitlock"]);
+    expect(who(lines("Dana Whitlock", `${us}: We have two plans.\nBasic: three dollars\nPlus: five dollars\n`))).toEqual([us, "Dana Whitlock", "Basic", "Plus"]);
+    // They may be people, so they stay apart and the person is asked.
+    expect(readDraft("a.txt", lines("Dana Whitlock", `${us}: We have two plans.\nBasic: three dollars\nPlus: five dollars\n`), team).check).toEqual(["Basic", "Plus"]);
     const below = `${us}   0:01\nWhen?\n\nRob Castellano   0:05\nWe open at\nMonday 9:30\nas always.\n\n${`${us}   0:09\nAh.\n\nRob Castellano   0:12\nYes.\n\n`.repeat(3)}`;
     expect(who(below)).toEqual([us, "Rob Castellano"]);
     expect(readTurns(below).turns[1].text).toBe("We open at Monday 9:30 as always.");
@@ -171,6 +173,22 @@ describe("whose words they are, in harder files", () => {
   it("a colleague shown by a first name is to be checked", () => {
     expect(readDraft("a.txt", lines("Dana", "Tom: I can help.\n"), team)).toMatchObject({ ours: [us], check: ["Tom"] });
     expect(readDraft("a.txt", lines("Dana"), team).check).toEqual([]);
+  });
+
+  it("a third person who speaks once keeps their words, and is asked about", () => {
+    const once = (label: string) => `${lines("Dana Whitlock")}${us}: So shall we sign?\n${label}: No. I am cancelling.\n`;
+    for (const label of ["Rob", "Rob Whitlock", "Rob Whitlock, owner"]) {
+      expect(readTurns(once(label)).turns.at(-1), label).toMatchObject({ speaker: label, text: "No. I am cancelling." });
+      expect(readDraft("a.txt", once(label), team).check, label).toEqual([label]);
+    }
+    const timed = once("Rob").replace(/^(?!Rob)/gm, "[0:12] ");
+    expect(who(timed)).toContain("Rob");
+    const cue = "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nAisha Rahman: So?\nDana: No, I am leaving.\n";
+    expect(readTurns(cue).turns.map((t) => t.speaker)).toEqual([us, "Dana"]);
+  });
+
+  it("a name like one of ours is asked about", () => {
+    for (const label of ["Aisha R.", "Rahman, Aisha", "A. Rahman", "Aisha from Rotaplum"]) expect(readDraft("a.txt", `${lines("Dana")}${label}: Me too.\n${label}: Yes.\n`, team).check, label).toEqual([label]);
   });
 
   it("a call with clock times stays a call", () => {

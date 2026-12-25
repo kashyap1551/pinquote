@@ -81,9 +81,9 @@ export function score(answers: Answers, report: Scored, among: ReadonlyMap<strin
   const planted = whole ? answers.problems : answers.problems.filter((p) => new Set([...conversationsOf(p, ids)].map((id) => among.get(id)!.customer)).size >= 2);
   const main = match(report.main, planted, ids);
   const alone = match(report.onePerson, planted, ids);
-  // One person's problem is found under the one-person line only, and not when it is also among the problems of the business.
+  // One person's problem is found under the one-person line only, and not when any problem of the business holds it too, also one that stands for another planted problem.
   const right = new Map(planted.flatMap((p) => {
-    const hit = p.scope === "team" ? main.get(p.id) : main.has(p.id) ? undefined : alone.get(p.id);
+    const hit = p.scope === "team" ? main.get(p.id) : report.main.some((r) => overlap(r, conversationsOf(p, ids)) > 0) ? undefined : alone.get(p.id);
     return hit ? [[p.id, hit] as const] : [];
   }));
   const used = new Set(report.main.flatMap((r) => r.conversations));

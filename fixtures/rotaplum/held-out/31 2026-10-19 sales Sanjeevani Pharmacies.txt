@@ -1,0 +1,20 @@
+Speaker 1: Hello, is that Rohan?
+Speaker 2: Yes, speaking. Good afternoon.
+Speaker 1: Good afternoon, it's Aisha from Rotaplum. You've had the trial for ten days now. How is it going?
+Speaker 2: It's going well. I tested it with three of our twelve shops. The pharmacists are happy, the owner's happy, I'm sleeping better.
+Speaker 1: That's what I like to hear. What made the difference?
+Speaker 2: See, by law there has to be a registered pharmacist in each shop at all times. Earlier I was checking this by phone. Now it shows me a red shop if there isn't one.
+Speaker 1: So you set "registered pharmacist" as a must for every shift.
+Speaker 2: Correct. One of my colleagues found that, not me.
+Speaker 1: What do you still need before you roll it out to all twelve?
+Speaker 2: Two things. The price for eighty-four people, and I want to know where the data is kept.
+Speaker 1: Eighty-four on Plus is four hundred and twenty dollars a month. The data is stored in Ireland or in the United States, you choose.
+Speaker 2: Ireland, then. Our owner will ask, that's why.
+Speaker 1: I'll write it in the contract. It's for one year, and you can leave at the end with thirty days' notice.
+Speaker 2: That's fine. And the setup for the other nine shops?
+Speaker 1: Since three are already in, you send me the list for the other nine. There's a bit of a queue right now, so plan for two weeks.
+Speaker 2: Two weeks is no problem, we're in the festival season anyway. Nobody will change a system during Diwali.
+Speaker 1: Very wise. I'll send you the contract and the list template today.
+Speaker 2: Send it to accounts at example dot com also, please, they'll do the payment.
+Speaker 1: Will do. Happy Diwali in advance, Rohan.
+Speaker 2: Thank you, to you also.

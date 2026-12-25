@@ -1,0 +1,78 @@
+From: Ingrid Solheim <ingrid.solheim@example.org>
+To: Ben Carter <ben@example.com>
+Subject: Payroll
+
+Hi,
+
+I'd like to congratulate you on your payroll "integration". It's truly something. I click on Export, I get a file. I open the file, I save it with a different name, because Lohnfink doesn't like the name. I upload it. Lohnfink tells me that column G is wrong. I open the file again. I fix column G. I upload it again.
+
+I love typing numbers twice. It reminds me of 1998, when I was young.
+
+Ingrid Solheim
+Nordlys Cleaning
+
+----------------------------------------
+
+From: Ben Carter <ben@example.com>
+To: Ingrid Solheim <ingrid.solheim@example.org>
+Subject: Re: Payroll
+
+Hi Ingrid,
+
+I'm glad that the payroll export works for you! Let us know if there's anything else.
+
+Best,
+Ben
+
+----------------------------------------
+
+From: Ingrid Solheim <ingrid.solheim@example.org>
+To: Ben Carter <ben@example.com>
+Subject: Re: Payroll
+
+Ben,
+
+That was sarcasm.
+
+We were promised that the hours go into Lohnfink "by themselves". I have it in the presentation, on slide 9. They do not go by themselves. I carry them, by hand, 78 people, every month.
+
+I have three questions, and I'd like three answers.
+1. Is there a real connection to Lohnfink, yes or no?
+2. If no, when?
+3. Why is column G always wrong?
+
+Ingrid
+
+----------------------------------------
+
+From: Ben Carter <ben@example.com>
+To: Ingrid Solheim <ingrid.solheim@example.org>
+Subject: Re: Payroll
+
+Hi Ingrid,
+
+I'm sorry, I read your first mail too quickly. Here are your three answers.
+
+1. No. It's a file that you download and upload.
+2. I don't know. I've asked our management, and I'll send you their answer by Wednesday, even if it's "not planned".
+3. Column G is the cost centre. Lohnfink wants four digits, and yours have three, so 210 has to be 0210. I've changed the setting in your account. The next file will have four digits, and it will also have the name that Lohnfink wants.
+
+I've put a test file for November in your account. Could you try it?
+
+Best,
+Ben
+
+----------------------------------------
+
+From: Ingrid Solheim <ingrid.solheim@example.org>
+To: Ben Carter <ben@example.com>
+Subject: Re: Payroll
+
+Hi Ben,
+
+The test file went through at the first attempt. Thank you, that's a real improvement: it's down from half an hour to five minutes.
+
+It's still not what was on slide 9. Please take slide 9 out before the next customer believes it.
+
+Have a good weekend,
+Ingrid

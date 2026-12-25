@@ -1,7 +1,7 @@
 import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
 import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
 import { redactText } from "../transcript/redact";
-import { bare, fold, memberOf, type Member } from "./team";
+import { bare, fold, mayBeOurs, memberOf, type Member } from "./team";
 
 // One file becomes one conversation (PQ-58): what is in it, and what the file and its name say about it. Everything read here can be corrected
 // by the person before it is used. Code, not AI. In a line, the role "interviewer" is our side.
@@ -32,7 +32,7 @@ export type Draft = {
   person: string;
   /** How our side was found. "first": by a first name only, to be checked. "none": the person must choose. "chosen": the person chose. */
   oursBy: "full" | "first" | "none" | "chosen";
-  /** Speakers counted as customers who have the first name of one of our people: the person must check them. */
+  /** Speakers counted as customers who may be one of our people, or no person at all ("Basic: three dollars"): the person must check them. */
   check: string[];
 };
 
@@ -134,16 +134,40 @@ export function isShortForm(draft: Pick<Draft, "format" | "turns" | "type">): bo
   return start ? isTimeOfDay(start) : draft.type === "service";
 }
 
-export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
-  const file = repairName(fileName).normalize("NFC");
-  const { format, turns, messages } = readTurns(text);
-  const speakers = [...new Set(turns.map((turn) => turn.speaker))];
+/** One or two turns beside two people who say much more: a third person, or words with a colon behind them. */
+const isRare = (speaker: string, turns: readonly Turn[]): boolean => {
+  const times = new Map<string, number>();
+  for (const turn of turns) times.set(turn.speaker, (times.get(turn.speaker) ?? 0) + 1);
+  return times.get(speaker)! <= 2 && [...times.values()].filter((n) => n >= 3).length >= 2;
+};
+
+/** Who of the speakers is on our side, by the team's names. */
+function sideOf(speakers: readonly string[], turns: readonly Turn[], team: readonly Member[]): Pick<Draft, "ours" | "person" | "oursBy" | "check"> {
   const matches = speakers.map((speaker) => ({ speaker, match: memberOf(speaker, team) }));
   const full = matches.filter((m) => m.match?.by === "full");
   let found = full.length > 0 ? full : matches.filter((m) => m.match);
   // Everybody on our side means that a customer has the name of one of our people: the person says which is which.
   if (found.length === speakers.length) found = [];
   const ours = found.map((m) => m.speaker);
+  return {
+    ours,
+    person: found[0]?.match?.member.name ?? "",
+    oursBy: found.length === 0 ? "none" : full.length > 0 ? "full" : "first",
+    check: ours.length === 0 ? [] : speakers.filter((speaker) => !ours.includes(speaker) && (mayBeOurs(speaker, team) || isRare(speaker, turns))),
+  };
+}
+
+/** The same file after the team in the description changed. */
+export function rematch(draft: Draft, team: readonly Member[]): Draft {
+  const side = sideOf(draft.speakers, draft.turns, team);
+  return { ...draft, ...side, customer: draft.customer || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "") };
+}
+
+export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
+  const file = repairName(fileName).normalize("NFC");
+  const { format, turns, messages } = readTurns(text);
+  const speakers = [...new Set(turns.map((turn) => turn.speaker))];
+  const side = sideOf(speakers, turns, team);
   const name = fromName(file);
   const type = name.type ?? (format === "email" || (format === "text" && turns[0]?.start && isTimeOfDay(turns[0].start)) ? "service" : "sales");
   return {
@@ -155,20 +179,20 @@ export function readDraft(fileName: string, text: string, team: readonly Member[
     type,
     date: dateOf(file, text, format, turns),
     result: type === "sales" ? name.result : "",
-    customer: name.customer || (ours.length > 0 ? customerOf(speakers, ours) : ""),
-    ours,
-    person: found[0]?.match?.member.name ?? "",
-    oursBy: found.length === 0 ? "none" : full.length > 0 ? "full" : "first",
-    check: full.length > 0 ? matches.filter((m) => m.match?.by === "first" && !ours.includes(m.speaker)).map((m) => m.speaker) : [],
+    customer: name.customer || (side.ours.length > 0 ? customerOf(speakers, side.ours) : ""),
+    ...side,
   };
 }
+
+/** What stands for a person without naming one. */
+export const isLabel = (speaker: string): boolean => /^(speaker|sprecher|participant|agent|host|user|person|unknown|sales|service|support|customer service|we|us|me|you|team|interviewer|customer)\b/i.test(speaker);
 
 /** The person says who is on our side, and, when it is known, which team member it is. */
 export function chooseOurs(draft: Draft, ours: readonly string[], team: readonly Member[], person = ""): Draft {
   const chosen = draft.speakers.filter((speaker) => ours.includes(speaker));
   const known = chosen.map((speaker) => memberOf(speaker, team)?.member.name).find(Boolean);
   // A label such as "Speaker 1" is not a person: which of our people it is stays unknown until the person says so.
-  const label = chosen.map(bare).find((speaker) => !/^(speaker|sprecher|participant|agent|host|user|person|unknown)\b/i.test(speaker));
+  const label = chosen.map(bare).find((speaker) => !isLabel(speaker));
   return { ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none", check: [] };
 }
 
@@ -193,7 +217,8 @@ export const conversationOf = (draft: Draft, id: string): Conversation => ({
   type: draft.type,
   date: draft.date,
   result: draft.type === "sales" ? draft.result : "",
-  customer: draft.customer,
+  // A caller shown by a number, or a sender by an address, keeps neither.
+  customer: redactText(draft.customer).text,
   person: draft.person,
   lines: linesOf(draft),
 });

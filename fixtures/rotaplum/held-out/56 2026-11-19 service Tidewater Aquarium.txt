@@ -1,0 +1,36 @@
+From: Latoya Simmons <latoya.simmons@example.org>
+To: Sofie Brandt <sofie@example.com>
+Subject: We are live!
+
+Hi team,
+
+Just a note to say thank you. I sent the list on Friday, and on Wednesday morning everyone was in, all the certifications included. The shark tank went red today, because Kevin is on vacation, and we fixed it before anybody got hungry.
+
+One small question: can the shift leads print only their own tank?
+
+Latoya
+
+----------------------------------------
+
+From: Sofie Brandt <sofie@example.com>
+To: Latoya Simmons <latoya.simmons@example.org>
+Subject: Re: We are live!
+
+Hi Latoya,
+
+What a lovely message, thank you. I've read it out to the setup team.
+
+Yes, they can. In the week view they choose the tank under "Filter" and then press "Print". It prints only what they see.
+
+Best,
+Sofie
+
+----------------------------------------
+
+From: Latoya Simmons <latoya.simmons@example.org>
+To: Sofie Brandt <sofie@example.com>
+Subject: Re: We are live!
+
+Works perfectly. The otters say hi.
+
+Latoya

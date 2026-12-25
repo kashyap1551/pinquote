@@ -43,6 +43,8 @@ describe("the score", () => {
   it("does not count one person's problem when it is shown as the business's", () => {
     expect(score(answers, report({ main: [problem("conversation", "06", "07")] }), among).found).toEqual([]);
     expect(score(answers, report({ main: [problem("conversation", "06", "07")], onePerson: [problem("conversation", "06", "07")] }), among).found).toEqual([]);
+    // Also when the problem of the business that holds it stands for another planted one.
+    expect(score(answers, report({ main: [problem("promise", "01", "02", "06", "07")], onePerson: [problem("conversation", "06", "07")] }), among).found).toEqual(["P1"]);
     // Nor a problem of the business that is hidden under the one-person line.
     expect(score(answers, report({ onePerson: [problem("promise", "01", "02")] }), among).found).toEqual([]);
   });

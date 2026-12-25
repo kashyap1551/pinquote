@@ -14,7 +14,7 @@ export const SIDE: Record<MomentKind, Who | null> = { problem: "customer", need:
 
 export type Severity = "high" | "medium" | "low";
 
-export type Moment = { id: string; conversation: string; kind: MomentKind; who: Who; quote: string; lines: string[]; summary: string; severity: Severity };
+export type Moment = { id: string; conversation: string; kind: MomentKind; who: Who; quote: string; lines: string[]; summary: string; severity: Severity; /** Our words only: which of our people said them, for counting. Never shown. */ person?: string };
 
 /** A group as the AI made it, cleaned by code: every id is known and in one group only. */
 export type Group = { title: string; fix: Fix; momentIds: string[]; question: string; fact: string };

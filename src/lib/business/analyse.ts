@@ -5,7 +5,7 @@ import { findQuote, isLongEnough, verifyFindings } from "../evidence/verify";
 import { shownSummary } from "../insights/summary";
 import type { Line } from "../transcript/parse";
 import type { Conversation } from "./conversation";
-import { hideTeam, type Member } from "./team";
+import { hideTeam, memberOf, type Member } from "./team";
 import { FIXES, MOMENT_KINDS, SIDE, type Group, type Moment, type Who } from "./types";
 
 // The two AI steps of the business report (PQ-59), and the code that holds their answers to the rules. What is asked of the AI: moments in one
@@ -34,6 +34,9 @@ export const problemsSchema = z.object({
 /** The quote check reads the words of the "customer" lines: for our side's words the roles are turned round. */
 const seenBy = (lines: readonly Line[], who: Who): Line[] => (who === "customer" ? [...lines] : lines.map((line) => ({ ...line, role: line.role === "customer" ? "interviewer" : "customer" })));
 
+/** Whether a moment's quote stands in the lines it names, on the side it names. */
+export const holds = (moment: Pick<Moment, "quote" | "lines" | "who">, lines: readonly Line[]): boolean => verifyFindings([moment], seenBy(lines, moment.who)).kept.length === 1;
+
 /** Keeps the moments whose exact words stand in the lines they name, on the side they name, and gives each an id. */
 export function checkMoments(said: readonly Said[], conversation: Pick<Conversation, "id" | "lines">, team: readonly Member[]): { moments: Moment[]; dropped: number } {
   const moments: Moment[] = [];
@@ -46,7 +49,10 @@ export function checkMoments(said: readonly Said[], conversation: Pick<Conversat
       dropped++;
       continue;
     }
-    moments.push({ id: `${conversation.id}-${moments.length + 1}`, conversation: conversation.id, kind: moment.kind, who: moment.who, quote: kept.quote, lines: kept.lines, summary: hideTeam(shownSummary(moment.summary), team), severity: moment.severity });
+    const speaker = moment.who === "us" ? conversation.lines.find((line) => line.id === kept.lines[0])?.speaker : undefined;
+    // A label such as "Speaker 1" names nobody: then it is the conversation's own person who counts.
+    const person = speaker && memberOf(speaker, team)?.member.name;
+    moments.push({ id: `${conversation.id}-${moments.length + 1}`, conversation: conversation.id, kind: moment.kind, who: moment.who, quote: kept.quote, lines: kept.lines, summary: hideTeam(shownSummary(moment.summary), team), severity: moment.severity, ...(person ? { person } : {}) });
   }
   return { moments, dropped };
 }
@@ -63,6 +69,12 @@ export async function readMoments(business: string, conversation: Conversation, 
   return checkMoments(data.moments, conversation, team);
 }
 
+/** The AI never counts: "seven customers waited" is "customers waited". */
+const withoutCounts = (title: string) => {
+  const text = title.replace(/\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|many|most)\s+(?:of\s+(?:\d+|the|our)\s+)?(?=(?:lost\s+|won\s+)?(?:customers|clients|calls|conversations|deals)\b)/gi, "");
+  return text === title ? title : text.charAt(0).toUpperCase() + text.slice(1);
+};
+
 /** Each known id in one group only, no empty group, and a fact only when it stands word for word in the description. */
 export function checkGroups(answer: z.infer<typeof problemsSchema>, moments: readonly Pick<Moment, "id">[], business: string, team: readonly Member[], names: ReadonlyMap<string, string> = new Map(moments.map((m) => [m.id, m.id]))): Group[] {
   const known = new Set(moments.map((m) => m.id));
@@ -76,7 +88,7 @@ export function checkGroups(answer: z.infer<typeof problemsSchema>, moments: rea
         return [id];
       });
       const found = fact && isLongEnough(fact) ? findQuote(business, fact) : null;
-      return { title: hideTeam(title, team), fix, momentIds, question: hideTeam(question?.trim() ?? "", team), fact: found ? business.slice(found.start, found.end) : "" };
+      return { title: hideTeam(withoutCounts(shownSummary(title)), team), fix, momentIds, question: hideTeam(question?.trim() ?? "", team), fact: found ? business.slice(found.start, found.end) : "" };
     })
     .filter((group) => group.momentIds.length > 0);
 }

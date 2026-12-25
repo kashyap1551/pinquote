@@ -1,0 +1,16 @@
+Speaker 1: Rotaplum customer service, Priya speaking.
+Speaker 2: Hello Priya, Rohan here from Sanjeevani Pharmacies. I have a doubt about public holidays.
+Speaker 1: Yes, tell me.
+Speaker 2: When I add a holiday, it adds it for all twelve shops. But two of our shops are in Goa now, and there it's a holiday on the third of December, and in Pune it isn't.
+Speaker 1: Then you add the holiday per location. When you create it, there's a field "applies to", and it says "all". You change it to the two Goa shops.
+Speaker 2: Applies to. One minute. Okay, I see it. I never noticed that.
+Speaker 1: It's small, I know.
+Speaker 2: And for the people who work on that day, will it count the holiday rate?
+Speaker 1: If you've set a holiday rate, yes. Do you have one?
+Speaker 2: Yes, double.
+Speaker 1: Then it counts double in Goa and normal in Pune.
+Speaker 2: Very good. That's what I wanted. Everything else is running fine, by the way. The owner looks at the red shops every morning with his tea.
+Speaker 1: I hope there aren't many.
+Speaker 2: Since November, two. Before that we didn't even know how many.
+Speaker 1: That's a nice sentence. Thank you, Rohan.
+Speaker 2: Thank you, Priya.

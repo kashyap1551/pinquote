@@ -21,13 +21,18 @@
 none
 
 ## Checker
-See the end of this file.
+Checked twice, NOT READY both times. Every fault it called high or medium is corrected, each with a test.
+
+- **First check, nine faults:** callers shown by a number and roles in small letters were merged, price-list lines became customers, a colleague shown by a first name became a customer, "Monday 9:30" became a speaker, calls with clock times were read as chats, email dates moved by a time zone, one "From:" line turned a call into an email, two voices in one subtitle cue became one.
+- **Second check:** two of those corrections were wrong or too narrow. The worst: a third person who spoke once ("Rob: I am cancelling.") was put into our salesperson's mouth. The rule now: in doubt a label is a speaker of their own, and the page asks about anybody who speaks once or twice beside others, or shares a name with one of our people. So a price-list line shows up as a question to the person, not as a silent guess.
+- **Left:** a call with clock times and no seconds ("[10:02]") is taken for a chat, which only means that a shorter one is accepted. Two blocks of From: and Subject: inside a call make it an email, which is then refused with a reason.
+- 60 of 60 are still read right after all of it.
 
 ## Live runs
 none
 
 ## New wording (DRAFT)
-none. The words for a refused file come with the page, in PQ-60.
+`[our colleague]`, in place of a name (row 19 of WORDS-TO-APPROVE). The words for a refused file come with the page, in PQ-60.
 
 ## Assumptions made
 - "Right" means: accepted, and our side, our person, type, date and customer company as in `conversations.csv`. For the files with "Speaker 1" it means that the reader asks instead of guessing.

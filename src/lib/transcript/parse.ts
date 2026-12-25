@@ -78,26 +78,26 @@ const ROLE = /\b(agent|service|support|customer|manager|caller|owner|sales)\b/i;
 
 type Label = { speaker: string; start?: string };
 
+const DAYS = /^(mon|tues|wednes|thurs|fri|satur|sun)day$|^(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|today|tomorrow|yesterday)$/i;
+
 /**
- * Which labels of a file are people. One that comes up once and reads like the start of a sentence ("One more thing:") is not, and neither is
- * one that is not written as the names that come up often are: "Plus: five dollars" between two people with first and last names, or without a
- * time where the others have one.
+ * Which labels of a file are people. One that comes up once and reads like the start of a sentence ("One more thing:") is not, nor is a day.
+ * In doubt a label is a person: words may be shown under a wrong name, which the page asks about (conversation.ts, `check`), but never be put
+ * into someone else's mouth.
  */
 function people(labels: readonly Label[]): (label: Label) => boolean {
   const count = new Map<string, number>();
   for (const { speaker } of labels) count.set(keyOf(speaker), (count.get(keyOf(speaker)) ?? 0) + 1);
   const wordsOf = (speaker: string) => speaker.replace(/\(.*\)/, "").trim().split(/\s+/);
-  const regular = labels.filter(({ speaker }) => count.get(keyOf(speaker))! >= 3);
-  const timed = regular.length > 0 && regular.every(({ start }) => start);
-  const longNames = regular.length > 0 && regular.every(({ speaker }) => wordsOf(speaker).length > 1);
-  return ({ speaker, start }) => {
+  return ({ speaker }) => {
     const words = wordsOf(speaker);
     const times = count.get(keyOf(speaker))!;
+    if (DAYS.test(speaker)) return false;
     if (times >= 3) return true;
-    if (timed && !start) return false;
-    if (speaker.replace(/\(.*\)/, "").includes(",")) return times >= 2;
-    if (words.length === 1) return times >= 2 || (!longNames && !NOT_NAMES.has(keyOf(speaker)));
-    return words.every((word) => !/^\p{Ll}/u.test(word) || PARTICLES.has(word)) || ROLE.test(speaker) || (times >= 2 && words.length === 2);
+    if (speaker.replace(/\(.*\)/, "").includes(",")) return times >= 2 || ROLE.test(speaker);
+    if (words.length === 1) return times >= 2 || !NOT_NAMES.has(keyOf(speaker));
+    // Two names in it, as in "Aisha from Rotaplum", are enough.
+    return words.filter((word) => /^\p{Lu}/u.test(word)).length >= 2 || words.every((word) => !/^\p{Ll}/u.test(word) || PARTICLES.has(word)) || ROLE.test(speaker) || (times >= 2 && words.length === 2);
   };
 }
 
@@ -237,10 +237,10 @@ function cuesOf(rows: string[]): Cue[] {
 
 function cueTurns(rows: string[]): Turn[] {
   const cues = cuesOf(rows).flatMap((cue) =>
-    // One cue may hold two people's voices.
+    // One cue may hold two people's voices, each with its tag or with its name in front of a row.
     cue.rows
-      .join(" ")
-      .split(/(?=<v[.\s])/)
+      .reduce<string[]>((parts, row) => (parts.length > 0 && !named(row.replace(/<[^>]*>/g, "")) ? [...parts.slice(0, -1), `${parts[parts.length - 1]} ${row}`] : [...parts, row]), [])
+      .flatMap((part) => part.split(/(?=<v[.\s])/))
       .filter((piece) => piece.trim())
       .map((piece) => {
         const voice = /<v(?:\.[^\s>]*)?\s+([^>]+)>/.exec(piece)?.[1].trim();
