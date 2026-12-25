@@ -17,12 +17,14 @@ Rules that always apply:
 5. Never install, update or remove a package. If one is needed, stop and name the exact command for the owner.
 6. Tests never call the network or the AI. Live calls happen only in `npm run day0` and `npm run eval`, typed by the owner, and each prints its tokens, time and cost estimate. A real run needs `PINQUOTE_LIVE_GO=yes`; never set it yourself.
 7. Every shown quote was found by code in its transcript; every count is computed by code. The AI never counts.
-8. Only the customer's words are findings; the interviewer's words never are.
+8. The customer's words are the evidence for a problem. Our side's words may be evidence too, for a promise, an answer or the way a customer was handled, and are always labelled as ours. (Decided by the owner, 2026-12-25. The old product for product managers keeps its rule: there, only the customer's words are findings.)
 9. Words a user will see are plain English, sentence case, no emoji, and marked DRAFT in the round report until the owner approves them.
 10. A document waiting for the owner's approval lives in `private/` (git ignores it) until he approves it in chat.
 11. Every round report follows the 4D habit: what was measured (AI metrics apart from user metrics), what was cut and why, and what is left for Deploy (feedback, monitoring, improvement).
 12. Never edit `.claude/settings.json`, `.claude/hooks/`, `.claude/skills/` or `.claude/agents/`: the reviewer owns them, and the guard enforces it.
 13. Write prose into files with the file editor, not through a shell command. The guard reads a command's whole text, quoted words included, so a command that quotes a blocked command is blocked too.
+14. No employee is named, ranked or scored anywhere in the business report, the answer guide or the follow-up. It may say "4 of 6 salespeople". Quotes from our side show "our salesperson" or "our customer service". (Decided by the owner, 2026-12-25.)
+15. What is seen with one of our people only is never shown as a problem of the business. It goes into a closed line at the end: "Seen with one person only. Talk to them in private." with no name. (Decided by the owner, 2026-12-25.)
 
 ## How to write code here
 1. Before writing code, take the first step that works: does it need to exist at all; is it already in this code; does the platform do it; does an installed package do it; can it be one line; only then the least code that works, with one small test when it has logic.

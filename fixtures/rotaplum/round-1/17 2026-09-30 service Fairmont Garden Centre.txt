@@ -1,0 +1,41 @@
+From: Owen Tait <owen.tait@example.org>
+To: Sofie Brandt <sofie@example.com>
+Subject: New address for our invoices
+
+Hi there,
+
+We've moved. From October please send our invoices to:
+
+Fairmont Garden Centre
+12 Example Street
+Wellington
+
+And could the invoice show our order number, FG-2210? Our accountant gets grumpy without it.
+
+Cheers,
+Owen
+
+----------------------------------------
+
+From: Sofie Brandt <sofie@example.com>
+To: Owen Tait <owen.tait@example.org>
+Subject: Re: New address for our invoices
+
+Hi Owen,
+
+Congratulations on the move. I've changed the address, and the order number FG-2210 will be on every invoice from the next one, which goes out tomorrow.
+
+I've also sent you a copy of the September invoice with the new details, in case your accountant wants it.
+
+Best,
+Sofie
+
+----------------------------------------
+
+From: Owen Tait <owen.tait@example.org>
+To: Sofie Brandt <sofie@example.com>
+Subject: Re: New address for our invoices
+
+Brilliant, that was quick. The accountant is pleased, which doesn't happen often.
+
+Owen

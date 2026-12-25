@@ -1,0 +1,14 @@
+[09:12] Kayla Simmons: hi! quick one
+[09:13] Sofie Brandt: Hi Kayla, sure, go ahead.
+[09:14] Kayla Simmons: two of our hygienists want to swap thursday and friday but the swap button is grey
+[09:15] Sofie Brandt: Let me look. Is it Marisol and Beth?
+[09:16] Kayla Simmons: yes!!
+[09:17] Sofie Brandt: The button is grey because Beth doesn't have the "hygienist" skill in her profile. The app thinks she can't cover Marisol.
+[09:18] Kayla Simmons: ohhh. shes new, i probably forgot
+[09:19] Sofie Brandt: That's all it is. Go to Staff, Beth, Skills, and tick hygienist.
+[09:20] Kayla Simmons: doing it
+[09:21] Kayla Simmons: ok its blue now
+[09:22] Sofie Brandt: Then they can swap, and you get a message to approve it.
+[09:23] Kayla Simmons: got it, approved. that was fast
+[09:24] Sofie Brandt: Happy to help. Anything else?
+[09:25] Kayla Simmons: nope. thank you!!

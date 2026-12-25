@@ -1,0 +1,65 @@
+From: Noor Haddad <noor.haddad@example.org>
+To: Luca Moretti <luca@example.com>
+Subject: Payroll connection not showing
+
+Hi,
+
+We went live last week, and the schedule part is great, thank you. I'm now trying to switch on the payroll connection for our first pay run on Wednesday. I've been through every menu and I can only find a button called "Export hours", which gives me a file.
+
+Where do I connect Paynook?
+
+Thanks,
+Noor Haddad
+Office manager, Corner Pantry Markets
+
+----------------------------------------
+
+From: Luca Moretti <luca@example.com>
+To: Noor Haddad <noor.haddad@example.org>
+Subject: Re: Payroll connection not showing
+
+Hi Noor,
+
+Thanks for your message, and good to hear the schedule works for you. The "Export hours" button is the right place. You download the file, and in Paynook you choose "Import hours" and upload it there.
+
+Best,
+Luca
+
+----------------------------------------
+
+From: Noor Haddad <noor.haddad@example.org>
+To: Luca Moretti <luca@example.com>
+Subject: Re: Payroll connection not showing
+
+Hi Luca,
+
+So there is no connection? We were told in the sales call that it links to Paynook and the hours go over automatically. That was one of the two reasons we picked you.
+
+I have 64 people and 4 different pay rates. If I have to download, open, check and upload a file every two weeks, that is the job I was trying to get rid of.
+
+Noor
+
+----------------------------------------
+
+From: Luca Moretti <luca@example.com>
+To: Noor Haddad <noor.haddad@example.org>
+Subject: Re: Payroll connection not showing
+
+Hi Noor,
+
+I understand. There is no automatic link to Paynook at the moment, only the file. It takes most customers about five minutes. I've attached a short guide with pictures, and I've saved your four pay rates in the export so you won't need to correct them by hand.
+
+I've also passed on what you were told, because it shouldn't have been described that way.
+
+Best,
+Luca
+
+----------------------------------------
+
+From: Noor Haddad <noor.haddad@example.org>
+To: Luca Moretti <luca@example.com>
+Subject: Re: Payroll connection not showing
+
+Thanks for the guide. I'll do it this way on Wednesday. I'd still like someone to tell me whether a real link is coming.
+
+Noor

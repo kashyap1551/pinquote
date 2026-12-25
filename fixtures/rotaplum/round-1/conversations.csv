@@ -1,0 +1,21 @@
+id,file,round,date,type,sales result,customer,our person,our speaker in the file,layout
+01,01 2026-09-03 sales Whitlocks Diner.txt,1,2026-09-03,sales call,lost,"Whitlock's Diner, Ohio, USA, 34 staff",Aisha Rahman,Aisha Rahman,zoom
+02,02 2026-09-04 sales Harbour Lights Hotel.txt,1,2026-09-04,sales call,won,"Harbour Lights Hotel, Galway, Ireland, 62 staff",Grace Okafor,Grace Okafor,fireflies
+03,03 2026-09-08 sales Big Lous Burgers.txt,1,2026-09-08,sales call,lost,"Big Lou's Burgers, Texas, USA, 88 staff in 4 locations",Tom Keller,Tom Keller,gong
+04,04 2026-09-09 sales Elk Ridge Lodge.txt,1,2026-09-09,sales call,lost,"Elk Ridge Lodge, Colorado, USA, 110 staff in winter, 12 in summer",Hannah Lindqvist,Hannah Lindqvist,teams
+05,05 2026-09-10 sales Marigold Bakeries.vtt,1,2026-09-10,sales call,won,"Marigold Bakeries, Melbourne, Australia, 47 staff in 5 shops",Daniel Ruiz,Daniel Ruiz,teamsvtt
+06,06 2026-09-11 sales Petit Matin café.txt,1,2026-09-11,sales call,lost,"Petit Matin café, Lyon, France, 6 staff",Grace Okafor,Grace Okafor,zoom
+07,07 2026-09-14 sales Aire Valley Hotels.vtt,1,2026-09-14,sales call,won,"Aire Valley Hotels, Leeds, UK, 95 staff in 3 hotels",Marco Bellini,Marco Bellini,zoomvtt
+08,08 2026-09-15 sales Smoke and Barrel Festival Catering.txt,1,2026-09-15,sales call,lost,"Smoke & Barrel Festival Catering, Oregon, USA, 55 staff",Marco Bellini,Marco Bellini,otter
+09,09 2026-09-16 sales Castellan Security.txt,1,2026-09-16,sales call,open,"Castellan Security, Toronto, Canada, 73 staff",Aisha Rahman,Aisha Rahman,brackets
+10,10 2026-09-17 sales Rosewood Care Home.txt,1,2026-09-17,sales call,lost,"Rosewood Care Home, Manchester, UK, 58 staff",Daniel Ruiz,Daniel Ruiz,zoom
+11,11 2026-09-18 sales Lindgren Outdoor.txt,1,2026-09-18,sales call,won,"Lindgren Outdoor, Gothenburg, Sweden, 38 staff in 3 shops",Hannah Lindqvist,Speaker 1,speaker
+12,12 2026-09-21 sales Northside Climbing Gyms.txt,1,2026-09-21,sales call,lost,"Northside Climbing Gyms, Chicago, USA, 41 staff",Tom Keller,Tom Keller,bold
+13,13 2026-09-25 service Aire Valley Hotels.txt,1,2026-09-25,customer service,,"Aire Valley Hotels, Leeds, UK, 95 staff in 3 hotels",Priya Nair,Priya Nair,fireflies
+14,14 2026-09-28 service Corner Pantry Markets.txt,1,2026-09-28,customer service,,"Corner Pantry Markets, Ontario, Canada, 64 staff",Luca Moretti,Luca Moretti,email
+15,15 2026-09-29 service Bright Smile Dental Group.txt,1,2026-09-29,customer service,,"Bright Smile Dental Group, Phoenix, USA, 29 staff",Sofie Brandt,Sofie Brandt,chat
+16,16 2026-09-28 service Trattoria Lucia.txt,1,2026-09-28,customer service,,"Trattoria Lucia, Boston, USA, 31 staff",Ben Carter,Ben Carter,chat
+17,17 2026-09-30 service Fairmont Garden Centre.txt,1,2026-09-30,customer service,,"Fairmont Garden Centre, Wellington, New Zealand, 26 staff",Sofie Brandt,Sofie Brandt,email
+18,18 2026-09-30 service Pho Saigon Kitchen.txt,1,2026-09-30,customer service,,"Pho Saigon Kitchen, Vancouver, Canada, 27 staff",Ben Carter,Ben Carter,chat
+19,19 2026-10-01 service Kestrel Books.txt,1,2026-10-01,customer service,,"Kestrel Books, Bristol, UK, 19 staff in 2 shops",Luca Moretti,Luca Moretti,gong
+20,20 2026-10-02 service Salt and Pine Restaurant.txt,1,2026-10-02,customer service,,"Salt & Pine Restaurant, Halifax, Canada, 24 staff",Priya Nair,Priya Nair,teams
