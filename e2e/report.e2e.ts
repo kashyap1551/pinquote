@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { FOLLOWUP, GUIDE, OUR_RECORDING, RECORDING, REPORT, WORK } from "../src/app/wording";
+import { FEEDBACK, FOLLOWUP, GUIDE, OUR_RECORDING, RECORDING, REPORT, WORK } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // The business report (PQ-60) in a real browser. The server's answers are made up here: nothing can reach an AI.
@@ -88,6 +88,28 @@ test("a mark says why, stays after a reload and is in the download; the page to 
   await expect(page.getByRole("button", { name: REPORT.print, exact: true })).toBeVisible();
 });
 
+test("a quote is marked in its conversation, one button stands on each problem, and the first problem is on the first screen", async ({ page }) => {
+  await page.goto("/example");
+  await expect(page.locator("[data-problem]").first().getByRole("heading")).toBeInViewport({ ratio: 1 });
+  expect(await page.locator("[data-problem]:visible").getByRole("button", { name: FEEDBACK.button }).count()).toBe(5);
+  await expect(page.locator("[data-quote]").getByRole("button", { name: FEEDBACK.button })).toHaveCount(0);
+  const quote = page.locator("[data-quote]").first();
+  await quote.getByRole("button", { name: REPORT.open }).click();
+  const drawer = page.locator("dialog[aria-labelledby=conversation-said]");
+  await drawer.getByRole("button", { name: FEEDBACK.button }).click();
+  await page.getByLabel(REPORT.reasons.quote).check();
+  await accessible(page);
+  await page.getByRole("button", { name: FEEDBACK.save }).click();
+  const said = REPORT.marked(REPORT.reasons.quote);
+  await expect(drawer.getByText(said)).toBeVisible();
+  await page.goBack();
+  await expect(quote.getByText(said)).toBeVisible();
+  // A link from before the quote had a name of its own finds it by its lines.
+  await quote.getByRole("button", { name: REPORT.open }).click();
+  await page.goto(page.url().replace(/&quote=[^&]*/, ""));
+  await expect(drawer.getByText(said)).toBeVisible();
+});
+
 test("files: a bad one says what to do and stops no other, and each can be corrected", async ({ page }) => {
   await server(page);
   await fill(page, [upload("2026-03-01 sales Dana Foods lost.txt", talk("Ana Silva", "Dana", 9)), upload("empty.txt", ""), upload("photo.txt", Buffer.from([0xff, 0xd8, 0, 1, 2])), upload("other.txt", talk("Zed", "Rio", 8))]);
@@ -136,13 +158,14 @@ test("one's own report: a failure loses one, the internet stops, a reload goes o
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("pinquote-")))).toEqual([]);
 });
 
-test("the answer guide shows what was asked, said and what worked, and opens a conversation", async ({ page }) => {
+test("the answer guide shows what was asked, said and a clear answer with how its call ended, and opens a conversation", async ({ page }) => {
   await page.goto("/example");
   await page.getByRole("button", { name: GUIDE.view }).click();
   await expect(page).toHaveURL(/view=guide/);
   expect(await page.locator("[data-card]").count()).toBeGreaterThan(5);
   await expect(page.getByText(GUIDE.nothing).first()).toBeVisible();
   await expect(page.locator("[data-fact]").first()).toBeVisible();
+  await expect(page.locator("[data-end]").first()).toHaveText(GUIDE.ends.won);
   await accessible(page);
   await page.getByRole("button", { name: REPORT.open }).first().click();
   await expect(page.locator("[data-line][data-marked=true]").first()).toBeInViewport();

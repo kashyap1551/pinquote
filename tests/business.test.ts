@@ -3,7 +3,7 @@ import { WORK } from "@/app/wording";
 import { momentsUser, problemsUser } from "@/lib/ai/businessPrompts";
 import { checkGroups, checkMoments, groupMoments, type Said } from "@/lib/business/analyse";
 import type { Conversation } from "@/lib/business/conversation";
-import { buildReport, isOnePerson, peopleOf } from "@/lib/business/report";
+import { answeredOf, buildReport, inOrder, isOnePerson, peopleOf } from "@/lib/business/report";
 import { COLLEAGUE, hideTeam, teamOf, withoutTeam } from "@/lib/business/team";
 import type { Fix, Group, Moment, MomentKind } from "@/lib/business/types";
 
@@ -148,9 +148,59 @@ describe("the report", () => {
     // But how a customer was handled is, whatever place the AI gave the fix.
     expect(isOnePerson("offer", [moment("a", "1"), moment("b", "2", "poor_handling")], ["ana", "ana"])).toBe(true);
     // An unknown person may be the same one. With nobody known, it cannot be said.
-    expect(isOnePerson("promise", [moment("a", "1")], ["ana", ""])).toBe(true);
-    expect(isOnePerson("promise", [moment("a", "1")], ["", ""])).toBe(false);
-    expect(isOnePerson("promise", [moment("a", "1")], ["ana", "bo"])).toBe(false);
+    expect(isOnePerson("promise", [moment("a", "1"), moment("b", "2")], ["ana", ""])).toBe(true);
+    expect(isOnePerson("promise", [moment("a", "1"), moment("b", "2")], ["", ""])).toBe(false);
+    expect(isOnePerson("promise", [moment("a", "1"), moment("b", "2")], ["ana", "bo"])).toBe(false);
+  });
+
+  it("counts almost only one person as one person: from 3 conversations and 75% on", () => {
+    const by = (...people: string[]) => isOnePerson("conversation", people.map((_, i) => moment(`m${i}`, `${i + 1}`)), people);
+    expect(by("ana", "ana", "ana", "bo")).toBe(true);
+    expect(by("ana", "ana", "ana", "bo", "bo")).toBe(false);
+    expect(by("ana", "ana", "bo")).toBe(false);
+    expect(by("ana", "ana")).toBe(true);
+    // Someone unknown is not taken for this person, and counts among the conversations.
+    expect(by("ana", "ana", "ana", "bo", "")).toBe(false);
+    expect(by("ana", "ana", "ana", "ana", "bo", "")).toBe(false);
+    expect(by("ana", "ana", "ana", "ana", "ana", "bo", "")).toBe(false);
+    expect(by("ana", "ana", "ana", "ana", "ana", "ana", "bo", "")).toBe(true);
+    // Conversations count, not moments: 3 moments in one conversation are one.
+    expect(isOnePerson("conversation", ["1", "1", "1", "2"].map((id, i) => moment(`m${i}`, id)), ["ana", "ana", "ana", "bo"])).toBe(false);
+    // What customers say the offer lacks stays a problem of the business.
+    expect(isOnePerson("offer", ["1", "2", "3", "4"].map((id) => moment(id, id)), ["ana", "ana", "ana", "bo"])).toBe(false);
+  });
+
+  it("counts for a wrong promise who said it, not who took the complaint", () => {
+    const moments = [moment("a", "1", "promise", { who: "us" }), moment("b", "3")];
+    expect(peopleOf(buildReport(talks, moments, [group("promise", "a", "b")]).once[0], talks, team, "service")).toBeNull();
+    expect(peopleOf(buildReport(talks, moments, [group("promise", "a", "b")]).once[0], talks, team, "sales")).toEqual({ seen: 1, of: 2 });
+  });
+
+  it("shows a conversation's quotes by their lines", () => {
+    const at = (id: string, conversation: string, line: string) => moment(id, conversation, "problem", { lines: [line] });
+    expect(inOrder([at("a", "2", "L10"), at("b", "2", "L9"), at("c", "1", "L20")]).map((m) => m.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("puts won and lost calls with a clear answer beside those without one", () => {
+    const calls = new Map([["1", "won"], ["2", "lost"], ["3", "open"], ["4", "lost"], ["5", ""]].map(([id, result]) => [id, talk(id, { person: `Person ${id}`, result: result as Conversation["result"] })]));
+    calls.set("6", talk("6", { type: "service", result: "" }));
+    const good = (id: string) => moment(`g${id}`, id, "good_answer");
+    const weak = (id: string) => moment(`w${id}`, id, "weak_answer");
+    expect(answeredOf([good("1"), weak("2")], calls)).toEqual({ clear: { won: 1, lost: 0 }, unclear: { won: 0, lost: 1 } });
+    // A good and a bad answer in one call: without. A question that nobody answered too.
+    expect(answeredOf([good("1"), good("2"), weak("2"), moment("q", "4", "open_question")], calls)).toEqual({ clear: { won: 1, lost: 0 }, unclear: { won: 0, lost: 2 } });
+    // Open calls, calls without a result and customer service are no ending: one side stays empty, and nothing is said.
+    for (const id of ["3", "5", "6"]) expect(answeredOf([good("1"), weak(id)], calls), id).toBeNull();
+    expect(answeredOf([good("1")], calls)).toBeNull();
+    // A need or a complaint alone says nothing about our answer.
+    expect(answeredOf([good("1"), moment("n", "2", "need")], calls)).toBeNull();
+    // Without a question there is no answer to speak of.
+    const both = [weak("1"), moment("b", "1"), good("2"), moment("c", "4")];
+    const [p] = buildReport([...calls.values()], both, [group("missing_answer", ...both.map((m) => m.id))]).main;
+    expect(p.answered).toBeNull();
+    expect(buildReport([...calls.values()], both, [{ ...group("missing_answer", ...both.map((m) => m.id)), question: "How long?" }]).main[0].answered).toEqual({ clear: { won: 0, lost: 1 }, unclear: { won: 1, lost: 0 } });
+    // A true "no" repairs no missing offer.
+    expect(buildReport([...calls.values()], both, [{ ...group("offer", ...both.map((m) => m.id)), question: "How long?" }]).main[0].answered).toBeNull();
   });
 
   it("counts the one of ours who said it, not the one who opened the call", () => {

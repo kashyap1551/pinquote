@@ -11,7 +11,7 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **A colleague who is missing in your team list counts as a customer.** The row of each file shows who is on which side.
 - **A call with clock times but no seconds is taken for a chat,** so a shorter one is accepted.
 - **Two answers that contradict each other** stand on one card, but code says "Our answers differ" only when one of them was a good one.
-- **"New since" needs 20 earlier conversations** without the problem.
+- **"First heard on" needs 20 earlier conversations** without the problem.
 - **About 3 full reports a day for each server,** because of the cap of 200 AI calls a day (`AI_DAILY_CALL_CAP`). The count is in the server's memory.
 - **An hour of stereo sound needs a lot of memory:** over 4 GB for a moment in Chromium, under 1 GB in WebKit, measured on a Mac. Phones were not tried.
 - **A recording with two customers:** 74.8% of the words were given to the right side in the one that was tried, 99.6% or more in the other seven.

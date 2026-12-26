@@ -17,7 +17,7 @@ For the owner or team lead of a small company. The pages are `/example` (an inve
    - What was seen with one of your people only goes to a closed line, without a name.
    - It says "came up in 4 lost sales calls", never "was the reason for". With fewer than five sales calls it says that there are too few.
    - At most five main problems are shown first.
-8. **The answer guide** shows, for each question, what was asked, what was said and the answer that worked. It never writes a new promise, price or fact.
+8. **The answer guide** shows, for each question, what was asked, what was said and a clear, true answer, with how that conversation ended. It never writes a new promise, price or fact.
 9. **The follow-up** counts the customers before and after the date of a fix. "Not raised since" needs at least five conversations after it.
 
 Everything is kept in your browser. "This is wrong" marks and fixes are in the file you download.

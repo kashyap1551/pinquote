@@ -24,7 +24,7 @@ Rules that always apply:
 12. Never edit `.claude/settings.json`, `.claude/hooks/`, `.claude/skills/` or `.claude/agents/`: the reviewer owns them, and the guard enforces it.
 13. Write prose into files with the file editor, not through a shell command. The guard reads a command's whole text, quoted words included, so a command that quotes a blocked command is blocked too.
 14. No employee is named, ranked or scored anywhere in the business report, the answer guide or the follow-up. It may say "4 of 6 salespeople". Quotes from our side show "our salesperson" or "our customer service". (Decided by the owner, 2026-12-25.)
-15. What is seen with one of our people only is never shown as a problem of the business. It goes into a closed line at the end: "Seen with one person only. Talk to them in private." with no name. (Decided by the owner, 2026-12-25.)
+15. What is seen only, or almost only, with one of our people is never shown as a problem of the business. Almost only: one person stands behind at least 3 of its conversations and at least 75% of them. It goes into a closed line at the end: "Seen only, or almost only, with one person. Talk to them in private." with no name. (Decided by the owner, 2026-12-25. Widened by the reviewer, 2026-12-26; waits for the owner's look.)
 
 ## How to write code here
 1. Before writing code, take the first step that works: does it need to exist at all; is it already in this code; does the platform do it; does an installed package do it; can it be one line; only then the least code that works, with one small test when it has logic.

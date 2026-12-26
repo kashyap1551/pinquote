@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { markOf, newSince, type FixMark } from "../../lib/business/followup";
-import type { Problem } from "../../lib/business/report";
+import { inOrder, type Problem } from "../../lib/business/report";
 import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
 import { modelOf, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
-import { factsOf, headline, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf } from "../../live/reportText";
+import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Drawer } from "../demo/Drawer";
 import { QuoteText } from "../QuoteText";
@@ -25,6 +25,7 @@ export type Lines = Record<string, Line[]>;
 /** What each problem and quote needs from the page around it. */
 export type On = { model: Model; flat: boolean; marked: ReadonlyMap<string, string>; wrong: (asked: Asked) => void; fixed: readonly FixMark[]; keepFixed: (mark: FixMark | null, old: FixMark | null) => void };
 
+/** One for each problem. For a quote it stands in the conversation, where the words around it can be read (PQ-66). */
 function WrongButton({ on, target, about, quote }: { on: On; target: string; about: string; quote: boolean }) {
   const mark = on.marked.get(target);
   if (on.flat) return mark ? <p className="k-meta">{REPORT.marked(mark)}</p> : null;
@@ -43,6 +44,7 @@ export function Quote({ on, moment }: { on: On; moment: Moment }) {
     const params = new URLSearchParams(window.location.search);
     params.set("call", moment.conversation);
     params.set("lines", moment.lines.join("."));
+    params.set("quote", moment.id);
     goTo(params);
   };
   return (
@@ -55,7 +57,7 @@ export function Quote({ on, moment }: { on: On; moment: Moment }) {
             {REPORT.open}
           </button>
         )}
-        <WrongButton on={on} target={moment.id} about={moment.quote} quote />
+        {on.marked.has(moment.id) && <span>{REPORT.marked(on.marked.get(moment.id)!)}</span>}
       </figcaption>
     </figure>
   );
@@ -65,7 +67,7 @@ function ProblemCard({ on, problem, level: Heading }: { on: On; problem: Problem
   const [all, setAll] = useState(false);
   const best = twoQuotes(on.model, problem);
   const since = newSince(problem, on.model.study.conversations);
-  const quotes = all || on.flat ? [...best, ...problem.moments.filter((m) => !best.includes(m))] : best;
+  const quotes = all || on.flat ? [...best, ...inOrder(problem.moments).filter((m) => !best.includes(m))] : best;
   return (
     <article data-problem className="k-card break-inside-avoid">
       <Heading className="font-serif text-2xl leading-[29px] text-ink">{problem.title}</Heading>
@@ -120,8 +122,13 @@ function Closed({ title, flat, children }: { title: string; flat: boolean; child
   );
 }
 
-/** One conversation, with the lines of a quote marked and in view. */
-function Conversation({ model, id, marked, load }: { model: Model; id: string; marked: readonly string[]; load: () => Promise<Lines> }) {
+/** One conversation, with the lines of a quote marked and in view, and under them the way to say that the quote is wrong. */
+function Conversation({ on, id, marked, quote, load }: { on: On; id: string; marked: readonly string[]; quote: string; load: () => Promise<Lines> }) {
+  const { model } = on;
+  // An older link names the lines only.
+  const here = model.study.moments.filter((m) => m.conversation === id);
+  const moment = here.find((m) => m.id === quote) ?? here.find((m) => m.lines.join() === marked.join());
+  const last = moment?.lines.at(-1);
   const [lines, setLines] = useState<Line[] | null | "failed">(null);
   useEffect(() => {
     let gone = false;
@@ -151,6 +158,11 @@ function Conversation({ model, id, marked, load }: { model: Model; id: string; m
                 {line.role === "customer" ? line.speaker : REPORT.who[type]}
               </p>
               <p dir="auto">{line.text}</p>
+              {moment && line.id === last && (
+                <p className="k-meta flex flex-wrap items-center gap-x-4">
+                  <WrongButton on={on} target={moment.id} about={moment.quote} quote />
+                </p>
+              )}
             </li>
           ))}
         </ol>
@@ -227,13 +239,14 @@ export function Report({ study, owner, heading, note, load, made = false, childr
       {!guide && (
         <>
           <section className="k-card k-gradient k-hero">
-            <p data-headline className="font-serif text-[28px] leading-[34px]">
+            <p data-headline className="font-serif text-[28px] leading-[34px] max-sm:text-[23px] max-sm:leading-[28px]">
               {headline(model)}
             </p>
             {model.top.length === 0 && <p className="mt-2">{noProblem(model)}</p>}
           </section>
 
           <div className="space-y-4">{quotesOf(model.top, "h2")}</div>
+          {lostNote(model) && <p className="k-meta">{REPORT.lostNote}</p>}
           {model.more.length > 0 && (
             <Closed title={REPORT.more(model.more.length)} flat={flat}>
               {quotesOf(model.more, "h3")}
@@ -286,8 +299,8 @@ export function Report({ study, owner, heading, note, load, made = false, childr
         </div>
       )}
 
-      <Drawer id="conversation" open={model.byId.has(call)} title={REPORT.conversation(model.byId.get(call)?.customer ?? "")} closeLabel={DEMO.close} onClose={() => leave("call", "lines")}>
-        {model.byId.has(call) && <Conversation key={call} model={model} id={call} marked={(address.get("lines") ?? "").split(".")} load={load ?? own} />}
+      <Drawer id="conversation" open={model.byId.has(call)} title={REPORT.conversation(model.byId.get(call)?.customer ?? "")} closeLabel={DEMO.close} onClose={() => leave("call", "lines", "quote")}>
+        {model.byId.has(call) && <Conversation key={call} on={on} id={call} marked={(address.get("lines") ?? "").split(".")} quote={address.get("quote") ?? ""} load={load ?? own} />}
       </Drawer>
       <WrongForm
         asked={asked}

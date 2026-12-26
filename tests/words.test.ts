@@ -72,6 +72,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "REPORT.none": [[1], ["{n}"]],
   "REPORT.customers": [[1, 0], [1, 1], ["{n}", 0], ["{n}", "{n}"], ["{n}", "{lost}"]],
   "REPORT.salesCalls": [[1, 1], ["{n}", "{n}"]],
+  "REPORT.answered": [[{ won: "{n}", lost: "{n}" }, { won: "{n}", lost: "{n}" }]],
   "REPORT.seenWith.sales": [["{n}", 1], ["{n}", "{all}"]],
   "REPORT.seenWith.service": [["{n}", "{all}"]],
   "REPORT.with": [["{customer}"]],

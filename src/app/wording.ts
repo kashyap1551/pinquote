@@ -20,7 +20,7 @@ export const HOME = {
   getTitle: "What you get",
   get: [
     { title: "A business report", text: "The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words." },
-    { title: "An answer guide", text: "For each hard question: what customers asked, what your team said, and the answer that worked." },
+    { title: "An answer guide", text: "For each hard question: what customers asked, what your team said, and a clear, true answer." },
     { title: "A follow-up", text: "Mark a problem as fixed on a date. Later conversations show whether customers still raise it." },
   ],
   wallTitle: "Their words, not a summary",
@@ -529,11 +529,15 @@ export const REPORT = {
   noneTitle: "Nothing here costs you customers again and again.",
   none: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, no problem came up with two or more customers.`,
   onePersonTitle: "No problem here belongs to the whole business.",
-  onePersonOnly: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, what came up again was seen with one of your people only. It is in the last line.`,
+  onePersonOnly: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, what came up again was seen only, or almost only, with one of your people. It is in the last line.`,
   customers: (customers: number, lost: number) => `${plural(customers, "customer", "customers")}${lost === 0 ? "" : customers === 1 ? ", lost" : lost === customers ? ", all of them lost" : `, ${lost} of them lost`}`,
   fixes,
   salesCalls: (lost: number, won: number) => `Came up in ${plural(lost, "lost sales call", "lost sales calls")} and ${plural(won, "won sales call", "won sales calls")}.`,
   tooFew: "Won and lost: too few calls to conclude anything.",
+  // PQ-66: what came together, never "because".
+  answered: (clear: { won: number; lost: number }, unclear: { won: number; lost: number }) => `With a clear, true answer: ${clear.won} won, ${clear.lost} lost. Without one: ${unclear.won} won, ${unclear.lost} lost.`,
+  lostNote: "“Lost” does not say why: a customer may have left for another reason too.",
+  fewCalls: "Few calls: a hint, not proof.",
   seenWith: { sales: (seen: number, of: number) => `Seen with ${seen} of ${plural(of, "salesperson", "salespeople")}.`, service: (seen: number, of: number) => `Seen with ${seen} of ${of} in customer service.` },
   // Whose words a quote is.
   who: { customer: "Customer", sales: "Our salesperson", service: "Our customer service" },
@@ -549,7 +553,7 @@ export const REPORT = {
   more: (n: number) => (n === 1 ? "1 more problem" : `${n} more problems`),
   once: (n: number) => `Mentioned once (${n})`,
   onceNote: "Each came up with one customer only. It may be chance.",
-  onePerson: "Seen with one person only. Talk to them in private.",
+  onePerson: "Seen only, or almost only, with one person. Talk to them in private.",
   // "This is wrong", on a problem and on a quote.
   wrongProblem: "What is wrong with this problem?",
   wrongQuote: "What is wrong with this quote?",
@@ -576,10 +580,15 @@ export const GUIDE = {
   heading: "What to say next time",
   intro: "The questions we answered badly, differently or not at all. Every answer here was said in a conversation or stands in your description. None is made up.",
   asked: "Customers asked",
+  // When none of their words is a question.
+  told: "Customers said",
   said: "We said",
-  worked: "This answer worked",
+  clear: "A clear, true answer",
+  // How the conversation ended that a clear answer comes from.
+  ends: { won: "Sales call, won", lost: "Sales call, lost", open: "Sales call, still open", "": "Sales call, result not given" },
   fromDescription: "From your description",
   nothing: "Nobody has a good answer yet. Decide it once and write it down.",
+  notOffered: "The offer does not have this. A better answer alone will not solve it.",
   different: "Our answers differ. Agree on one.",
   none: "There is no question here that the whole team should answer differently.",
 } as const;
@@ -597,7 +606,7 @@ export const FOLLOWUP = {
   after: (customers: number, conversations: number) => `Since then: ${plural(customers, "customer", "customers")} in ${plural(conversations, "conversation", "conversations")}.`,
   states: { raised: "Still raised.", not_raised: "Not raised since.", too_early: "Too early to say.", no_date: "We cannot say: a conversation with this problem has no date." },
   undated: (conversations: number) => `${plural(conversations, "conversation has", "conversations have")} no date and ${conversations === 1 ? "is" : "are"} not counted here.`,
-  newSince: (date: string) => `New since ${date}`,
+  newSince: (date: string) => `First heard on ${date}`,
 } as const;
 
 // A recording in a business report (PQ-63): the same two screens with these words. DRAFT.

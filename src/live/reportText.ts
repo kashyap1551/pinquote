@@ -1,7 +1,7 @@
 import { FEEDBACK, FOLLOWUP, GUIDE, REPORT } from "../app/wording";
 import { followUp, markOf, newSince } from "../lib/business/followup";
 import { guideOf } from "../lib/business/guide";
-import type { Problem } from "../lib/business/report";
+import { inOrder, MIN_SALES_CALLS, type Problem } from "../lib/business/report";
 import type { Moment } from "../lib/business/types";
 import { PART_JOIN } from "../lib/evidence/verify";
 import { seenWith, type Model } from "./business";
@@ -11,10 +11,19 @@ import type { Notes } from "./notes";
 
 export const problemTarget = (problem: Problem): string => `problem:${problem.moments[0].id}`;
 
+/** What a clear answer went with. Two counts side by side, never a cause. */
+function answeredLines({ answered }: Problem): string[] {
+  if (!answered) return [];
+  const { clear, unclear } = answered;
+  const few = Math.min(clear.won + clear.lost, unclear.won + unclear.lost) < MIN_SALES_CALLS;
+  return [REPORT.answered(clear, unclear), ...(few ? [REPORT.fewCalls] : [])];
+}
+
 /** What a problem says about itself under its title. "Came up in", never "was the reason for". */
 export function factsOf(model: Model, problem: Problem): string[] {
   return [
-    ...(problem.salesCalls === 0 || (!problem.tooFewCalls && problem.lostCalls + problem.wonCalls === 0) ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
+    ...answeredLines(problem),
+    ...(problem.answered || problem.salesCalls === 0 || (!problem.tooFewCalls && problem.lostCalls + problem.wonCalls === 0) ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
     ...seenWith(model, problem).map(({ role, seen, of }) => REPORT.seenWith[role](seen, of)),
   ];
 }
@@ -27,10 +36,19 @@ export const headline = (model: Model): string => {
 /** The sentence under it when there is no main problem. */
 export const noProblem = (model: Model): string => (model.report.onePerson.length > 0 ? REPORT.onePersonOnly(model.report.conversations) : REPORT.none(model.report.conversations));
 
+/** A problem of the report says "lost": it is said once that this need not be why. */
+export const lostNote = ({ report }: Model): boolean => [...report.main, ...report.once].some((p) => p.lostCustomers > 0);
+
 /** Whose words a quote is, where and when. Our side has a role and never a name. */
 export function sourceOf(model: Model, moment: Moment): string {
   const { customer, type, date } = model.byId.get(moment.conversation)!;
   return moment.who === "customer" ? [REPORT.who.customer, customer, date].filter(Boolean).join(", ") : [`${REPORT.who[type]} ${REPORT.with(customer)}`, date].filter(Boolean).join(", ");
+}
+
+/** How the conversation of an answer ended, so that nobody takes a clear answer for one that won the call. */
+export function endOf(model: Model, moment: Moment): string {
+  const { type, result } = model.byId.get(moment.conversation)!;
+  return type === "service" ? REPORT.types.service : GUIDE.ends[result];
 }
 
 /** The pieces of a quote that was joined from two places of a conversation. */
@@ -52,18 +70,18 @@ function followUpLines(model: Model, problem: Problem, notes: Notes): string[] {
   ];
 }
 
-function guideLines(model: Model, quote: (m: Moment) => string[]): string[] {
+function guideLines(model: Model, quote: (m: Moment) => string[], mark: (target: string) => string[]): string[] {
   const part = (title: string, moments: readonly Moment[]) => (moments.length > 0 ? [`${title}:`, "", ...moments.flatMap(quote), ""] : []);
   return [
     `## ${GUIDE.heading}`,
     "",
-    ...guideOf(model.report).flatMap((card) => [
+    ...guideOf(model.report, model.byId).flatMap((card) => [
       `### ${plain(card.question)}`,
       "",
-      ...part(GUIDE.asked, card.asked.slice(0, 2)),
+      ...part(card.asks ? GUIDE.asked : GUIDE.told, card.asked.slice(0, 2)),
       ...part(GUIDE.said, card.said),
-      ...part(GUIDE.worked, card.good),
-      ...(card.good.length > 0 ? [] : card.fact ? [`${GUIDE.fromDescription}: “${plain(card.fact)}”`, ""] : [GUIDE.nothing, ""]),
+      ...(card.good.length > 0 ? [`${GUIDE.clear}:`, "", ...card.good.flatMap((m) => [`- ${endOf(model, m)}: ${quoted(model, m).slice(2)}`, ...mark(m.id)]), ""] : []),
+      ...(card.good.length > 0 ? [] : card.fact ? [`${GUIDE.fromDescription}: “${plain(card.fact)}”`, ""] : [card.offer ? GUIDE.notOffered : GUIDE.nothing, ""]),
     ]),
   ];
 }
@@ -84,7 +102,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     ...followUpLines(model, problem, notes),
     ...mark(problemTarget(problem)).map((line) => line.trim()),
     "",
-    ...problem.moments.flatMap(quote),
+    ...inOrder(problem.moments).flatMap(quote),
     "",
   ];
   return [
@@ -96,12 +114,13 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     "",
     `**${plain(headline(model))}**`,
     "",
+    ...(lostNote(model) ? [REPORT.lostNote, ""] : []),
     ...(model.top.length === 0 ? [noProblem(model), ""] : []),
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),
     ...(report.once.length > 0 ? [`## ${REPORT.once(report.once.length)}`, "", REPORT.onceNote, "", ...report.once.flatMap((p) => block(p, "###"))] : []),
     ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)}`]), ""] : []),
-    ...guideLines(model, quote),
+    ...guideLines(model, quote, mark),
     ...(notes.wrong.length > 0 ? [FEEDBACK.stays, ""] : []),
   ].join("\n");
 }

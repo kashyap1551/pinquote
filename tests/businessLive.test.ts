@@ -1,7 +1,7 @@
 import { AiError } from "@/lib/ai/groq";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { FOLLOWUP, REPORT } from "@/app/wording";
+import { FOLLOWUP, GUIDE, REPORT } from "@/app/wording";
 import saved from "@/demo/rotaplum.json";
 import savedLines from "@/demo/rotaplum-lines.json";
 import { MOMENTS_SYSTEM, PROBLEMS_SYSTEM } from "@/lib/ai/businessPrompts";
@@ -20,7 +20,7 @@ import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBod
 import { addFiles, addRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
-import { factsOf, headline, noProblem, plain, problemTarget, reportMarkdown } from "@/live/reportText";
+import { endOf, factsOf, headline, noProblem, plain, problemTarget, reportMarkdown } from "@/live/reportText";
 import { runWork, type Progress } from "@/live/run";
 
 // The business report from files to page, with a made-up AI (PQ-60). Every person and company is invented.
@@ -427,7 +427,7 @@ describe("what the round-checker found", () => {
 
   it("puts the note on a good answer into the download, and says nothing of calls without a result", async () => {
     const example = modelOf(saved.study as Study);
-    const good = guideOf(example.report).find((card) => card.good.length > 0)!.good[0];
+    const good = guideOf(example.report, example.byId).find((card) => card.good.length > 0)!.good[0];
     expect(reportMarkdown(example, { ...NO_NOTES, wrong: [{ target: good.id, about: good.quote, reason: "other", note: "MYNOTE" }] }, "x", "x")).toContain("MYNOTE");
     const problem = { ...example.top[0], salesCalls: 5, tooFewCalls: false, lostCalls: 0, wonCalls: 0 };
     expect(factsOf(example, problem).join()).not.toContain("lost sales calls");
@@ -476,7 +476,7 @@ describe("the example", () => {
 
   it("answers only with words said in a conversation or written in the description", () => {
     const description = readFileSync("fixtures/rotaplum/business.md", "utf8");
-    const cards = guideOf(model.report);
+    const cards = guideOf(model.report, model.byId);
     expect(cards.length).toBeGreaterThan(5);
     for (const card of cards) {
       if (card.fact) expect(description, card.question).toContain(card.fact);
@@ -484,6 +484,21 @@ describe("the example", () => {
     }
     // All three kinds of answer are in it.
     expect([cards.some((c) => c.good.length > 0), cards.some((c) => c.fact), cards.some((c) => !c.fact && c.good.length === 0)]).toEqual([true, true, true]);
+  });
+
+  it("says what a clear answer went with, as counts and never as a cause, on the page and in the download", () => {
+    const [first] = model.top;
+    expect(first.answered).toEqual({ clear: { won: 3, lost: 0 }, unclear: { won: 0, lost: 5 } });
+    expect(factsOf(model, first).slice(0, 2)).toEqual(["With a clear, true answer: 3 won, 0 lost. Without one: 0 won, 5 lost.", REPORT.fewCalls]);
+    const enough = { ...first, answered: { clear: { won: 4, lost: 1 }, unclear: { won: 2, lost: 3 } } };
+    expect(factsOf(model, enough).join()).not.toContain(REPORT.fewCalls);
+    const text = reportMarkdown(model, NO_NOTES, "x", "x");
+    for (const line of factsOf(model, first)) expect(text).toContain(line);
+    expect(text).not.toMatch(/answer (that )?worked/i);
+    expect(text).toContain(`- ${GUIDE.ends.won}: “`);
+    // An answer from a lost call says so.
+    const lost = study.moments.find((m) => m.kind === "good_answer" && model.byId.get(m.conversation)!.result === "lost")!;
+    expect(endOf(model, lost)).toBe(GUIDE.ends.lost);
   });
 
   it("puts a fix with its counts into the download, and calls nothing fixed that was not marked", () => {

@@ -49,8 +49,8 @@ export function Shell({ title, children, here }: { title: string; children: Reac
             </Link>
           ))}
         </nav>
-        <main className="mt-8">
-          <h1 className="mb-3 font-serif text-[40px] leading-[44px] tracking-[-0.01em] text-ink">{title}</h1>
+        <main className="mt-8 max-sm:mt-5">
+          <h1 className="mb-3 font-serif text-[40px] leading-[44px] max-sm:text-[32px] max-sm:leading-[35px] tracking-[-0.01em] text-ink">{title}</h1>
           {children}
         </main>
         <Footer className="mt-12 print:hidden" />

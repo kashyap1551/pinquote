@@ -13,7 +13,7 @@ Every conversation, company and customer shown here is invented. Still being bui
 For the owner or team lead of a company with about 5 to 50 people, who can't listen to every conversation:
 
 - **Business report.** At most five main problems. Each shows how many customers raised it, how many of them were lost, their exact words, and whether the fix belongs in the offer, in what is promised, in a missing answer or in how people are handled.
-- **Answer guide.** For each hard question: what customers asked, what was said, and the answer that worked. Without one, the words of your own description, or "Nobody has a good answer yet."
+- **Answer guide.** For each hard question: what customers asked, what was said, and a clear, true answer. Without one, the words of your own description, or "Nobody has a good answer yet."
 - **Follow-up.** Mark a problem as fixed on a date. Later conversations show whether customers still raise it.
 
 It hides your team's names and ranks no one. What was seen with one person only stays out of the main problems.

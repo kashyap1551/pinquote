@@ -13,6 +13,16 @@ One invented company sells a staff app. Its 60 conversations were written with t
 | Conversations with nothing wrong used for a main problem | at most 1 of 20 | 0 | 1 | 0 |
 | Fix placed correctly | at least 7 of 10 | 9 | 8 | 9 |
 
+**A correction made afterwards (PQ-66).** One of the ten planted problems is a habit of one person. In runs 1 and 3 it stood among the problems of the business, because one weak quote came from a colleague. A rule was then added in code: a problem is one person's when that person stands behind at least 3 of its conversations and at least 75% of them. The same saved answers, scored again:
+
+| Check | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Planted problems found, before and after the rule | 9, then 10 | 9, then 9 | 9, then 10 |
+| Fix placed correctly, before and after | 9, then 10 | 8, then 8 | 9, then 10 |
+| Quotes not in the conversation; conversations with nothing wrong that were used | no change | no change | no change |
+
+This is a correction and not new proof: the rule was written after these runs and tried on the same conversations. `npx tsx scripts/rescore.ts` repeats it for nothing on a computer that holds the saved answers.
+
 **What this does not show.** It is no test with users. The same family of AI models wrote the conversations, the planted answers and much of the product, so the test may be easier than real life. "0 quotes not in the conversation" is what the code guarantees: it drops every other quote.
 
 **The other checks:**

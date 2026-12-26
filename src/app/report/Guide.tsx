@@ -2,24 +2,33 @@
 
 import { guideOf } from "../../lib/business/guide";
 import type { Moment } from "../../lib/business/types";
+import { endOf } from "../../live/reportText";
 import { GUIDE } from "../wording";
 import { Quote, type On } from "./Report";
 
-// The answer guide (PQ-61): what was asked, what we said, and what worked. Nothing on a card is written new.
+// The answer guide (PQ-61): what was asked, what we said, and what a clear, true answer is. Nothing on a card is written new.
 
-function Part({ title, moments, on }: { title: string; moments: readonly Moment[]; on: On }) {
+/** `ends`: beside each quote, how its conversation ended. */
+function Part({ title, moments, on, ends = false }: { title: string; moments: readonly Moment[]; on: On; ends?: boolean }) {
   return (
     <div className="min-w-0 space-y-3">
       <h4 className="font-semibold text-ink">{title}</h4>
       {moments.map((moment) => (
-        <Quote key={moment.id} on={on} moment={moment} />
+        <div key={moment.id}>
+          {ends && (
+            <p data-end className="k-meta mb-1 font-semibold">
+              {endOf(on.model, moment)}
+            </p>
+          )}
+          <Quote on={on} moment={moment} />
+        </div>
       ))}
     </div>
   );
 }
 
 export function Guide({ on }: { on: On }) {
-  const cards = guideOf(on.model.report);
+  const cards = guideOf(on.model.report, on.model.byId);
   return (
     <section aria-labelledby="guide" className="space-y-4">
       <h2 id="guide" className="font-serif text-[30px] leading-[34px] text-ink">
@@ -29,12 +38,12 @@ export function Guide({ on }: { on: On }) {
       {cards.map((card) => (
         <article key={card.question + (card.asked[0] ?? card.said[0]).id} data-card className="k-card break-inside-avoid space-y-4">
           <h3 className="font-serif text-2xl leading-[29px] text-ink">{card.question}</h3>
-          {card.asked.length > 0 && <Part title={GUIDE.asked} moments={card.asked.slice(0, 2)} on={on} />}
+          {card.asked.length > 0 && <Part title={card.asks ? GUIDE.asked : GUIDE.told} moments={card.asked.slice(0, 2)} on={on} />}
           {card.differ && <p className="font-medium text-ink">{GUIDE.different}</p>}
           <div className={card.said.length > 0 ? "grid gap-5 sm:grid-cols-2" : ""}>
             {card.said.length > 0 && <Part title={GUIDE.said} moments={card.said.slice(0, 3)} on={on} />}
             {card.good.length > 0 ? (
-              <Part title={GUIDE.worked} moments={card.good.slice(0, 2)} on={on} />
+              <Part title={GUIDE.clear} moments={card.good.slice(0, 2)} on={on} ends />
             ) : (
               <div className="min-w-0 space-y-3">
                 {card.fact ? (
@@ -46,7 +55,7 @@ export function Guide({ on }: { on: On }) {
                   </>
                 ) : (
                   <p data-nothing className="rounded-lg bg-sunken p-3 font-medium text-ink">
-                    {GUIDE.nothing}
+                    {card.offer ? GUIDE.notOffered : GUIDE.nothing}
                   </p>
                 )}
               </div>

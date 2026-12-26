@@ -96,7 +96,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 68 | {n} more problems | The report, the example and yours, and its download | PQ-60 |
 | 69 | Mentioned once ({n}) | The report, the example and yours, and its download | PQ-60 |
 | 70 | Each came up with one customer only. It may be chance. | The report, the example and yours, and its download | PQ-60 |
-| 71 | Seen with one person only. Talk to them in private. | The report, the example and yours, and its download | PQ-60 |
+| 71 | Seen only, or almost only, with one person. Talk to them in private. | The report, the example and yours, and its download | PQ-66 |
 | 72 | What is wrong with this problem? | The report, the example and yours, and its download | PQ-60 |
 | 73 | What is wrong with this quote? | The report, the example and yours, and its download | PQ-60 |
 | 74 | Not a real problem | The report, the example and yours, and its download | PQ-60 |
@@ -199,7 +199,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 171 | The questions we answered badly, differently or not at all. Every answer here was said in a conversation or stands in your description. None is made up. | The answer guide | PQ-61 |
 | 172 | Customers asked | The answer guide | PQ-61 |
 | 173 | We said | The answer guide | PQ-61 |
-| 174 | This answer worked | The answer guide | PQ-61 |
+| 174 | A clear, true answer | The answer guide | PQ-66 |
 | 175 | From your description | The answer guide | PQ-61 |
 | 176 | Nobody has a good answer yet. Decide it once and write it down. | The answer guide | PQ-61 |
 | 177 | Our answers differ. Agree on one. | The answer guide | PQ-61 |
@@ -216,12 +216,12 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 188 | Still raised. | “We fixed this” in the report | PQ-62 |
 | 189 | Not raised since. | “We fixed this” in the report | PQ-62 |
 | 190 | Too early to say. | “We fixed this” in the report | PQ-62 |
-| 191 | New since {date} | “We fixed this” in the report | PQ-62 |
+| 191 | First heard on {date} | “We fixed this” in the report | PQ-66 |
 | 192 | 1 moment was left out: its quote could not be confirmed in the conversation. | The report, the example and yours, and its download | PQ-60 |
 | 193 | {n} moments were left out: their quotes could not be confirmed in the conversations. | The report, the example and yours, and its download | PQ-60 |
 | 194 | No problem here belongs to the whole business. | The report, the example and yours, and its download | PQ-60 |
-| 195 | In 1 conversation, what came up again was seen with one of your people only. It is in the last line. | The menu | PQ-60 |
-| 196 | In {n} conversations, what came up again was seen with one of your people only. It is in the last line. | The menu | PQ-60 |
+| 195 | In 1 conversation, what came up again was seen only, or almost only, with one of your people. It is in the last line. | The menu | PQ-66 |
+| 196 | In {n} conversations, what came up again was seen only, or almost only, with one of your people. It is in the last line. | The menu | PQ-66 |
 | 197 | There is no question here that the whole team should answer differently. | The answer guide | PQ-60 |
 | 198 | We cannot say: a conversation with this problem has no date. | “We fixed this” in the report | PQ-60 |
 | 199 | 1 conversation has no date and is not counted here. | The report pages | PQ-60 |
@@ -258,7 +258,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 230 | A business report | The home page | PQ-65 |
 | 231 | The few problems that cost the most. Each shows how many customers raised it, how many you lost, and their exact words. | The home page | PQ-65 |
 | 232 | An answer guide | The home page | PQ-65 |
-| 233 | For each hard question: what customers asked, what your team said, and the answer that worked. | The home page | PQ-65 |
+| 233 | For each hard question: what customers asked, what your team said, and a clear, true answer. | The home page | PQ-66 |
 | 234 | A follow-up | The home page | PQ-65 |
 | 235 | Mark a problem as fixed on a date. Later conversations show whether customers still raise it. | The home page | PQ-65 |
 | 236 | Their words, not a summary | The home page | PQ-65 |
@@ -280,6 +280,15 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 252 | Read the report, mark what is wrong, and download it. Your team's names are hidden, and nobody is scored. | The home page | PQ-65 |
 | 253 | The parts that were transcribed are kept: press the button again to go on from there. | Adding a recording | PQ-65 |
 | 254 | There are already 60 conversations. Save the words as a text file, throw this transcript away, remove a conversation, and add the file. | Adding a recording | PQ-65 |
+| 255 | With a clear, true answer: {n} won, {n} lost. Without one: {n} won, {n} lost. | Under a problem that is about a question, in the report and its download | PQ-66 |
+| 256 | Few calls: a hint, not proof. | After the line above, when either side has fewer than 5 calls | PQ-66 |
+| 257 | Sales call, won | The answer guide, beside a clear, true answer | PQ-66 |
+| 258 | Sales call, lost | The answer guide, beside a clear, true answer | PQ-66 |
+| 259 | Sales call, still open | The answer guide, beside a clear, true answer | PQ-66 |
+| 260 | Sales call, result not given | The answer guide, beside a clear, true answer | PQ-66 |
+| 261 | Customers said | The answer guide, in place of “Customers asked” when no quote is a question | PQ-66 |
+| 262 | The offer does not have this. A better answer alone will not solve it. | The answer guide, when the fix is in the offer and nobody has an answer | PQ-66 |
+| 263 | “Lost” does not say why: a customer may have left for another reason too. | The report and its download, under the main problems | PQ-66 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 
