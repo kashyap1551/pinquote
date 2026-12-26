@@ -9,7 +9,8 @@ import type { Line, Transcript } from "./parse";
 export const EMAIL_REMOVED = "[email removed]";
 export const PHONE_REMOVED = "[phone removed]";
 
-const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
+// The part before the "@" has 64 characters at most, by the rule for addresses: without a limit one endless word freezes the page.
+const EMAIL = /[\p{L}\p{N}._%+-]{1,64}@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
 // A run of digits with the marks people write inside a phone number. It must not start or end inside a word.
 const NUMBER_RUN = /(?<![\p{L}\p{N}])(?:\+\s?)?(?:\(\d{1,5}\)|\d)(?:[  .()-]{0,2}\d){5,}(?![\p{L}\p{N}])/gu;
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { BUSINESS_PROMPT_HASH, MOMENTS_SYSTEM, momentsUser, PROBLEMS_SYSTEM, problemsUser } from "../ai/businessPrompts";
 import type { GroqClient } from "../ai/groq";
-import { findQuote, isLongEnough, verifyFindings } from "../evidence/verify";
+import { ELLIPSIS, findQuote, isLongEnough, PART_JOIN, quoteParts, verifyFindings } from "../evidence/verify";
 import { shownSummary } from "../insights/summary";
 import type { Line } from "../transcript/parse";
 import type { Conversation } from "./conversation";
@@ -36,6 +36,24 @@ const seenBy = (lines: readonly Line[], who: Who): Line[] => (who === "customer"
 
 /** Whether a moment's quote stands in the lines it names, on the side it names. */
 export const holds = (moment: Pick<Moment, "quote" | "lines" | "who">, lines: readonly Line[]): boolean => verifyFindings([moment], seenBy(lines, moment.who)).kept.length === 1;
+
+/** Longer quotes, and quotes in more parts, are nothing an answer holds: looking for them could take minutes. */
+const MAX_QUOTE = 5_000;
+const MAX_PARTS = 20;
+
+/** A kept quote as it stands in its conversation now: the conversation's own words, and only the lines that hold them. Null: it doesn't stand there. */
+export function standing({ quote, lines, who }: Pick<Moment, "quote" | "lines" | "who">, spoken: readonly Line[]): { quote: string; lines: string[] } | null {
+  if (quote.length > MAX_QUOTE || quote.split(ELLIPSIS).length > MAX_PARTS) return null;
+  const named = new Set(lines);
+  try {
+    const parts = quoteParts(seenBy(spoken.filter((line) => named.has(line.id)), who), { quote, lines: [...named] });
+    if (!parts.every((part) => isLongEnough(part.quote))) return null;
+    return { quote: parts.map((part) => part.quote).join(PART_JOIN), lines: [...new Set(parts.flatMap((part) => part.lines))] };
+  } catch {
+    // quoteParts throws when it isn't there.
+    return null;
+  }
+}
 
 /** Who of our people said it. A label such as "Speaker 1" names nobody: then it is the conversation's own person who counts. */
 export function speakerOf(moment: Pick<Moment, "who" | "lines">, lines: readonly Line[], team: readonly Member[]): { person?: string } {

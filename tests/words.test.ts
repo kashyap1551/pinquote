@@ -93,6 +93,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "FOLLOWUP.newSince": [["{date}"]],
   "WORK.maybeSame": [["{file}", 0], ["{file}", 1], ["{file}", "{n}"]],
   "WORK.grown": [[1], ["{n}"]],
+  "COPY.opened": [[1], ["{n}"]],
   "REPORT.partNotRead": [[1], ["{n}"]],
   "WORK.descriptionLong": [["{n}"]],
   "WORK.team": [["{names}"]],

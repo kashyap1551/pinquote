@@ -436,6 +436,7 @@ export const PRIVACY = {
         "The names of your team, the customer's name, the date and the file's name stay in this browser. Names inside the conversations are sent as written.",
         "If you add a recording, its sound goes through OpenRouter to Mistral first, as with any recording here. The reading itself does not go through OpenRouter and has no zero data retention: what is sent may be kept there for up to 30 days, and longer in some cases.",
         "What you mark as fixed or wrong stays in this browser and in the file you download. “Delete everything” under your report removes your description, conversations, report and marks. The results of “Add calls” have a button of their own.",
+        "“Save a copy” makes a file on your own device with all of it, names included. It is sent nowhere. “Delete everything” can’t delete that file: delete it yourself.",
       ],
     },
     {
@@ -754,4 +755,24 @@ export const WORK = {
   deleteAll: "Delete everything",
   confirmDelete: "Delete your description, conversations, report and marks from this browser?",
   notDeleted: "This browser could not delete what it saved. Clear this site’s data in your browser’s settings.",
+} as const;
+
+// A copy of the report for another device (PQ-73). DRAFT.
+export const COPY = {
+  title: "Take your report with you",
+  about: "Your report is only in this browser. Save a copy to open it on another device, or to keep it if this browser is cleared. Nothing is sent anywhere.",
+  warning: "The file holds your customers’ words and names, and the names of your team. Whoever has the file can read them.",
+  save: "Save a copy",
+  open: "Open a copy",
+  confirm: "Open this copy? It takes the place of the description, conversations, report and marks that are in this browser now.",
+  marksMissing: "Your marks and notes could not be read, so they are not in the copy.",
+  opened: (conversations: number) => `The copy is open: ${plural(conversations, "conversation", "conversations")}.`,
+  wrong: {
+    unread: "This browser could not read the file. Choose it again.",
+    no_room: "This browser can’t keep this copy: there is no room for it, or saving is switched off. What was here before is still here.",
+    too_big: "This file is too large to be a copy of a report.",
+    not_copy: "This file is not a copy of a report. Choose the file that “Save a copy” made. Its name is “pinquote-copy.json”, unless you changed it.",
+    newer: "This copy was made by a newer version of Pinquote. Reload this page and try again.",
+    damaged: "This copy is damaged or was changed, so it can’t be opened. What is in this browser stays as it is.",
+  },
 } as const;

@@ -17,7 +17,7 @@
     "eval": "tsx scripts/eval.ts",
     "recordings": "tsx scripts/makeRecordings.ts",
     "e2e": "playwright test",
-    "e2e:install": "playwright install chromium",
+    "e2e:install": "playwright install chromium webkit",
     "pictures": "playwright test -c playwright.pictures.config.ts",
     "smoke:live": "tsx scripts/smokeLive.ts",
     "approve-sheet": "tsx scripts/approveSheet.ts"

@@ -36,7 +36,7 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
         </label>
         <label className="font-medium">
           {WORK.date}
-          <input type="date" className={PICK} value={draft.date} onChange={(e) => change({ date: e.target.value })} />
+          <input type="date" min="1990-01-01" max="2099-12-31" className={PICK} value={draft.date} onChange={(e) => change({ date: e.target.value })} />
         </label>
       </div>
       {draft.speakers.length > 1 && (

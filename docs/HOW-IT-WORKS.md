@@ -23,7 +23,7 @@ For the owner or team lead of a small company. The pages are `/example` (an inve
 
 A conversation is read again only when something that was sent has changed: its kind, its result, who is on your side, or your description. Undo the change, and what was read counts again.
 
-Everything is kept in your browser. "This is wrong" marks and fixes are in the file you download.
+Everything is kept in your browser. "Save a copy" puts all of it into one file, and "Open a copy" reads that file on another device. Every quote in it is looked up again. "This is wrong" marks and fixes are in the file you download.
 
 A hexagon is a step the AI does. Every other step is done by code or by you.
 

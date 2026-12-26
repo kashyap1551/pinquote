@@ -6,7 +6,7 @@ import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
 import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Work } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
-import { notesStore } from "../../live/notes";
+import { notesStore, type Notes } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
 import { teamOf } from "../../lib/business/team";
@@ -17,6 +17,7 @@ import { goTo, leave, useAddress } from "../demo/address";
 import { saveFile } from "../saveFile";
 import { Shell } from "../Shell";
 import { LIVE, OUR_RECORDING, REPORT, WORK } from "../wording";
+import { Copy } from "./Copy";
 import { Exports } from "./Exports";
 import { FileRow } from "./Files";
 import { Report } from "./Report";
@@ -55,6 +56,27 @@ export function Own() {
     return kept;
   };
 
+  // What was opened, as it is saved: after a change nothing more is said about it.
+  const [copied, setCopied] = useState<string | null>(null);
+  const opened = work && copied !== null && copied === text ? work.entries.filter((entry) => entry.draft).length : null;
+  /** False: this browser would not keep it, and what was there is there again. */
+  function replace(next: Work, notes: Notes): boolean {
+    const stores = [workStore, notesStore.own];
+    const before = stores.map((store) => store.read());
+    const kept = [workStore.save(next), notesStore.own.save(notes)].every(Boolean);
+    if (!kept && before[0] !== null) {
+      stores.forEach((store, i) => (before[i] === null ? store.remove() : store.put(before[i])));
+      return false;
+    }
+    setSaved(kept);
+    setCopied(workStore.read());
+    setMade(false);
+    // The form begins anew with what is there now.
+    setRound(round + 1);
+    if (window.location.search) leave("edit", "view", "call", "lines", "quote");
+    return true;
+  }
+
   function deleteAll() {
     if (!window.confirm(WORK.confirmDelete)) return;
     const gone = [workStore.remove(), notesStore.own.remove()].every(Boolean);
@@ -84,16 +106,17 @@ export function Own() {
         </div>
       </Shell>
     );
-  if (work.groups && !address.has("edit") && !holding) return <Finished work={work} made={made} notSaved={notSaved} deleteButton={deleteButton} />;
+  if (work.groups && !address.has("edit") && !holding) return <Finished work={work} made={made} notSaved={notSaved} deleteButton={deleteButton} copy={<Copy work={work} empty={false} replace={replace} saidOpen={opened} />} />;
   return (
     <Shell title={WORK.heading} here="report">
-      <Form key={round} hold={setHolding} done={() => setMade(true)} work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} />
+      <Form key={round} hold={setHolding} done={() => setMade(true)} work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} copy={(busy) => <Copy work={work} empty={work === NO_WORK} disabled={busy} replace={replace} saidOpen={opened} />} />
     </Shell>
   );
 }
 
-function Finished({ work, made, notSaved, deleteButton }: { work: Work; made: boolean; notSaved: React.ReactNode; deleteButton: React.ReactNode }) {
+function Finished({ work, made, notSaved, deleteButton, copy }: { work: Work; made: boolean; notSaved: React.ReactNode; deleteButton: React.ReactNode; copy: React.ReactNode }) {
   const study = useMemo(() => studyOf(work), [work]);
+  const flat = useAddress().get("view") === "print";
   return (
     <Shell title={REPORT.heading} here="report">
       {notSaved}
@@ -103,13 +126,14 @@ function Finished({ work, made, notSaved, deleteButton }: { work: Work; made: bo
         </button>
         {deleteButton}
       </Report>
+      {!flat && <div className="mt-5">{copy}</div>}
     </Shell>
   );
 }
 
-type FormProps = { work: Work; done: () => void; hold: (holding: boolean) => void; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode };
+type FormProps = { work: Work; done: () => void; hold: (holding: boolean) => void; change: (next: (work: Work) => Work) => boolean; code: string; setCode: (code: string) => void; notSaved: React.ReactNode; deleteButton: React.ReactNode; copy: (busy: boolean) => React.ReactNode };
 
-function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton }: FormProps) {
+function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton, copy }: FormProps) {
   const [agreed, setAgreed] = useState(false);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -433,6 +457,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
           </div>
         </div>
       )}
+      {copy(running || adding || unsaved)}
       {deleteButton}
     </div>
   );

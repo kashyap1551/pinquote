@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { checkGroups, checkMoments, holds, momentsSchema, speakerOf } from "../lib/business/analyse";
+import { checkGroups, checkMoments, momentsSchema, speakerOf, standing } from "../lib/business/analyse";
 import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, messagesIn, nameIn, problemOf, rematch, retype, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
 import { EMAIL_REMOVED, PHONE_REMOVED, redactText } from "../lib/transcript/redact";
 import { bare, customerOnly, fold, hideTeam, moveTeam, teamOf, typedName, withoutTeam, type Member } from "../lib/business/team";
-import { FIXES, MOMENT_KINDS, type Group, type Moment } from "../lib/business/types";
+import { findQuote } from "../lib/evidence/verify";
+import { FIXES, MOMENT_KINDS, SIDE, type Group, type Moment } from "../lib/business/types";
 import { CODE_HEADER } from "../lib/live/limits";
 
 // The business report in the browser (PQ-60). Pure code: what the person has added, what is sent, and what the page shows of the answers.
@@ -48,6 +49,17 @@ export type Piece = Pick<Entry, "key" | "draft"> & { of?: string; skip?: number;
 const BEFORE = 6;
 
 export function piecesOf(entry: Entry): Piece[] {
+  const known = pieces.get(entry);
+  if (known) return known;
+  const made = cutUp(entry);
+  pieces.set(entry, made);
+  return made;
+}
+
+/** Worked out once: an entry is never changed in place. */
+const pieces = new WeakMap<Entry, Piece[]>();
+
+function cutUp(entry: Entry): Piece[] {
   const cuts = (entry.grown ?? []).flatMap(({ at, apart }) => (at && apart ? [at] : []));
   if (!entry.draft || cuts.length === 0) return [entry];
   const { draft } = entry;
@@ -60,8 +72,18 @@ export function piecesOf(entry: Entry): Piece[] {
     const to = cuts[i] ?? draft.turns.length;
     if (i === 0) return { key: entry.key, draft: some(0, to) };
     // Both sides must stand in it, and enough messages: it goes back as far as that takes.
+    const enough = (at: number) => [null, "too_long"].includes(problemOf(some(at, to)));
     let start = Math.max(0, from - BEFORE);
-    while (start > 0 && problemOf(some(start, to)) !== null && problemOf(some(start, to)) !== "too_long") start--;
+    if (start > 0 && !enough(start)) {
+      // More messages never make it worse: the last place that is enough is found by halving.
+      let [low, high] = [0, start];
+      while (high - low > 1) {
+        const middle = (low + high) >> 1;
+        if (enough(middle)) low = middle;
+        else high = middle;
+      }
+      start = low;
+    }
     return { key: `${entry.key}-${i}`, of: entry.key, draft: some(start, to), skip: from - start, shift: start };
   });
 }
@@ -135,7 +157,7 @@ export const teamIn = (work: Pick<Work, "description" | "people">): Member[] => 
   return all.filter((member, i) => all.findIndex((other) => fold(other.name) === fold(member.name)) === i);
 };
 
-const conversationIn = (piece: Piece): Conversation => conversationOf(piece.draft!, piece.key);
+export const conversationIn = (piece: Piece): Conversation => conversationOf(piece.draft!, piece.key);
 
 export const choose = (entry: Entry, ours: readonly string[], team: readonly Member[]): Entry => ({ ...entry, checked: true, draft: chooseOurs(entry.draft!, ours, team) });
 
@@ -269,9 +291,14 @@ export function hideNames(study: Study): Study {
   const team = withChosen(study.team, chosen);
   const theirs = new Map(study.conversations.map((c) => [c.id, [...new Set(c.lines.filter((line) => line.role === "customer").map((line) => line.speaker))]]));
   const hide = (text: string, id: string) => hideTeam(text, team, theirs.get(id));
+  // A customer who is called exactly like one of ours can't keep the name: nobody could tell that it isn't our person.
+  const all = [...new Set(study.conversations.map((c) => c.customer))];
+  const alike = all.filter((customer) => team.some((member) => fold(member.name) === fold(customer)));
+  const free = all.map((_, i) => REPORT.unnamed(i + 1)).filter((name) => !all.includes(name));
+  const customerOf = (customer: string) => (alike.includes(customer) ? free[alike.indexOf(customer)] : customerOnly(customer, team) || customer);
   return {
     ...study,
-    conversations: study.conversations.map((c) => ({ ...c, customer: customerOnly(c.customer, team) || c.customer, lines: c.lines.map((line) => ({ ...line, speaker: line.role === "customer" ? line.speaker : "", text: hide(line.text, c.id) })) })),
+    conversations: study.conversations.map((c) => ({ ...c, customer: customerOf(c.customer), lines: c.lines.map((line) => ({ ...line, speaker: line.role === "customer" ? line.speaker : "", text: hide(line.text, c.id) })) })),
     moments: study.moments.map((m) => ({ ...m, quote: hide(m.quote, m.conversation), summary: hide(m.summary, m.conversation) })),
     groups: study.groups.map((g) => ({ ...g, title: hideTeam(g.title, team), question: hideTeam(g.question, team), fact: hideTeam(g.fact, team) })),
   };
@@ -285,6 +312,29 @@ const isNumberOnly = (customer: string): boolean => {
 // "+44 7700 900123" and "07700 900123" are one number.
 const sameNumber = (customer: string): string => (customer.includes("@") ? fold(customer) : customer.replace(/\D/g, "").slice(-9));
 
+/** The moments of a reading as they stand in their conversation, each once and on the right side. Kept in a browser or a file since they were read, so nothing in them is believed. `taken`: the ids that are used. */
+export function trueMoments(moments: readonly Moment[], conversation: Pick<Conversation, "id" | "lines">, taken: Set<string>): Moment[] {
+  const seen = new Set<string>();
+  return moments.flatMap((m) => {
+    const side = SIDE[m.kind];
+    const found = m.conversation === conversation.id && !taken.has(m.id) && (!side || side === m.who) ? standing(m, conversation.lines) : null;
+    const same = found && JSON.stringify([m.kind, found]);
+    if (!found || seen.has(same!)) return [];
+    seen.add(same!);
+    taken.add(m.id);
+    return [{ ...m, ...found }];
+  });
+}
+
+/** Each moment in one problem only, and a fact only when it stands in the description. */
+export function trueGroups(groups: readonly Group[], known: ReadonlySet<string>, business: string): Group[] {
+  const used = new Set<string>();
+  return groups.flatMap((group) => {
+    const momentIds = group.momentIds.filter((id) => known.has(id) && !used.has(id) && used.add(id));
+    return momentIds.length > 0 ? [{ ...group, momentIds, fact: group.fact && findQuote(business, group.fact) ? group.fact : "" }] : [];
+  });
+}
+
 export function studyOf(work: Work): Study {
   const without = work.entries.filter((entry) => piecesOf(entry).some((piece) => work.failed.includes(piece.key)));
   const entries = work.entries.filter((entry) => isUsable(entry) && isRead(work, entry));
@@ -293,14 +343,11 @@ export function studyOf(work: Work): Study {
   const conversations = entries.map((entry) => ({ ...conversationIn(entry), ...(isNumberOnly(entry.draft!.customer) ? { customer: REPORT.unnamed(unnamed.indexOf(sameNumber(entry.draft!.customer)) + 1) } : {}) }));
   // Who of ours said it is worked out from the team as it is now: somebody may have been added since.
   const team = teamIn(work);
-  const spoken = new Map(conversations.map((c) => [c.id, c.lines]));
-  const all = entries.flatMap((entry) => readIn(work, entry)).flatMap((read) => read.moments).map((m) => ({ ...m, person: undefined, ...speakerOf(m, spoken.get(m.conversation)!, team) }));
-  const lines = new Map(conversations.map((c) => [c.id, c.lines]));
-  // Kept in the browser since: looked for once more before it is shown.
-  const moments = all.filter((m) => holds(m, lines.get(m.conversation)!));
-  const known = new Set(moments.map((m) => m.id));
-  const groups = (work.groups ?? []).map((g) => ({ ...g, momentIds: g.momentIds.filter((id) => known.has(id)) })).filter((g) => g.momentIds.length > 0);
-  const dropped = entries.flatMap((entry) => readIn(work, entry)).reduce((sum, read) => sum + read.dropped, 0) + all.length - moments.length;
+  const reads = entries.map((entry) => readIn(work, entry));
+  const known = new Set<string>();
+  const moments = conversations.flatMap((c, i) => trueMoments(reads[i].flatMap((read) => read.moments), c, known).map((m) => ({ ...m, person: undefined, ...speakerOf(m, c.lines, team) })));
+  const groups = trueGroups(work.groups ?? [], known, businessFor(work));
+  const dropped = reads.flat().reduce((sum, read) => sum + read.dropped + read.moments.length, 0) - moments.length;
   return hideNames({ team: teamIn(work), conversations, moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
 }
 

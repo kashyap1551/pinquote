@@ -6,6 +6,20 @@ export function browserStore(key: string) {
   const listeners = new Set<() => void>();
   const changed = () => listeners.forEach((listener) => listener());
 
+  function put(text: string): boolean {
+    try {
+      localStorage.setItem(key, text);
+      held = null;
+      changed();
+      return true;
+    } catch {
+      // Blocked or full. The caller says so.
+      held = text;
+      changed();
+      return false;
+    }
+  }
+
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -29,19 +43,11 @@ export function browserStore(key: string) {
 
     /** False when the browser would not save: the value then lasts as long as the page. */
     save(value: object): boolean {
-      const text = JSON.stringify(value);
-      try {
-        localStorage.setItem(key, text);
-        held = null;
-        changed();
-        return true;
-      } catch {
-        // Blocked or full. The caller says so.
-        held = text;
-        changed();
-        return false;
-      }
+      return put(JSON.stringify(value));
     },
+
+    /** The same for a text as `read` gave it. */
+    put,
 
     /** False when what was saved could not be removed: the caller says so. */
     remove(): boolean {

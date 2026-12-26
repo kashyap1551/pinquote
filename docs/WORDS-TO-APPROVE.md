@@ -354,6 +354,22 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 326 | Only the new messages will be read. What was read before stays. | A chat that grew, when it was read before, in the list of conversations | PQ-72 |
 | 327 | The newest messages of 1 conversation could not be read and are not in this report. | The report, at the top | PQ-72 |
 | 328 | The newest messages of {n} conversations could not be read and are not in this report. | The report, at the top | PQ-72 |
+| 329 | Take your report with you | “Your report”, at the end, heading | PQ-73 |
+| 330 | Your report is only in this browser. Save a copy to open it on another device, or to keep it if this browser is cleared. Nothing is sent anywhere. | “Your report”, at the end | PQ-73 |
+| 331 | The file holds your customers’ words and names, and the names of your team. Whoever has the file can read them. | “Your report”, at the end | PQ-73 |
+| 332 | Save a copy | “Your report”, at the end, button | PQ-73 |
+| 333 | Open a copy | “Your report”, at the end, file field | PQ-73 |
+| 334 | Open this copy? It takes the place of the description, conversations, report and marks that are in this browser now. | “Your report”, at the end, question before it replaces | PQ-73 |
+| 335 | The copy is open: 1 conversation. | “Your report”, at the end | PQ-73 |
+| 336 | The copy is open: {n} conversations. | “Your report”, at the end | PQ-73 |
+| 337 | This file is too large to be a copy of a report. | “Your report”, at the end, fault | PQ-73 |
+| 338 | This file is not a copy of a report. Choose the file that “Save a copy” made. Its name is “pinquote-copy.json”, unless you changed it. | “Your report”, at the end, fault | PQ-73 |
+| 339 | This copy was made by a newer version of Pinquote. Reload this page and try again. | “Your report”, at the end, fault | PQ-73 |
+| 340 | This copy is damaged or was changed, so it can’t be opened. What is in this browser stays as it is. | “Your report”, at the end, fault | PQ-73 |
+| 341 | This browser could not read the file. Choose it again. | “Your report”, at the end, fault | PQ-73 |
+| 342 | This browser can’t keep this copy: there is no room for it, or saving is switched off. What was here before is still here. | “Your report”, at the end, fault | PQ-73 |
+| 343 | Your marks and notes could not be read, so they are not in the copy. | “Your report”, at the end, fault | PQ-73 |
+| 344 | “Save a copy” makes a file on your own device with all of it, names included. It is sent nowhere. “Delete everything” can’t delete that file: delete it yourself. | Privacy page, “If you make a report on your business” | PQ-73 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

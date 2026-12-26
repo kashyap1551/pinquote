@@ -27,7 +27,8 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **An hour of stereo sound needs a lot of memory:** over 4 GB for a moment in Chromium, under 1 GB in WebKit, measured on a Mac. Phones were not tried.
 - **A recording with two customers:** 74.8% of the words were given to the right side in the one that was tried, 99.6% or more in the other seven.
 - **A transcript of a recording is not saved until you use it.** The browser asks before the page is closed.
-- **The report is kept in one browser.** Another browser or device does not have it.
+- **The report is kept in one browser.** Another one has it only after you save a copy there and open it. Two copies are never put together: the one you open takes the place of the other.
+- **A copy is not locked.** Whoever has the file can read it. When it is opened, every quote is looked up in the conversation that the file holds. Somebody who changes a conversation and its quote alike is not noticed.
 
 ## Known limits of the first version
 
