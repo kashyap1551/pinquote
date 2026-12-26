@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { FEEDBACK, FOLLOWUP, GUIDE, OUR_RECORDING, RECORDING, REPORT, WORK } from "../src/app/wording";
+import { EXPORTS, FEEDBACK, FOLLOWUP, GUIDE, OUR_RECORDING, RECORDING, REPORT, WORK } from "../src/app/wording";
 import { accessible, watch } from "./helpers";
 
 // The business report (PQ-60) in a real browser. The server's answers are made up here: nothing can reach an AI.
@@ -126,6 +126,72 @@ test("files: a bad one says what to do and stops no other, and each can be corre
   await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 2));
   await page.reload();
   await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 2));
+});
+
+test("the team is a list: typed, pasted, corrected and removed, and it decides which side is ours", async ({ page }) => {
+  await server(page);
+  await page.goto("/report");
+  await page.getByLabel(WORK.description).fill("We sell ovens.");
+  await expect(page.locator("[data-team]")).toHaveText(WORK.noTeam);
+  await page.getByLabel(WORK.add(60)).setInputFiles([upload("sales Dana Foods lost.txt", talk("Ana Silva", "Dana", 9))]);
+  await expect(page.locator("[data-needs=no_side]")).toHaveCount(1);
+  await page.getByLabel(WORK.personName(1)).fill("Ana Silva");
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(1, 1));
+  // Enter goes on to the next line, and a pasted list fills one line for each name.
+  await page.getByLabel(WORK.personName(1)).press("Enter");
+  await expect(page.getByLabel(WORK.personName(2))).toBeFocused();
+  await page.getByLabel(WORK.personName(2)).evaluate((field) => {
+    const data = new DataTransfer();
+    data.setData("text", "Bo Li\nMia Lund, Tom Berg");
+    field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator("[data-people] li")).toHaveCount(4);
+  await page.getByLabel(WORK.personRole(3)).selectOption("service");
+  await page.getByRole("button", { name: WORK.removePerson("Tom Berg") }).click();
+  await expect(page.getByRole("button", { name: WORK.addPerson })).toBeFocused();
+  await accessible(page);
+  await page.reload();
+  await expect(page.locator("[data-people] li")).toHaveCount(3);
+  await expect(page.getByLabel(WORK.personRole(3))).toHaveValue("service");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test("what was saved in the old form moves into the team's list", async ({ page }) => {
+  await page.goto("/report");
+  await page.evaluate(() => localStorage.setItem("pinquote-report", JSON.stringify({ description: "We sell ovens.\n\nOur team: Sales: Ana Ruiz. Customer service: Mia Lund.", entries: [], read: {}, failed: [], groups: null })));
+  await page.reload();
+  await expect(page.getByLabel(WORK.description)).toHaveValue("We sell ovens.");
+  await expect(page.getByLabel(WORK.personName(1))).toHaveValue("Ana Ruiz");
+  await expect(page.getByLabel(WORK.personName(2))).toHaveValue("Mia Lund");
+  await expect(page.getByLabel(WORK.personRole(2))).toHaveValue("service");
+});
+
+test("the help with exports, a chat of months and a day that can be read in two ways", async ({ page }) => {
+  await page.goto("/report");
+  const help = page.locator("[data-exports]");
+  await expect(help.getByRole("heading").first()).toBeHidden();
+  await page.getByText(EXPORTS.title).click();
+  await expect(help.getByRole("heading")).toHaveText(EXPORTS.programs.map((program) => program.name));
+  await accessible(page);
+  await page.getByText(EXPORTS.title).click();
+
+  await page.getByLabel(WORK.description).fill("We sell ovens.");
+  await page.getByLabel(WORK.personName(1)).fill("Ana Silva");
+  const chat = (days: string[]) => days.map((day, i) => `${day}, 10:1${i} - ${i % 2 ? "Ana Silva" : "Dana"}: words ${i}`).join("\n");
+  await page.getByLabel(WORK.add(60)).setInputFiles([upload("WhatsApp Chat with Dana.txt", chat(["3/4/26", "3/4/26", "3/4/26", "3/6/26", "3/6/26", "3/6/26"]))]);
+  const rows = page.locator("[data-file]");
+  await expect(rows).toHaveAttribute("data-needs", "date");
+  await accessible(page);
+  // Month first: March 4 and March 6 are one conversation. Day first: 3 April and 3 June are two.
+  await page.getByRole("button", { name: WORK.begins("3 April 2026") }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 2));
+  await expect(rows.nth(1)).toContainText(WORK.part(2, 2));
+  await expect(rows.nth(1)).toContainText("2026-06-03");
+  await rows.first().getByRole("button", { name: WORK.joinParts }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator("[data-span]")).toHaveText(WORK.span("3 April 2026", "3 June 2026", "3 April 2026"));
+  await expect(page.locator("[data-part]")).toHaveCount(0);
 });
 
 test("one's own report: a failure loses one, the internet stops, a reload goes on, and Delete everything clears it", async ({ page }) => {

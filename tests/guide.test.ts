@@ -57,10 +57,11 @@ describe("what a card may say", () => {
     expect(card({ moments: [moment("1-3", "weak_answer", "us"), moment("2-2", "promise", "us")], good })).toMatchObject({ differ: true, said: [{ id: "1-3" }, { id: "2-2" }] });
   });
 
-  it("puts questions first, and says when there is none", () => {
+  it("puts questions first, and calls them asked only when all of them are questions", () => {
     const question = { ...moment("2-1", "problem"), quote: "How long?" };
     const moments = [moment("1-1", "need"), question, moment("3-1", "weak_answer", "us")];
-    expect(card({ moments })).toMatchObject({ asks: true, asked: [{ id: "2-1" }, { id: "1-1" }] });
+    expect(card({ moments })).toMatchObject({ asks: false, asked: [{ id: "2-1" }, { id: "1-1" }] });
+    expect(card({ moments: [question, moments[2]] }).asks).toBe(true);
     expect(card({ moments: [moments[0], moments[2]] }).asks).toBe(false);
   });
 });

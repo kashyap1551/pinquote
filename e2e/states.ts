@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { ASK, DEMO, FEEDBACK, LIVE, RECORDING, REPORT, SAMPLE, WORK } from "../src/app/wording";
+import { ASK, DEMO, EXPORTS, FEEDBACK, LIVE, RECORDING, REPORT, SAMPLE, WORK } from "../src/app/wording";
 import { loadDemo } from "../src/demo/load";
 import { themeSlugs, viewDemo } from "../src/demo/view";
 import { handleAsk } from "../src/lib/ask/handler";
@@ -157,6 +157,20 @@ export const STATES: State[] = [
   },
   { name: "your report, empty", path: "/report" },
   { name: "your report, conversations added", path: "/report", ready: added },
+  {
+    name: "your report, a divided chat, an unclear day and the help with exports",
+    path: "/report",
+    ready: async (page) => {
+      const chat = (first: string, later: string) => [first, first, first, later, later, later].map((day, i) => `${day}, 10:1${i} - ${i % 2 ? "Ana Silva" : "Dana"}: words ${i}`).join("\n");
+      await page.getByLabel(WORK.personName(1)).fill("Ana Silva");
+      await page.getByLabel(WORK.add(60)).setInputFiles([
+        { name: "WhatsApp Chat with Dana.txt", mimeType: "text/plain", buffer: Buffer.from(chat("3/14/26", "5/14/26")) },
+        { name: "WhatsApp Chat with Rio.txt", mimeType: "text/plain", buffer: Buffer.from(chat("3/4/26", "3/5/26").replaceAll("Dana", "Rio")) },
+      ]);
+      await expect(page.locator("[data-file]")).toHaveCount(3);
+      await page.getByText(EXPORTS.title).click();
+    },
+  },
   {
     name: "your report, ready to read",
     path: "/report",

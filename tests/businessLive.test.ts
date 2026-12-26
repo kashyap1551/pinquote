@@ -16,7 +16,7 @@ import { COLLEAGUE, fold, teamOf } from "@/lib/business/team";
 import { CODE_HEADER } from "@/lib/live/limits";
 import type { Counter, Deps } from "@/lib/live/handler";
 import type { Line } from "@/lib/transcript/parse";
-import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, twoQuotes, waitingOf, withDescription, withEntries, type Study, type Work } from "@/live/business";
+import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, twoQuotes, waitingOf, withBusiness, withEntries, type Study, type Work } from "@/live/business";
 import { addFiles, addRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
@@ -31,7 +31,7 @@ const call = (us: string, them: string, said = "It took ten days, ana.") =>
 const file = (name: string, text: string) => new File([text], name);
 
 async function workWith(files: File[], description = DESCRIPTION): Promise<Work> {
-  const base = withDescription(NO_WORK, description);
+  const base = withBusiness(NO_WORK, { description: description });
   const { entries } = await addFiles([], files, teamOf(description));
   return withEntries(base, () => entries);
 }
@@ -108,7 +108,7 @@ describe("files", () => {
   it("are matched again when the team changes, except where the person chose", async () => {
     const work = await workWith([file("a.txt", call("Ana Silva", "Dana"))], "We sell bread.");
     expect(needsOf(work.entries[0])).toBe("no_side");
-    expect(needsOf(withDescription(work, DESCRIPTION).entries[0])).toBeNull();
+    expect(needsOf(withBusiness(work, { description: DESCRIPTION }).entries[0])).toBeNull();
   });
 });
 
@@ -121,7 +121,7 @@ describe("a recording", () => {
     const second = await addRecording(entries, units.map((u) => ({ ...u, text: `${u.text} Yes.` })), "audio.m4a", teamOf(DESCRIPTION));
     expect([second.entries.length, needsOf(second.entries[1])]).toEqual([2, "customer"]);
     // "Our side" is a label: the same words in a sentence stay.
-    const work = { ...withDescription(NO_WORK, DESCRIPTION), entries, read: { c1: { moments: [], dropped: 0 } } };
+    const work = { ...withBusiness(NO_WORK, { description: DESCRIPTION }), entries, read: { c1: { moments: [], dropped: 0 } } };
     expect(studyOf(work).conversations[0].lines[3].text).toBe("Note: our side is late.");
   });
 });
@@ -351,11 +351,11 @@ describe("what the round-checker found", () => {
     const { work } = await run(await three(), server());
     const [problem] = modelOf(studyOf(work)).top;
     const mark = markFor(problem, "2026-03-02");
-    const again = await run(withDescription(work, `${DESCRIPTION}\nMore.`), server());
+    const again = await run(withBusiness(work, { description: `${DESCRIPTION}\nMore.` }), server());
     expect(markOf(modelOf(studyOf(again.work)).top[0], [mark])).toEqual(mark);
     const other = { dropped: 0, moments: [{ kind: "problem", who: "customer", quote: "Yes, write to [email removed]", lines: ["L6"], summary: "x", severity: "high" }] };
     const { send } = server();
-    const moved = await run(withDescription(work, `${DESCRIPTION}\nMore.`), { send: (async (path: string, body: string, code: string) => (path.endsWith("group") ? send(path, body, code) : { answer: other })) as never });
+    const moved = await run(withBusiness(work, { description: `${DESCRIPTION}\nMore.` }), { send: (async (path: string, body: string, code: string) => (path.endsWith("group") ? send(path, body, code) : { answer: other })) as never });
     const now = modelOf(studyOf(moved.work)).top[0];
     expect(now.moments.length).toBeGreaterThan(1);
     expect(markOf(now, [mark])).toBeNull();
@@ -382,7 +382,7 @@ describe("what the round-checker found", () => {
   });
 
   it("keeps no answer made with another description, and makes no report without what was added meanwhile", async () => {
-    const boats = await runWhile(await three(), (now, n) => (n === 1 ? withDescription(now, "We sell boats.\nOur team: Ana Silva, Bo Li") : now));
+    const boats = await runWhile(await three(), (now, n) => (n === 1 ? withBusiness(now, { description: "We sell boats.\nOur team: Ana Silva, Bo Li" }) : now));
     expect([boats.ended.kind, boats.work.groups]).toEqual(["changed", null]);
     expect(waitingOf(boats.work).length).toBeGreaterThan(0);
     const extra = (await workWith([file("sales New Firm won.txt", call("Bo Li", "Nia", "Late."))])).entries.map((e) => ({ ...e, key: "c9" }));
@@ -417,7 +417,7 @@ describe("what the round-checker found", () => {
   });
 
   it("removes addresses and numbers from the description, in the browser and on the server", async () => {
-    const work = withDescription(await three(), `We sell ovens. Complaints: boss@ovens.example or +44 20 7946 0958.\nOur team: Ana Silva, Bo Li`);
+    const work = withBusiness(await three(), { description: `We sell ovens. Complaints: boss@ovens.example or +44 20 7946 0958.\nOur team: Ana Silva, Bo Li` });
     const body = readBody(work, work.entries[0]);
     expect(body).not.toMatch(/boss@|7946/);
     const last = server();

@@ -1,3 +1,5 @@
+import { chatTurns, isProgramRow } from "./chat";
+
 // Reads a conversation into numbered lines (L1, L2, ...). Code, not AI. Plain text, WebVTT, SRT and email threads.
 // Plain text comes in two layouts (PQ-58): the name on the line of its words ("Name: words", with or without a time, in bold, with a company in
 // brackets), or on a line of its own with a time ("Name   0:12", "0:12 | Name") and the words below. One layout is chosen for the whole file, so
@@ -172,13 +174,26 @@ function emailTurns(rows: string[]): { turns: Turn[]; messages: number } {
 /** Zoom's saved chat: "10:02:11 From Dana Whitlock to Everyone: words". */
 const unzoom = (row: string) => row.replace(new RegExp(`^(${TIME})\\s+From\\s+(.{1,60}?)\\s+to\\s+.{1,60}?:\\s*`, "i"), "$1 $2: ");
 
+/** Zoom's saved captions: "[Dana Whitlock] 10:02:11", with the words below. */
+const uncaption = (row: string) => row.replace(new RegExp(`^\\[([^\\[\\]]{1,40})\\]\\s+(${TIME})$`), "$1 $2");
+
 /** "**Name:** words" and "**Name**: words" without the stars. */
 const unbold = (row: string) => row.replace(/^(\*\*|__)(.+?)(:?)\1(:?)/, (_, _mark, inner: string, a: string, b: string) => `${inner}${a || b}`);
 
+/** A time on a line of its own, as meeting programs put between the turns: with seconds, or several times in the file. Nobody said it. */
+function loneTimes(rows: readonly string[]): (row: string) => boolean {
+  const short = /^[[(]?\d{1,3}:\d{2}[\])]?$/;
+  const many = rows.filter((row) => short.test(row.trim())).length >= 3;
+  return (row) => /^[[(]?\d{1,2}:\d{2}:\d{2}[\])]?(\s*-->\s*\d{1,2}:\d{2}:\d{2})?$/.test(row) || (many && short.test(row));
+}
+
 function textTurns(rows: string[]): Turn[] {
+  const chat = chatTurns(rows);
+  if (chat) return chat;
+  const isTime = loneTimes(rows);
   const read = rows
-    .map((row) => unzoom(unbold(row.trim())))
-    .filter(Boolean)
+    .map((row) => uncaption(unzoom(unbold(row.trim()))))
+    .filter((row) => row && !isTime(row) && !isProgramRow(row))
     .map((row) => {
       const before = NAME_TIME.exec(row);
       const after = before ? null : TIME_NAME.exec(row);

@@ -1,0 +1,260 @@
+import { describe, expect, it } from "vitest";
+import { chooseDays, daysToAsk, joinChat, problemOf, readDraft, readDrafts, spanOf, splitChat, type Draft } from "@/lib/business/conversation";
+import type { Member } from "@/lib/business/team";
+import { isProgramText } from "@/lib/transcript/chat";
+import { cellsOf } from "@/lib/transcript/table";
+import { businessFor, needsOf, NO_WORK, parseWork, readBody, teamIn, withBusiness, withEntries, type Work } from "@/live/business";
+import { addFiles, joinParts, settleDays } from "@/live/files";
+
+// Files as programs save them (PQ-67). Everybody in them is invented.
+
+const team: Member[] = [{ name: "Ana Ruiz", role: "sales" }];
+const said = (draft: Draft) => draft.turns.map((turn) => `${turn.speaker}: ${turn.text}`);
+
+const ANDROID = `12/3/26, 10:12 AM - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. Tap to learn more.
+12/3/26, 10:12 AM - John Smith: hi, is the oven still coming
+12/3/26, 10:13 AM - Ana Ruiz: Hello John, yes, on Friday.
+12/3/26, 10:14 AM - John Smith: <Media omitted>
+12/3/26, 10:14 AM - John Smith: this is the door
+it is 80 cm wide
+12/3/26, 10:15 AM - John Smith: This message was deleted
+12/3/26, 10:16 AM - John Smith: Missed voice call
+12/14/26, 9:01 AM - Ana Ruiz: That fits. <This message was edited>
+12/14/26, 9:02 AM - John Smith changed their phone number to a new number. Tap to message or add the new number.`;
+
+const IPHONE = `[03.12.26, 10:12:44] John Smith: \u200eMessages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+[03.12.26, 10:12:44] John Smith: hi, is the oven still coming
+[03.12.26, 10:13:02] Ana Ruiz: Hello John, yes, on Friday.
+\u200e[03.12.26, 10:14:10] John Smith: \u200eimage omitted
+[03.12.26, 10:14:30] John Smith: this is the door
+[03.12.26, 10:15:30] ~ Ana Ruiz: That fits.`;
+
+const MEET = `Oven for John Smith (2026-03-12 10:00 GMT+1) - Transcript
+Attendees
+Ana Ruiz, John Smith
+Transcript
+00:00:00
+Ana Ruiz: How long have you had the bakery?
+John Smith: Twelve years.
+00:05:00
+Ana Ruiz: And the oven?
+John Smith: Ten.
+Transcription ended after 00:07:41
+This editable transcript was computer generated and might contain errors. People can also change the text after it was created.`;
+
+describe("WhatsApp", () => {
+  it("Android: the date from the lines, the customer from the speaker, and no line of the program is anybody's words", () => {
+    const draft = readDraft("WhatsApp Chat with John Smith.txt", ANDROID, team);
+    expect(draft).toMatchObject({ date: "2026-12-03", customer: "John Smith", type: "service", ours: ["Ana Ruiz"], person: "Ana Ruiz" });
+    expect(said(draft)).toEqual(["John Smith: hi, is the oven still coming", "Ana Ruiz: Hello John, yes, on Friday.", "John Smith: this is the door it is 80 cm wide", "Ana Ruiz: That fits."]);
+    expect(problemOf(draft)).toBeNull();
+    expect(spanOf(draft)).toEqual({ from: "2026-12-03", to: "2026-12-14" });
+  });
+
+  it("iPhone: the same", () => {
+    const draft = readDraft("_chat.txt", IPHONE, team);
+    expect(draft).toMatchObject({ date: "2026-12-03", customer: "John Smith", type: "service", ours: ["Ana Ruiz"] });
+    expect(said(draft)).toEqual(["John Smith: hi, is the oven still coming", "Ana Ruiz: Hello John, yes, on Friday.", "John Smith: this is the door", "Ana Ruiz: That fits."]);
+    expect(spanOf(draft)).toBeNull();
+  });
+
+  it("asks for the day when it can be read in two ways, and never guesses", () => {
+    const chat = (...days: string[]) => readDraft("WhatsApp Chat with John Smith.txt", days.map((day, i) => `${day}, 10:1${i} - ${i % 2 ? "Ana Ruiz" : "John Smith"}: words ${i}`).join("\n"), team);
+    const unclear = chat("3/4/26", "4/4/26", "5/4/26");
+    expect([unclear.date, daysToAsk(unclear)]).toEqual(["", { day: "2026-04-03", month: "2026-03-04" }]);
+    expect(chooseDays(unclear, "day")).toMatchObject({ date: "2026-04-03" });
+    expect(spanOf(chooseDays(unclear, "month"))).toEqual({ from: "2026-03-04", to: "2026-05-04" });
+    expect(daysToAsk(chooseDays(unclear, "day"))).toBeNull();
+    // A number above 12 anywhere decides, in both directions; so does a day that is the same both ways, and a year in front.
+    expect(chat("3/4/26", "13/4/26", "14/4/26").date).toBe("2026-04-03");
+    expect(chat("3/4/26", "3/14/26", "3/15/26").date).toBe("2026-03-04");
+    expect(chat("5/5/26", "5/5/26", "5/5/26").date).toBe("2026-05-05");
+    expect(chat("2026-04-03", "2026-04-03", "2026-04-03").date).toBe("2026-04-03");
+    // Two days that contradict each other say nothing.
+    expect(chat("3/14/26", "14/3/26", "3/3/26").date).toBe("");
+    // The file's own name can decide.
+    expect(readDraft("2026-03-04 John Smith.txt", "3/4/26, 10:12 - John Smith: hi\n3/4/26, 10:13 - Ana Ruiz: hello\n4/4/26, 10:14 - John Smith: ok", team)).toMatchObject({ date: "2026-03-04", turns: [{ start: "2026-03-04, 10:12" }, {}, { start: "2026-04-04, 10:14" }] });
+  });
+
+  it("reads the ways other phones write the day and the time", () => {
+    for (const stamp of ["[14/03/26, 9:41:05\u202fAM] ", "14/3/26, 9:41 a.\u00a0m. - ", "14/03/2026 09:41 - ", "14/03/2026 à 09:41 - ", "13.06.18 21.25.15: ", "[2018/06/13, 21:25:15] ", "[14/3/18 1:55:00 p. m.] "]) {
+      const draft = readDraft("_chat.txt", `${stamp}Dana: hi\n${stamp}Ana Ruiz: hello\n${stamp}Dana: bye`, team);
+      expect(said(draft), stamp).toEqual(["Dana: hi", "Ana Ruiz: hello", "Dana: bye"]);
+      expect(draft.date, stamp).toMatch(/^(2026-03-14|2018-06-13|2018-03-14)$/);
+    }
+  });
+
+  it("knows the program's lines in four languages, and leaves words alone that only resemble them", () => {
+    for (const text of ["Nachrichten und Anrufe sind Ende-zu-Ende-verschlüsselt. Niemand außerhalb dieses Chats kann sie lesen.", "<Medien ausgeschlossen>", "Bild weggelassen", "Los mensajes y las llamadas están cifrados de extremo a extremo.", "<Multimedia omitido>", "imagen omitida", "<Médias omis>", "Recording started.", "<attached: 00000012-PHOTO.jpg>", "IMG-20261203-WA0001.jpg (file attached)"]) expect(isProgramText(text), text).toBe(true);
+    for (const text of ["You deleted this message by mistake, can you send it again?", "The image omitted the price", "I missed a voice call from you", "the recording started too late", "is this encrypted?"]) expect(isProgramText(text), text).toBe(false);
+  });
+});
+
+describe("a meeting transcript", () => {
+  it("leaves out times on lines of their own and the program's lines, and takes the date from the heading", () => {
+    const draft = readDraft("meet transcript.txt", MEET, team);
+    expect(said(draft)).toEqual(["Ana Ruiz: How long have you had the bakery?", "John Smith: Twelve years.", "Ana Ruiz: And the oven?", "John Smith: Ten."]);
+    expect(draft).toMatchObject({ date: "2026-03-12", customer: "John Smith" });
+    expect(readDraft("meet transcript.txt", MEET.replace("2026-03-12", "Mar 12, 2026"), team).date).toBe("2026-03-12");
+    expect(readDraft("meet transcript.txt", MEET.replace("2026-03-12", "3/4/2026"), team).date).toBe("");
+  });
+
+  it("reads Zoom's saved captions, old and new, and its chat", () => {
+    const turns = ["Ana Ruiz: Hello.", "Dana: Hi there.", "Ana Ruiz: Good."];
+    expect(said(readDraft("a.txt", "[Ana Ruiz] 13:36:28\nHello.\n\n[Dana] 13:36:30\nHi there.\n\n[Ana Ruiz] 13:36:34\nGood.", team))).toEqual(turns);
+    expect(said(readDraft("a.txt", "14:03:10 --> 14:03:12\nAna Ruiz: Hello.\n\n14:03:12 --> 14:03:15\nDana: Hi there.\n\n14:03:15 --> 14:03:16\nAna Ruiz: Good.", team))).toEqual(turns);
+    expect(said(readDraft("a.txt", "11:52:16 From Ana Ruiz to Everyone:\n\tHello.\n11:52:20 From Dana to Everyone:\n\tHi there.\n11:52:21 From Ana Ruiz to Everyone:\n\tGood.", team))).toEqual(turns);
+  });
+
+  it("keeps a time that somebody said", () => {
+    expect(said(readDraft("a.txt", "Ana Ruiz: When?\nJohn Smith: At\n10:30\nAna Ruiz: Good.", team))[1]).toBe("John Smith: At 10:30");
+  });
+
+  it("leaves out who came and went, and that it was recorded", () => {
+    const text = "Ana Ruiz  0:04\nHello.\nJohn Smith joined the meeting\nAna Ruiz started transcription\nJohn Smith  0:09\nHi. I joined the meeting late.\nAna Ruiz  0:12\nNo problem.\nJohn Smith  0:15\nGood.";
+    expect(said(readDraft("a.txt", text, team))).toEqual(["Ana Ruiz: Hello.", "John Smith: Hi. I joined the meeting late.", "Ana Ruiz: No problem.", "John Smith: Good."]);
+  });
+});
+
+describe("emails copied into one text file", () => {
+  it("are read as the page's help says to write them", () => {
+    const draft = readDraft("a.txt", "From: Dana\nSubject: Oven\n\nIs it still coming?\n\nFrom: Ana Ruiz\nSubject: Oven\n\nYes, on Friday.\n\nFrom: Dana\nSubject: Oven\n\nThank you.", team);
+    expect([said(draft), draft.type, problemOf(draft)]).toEqual([["Dana: Is it still coming?", "Ana Ruiz: Yes, on Friday.", "Dana: Thank you."], "service", null]);
+  });
+});
+
+describe("a chat of many months", () => {
+  const day = (n: number) => new Date(Date.UTC(2026, 0, n)).toISOString().slice(0, 10);
+  const chat = (...days: number[]) => readDraft("a.txt", days.map((n, i) => `${day(n)}, 10:12 - ${i % 2 ? "Ana Ruiz" : "John Smith"}: words ${i}`).join("\n"), team);
+
+  it("is divided after 14 days of silence, each part with its own date, and can be put together again", () => {
+    const whole = chat(1, 2, 3, 17, 18, 19);
+    const parts = splitChat(whole);
+    expect(parts.map((part) => [part.date, part.turns.length, part.messages, part.customer])).toEqual([["2026-01-01", 3, 3, "John Smith"], ["2026-01-17", 3, 3, "John Smith"]]);
+    expect(joinChat(parts)).toEqual(whole);
+    expect(splitChat(chat(1, 2, 3, 16, 17, 18))).toHaveLength(1);
+  });
+
+  it("keeps with the part before it what can't stand alone", () => {
+    expect(splitChat(chat(1, 2, 3, 20, 21)).map((part) => part.turns.length)).toEqual([5]);
+    expect(splitChat(chat(1, 40, 41, 42, 80, 81, 82)).map((part) => part.turns.length)).toEqual([4, 3]);
+  });
+
+  it("is not divided while its days are unclear", () => {
+    const unclear = readDraft("a.txt", "3/4/26, 10:12 - John Smith: a\n3/4/26, 10:13 - Ana Ruiz: b\n3/5/26, 10:14 - John Smith: c", team);
+    expect(splitChat(unclear)).toEqual([unclear]);
+  });
+});
+
+describe("a table", () => {
+  it("holds a conversation for each ticket, with quotes, marks and line ends inside a cell", () => {
+    const table = `Ticket ID,Created at,Author,Message\n7,2026-03-12 10:12,John Smith,"Hello, the ""new"" oven\nis cold"\n8,2026-03-13 09:00,Mia Cole,hi\n7,2026-03-12 10:20,Ana Ruiz,I will look.\n7,2026-03-12 10:21,John Smith,thanks\n`;
+    const drafts = readDrafts("tickets.csv", table, team)!;
+    expect(drafts.map((draft) => [draft.file, draft.date, draft.customer, draft.type])).toEqual([["tickets.csv, 7", "2026-03-12", "John Smith", "service"], ["tickets.csv, 8", "2026-03-13", "", "service"]]);
+    expect(said(drafts[0])).toEqual(['John Smith: Hello, the "new" oven is cold', "Ana Ruiz: I will look.", "John Smith: thanks"]);
+    expect(problemOf(drafts[0])).toBeNull();
+  });
+
+  it("reads one conversation without that column, other marks between cells, German names, and the newest first", () => {
+    const [draft] = readDrafts("export.csv", "Datum;Absender;Nachricht\n14.03.2026 09:00;John Smith;danke\n13.03.2026 09:00;Ana Ruiz;Ja.\n12.03.2026 09:00;John Smith;Ofen?", team)!;
+    expect([draft.file, draft.date, said(draft)[0]]).toEqual(["export.csv", "2026-03-12", "John Smith: Ofen?"]);
+    expect(readDrafts("export.csv", 'Date,From,Text\n"Mar 12, 2026 09:00",John Smith,a\n"Mar 12, 2026 09:01",Ana Ruiz,b', team)![0].date).toBe("2026-03-12");
+    expect(cellsOf("a\tb\n1\t2")).toEqual([["a", "b"], ["1", "2"]]);
+  });
+
+  it("without the three columns is refused", () => {
+    expect(readDrafts("prices.csv", "product,price\noven,900", team)).toBeNull();
+  });
+});
+
+/** A .zip made here: one entry stored, or packed. */
+async function zip(files: { name: string; text: string }[], packed: boolean): Promise<File> {
+  const u16 = (n: number) => [n & 255, n >> 8];
+  const u32 = (n: number) => [...u16(n & 0xffff), ...u16(n >>> 16)];
+  const body: number[] = [];
+  const list: number[] = [];
+  for (const { name, text } of files) {
+    const raw = new TextEncoder().encode(text);
+    const data = packed ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()) : raw;
+    const head = [...u16(20), ...u16(0), ...u16(packed ? 8 : 0), ...u32(0), ...u32(0), ...u32(data.length), ...u32(raw.length), ...u16(name.length), ...u16(0)];
+    const at = body.length;
+    body.push(0x50, 0x4b, 3, 4, ...head, ...new TextEncoder().encode(name), ...data);
+    list.push(0x50, 0x4b, 1, 2, ...u16(20), ...head, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(at), ...new TextEncoder().encode(name));
+  }
+  return new File([new Uint8Array([...body, ...list, 0x50, 0x4b, 5, 6, ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(list.length), ...u32(body.length), ...u16(0)])], "WhatsApp Chat - John Smith.zip");
+}
+
+describe("files that hold more than one thing", () => {
+  it("a .zip from an iPhone is read as the chat in it, packed or not, and its photos are left alone", async () => {
+    for (const packed of [true, false]) {
+      const { entries } = await addFiles([], [await zip([{ name: "_chat.txt", text: IPHONE }, { name: "photo.jpg", text: "x" }, { name: "__MACOSX/._chat.txt", text: "x" }], packed)], team);
+      expect(entries.map((entry) => [entry.file, entry.draft?.date, entry.draft?.customer, needsOf(entry)])).toEqual([["WhatsApp Chat - John Smith.txt", "2026-12-03", "John Smith", null]]);
+    }
+  });
+
+  it("a .zip without text, a damaged one, and one that unpacks to too much say so", async () => {
+    const none = await zip([{ name: "photo.jpg", text: "x" }], true);
+    const damaged = new File([(await zip([{ name: "a.txt", text: IPHONE }], true)).slice(0, 200)], "a.zip");
+    const huge = await zip([{ name: "a.txt", text: "a".repeat(2_000_000) }], true);
+    expect((await addFiles([], [none, damaged, huge], team)).entries.map((entry) => entry.bad)).toEqual(["not_text", "not_text", "too_big"]);
+  });
+
+  const long = (first: string) => Array.from({ length: 6 }, (_, i) => `${i < 3 ? first : first.replace("3/", "5/")}, 10:1${i} - ${i % 2 ? "Ana Ruiz" : "John Smith"}: words ${i}`).join("\n");
+
+  it("a chat over months becomes its parts, and one again when the person wants", async () => {
+    const { entries } = await addFiles([], [new File([long("3/14/26")], "a.txt")], team);
+    expect(entries.map((entry) => [entry.key, entry.chat, entry.draft!.date])).toEqual([["c1", "c1", "2026-03-14"], ["c2", "c1", "2026-05-14"]]);
+    const joined = joinParts(entries, "c1");
+    expect(joined.map((entry) => [entry.key, entry.chat, entry.draft!.turns.length])).toEqual([["c1", undefined, 6]]);
+    // The same file again is the same conversation.
+    expect((await addFiles(entries, [new File([long("3/14/26")], "b.txt")], team)).entries.map((entry) => entry.bad)).toEqual([null, null, "twice", "twice"]);
+  });
+
+  it("asks for the day first and divides after that", async () => {
+    const { entries } = await addFiles([], [new File([long("3/4/26")], "a.txt")], team);
+    expect(entries.map(needsOf)).toEqual(["date"]);
+    expect(settleDays(entries, "c1", "month").map((entry) => [entry.draft!.date, needsOf(entry)])).toEqual([["2026-03-04", null], ["2026-05-04", null]]);
+    // With the day in front it is the 3rd and the 5th of April.
+    expect(settleDays(entries, "c1", "day").map((entry) => entry.draft!.date)).toEqual(["2026-04-03"]);
+  });
+
+  it("a table fills the list up to its end and says how much was left out", async () => {
+    const table = `ticket,time,author,message\n${Array.from({ length: 70 }, (_, i) => `${i},2026-03-12 10:00,Customer ${i},words ${i}\n${i},2026-03-12 10:01,Ana Ruiz,ok ${i}`).join("\n")}`;
+    const { entries, leftOut } = await addFiles([], [new File([table], "t.csv"), new File([ANDROID], "a.txt")], team);
+    expect([entries.length, leftOut, new Set(entries.map((entry) => entry.key)).size]).toEqual([60, 11, 60]);
+    expect((await addFiles([], [new File(["a,b\n1,2"], "t.csv")], team)).entries[0].bad).toBe("table");
+  });
+});
+
+describe("the team's own list", () => {
+  const old = { description: "We sell ovens.\n\nOur team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.", entries: [], read: {}, failed: [], groups: null };
+
+  it("takes over what was saved in the old form, and the names leave the description", () => {
+    const work = parseWork(JSON.stringify(old))!;
+    expect(work.description).toBe("We sell ovens.");
+    expect(work.people).toEqual([{ name: "Ana Ruiz", role: "sales" }, { name: "Ben Cole", role: "sales" }, { name: "Mia Lund", role: "service" }]);
+    expect(parseWork(JSON.stringify(work))).toEqual(work);
+    // The report that was made stays as it was.
+    expect(parseWork(JSON.stringify({ ...old, groups: [] }))!.groups).toEqual([]);
+  });
+
+  it("never sends a name, from the list or from the description", async () => {
+    let work = withBusiness(NO_WORK, { description: "We sell ovens. Ana Ruiz repairs them.\nOur team: Tom Berg", people: [{ name: " Ana Ruiz ", role: "sales" }, { name: "", role: "" }, { name: "Mia Lund", role: "service" }] });
+    expect(teamIn(work).map((member) => member.name)).toEqual(["Ana Ruiz", "Mia Lund", "Tom Berg"]);
+    const { entries } = await addFiles([], [new File([ANDROID], "a.txt")], teamIn(work));
+    work = withEntries(work, () => entries);
+    expect(readBody(work, work.entries[0])).not.toMatch(/Ruiz|Lund|Berg|John Smith/);
+    expect(businessFor(work)).toBe("We sell ovens. [our colleague] repairs them.");
+  });
+
+  it("matches the files again when a name changes, and keeps what was read when only the place does", async () => {
+    const { entries } = await addFiles([], [new File([ANDROID], "a.txt")], []);
+    let work: Work = { ...NO_WORK, description: "We sell ovens.", entries };
+    expect(needsOf(work.entries[0])).toBe("no_side");
+    work = withBusiness(work, { people: [{ name: "Ana Ruiz", role: "sales" }] });
+    expect(needsOf(work.entries[0])).toBeNull();
+    work = { ...work, read: { c1: { moments: [], dropped: 0 } } };
+    expect(withBusiness(work, { people: [{ name: "Ana Ruiz", role: "service" }, { name: "", role: "" }] }).read).toEqual(work.read);
+    expect(withBusiness(work, { people: [{ name: "Ana Ru", role: "service" }] }).read).toEqual({});
+  });
+});

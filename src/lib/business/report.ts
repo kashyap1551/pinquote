@@ -63,12 +63,16 @@ const personOf = (moment: Moment, conversation: Pick<Conversation, "person">) =>
 /** An answer of ours that was wrong or unsure, or a question that got none. */
 const UNCLEAR: ReadonlySet<MomentKind> = new Set(["weak_answer", "promise", "open_question"]);
 
+/** A line that also holds a clear, true answer holds no wrong or unsure one: those words were cut out of it. */
+export const besideClear = (m: Pick<Moment, "kind" | "who" | "conversation" | "lines">, all: readonly Pick<Moment, "kind" | "conversation" | "lines">[]): boolean =>
+  m.who === "us" && all.some((g) => g.kind === "good_answer" && g.conversation === m.conversation && g.lines.some((line) => m.lines.includes(line)));
+
 /**
  * How the sales calls ended in which our answer was clear and true, and those in which it was wrong, unsure or missing. A call with both is
  * one without. A call that is still open says nothing yet. It is what came together, never a cause.
  */
-export function answeredOf(moments: readonly Pick<Moment, "kind" | "conversation">[], conversations: ReadonlyMap<string, Pick<Conversation, "type" | "result">>): Answered | null {
-  const unclear = new Set(moments.filter((m) => UNCLEAR.has(m.kind)).map((m) => m.conversation));
+export function answeredOf(moments: readonly Pick<Moment, "kind" | "who" | "conversation" | "lines">[], conversations: ReadonlyMap<string, Pick<Conversation, "type" | "result">>): Answered | null {
+  const unclear = new Set(moments.filter((m) => UNCLEAR.has(m.kind) && !besideClear(m, moments)).map((m) => m.conversation));
   const clear = new Set(moments.filter((m) => m.kind === "good_answer" && !unclear.has(m.conversation)).map((m) => m.conversation));
   const ends = (ids: ReadonlySet<string>): Ends => {
     const calls = [...ids].map((id) => conversations.get(id)!).filter((c) => c.type === "sales");
@@ -89,10 +93,11 @@ export function isOnePerson(fix: Fix, moments: readonly Pick<Moment, "kind" | "w
   const known = new Set(people.filter(Boolean));
   if (known.size === 1) return true;
   const all = new Set(moments.map((m) => m.conversation)).size;
-  return [...known].some((person) => {
+  // Two people who had the same conversations together are two.
+  return [...known].filter((person) => {
     const theirs = new Set(moments.filter((_, i) => people[i] === person).map((m) => m.conversation)).size;
     return theirs >= MIN_ONE_PERSON && theirs >= all * ONE_PERSON_SHARE;
-  });
+  }).length === 1;
 }
 
 /** Where the fix of a moment that is in no group belongs, by its kind. */

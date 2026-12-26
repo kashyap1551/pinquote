@@ -1,28 +1,28 @@
 import { z } from "zod";
 import { checkGroups, checkMoments, holds, momentsSchema } from "../lib/business/analyse";
-import { chooseOurs, conversationOf, customerKey, linesOf, nameIn, problemOf, rematch, type Conversation, type Draft } from "../lib/business/conversation";
+import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, nameIn, problemOf, rematch, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
 import { redactText } from "../lib/transcript/redact";
-import { bare, customerOnly, hideTeam, teamOf, withoutTeam, type Member } from "../lib/business/team";
+import { bare, customerOnly, fold, hideTeam, teamAndRest, teamOf, withoutTeam, type Member } from "../lib/business/team";
 import { FIXES, MOMENT_KINDS, type Group, type Moment } from "../lib/business/types";
 import { CODE_HEADER } from "../lib/live/limits";
 
 // The business report in the browser (PQ-60). Pure code: what the person has added, what is sent, and what the page shows of the answers.
 
 /** A file as the page holds it. `bad`: why nothing could be read from it at all. */
-export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | null; /** The person has checked who is on our side. */ checked: boolean };
+export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string };
 
 export type Read = { moments: Moment[]; dropped: number };
 
 /** Everything the person has done so far, kept in this browser. */
-export type Work = { description: string; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null };
+export type Work = { description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null };
 
-export const NO_WORK: Work = { description: "", entries: [], read: {}, failed: [], groups: null };
+export const NO_WORK: Work = { description: "", people: [], entries: [], read: {}, failed: [], groups: null };
 
 /** What an entry still needs before it can be read, or null. */
-export type Needs = Exclude<Entry["bad"], null> | Exclude<ReturnType<typeof problemOf>, null> | "customer" | "check";
+export type Needs = Exclude<Entry["bad"], null> | Exclude<ReturnType<typeof problemOf>, null> | "customer" | "check" | "date";
 
 export function needsOf(entry: Entry): Needs | null {
   if (entry.bad) return entry.bad;
@@ -30,18 +30,23 @@ export function needsOf(entry: Entry): Needs | null {
   const problem = problemOf(draft);
   if (problem) return problem;
   if (!entry.checked && (draft.oursBy === "first" || draft.check.length > 0)) return "check";
+  if (daysToAsk(draft)) return "date";
   return customerKey(draft.customer) ? null : "customer";
 }
 
 export const isUsable = (entry: Entry): boolean => needsOf(entry) === null;
 
-/** A changed description names another team: every file whose side the person did not choose is matched again. */
-export function withDescription(work: Work, description: string): Work {
-  const team = teamOf(description);
-  const same = JSON.stringify(team) === JSON.stringify(teamOf(work.description));
+/** The description, or the team, as it is now. With another team every file whose side the person did not choose is matched again. */
+export function withBusiness(work: Work, changed: Partial<Pick<Work, "description" | "people">>): Work {
+  const next = { ...work, ...changed };
+  const team = teamIn(next);
+  const names = (of: readonly Member[]) => JSON.stringify(of.map((member) => member.name));
+  const same = names(team) === names(teamIn(work));
+  // Sales or customer service, or a line that is still empty: only the counting knows of it.
+  if (same && next.description === work.description) return next;
   const entries = same ? work.entries : work.entries.map((entry) => (entry.draft && entry.draft.oursBy !== "chosen" ? { ...entry, checked: false, draft: rematch(entry.draft, team) } : entry));
   // What was read was read with the old description.
-  return { ...work, description, entries, read: {}, failed: [], groups: null };
+  return { ...next, entries, read: {}, failed: [], groups: null };
 }
 
 /** A changed file is read again, and the problems are grouped again. */
@@ -62,7 +67,11 @@ const sentOf = (entry: Entry | undefined): string => (entry?.draft && isUsable(e
 
 export const waitingOf = (work: Work): Entry[] => work.entries.filter((entry) => isUsable(entry) && !work.read[entry.key]);
 
-export const teamIn = (work: Work): Member[] => teamOf(work.description);
+/** The team's list, and names that the description itself holds in the older form ("Our team: ..."). */
+export const teamIn = (work: Pick<Work, "description" | "people">): Member[] => {
+  const all = [...work.people.map(({ name, role }) => ({ name: name.trim(), role })).filter(({ name }) => name), ...teamOf(work.description)];
+  return all.filter((member, i) => all.findIndex((other) => fold(other.name) === fold(member.name)) === i);
+};
 
 const conversationIn = (entry: Entry): Conversation => conversationOf(entry.draft!, entry.key);
 
@@ -150,9 +159,10 @@ const draftSchema: z.ZodType<Draft> = z.object({
   oursBy: z.enum(["full", "first", "none", "chosen"]),
   check: z.array(z.string()),
 });
-const workSchema: z.ZodType<Work> = z.object({
+const workSchema = z.object({
   description: z.string(),
-  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice"]).nullable(), checked: z.boolean() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
+  people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]) })).optional(),
+  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table"]).nullable(), checked: z.boolean(), chat: z.string().optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
   read: z.record(z.string(), z.object({ moments: z.array(momentSchema), dropped: z.number() })),
   failed: z.array(z.string()),
   groups: z.array(z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() })).nullable(),
@@ -162,7 +172,11 @@ const workSchema: z.ZodType<Work> = z.object({
 export function parseWork(text: string | null): Work | null {
   if (text === null) return NO_WORK;
   try {
-    return workSchema.parse(JSON.parse(text));
+    const { people, ...work } = workSchema.parse(JSON.parse(text));
+    if (people) return { ...work, people };
+    // Saved before the team had a list of its own (PQ-67): it moves out of the description.
+    const { team, rest } = teamAndRest(work.description);
+    return { ...work, people: team, description: team.length > 0 ? rest.join("\n").trim() : work.description };
   } catch {
     // Not what this version saves. The page says so and offers to delete it.
     return null;

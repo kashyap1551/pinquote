@@ -124,15 +124,15 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 96 | 2. Your conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 97 | 3. Read them | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 98 | What do you sell, to whom, and what do you promise? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 99 | Add prices, contract terms, delivery times and the facts your team should know. Then a line that starts with “Our team:” and the names of your salespeople and customer service. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 100 | Example: “Our team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.” | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 99 | Add prices, contract terms, delivery times and the facts your team should know. Five sentences are enough to start. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
+| 100 | Example: “We rent coffee machines to offices in Leeds. A machine costs £40 a month, for at least one year. We deliver within five working days. Repairs are free, and we come within two days.” | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 101 | The description is {n} characters too long. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 102 | Your team, as we read it: {names}. We use the names only to tell your side from the customer’s. They stay in this browser and are not in the report. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 103 | No team names found yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
+| 102 | Your team, with the names in your description: {names}. They stay in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
+| 103 | No names yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 105 | Text, subtitles (.vtt, .srt) or emails saved as text. Pick many at once. A date, the customer and “won” or “lost” in the file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 106 | 1 file was left out: at most {all} conversations. | The report pages | PQ-60 |
-| 107 | {n} files were left out: at most {all} conversations. | The report pages | PQ-60 |
+| 105 | Text (.txt), subtitles (.vtt, .srt), a chat as WhatsApp saves it (.txt or .zip), or a table of messages (.csv). Pick many at once. A date, the customer and “won” or “lost” in the file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
+| 106 | 1 conversation was left out: at most {all} fit in one report. | The report pages | PQ-67 |
+| 107 | {n} conversations were left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 108 | {n} of 1 conversation ready. | The report pages | PQ-60 |
 | 109 | {n} of {all} conversations ready. | The report pages | PQ-60 |
 | 110 | Show only those that need you | “Your report”: describing the business, adding and reading conversations | PQ-60 |
@@ -287,8 +287,56 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 259 | Sales call, still open | The answer guide, beside a clear, true answer | PQ-66 |
 | 260 | Sales call, result not given | The answer guide, beside a clear, true answer | PQ-66 |
 | 261 | Customers said | The answer guide, in place of “Customers asked” when no quote is a question | PQ-66 |
-| 262 | The offer does not have this. A better answer alone will not solve it. | The answer guide, when the fix is in the offer and nobody has an answer | PQ-66 |
+| 262 | The fix is in the offer. A better answer alone will not solve it. | The answer guide, when the fix is in the offer and nobody has an answer | PQ-66 |
 | 263 | “Lost” does not say why: a customer may have left for another reason too. | The report and its download, under the main problems | PQ-66 |
+| 264 | Where do I find my conversations? | “Where do I find my conversations?” on your report | PQ-67 |
+| 265 | Help page: {program} | “Where do I find my conversations?” on your report | PQ-67 |
+| 266 | WhatsApp on iPhone | “Where do I find my conversations?” on your report | PQ-67 |
+| 267 | Open the chat. | “Where do I find my conversations?” on your report | PQ-67 |
+| 268 | Tap the name at the top, then “Export chat”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 269 | Choose “Without media”, then “Save to Files” or mail it to yourself. | “Where do I find my conversations?” on your report | PQ-67 |
+| 270 | You get a .zip file. Add it here as it is. | “Where do I find my conversations?” on your report | PQ-67 |
+| 271 | https://faq.whatsapp.com/1180414079177245/?cms_platform=iphone | “Where do I find my conversations?” on your report | PQ-67 |
+| 272 | WhatsApp on Android | “Where do I find my conversations?” on your report | PQ-67 |
+| 273 | Tap the menu with three dots, then “More”, then “Export chat”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 274 | Choose “Without media”, then how to send it, such as Gmail. | “Where do I find my conversations?” on your report | PQ-67 |
+| 275 | https://faq.whatsapp.com/1180414079177245/?cms_platform=android | “Where do I find my conversations?” on your report | PQ-67 |
+| 276 | Zoom | “Where do I find my conversations?” on your report | PQ-67 |
+| 277 | On the Zoom website, open “Recordings and Transcripts”, then “Cloud recordings”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 278 | Click the meeting. | “Where do I find my conversations?” on your report | PQ-67 |
+| 279 | Take the file with the audio transcript (.vtt). | “Where do I find my conversations?” on your report | PQ-67 |
+| 280 | This needs a paid Zoom account that recorded the call in the cloud with a transcript. | “Where do I find my conversations?” on your report | PQ-67 |
+| 281 | https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0064927 | “Where do I find my conversations?” on your report | PQ-67 |
+| 282 | Microsoft Teams | “Where do I find my conversations?” on your report | PQ-67 |
+| 283 | Open the chat of the meeting. | “Where do I find my conversations?” on your report | PQ-67 |
+| 284 | Choose “Recap”, then “Transcript”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 285 | Click the arrow beside “Download” and choose .vtt. | “Where do I find my conversations?” on your report | PQ-67 |
+| 286 | Normally only the person who set up the meeting can do this. | “Where do I find my conversations?” on your report | PQ-67 |
+| 287 | https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings | “Where do I find my conversations?” on your report | PQ-67 |
+| 288 | Google Meet | “Where do I find my conversations?” on your report | PQ-67 |
+| 289 | Open the transcript in Google Drive. It is a Google document. | “Where do I find my conversations?” on your report | PQ-67 |
+| 290 | Choose “File”, then “Download”, then plain text (.txt). | “Where do I find my conversations?” on your report | PQ-67 |
+| 291 | There is a transcript only if somebody started it in the meeting. | “Where do I find my conversations?” on your report | PQ-67 |
+| 292 | https://support.google.com/meet/answer/12849897?hl=en | “Where do I find my conversations?” on your report | PQ-67 |
+| 293 | Email | “Where do I find my conversations?” on your report | PQ-67 |
+| 294 | We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write a line “From: the name” and a line “Subject: the subject”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 295 | A help desk program | “Where do I find my conversations?” on your report | PQ-67 |
+| 296 | A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages. | “Where do I find my conversations?” on your report | PQ-67 |
+| 297 | Who talks to your customers? | The team’s list on your report | PQ-67 |
+| 298 | One name on each line, as it stands in your conversations. It tells us which side is yours. The names stay in this browser and are not in the report. | The team’s list on your report | PQ-67 |
+| 299 | Name of person {n} | The team’s list on your report | PQ-67 |
+| 300 | Ana Ruiz | The team’s list on your report | PQ-67 |
+| 301 | Where person {n} works | The team’s list on your report | PQ-67 |
+| 302 | Sales | The team’s list on your report | PQ-67 |
+| 303 | Add a person | The team’s list on your report | PQ-67 |
+| 304 | Remove person: {name} | The team’s list on your report | PQ-67 |
+| 305 | This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt). | A table that cannot be read | PQ-67 |
+| 306 | The day in this chat can be read in two ways. Choose when it begins. | A chat in the list of conversations | PQ-67 |
+| 307 | It begins on {day} | A chat in the list of conversations | PQ-67 |
+| 308 | This chat goes from {day} to {day}. Its date in the report is {day}. | A chat in the list of conversations | PQ-67 |
+| 309 | This chat goes from {day} to {day}. It has no date in the report. | A chat in the list of conversations | PQ-67 |
+| 310 | Part {n} of {n} of this chat. It was divided where nobody wrote for 14 days or more. | A chat in the list of conversations | PQ-67 |
+| 311 | Make it one conversation again | A chat in the list of conversations | PQ-67 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

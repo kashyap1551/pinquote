@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { WORK } from "@/app/wording";
 import { momentsUser, problemsUser } from "@/lib/ai/businessPrompts";
 import { checkGroups, checkMoments, groupMoments, type Said } from "@/lib/business/analyse";
 import type { Conversation } from "@/lib/business/conversation";
@@ -58,10 +57,9 @@ describe("the moments of one conversation", () => {
 });
 
 describe("the team on one line", () => {
-  it("is read as the page's own example writes it", () => {
+  it("is read in the older form, which the page once asked for", () => {
     const members = [{ name: "Ana Ruiz", role: "sales" }, { name: "Ben Cole", role: "sales" }, { name: "Mia Lund", role: "service" }];
     expect(teamOf("Our team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.")).toEqual(members);
-    expect(teamOf(WORK.descriptionExample.split("“")[1].split("”")[0])).toEqual(members);
   });
 });
 
@@ -164,6 +162,8 @@ describe("the report", () => {
     expect(by("ana", "ana", "ana", "ana", "bo", "")).toBe(false);
     expect(by("ana", "ana", "ana", "ana", "ana", "bo", "")).toBe(false);
     expect(by("ana", "ana", "ana", "ana", "ana", "ana", "bo", "")).toBe(true);
+    // Two people who shared every conversation are two, not almost one.
+    expect(isOnePerson("conversation", ["1", "1", "2", "2", "3", "3"].map((id, i) => moment(`m${i}`, id)), ["ana", "bo", "ana", "bo", "ana", "bo"])).toBe(false);
     // Conversations count, not moments: 3 moments in one conversation are one.
     expect(isOnePerson("conversation", ["1", "1", "1", "2"].map((id, i) => moment(`m${i}`, id)), ["ana", "ana", "ana", "bo"])).toBe(false);
     // What customers say the offer lacks stays a problem of the business.
@@ -185,13 +185,17 @@ describe("the report", () => {
     const calls = new Map([["1", "won"], ["2", "lost"], ["3", "open"], ["4", "lost"], ["5", ""]].map(([id, result]) => [id, talk(id, { person: `Person ${id}`, result: result as Conversation["result"] })]));
     calls.set("6", talk("6", { type: "service", result: "" }));
     const good = (id: string) => moment(`g${id}`, id, "good_answer");
-    const weak = (id: string) => moment(`w${id}`, id, "weak_answer");
+    const weak = (id: string) => moment(`w${id}`, id, "weak_answer", { who: "us", lines: ["L9"] });
     expect(answeredOf([good("1"), weak("2")], calls)).toEqual({ clear: { won: 1, lost: 0 }, unclear: { won: 0, lost: 1 } });
     // A good and a bad answer in one call: without. A question that nobody answered too.
     expect(answeredOf([good("1"), good("2"), weak("2"), moment("q", "4", "open_question")], calls)).toEqual({ clear: { won: 1, lost: 0 }, unclear: { won: 0, lost: 2 } });
     // Open calls, calls without a result and customer service are no ending: one side stays empty, and nothing is said.
     for (const id of ["3", "5", "6"]) expect(answeredOf([good("1"), weak(id)], calls), id).toBeNull();
     expect(answeredOf([good("1")], calls)).toBeNull();
+    // Words of ours cut from the line of a clear answer are no bad answer, here as in the guide.
+    const on = (m: Moment, line: string) => ({ ...m, who: "us" as const, lines: [line] });
+    expect(answeredOf([on(good("1"), "L5"), on(weak("1"), "L5"), weak("2")], calls)).toEqual({ clear: { won: 1, lost: 0 }, unclear: { won: 0, lost: 1 } });
+    expect(answeredOf([on(good("1"), "L5"), on(weak("1"), "L6"), weak("2")], calls)).toBeNull();
     // A need or a complaint alone says nothing about our answer.
     expect(answeredOf([good("1"), moment("n", "2", "need")], calls)).toBeNull();
     // Without a question there is no answer to speak of.

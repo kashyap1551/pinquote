@@ -1,5 +1,6 @@
 import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
 import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
+import { tableTalks } from "../transcript/table";
 import { redactText } from "../transcript/redact";
 import { MAX_LINES } from "../live/limits";
 import { bare, customerOnly, fold, mayBeOurs, memberOf, type Member } from "./team";
@@ -54,13 +55,18 @@ const realDate = (y: number, m: number, d: number): string => {
   return y >= 1990 && y < 2100 && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : "";
 };
 
-const ISO_DATE = /(?<!\d)(\d{4})[-._](\d{2})[-._](\d{2})(?!\d)/;
+const ISO_DATE = /(?<!\d)(\d{4})[-._/](\d{2})[-._/](\d{2})(?!\d)/;
 const DAY_FIRST = /(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/;
 
-/** A date written year first or with dots. "03/04/2026" can mean two days, so it is not read. */
+const SLASHED = /(?<!\d)(\d{1,2})([-./])(\d{1,2})\2(\d{4})(?!\d)/;
+
+/** A date written year first or with dots. "03/04/2026" can mean two days, so it is not read; "03/14/2026" can mean one only. */
 export function dateIn(text: string): string {
   const iso = ISO_DATE.exec(text);
   if (iso) return realDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  const [, a, , b, year] = SLASHED.exec(text) ?? [];
+  if (Number(b) > 12) return realDate(Number(year), Number(a), Number(b));
+  if (Number(a) > 12) return realDate(Number(year), Number(b), Number(a));
   const dots = DAY_FIRST.exec(text);
   return dots ? realDate(Number(dots[3]), Number(dots[2]), Number(dots[1])) : "";
 }
@@ -74,14 +80,97 @@ export function dateInWords(text: string): string {
   return at === -1 ? "" : realDate(Number(year), at + 1, Number(day));
 }
 
+// The days of a chat (PQ-67). "3/4/26" is 3 April or March 4: a number above 12 anywhere in the file decides, dots mean day first, and else the
+// person is asked. Once the order is known each line's day is written year first, and stays so.
+
+export type Order = "day" | "month";
+const SHORT_DAY = /^(\d{1,2})([-./])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/;
+
+function orderIn(turns: readonly Turn[]): Order | null {
+  const days = turns.map((turn) => SHORT_DAY.exec(turn.start ?? "")).filter((day) => day !== null);
+  const day = days.some((d) => Number(d[1]) > 12);
+  const month = days.some((d) => Number(d[3]) > 12);
+  if (day !== month) return day ? "day" : "month";
+  return !day && days.length > 0 && days.every((d) => d[2] === "." || d[1] === d[3]) ? "day" : null;
+}
+
+const dayOf = (start: string, order: Order): string => {
+  const [, a, , b, year] = SHORT_DAY.exec(start) ?? [];
+  return year ? realDate(Number(year.length === 2 ? `20${year}` : year), Number(order === "day" ? b : a), Number(order === "day" ? a : b)) : "";
+};
+
+const withDays = (turns: readonly Turn[], order: Order): Turn[] => turns.map((turn) => (turn.start && dayOf(turn.start, order) ? { ...turn, start: turn.start.replace(SHORT_DAY, dayOf(turn.start, order)) } : turn));
+
+/** The two days the first line of a chat can mean, when nothing says which: the person is asked. */
+export function daysToAsk(draft: Pick<Draft, "date" | "turns">): Record<Order, string> | null {
+  const start = draft.turns[0]?.start ?? "";
+  const days = { day: dayOf(start, "day"), month: dayOf(start, "month") };
+  return !draft.date && days.day && days.month ? days : null;
+}
+
+/** The person says which day it is. */
+export function chooseDays(draft: Draft, order: Order): Draft {
+  const turns = withDays(draft.turns, order);
+  return { ...draft, turns, date: dateIn(turns[0].start ?? "") };
+}
+
+/** From when to when a chat goes, when that is more than one day. */
+export function spanOf(draft: Pick<Draft, "format" | "turns">): { from: string; to: string } | null {
+  const days = draft.format === "text" ? draft.turns.map((turn) => dateIn(turn.start ?? "")).filter(Boolean).sort() : [];
+  return days.length > 1 && days[0] !== days[days.length - 1] ? { from: days[0], to: days[days.length - 1] } : null;
+}
+
+/** A chat is divided where nobody wrote for this many days. */
+export const SILENCE_DAYS = 14;
+
+/**
+ * A chat of many months as the conversations it holds: a new one begins after a silence of 14 days. What cannot stand alone (fewer than 3
+ * messages, or one side only) stays with what was before it. The page shows that it was divided and can put it together again.
+ */
+export function splitChat(draft: Draft): Draft[] {
+  const days = draft.format === "text" ? draft.turns.map((turn) => Date.parse(dateIn(turn.start ?? ""))) : [];
+  if (days.length === 0 || days.some(Number.isNaN)) return [draft];
+  const parts: Turn[][] = [];
+  draft.turns.forEach((turn, i) => {
+    if (i === 0 || days[i] - days[i - 1] >= SILENCE_DAYS * 86_400_000) parts.push([]);
+    parts[parts.length - 1].push(turn);
+  });
+  const stands = (turns: readonly Turn[]) => {
+    const speakers = new Set(turns.map((turn) => turn.speaker));
+    const ours = draft.ours.filter((speaker) => speakers.has(speaker)).length;
+    return turns.length >= MIN_MESSAGES && speakers.size > 1 && (draft.ours.length === 0 || (ours > 0 && ours < speakers.size));
+  };
+  const whole: Turn[][] = [];
+  for (const part of parts) {
+    const before = whole[whole.length - 1];
+    if (before && (!stands(part) || !stands(before))) before.push(...part);
+    else whole.push(part);
+  }
+  if (whole.length === 1) return [draft];
+  return whole.map((turns) => {
+    const speakers = draft.speakers.filter((speaker) => turns.some((turn) => turn.speaker === speaker));
+    return { ...draft, turns, messages: turns.length, speakers, ours: draft.ours.filter((speaker) => speakers.includes(speaker)), check: draft.check.filter((speaker) => speakers.includes(speaker)), date: dateIn(turns[0].start!) };
+  });
+}
+
+/** The parts of a divided chat as one conversation again. What the person corrected in the first part stays. */
+export function joinChat(parts: readonly Draft[]): Draft {
+  const all = <T,>(of: (draft: Draft) => readonly T[]) => [...new Set(parts.flatMap(of))];
+  return { ...parts[0], turns: parts.flatMap((part) => part.turns), messages: parts.reduce((sum, part) => sum + part.messages, 0), speakers: all((part) => part.speakers), ours: all((part) => part.ours), check: all((part) => part.check) };
+}
+
 function dateOf(file: string, text: string, format: Format, turns: readonly Turn[]): string {
   const named = dateIn(file);
   if (named) return named;
   // An email's date, or the day in front of a chat's time, as written: no time zone can move it.
   const written = turns[0]?.start ? dateIn(turns[0].start) || (format === "email" ? dateInWords(turns[0].start) : "") : "";
   if (written) return written;
-  const head = text.split(/\r\n?|\n/).slice(0, 15).find((row) => /^\W*(date|datum)\s*:/i.test(row));
-  return head ? dateIn(head) : "";
+  const rows = text.split(/\r\n?|\n/).slice(0, 15);
+  const labelled = rows.find((row) => /^\W*(date|datum)\s*:/i.test(row));
+  if (labelled) return dateIn(labelled) || dateInWords(labelled);
+  // What stands above the first turn is a heading: "Ana and Dana (2026-03-12 10:00) - Transcript".
+  const said = turns[0] ? rows.findIndex((row) => row.includes(turns[0].speaker) && (row.includes(turns[0].text.slice(0, 20)) || /\d:\d\d/.test(row))) : -1;
+  return format === "text" ? (rows.slice(0, Math.max(0, said)).map((row) => dateIn(row) || dateInWords(row)).find(Boolean) ?? "") : "";
 }
 
 // Some ZIP programs read the bytes of an accented file name as an old character set: "café" comes out as "caf├⌐".
@@ -102,10 +191,12 @@ export function repairName(name: string): string {
 const SERVICE_WORDS = /\b(customer service|service|support|ticket|helpdesk|help desk)\b/i;
 const SALES_WORDS = /\b(sales call|sales|discovery|demo)\b/i;
 /** What a program calls a file by itself says nothing about the customer. */
-const NOT_A_CUSTOMER = /^(transcript|call|recording|meeting|zoom|teams|audio|video|chat|email|file|untitled|new|copy|text|document|notes?|closed|caption|gmt|\W|\d)+$/i;
+const NOT_A_CUSTOMER = /^(transcript|call|recording|meeting|zoom|teams|meet|google|whatsapp|gmail|outlook|messenger|sms|conversation|export|exported|messages|_|audio|video|chat|email|file|untitled|new|copy|text|document|notes?|closed|caption|gmt|\W|\d)+$/i;
 
 function fromName(file: string): { type: ConversationType | null; result: SalesResult; customer: string } {
   let name = file.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/_/g, " ");
+  // WhatsApp's own name for a chat. Who it is with stands in its lines.
+  if (/^\W*(\d{1,4}\s+)?whatsapp[ -]?chat\b/i.test(name)) return { type: null, result: "", customer: "" };
   name = name.replace(ISO_DATE, " ").replace(DAY_FIRST, " ").replace(/^\s*\d{1,4}\s*[-.)]?\s+/, " ").trim();
   const type = SERVICE_WORDS.test(name) ? "service" : SALES_WORDS.test(name) ? "sales" : null;
   const result = type === "service" ? "" : ((/\W(won|lost)$/i.exec(name)?.[1].toLowerCase() ?? "") as SalesResult);
@@ -168,9 +259,30 @@ export function rematch(draft: Draft, team: readonly Member[]): Draft {
 export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
   const file = repairName(fileName).normalize("NFC");
   const { format, turns, messages } = readTurns(text);
+  return draftOf(file, fromName(file), format, turns, messages, text, team);
+}
+
+/** All conversations of a file: one, those a table holds, or the parts of a chat that goes over months. Null: a table without the columns it needs. */
+export function readDrafts(fileName: string, text: string, team: readonly Member[]): Draft[] | null {
+  if (!/\.(csv|tsv)$/i.test(fileName)) return splitChat(readDraft(fileName, text, team));
+  const talks = tableTalks(text);
+  if (!talks) return null;
+  const file = repairName(fileName).normalize("NFC");
+  return talks.map(({ name, turns }) => {
+    const draft = draftOf(name ? `${file}, ${name}` : file, { type: null, result: "", customer: "" }, "text", turns.map((turn) => ({ ...turn, start: dateIn(turn.start!) || SHORT_DAY.test(turn.start!) || !dateInWords(turn.start!) ? turn.start : `${dateInWords(turn.start!)} ${turn.start}` })), turns.length, "", team);
+    // Some programs save the newest message first.
+    const [first, last] = [draft.turns[0], draft.turns[draft.turns.length - 1]].map((turn) => dateIn(turn.start ?? ""));
+    return first && last && last < first ? { ...draft, turns: [...draft.turns].reverse(), date: last } : draft;
+  });
+}
+
+function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format, read: Turn[], messages: number, text: string, team: readonly Member[]): Draft {
+  // A date in the file's name can say which of its two days a chat's first line means.
+  const named = dateIn(file);
+  const order = orderIn(read) ?? (["day", "month"] as const).find((o) => named && read[0]?.start && dayOf(read[0].start, o) === named) ?? null;
+  const turns = order ? withDays(read, order) : read;
   const speakers = [...new Set(turns.map((turn) => turn.speaker))];
   const side = sideOf(speakers, turns, team);
-  const name = fromName(file);
   const type = name.type ?? (format === "email" || (format === "text" && turns[0]?.start && isTimeOfDay(turns[0].start)) ? "service" : "sales");
   return {
     file,

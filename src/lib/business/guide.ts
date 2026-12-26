@@ -1,5 +1,5 @@
 import type { Conversation } from "./conversation";
-import type { Problem, Report } from "./report";
+import { besideClear, type Problem, type Report } from "./report";
 import type { Moment } from "./types";
 
 // The answer guide (PQ-61): a card for each question our side answered badly, differently or not at all. Code picks; nothing is written new.
@@ -16,7 +16,7 @@ export type Card = {
   fact: string;
   /** Two conversations hold different answers of ours, one of them right. */
   differ: boolean;
-  /** What customers asked holds a question: else they only said something. */
+  /** Every quote of a customer on the card is a question: else they said something. */
   asks: boolean;
   /** The fix is in the offer: a better answer does not repair it. */
   offer: boolean;
@@ -24,9 +24,11 @@ export type Card = {
 
 const SAID = new Set(["weak_answer", "promise"]);
 
-/** Our wrong or unsure answers. A line that also holds a clear, true answer is no such one: its words were cut out of it. */
-const saidIn = ({ moments, good }: Problem): Moment[] =>
-  moments.filter((m) => SAID.has(m.kind) && !good.some((g) => g.conversation === m.conversation && g.lines.some((line) => m.lines.includes(line))));
+/** Our wrong or unsure answers. */
+const saidIn = ({ moments, good }: Problem): Moment[] => moments.filter((m) => SAID.has(m.kind) && !besideClear(m, good));
+
+/** How many of the customers' quotes a card shows. */
+export const ASKED = 2;
 
 const isQuestion = (m: Moment): boolean => /[?？؟]/.test(m.quote);
 
@@ -39,14 +41,15 @@ const cardOf = (problem: Problem, talks: Talks): Card => {
   const theirs = problem.moments.filter((m) => m.who === "customer");
   const order = (m: Moment) => (isQuestion(m) ? 0 : 3) + (m.kind === "open_question" ? 0 : m.kind === "need" ? 1 : 2);
   const said = saidIn(problem);
+  const asked = [...theirs].sort((a, b) => order(a) - order(b)).slice(0, ASKED);
   return {
     question: problem.question || problem.title,
-    asked: [...theirs].sort((a, b) => order(a) - order(b)),
+    asked,
     said,
     good: [...problem.good].sort((a, b) => place(talks.get(a.conversation)!) - place(talks.get(b.conversation)!)),
     fact: problem.good.length > 0 ? "" : problem.fact,
     differ: problem.good.some((g) => said.some((m) => m.conversation !== g.conversation)),
-    asks: theirs.some(isQuestion),
+    asks: asked.length > 0 && asked.every(isQuestion),
     offer: problem.fix === "offer",
   };
 };

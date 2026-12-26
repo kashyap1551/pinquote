@@ -78,7 +78,7 @@ function guideLines(model: Model, quote: (m: Moment) => string[], mark: (target:
     ...guideOf(model.report, model.byId).flatMap((card) => [
       `### ${plain(card.question)}`,
       "",
-      ...part(card.asks ? GUIDE.asked : GUIDE.told, card.asked.slice(0, 2)),
+      ...part(card.asks ? GUIDE.asked : GUIDE.told, card.asked),
       ...part(GUIDE.said, card.said),
       ...(card.good.length > 0 ? [`${GUIDE.clear}:`, "", ...card.good.flatMap((m) => [`- ${endOf(model, m)}: ${quoted(model, m).slice(2)}`, ...mark(m.id)]), ""] : []),
       ...(card.good.length > 0 ? [] : card.fact ? [`${GUIDE.fromDescription}: “${plain(card.fact)}”`, ""] : [card.offer ? GUIDE.notOffered : GUIDE.nothing, ""]),

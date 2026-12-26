@@ -7,15 +7,15 @@ The longer version of the README's "How it works": the steps, the demo, what hap
 For the owner or team lead of a small company. The pages are `/example` (an invented company, finished, no code needed) and `/report` (your own).
 
 1. **You describe your business once.** What you sell, what you promise, the facts your team should know, and a line with the names of your team. The names tell your side from the customer's. They stay in the browser.
-2. **You add up to 60 conversations.** Text in the usual layouts of meeting programs, .vtt and .srt subtitles, chats, email threads, or recordings. Code reads the speakers, the date, the customer and the result from the file and its name. Every one of these can be corrected. When it is not clear who is on your side, the page asks.
+2. **You add up to 60 conversations.** Text in the usual layouts of meeting programs, .vtt and .srt subtitles, a WhatsApp chat as the phone saves it, email threads, a table of messages (.csv), or recordings. A chat that was silent for 14 days is divided there, and you can undo that. When a day can be read in two ways, the page asks. Code reads the speakers, the date, the customer and the result from the file and its name. Every one of these can be corrected. When it is not clear who is on your side, the page asks.
 3. **Code cleans the text.** Email addresses, phone numbers and the list of your team are taken out. You can read exactly what will be sent.
 4. **An AI model reads one conversation at a time** (Claude Haiku 5.5). It lists moments: a problem, an unmet need, an open question, a promise, a weak answer, poor handling, or a good answer. Each comes with an exact quote and its lines. A request that fails loses one conversation, not the run.
 5. **Code checks every quote.** One that isn't in the lines it names, or is on the wrong side, is dropped and counted.
 6. **The AI groups the moments into problems** and says where each fix belongs: the offer, a promise, a missing answer, or how people are handled. It sees your description and one-sentence summaries, with the kind, the side and the type of each. It does not see the conversations again.
 7. **Code counts and holds the rules:**
    - A main problem needs at least two customers. The rest goes to "Mentioned once".
-   - What was seen with one of your people only goes to a closed line, without a name.
-   - It says "came up in 4 lost sales calls", never "was the reason for". With fewer than five sales calls it says that there are too few.
+   - What was seen with only, or almost only, one of your people goes to a closed line, without a name.
+   - It says "came up in 4 lost sales calls", never "was the reason for". With fewer than five sales calls it says that there are too few. Where some calls got a clear, true answer and others didn't, it shows how both kinds ended, and never that the answer was the reason.
    - At most five main problems are shown first.
 8. **The answer guide** shows, for each question, what was asked, what was said and a clear, true answer, with how that conversation ended. It never writes a new promise, price or fact.
 9. **The follow-up** counts the customers before and after the date of a fix. "Not raised since" needs at least five conversations after it.

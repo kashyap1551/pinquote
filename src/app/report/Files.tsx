@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { bare, type Member } from "../../lib/business/team";
-import { isLabel, linesOf, type ConversationType, type Draft, type SalesResult } from "../../lib/business/conversation";
+import { daysToAsk, isLabel, linesOf, spanOf, type ConversationType, type Draft, type Order, type SalesResult } from "../../lib/business/conversation";
 import { choose, needsOf, type Entry } from "../../live/business";
 import { OUR_RECORDING, REPORT, WORK } from "../wording";
 
 // The list of conversations (PQ-58 item 5, PQ-60): each shows its type, date, customer, our side and result, and each can be corrected.
 
 const PICK = "k-input h-11";
+
+/** "3 April 2026": a day that can be read in one way only. */
+const inWords = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void }) {
   const draft = entry.draft!;
@@ -102,10 +105,14 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
   );
 }
 
-export function FileRow({ entry, team, set, remove }: { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void }) {
+type RowProps = { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void; /** Which part of a divided chat it is. */ part: { n: number; of: number } | null; join: () => void; settle: (order: Order) => void };
+
+export function FileRow({ entry, team, set, remove, part, join, settle }: RowProps) {
   const needs = needsOf(entry);
   const { draft } = entry;
   const said = draft ? [REPORT.types[draft.type], draft.date || REPORT.noDate, bare(draft.customer), draft.type === "sales" ? REPORT.results[draft.result] : ""].filter(Boolean).join(", ") : "";
+  const span = draft && spanOf(draft);
+  const days = needs === "date" ? daysToAsk(draft!)! : null;
   // Open while it needs something, and it stays as the person leaves it.
   const [open, setOpen] = useState(needs !== null);
   return (
@@ -115,10 +122,28 @@ export function FileRow({ entry, team, set, remove }: { entry: Entry; team: read
           <p className="font-medium break-words text-ink">{entry.file}</p>
           <p className="k-meta">{said}</p>
           {draft && draft.speakers.length > 1 && <p data-sides className="k-meta">{WORK.sides(draft.ours.join(", "), draft.speakers.filter((speaker) => !draft.ours.includes(speaker)).join(", "))}</p>}
+          {span && <p data-span className="k-meta">{WORK.span(inWords(span.from), inWords(span.to), draft.date && inWords(draft.date))}</p>}
+          {part && (
+            <p data-part className="k-meta flex flex-wrap items-center gap-x-4">
+              {WORK.part(part.n, part.of)}
+              <button type="button" className="ds-link" onClick={join}>
+                {WORK.joinParts}
+              </button>
+            </p>
+          )}
         </div>
         <span className={`k-pill ${needs ? "k-neu" : "k-up"}`}>{needs ? WORK.needsYou : WORK.ready}</span>
       </div>
       {needs && <p className="k-problem mt-3">{WORK.problems[needs]}</p>}
+      {days && (
+        <div data-days className="mt-2 flex flex-wrap gap-2">
+          {(["day", "month"] as const).map((order) => (
+            <button key={order} type="button" className="k-btn2" onClick={() => settle(order)}>
+              {WORK.begins(inWords(days[order]))}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mt-1 flex flex-wrap items-center gap-x-5">
         {draft && (
           <button type="button" className="ds-link min-w-10 text-left" aria-expanded={open} aria-label={`${open ? WORK.closeOne : WORK.open}: ${entry.file}`} onClick={() => setOpen(!open)}>

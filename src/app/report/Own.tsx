@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withDescription, withEntries, type Entry, type Work } from "../../live/business";
-import { addFiles, addRecording, recordingText } from "../../live/files";
+import { businessFor, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withBusiness, withEntries, type Entry, type Work } from "../../live/business";
+import { addFiles, addRecording, joinParts, partOf, recordingText, settleDays } from "../../live/files";
 import { notesStore } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
+import { teamOf } from "../../lib/business/team";
 import type { Marked } from "../../lib/audio/units";
 import { SpeakerCheck, Upload } from "../add/Recording";
 import { CodeHelp } from "../Chrome";
@@ -16,8 +17,10 @@ import { goTo, leave, useAddress } from "../demo/address";
 import { saveFile } from "../saveFile";
 import { Shell } from "../Shell";
 import { LIVE, OUR_RECORDING, REPORT, WORK } from "../wording";
+import { Exports } from "./Exports";
 import { FileRow } from "./Files";
 import { Report } from "./Report";
+import { Team } from "./Team";
 
 // The visitor's own report (PQ-60): describe the business, add conversations, read the report. All of it is kept in this browser.
 
@@ -131,6 +134,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
   }, [unsaved, hold]);
 
   const team = useMemo(() => teamIn(work), [work]);
+  // Somebody may still write the names into the description, as the page once asked for.
+  const inText = useMemo(() => teamOf(work.description).length > 0, [work.description]);
   const usable = work.entries.filter(isUsable);
   const waiting = waitingOf(work);
   const open = work.entries.length - usable.length;
@@ -218,7 +223,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
       )}
       {notSaved}
       <fieldset disabled={running} className="min-w-0 space-y-5">
-        <section aria-labelledby="business" className="k-card space-y-2">
+        <section aria-labelledby="business" className="k-card space-y-3">
           <h2 id="business" className="k-h">
             {WORK.steps.business}
           </h2>
@@ -234,25 +239,34 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
               onChange={(e) => {
                 const { value } = e.target;
                 setAgreed(false);
-                change((now) => withDescription(now, value));
+                change((now) => withBusiness(now, { description: value }));
               }}
             />
           </label>
           <p id="description-hint" className="k-meta">
-            {WORK.descriptionHint} {WORK.descriptionExample}
+            {WORK.descriptionHint}
+            <span className="mt-1 block">{WORK.descriptionExample}</span>
           </p>
           {over > 0 && <p id="description-long" className="k-problem">{WORK.descriptionLong(over)}</p>}
-          {work.description.trim() && <p data-team className="text-ink-2">{team.length > 0 ? WORK.team(team.map((member) => member.name).join(", ")) : WORK.noTeam}</p>}
+          <Team
+            people={work.people}
+            set={(people) => {
+              setAgreed(false);
+              change((now) => withBusiness(now, { people }));
+            }}
+          />
+          {(team.length === 0 ? work.description.trim() : inText) && <p data-team className="text-ink-2">{team.length > 0 ? WORK.team(team.map((member) => member.name).join(", ")) : WORK.noTeam}</p>}
         </section>
 
         <section aria-labelledby="files" className="space-y-3">
-          <div className="k-card space-y-2">
+          <div className="k-card space-y-3">
             <h2 id="files" className="k-h">
               {WORK.steps.files}
             </h2>
+            <Exports />
             <label className="block font-medium">
               {WORK.add(MAX_FILES)}
-              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,text/plain" className="k-input" aria-describedby="files-hint" onChange={add} />
+              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.zip,text/plain,text/csv,application/zip" className="k-input" aria-describedby="files-hint" onChange={add} />
             </label>
             <p id="files-hint" className="k-meta">
               {WORK.addHint}
@@ -298,6 +312,15 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
                 key={entry.key}
                 entry={entry}
                 team={team}
+                part={partOf(work.entries, entry)}
+                join={() => {
+                  setAgreed(false);
+                  change((now) => withEntries(now, (list) => joinParts(list, entry.chat!)));
+                }}
+                settle={(order) => {
+                  setAgreed(false);
+                  change((now) => withEntries(now, (list) => settleDays(list, entry.key, order)));
+                }}
                 set={(next) => {
                   setAgreed(false);
                   change((now) => withEntries(now, (list) => list.map((other) => (other.key === next.key ? next : other))));

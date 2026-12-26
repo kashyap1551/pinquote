@@ -580,7 +580,7 @@ export const GUIDE = {
   heading: "What to say next time",
   intro: "The questions we answered badly, differently or not at all. Every answer here was said in a conversation or stands in your description. None is made up.",
   asked: "Customers asked",
-  // When none of their words is a question.
+  // When not all of the quotes are questions.
   told: "Customers said",
   said: "We said",
   clear: "A clear, true answer",
@@ -588,7 +588,7 @@ export const GUIDE = {
   ends: { won: "Sales call, won", lost: "Sales call, lost", open: "Sales call, still open", "": "Sales call, result not given" },
   fromDescription: "From your description",
   nothing: "Nobody has a good answer yet. Decide it once and write it down.",
-  notOffered: "The offer does not have this. A better answer alone will not solve it.",
+  notOffered: "The fix is in the offer. A better answer alone will not solve it.",
   different: "Our answers differ. Agree on one.",
   none: "There is no question here that the whole team should answer differently.",
 } as const;
@@ -623,6 +623,21 @@ export const OUR_RECORDING = {
   personUnknown: "Not known",
 } as const;
 
+// How to get a conversation out of the program it is in (PQ-67). Only steps read on the program's own page on 2026-12-26. DRAFT.
+export const EXPORTS = {
+  title: "Where do I find my conversations?",
+  help: (program: string) => `Help page: ${program}`,
+  programs: [
+    { name: "WhatsApp on iPhone", steps: ["Open the chat.", "Tap the name at the top, then “Export chat”.", "Choose “Without media”, then “Save to Files” or mail it to yourself."], note: "You get a .zip file. Add it here as it is.", page: "https://faq.whatsapp.com/1180414079177245/?cms_platform=iphone" },
+    { name: "WhatsApp on Android", steps: ["Open the chat.", "Tap the menu with three dots, then “More”, then “Export chat”.", "Choose “Without media”, then how to send it, such as Gmail."], page: "https://faq.whatsapp.com/1180414079177245/?cms_platform=android" },
+    { name: "Zoom", steps: ["On the Zoom website, open “Recordings and Transcripts”, then “Cloud recordings”.", "Click the meeting.", "Take the file with the audio transcript (.vtt)."], note: "This needs a paid Zoom account that recorded the call in the cloud with a transcript.", page: "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0064927" },
+    { name: "Microsoft Teams", steps: ["Open the chat of the meeting.", "Choose “Recap”, then “Transcript”.", "Click the arrow beside “Download” and choose .vtt."], note: "Normally only the person who set up the meeting can do this.", page: "https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings" },
+    { name: "Google Meet", steps: ["Open the transcript in Google Drive. It is a Google document.", "Choose “File”, then “Download”, then plain text (.txt)."], note: "There is a transcript only if somebody started it in the meeting.", page: "https://support.google.com/meet/answer/12849897?hl=en" },
+    { name: "Email", steps: [], note: "We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write a line “From: the name” and a line “Subject: the subject”." },
+    { name: "A help desk program", steps: [], note: "A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages." },
+  ],
+} as const;
+
 // The way from files to a report (PQ-60, and PQ-58 item 5). DRAFT.
 export const WORK = {
   pageTitle: "Pinquote: your report",
@@ -631,14 +646,23 @@ export const WORK = {
   example: "See the example report",
   steps: { business: "1. Your business", files: "2. Your conversations", read: "3. Read them" },
   description: "What do you sell, to whom, and what do you promise?",
-  descriptionHint: "Add prices, contract terms, delivery times and the facts your team should know. Then a line that starts with “Our team:” and the names of your salespeople and customer service.",
-  descriptionExample: "Example: “Our team: Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund.”",
+  descriptionHint: "Add prices, contract terms, delivery times and the facts your team should know. Five sentences are enough to start.",
+  // PQ-67. An invented business.
+  descriptionExample: "Example: “We rent coffee machines to offices in Leeds. A machine costs £40 a month, for at least one year. We deliver within five working days. Repairs are free, and we come within two days.”",
+  people: "Who talks to your customers?",
+  peopleHint: "One name on each line, as it stands in your conversations. It tells us which side is yours. The names stay in this browser and are not in the report.",
+  personName: (n: number) => `Name of person ${n}`,
+  personExample: "Ana Ruiz",
+  personRole: (n: number) => `Where person ${n} works`,
+  roles: { sales: "Sales", service: "Customer service", "": "Something else" },
+  addPerson: "Add a person",
+  removePerson: (name: string) => `Remove person: ${name}`,
   descriptionLong: (over: number) => `The description is ${over} characters too long.`,
-  team: (names: string) => `Your team, as we read it: ${names}. We use the names only to tell your side from the customer’s. They stay in this browser and are not in the report.`,
-  noTeam: "No team names found yet. Without them you choose your side in every conversation yourself.",
+  team: (names: string) => `Your team, with the names in your description: ${names}. They stay in this browser.`,
+  noTeam: "No names yet. Without them you choose your side in every conversation yourself.",
   add: (most: number) => `Add files: up to ${most} conversations`,
-  addHint: "Text, subtitles (.vtt, .srt) or emails saved as text. Pick many at once. A date, the customer and “won” or “lost” in the file name are read too.",
-  leftOut: (files: number, most: number) => `${plural(files, "file was", "files were")} left out: at most ${most} conversations.`,
+  addHint: "Text (.txt), subtitles (.vtt, .srt), a chat as WhatsApp saves it (.txt or .zip), or a table of messages (.csv). Pick many at once. A date, the customer and “won” or “lost” in the file name are read too.",
+  leftOut: (files: number, most: number) => `${plural(files, "conversation was", "conversations were")} left out: at most ${most} fit in one report.`,
   count: (ready: number, all: number) => `${ready} of ${plural(all, "conversation", "conversations")} ready.`,
   onlyOpen: "Show only those that need you",
   ready: "Ready",
@@ -669,8 +693,16 @@ export const WORK = {
     short_call: "This call is too short: at least 10 turns.",
     short_chat: "This is too short: at least 3 messages, from both sides.",
     customer: "Type the name of the customer.",
+    // PQ-67.
+    table: "This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt).",
+    date: "The day in this chat can be read in two ways. Choose when it begins.",
     check: "One of the speakers may be on your side. Check who is.",
   },
+  // PQ-67: a chat that goes over more than one day.
+  begins: (day: string) => `It begins on ${day}`,
+  span: (from: string, to: string, used: string) => `This chat goes from ${from} to ${to}. ${used ? `Its date in the report is ${used}.` : "It has no date in the report."}`,
+  part: (n: number, of: number) => `Part ${n} of ${of} of this chat. It was divided where nobody wrote for 14 days or more.`,
+  joinParts: "Make it one conversation again",
   consent: "I am allowed to share these conversations. I agree that my description, without the team’s names, and the lines of each conversation go to this site’s server and to Anthropic, to an AI model, Claude Haiku 5.5. The server keeps nothing. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
   consentNote: "Email addresses and phone numbers are removed first. Code can miss some, and names inside the lines are sent as written.",
   start: (conversations: number) => `Read ${plural(conversations, "conversation", "conversations")}`,

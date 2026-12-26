@@ -40,7 +40,7 @@ function namesIn(text: string, role: Role): Member[] {
 export const teamOf = (description: string): Member[] => teamAndRest(description).team;
 
 /** The team, and the rows of the description that do not list it. */
-function teamAndRest(description: string): { team: Member[]; rest: string[] } {
+export function teamAndRest(description: string): { team: Member[]; rest: string[] } {
   const team: Member[] = [];
   const others: string[] = [];
   let inside = false;

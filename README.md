@@ -16,7 +16,7 @@ For the owner or team lead of a company with about 5 to 50 people, who can't lis
 - **Answer guide.** For each hard question: what customers asked, what was said, and a clear, true answer. Without one, the words of your own description, or "Nobody has a good answer yet."
 - **Follow-up.** Mark a problem as fixed on a date. Later conversations show whether customers still raise it.
 
-It hides your team's names and ranks no one. What was seen with one person only stays out of the main problems.
+It hides your team's names and ranks no one. What was seen with only, or almost only, one person stays out of the main problems.
 
 ![The example report: the most important problem at the top, then the first main problem with two quotes](docs/pictures/showcase/report.png)
 

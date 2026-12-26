@@ -56,7 +56,20 @@ Three of the nine problems under "Mentioned once" are wrong. The page already sa
 None kept.
 
 ## Checker
-Runs after this commit. Its result is in the next commit of this round.
+The round-checker looked at commit f0d8d45 and named 8 faults. All are corrected in the next commit:
+
+| Fault | Now |
+|---|---|
+| Two people who had the same conversations together counted as "almost one person" | They are two. Test added |
+| A weak quote cut from the line of a clear answer counted as "without a clear answer" in the report, but not in the guide | One rule for both (`besideClear`). Test added |
+| "Customers asked" stood above quotes of which only one was a question | "Customers asked" only when every quote shown is a question, else "Customers said" |
+| "The offer does not have this" could stand over a fault of the product | "The fix is in the offer. A better answer alone will not solve it." |
+| README and HOW-IT-WORKS did not say "or almost only", nor describe the new line | They do |
+| This report pointed to a file that is not public, and held a placeholder | Corrected |
+
+One difference stays and is meant: one known person and several unknown ones still count as one person. That was the rule before tonight, and it hides more rather than less. Two small edges stay open: an old link without its quote opens the first quote on the same lines, and a mark on a problem that moved to the last line is kept but no longer shown.
+
+The three saved runs were scored again after these corrections: the same numbers as above.
 
 ## Live runs
 None. Nothing was sent. Prompt hash unchanged: 199999f37e88.
