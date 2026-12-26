@@ -180,7 +180,10 @@ const NOT_A_SENTENCE = new Set([
   "note notes ps p.s. update edit question answer example reminder warning important total price cost hint summary todo action agenda topic link address phone tel email so well look listen honestly okay ok yes no right anyway but and because also first second third then now meaning result problem issue deal basically",
   "de da di del della der den van von la le el al bin ibn du dos das y e of and the",
   // Names that are words too (PQ-60).
-  "will mark may june april august grace rose bill art rich sue pat hope faith joy frank drew chase grant miles dale lane young long short brown white black green gray grey king price cook baker butler carter miller smith page field fields hill wood woods stone rivers marsh banks best good rush sharp wise wells an de la le",
+  "will mark may june april august grace rose bill art rich sue pat hope faith joy frank drew chase grant miles dale lane young long short brown white black green gray grey king price cook baker butler carter miller smith page field fields hill wood woods stone rivers marsh banks best good rush sharp wise wells an de la le do does don so no to in on my he we be go me us as at by it up am can but not day sun bell",
+  // Titles and the small words of a name, and what people put in brackets behind a name (PQ-76).
+  "dr prof mr mrs ms miss sir herr frau von van der den del della di da do dos das du y e bin ibn",
+  "(?:she|her|hers|he|him|his|they|them|theirs|ze|zir|xe|xem|sie|ihr|er|ihm|elle|il|ella|él|any|all pronouns)",
   // The old character set that a damaged file name is put right with (PQ-58).
   bytesOf437,
   // Pieces of the speaker warning and of "Speaker 1".

@@ -38,15 +38,20 @@ function seen(turns: readonly Turn[]): Seen[] {
 }
 
 /** The places of the messages that both have, in order: [in the old one, in the new one]. */
-function shared(old: readonly Seen[], now: readonly Seen[], times: boolean): [number, number][] {
+function shared(old: readonly Seen[], now: readonly Seen[], times: boolean, who?: { old: (i: number) => string; now: (j: number) => string }): [number, number][] {
   const dated = old.every((o) => o.day) && now.every((n) => n.day);
   const places = new Map<string, number[]>();
   const sign = (s: Seen) => (times ? `${s.day} ${s.clock} ${s.text}` : s.text);
-  now.forEach((n, j) => places.set(sign(n), [...(places.get(sign(n)) ?? []), j]));
+  now.forEach((n, j) => {
+    const key = `${who?.now(j) ?? ""}\n${sign(n)}`;
+    const there = places.get(key);
+    if (there) there.push(j);
+    else places.set(key, [j]);
+  });
   const pairs: [number, number][] = [];
   let last = -1;
   old.forEach((o, i) => {
-    const j = places.get(sign(o))?.find((place) => place > last && (dated || place <= last + NEAR));
+    const j = places.get(`${who?.old(i) ?? ""}\n${sign(o)}`)?.find((place) => place > last && (dated || place <= last + NEAR));
     if (j === undefined) return;
     pairs.push([i, j]);
     last = j;
@@ -62,15 +67,25 @@ export type Again = { kind: "same" | "ask"; added: number; items: Item[]; rename
 function compare(old: Draft, now: Draft, asked: boolean): Omit<Again, "days"> | null {
   const times = old.format === now.format;
   const [o, n] = [seen(old.turns), seen(now.turns)];
-  const proof = shared(o, n, times);
+  let proof = shared(o, n, times);
   if (proof.length < 2) return null;
   // The same person must stand behind the same messages, under one name in each file.
   const renamed = new Map<string, string>();
+  const pairsOf = new Map<string, { was: string; is: string; n: number }>();
   for (const [i, j] of proof) {
     const [was, is] = [old.turns[i].speaker, now.turns[j].speaker];
-    if (renamed.has(is) ? renamed.get(is) !== was : [...renamed.values()].includes(was)) return null;
-    renamed.set(is, was);
+    const key = JSON.stringify([was, is]);
+    pairsOf.set(key, { was, is, n: (pairsOf.get(key)?.n ?? 0) + 1 });
   }
+  let against = 0;
+  for (const { was, is, n } of [...pairsOf.values()].sort((a, b) => b.n - a.n)) {
+    if (renamed.has(is) || [...renamed.values()].includes(was)) against += n;
+    else renamed.set(is, was);
+  }
+  // Two people who wrote "ok" in the same minute, and one of them deleted it: now who said it counts too. More than that is another conversation.
+  if (against * 4 > proof.length) return null;
+  if (against > 0) proof = shared(o, n, times, { old: (i) => old.turns[i].speaker, now: (j) => renamed.get(now.turns[j].speaker) ?? `new ${now.turns[j].speaker}` });
+  if (proof.length < 2) return null;
   // Only one side in common is one message sent to several customers.
   if (renamed.size < 2) return null;
   const dated = times && proof.every(([i, j]) => o[i].day && o[i].clock && n[j].day);

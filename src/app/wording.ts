@@ -682,6 +682,7 @@ export const WORK = {
   result: "Result of the sales call",
   ours: "Who is on your side?",
   sideRight: "Yes, this is right",
+  oneTalk: "It is one conversation",
   open: "Look and correct",
   closeOne: "Close",
   sent: "Read what will be sent",
@@ -709,6 +710,9 @@ export const WORK = {
     check: "One of the speakers may be on your side. Check who is.",
     // PQ-72.
     same: "This may be a conversation that is in the list already.",
+    // PQ-76.
+    several: "This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation.",
+    mail: "This is an email as a mail program saves it, and it can’t be read yet. “Where do I find my conversations?” says how to add emails as text.",
   },
   maybeSame: (file: string, added: number) => `Is it the one from “${file}”? ${added === 0 ? "Nothing in it is new." : added === 1 ? "Then 1 message in it is new." : `Then ${added} messages in it are new.`}`,
   isSame: "Yes, the same",

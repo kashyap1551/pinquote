@@ -4,7 +4,7 @@ Refreshed 2026-12-26. Read `CLAUDE.md` first; "next" means the round skill.
 
 ## Branches
 - `origin/main` is `ba0621f` (the local `main` is older): pull requests up to #37. The live site https://pinquote.vercel.app deploys `main` only.
-- **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-70. No pull request is opened. Nothing of it is on the live site.
+- **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-76. No pull request is opened. Nothing of it is on the live site.
 
 ## Done in the night of 25 December
 Pinquote is now for the owner or team lead of a small company. Each round has its report in `docs/rounds/`.
@@ -23,6 +23,15 @@ No paid call. The AI's instructions (hash 199999f37e88) and the models are uncha
 - PQ-69: three invented owners walk from the home page to the report (`e2e/walk.e2e.ts`, `docs/walk/PQ-69.md`), and ten fixes.
 - PQ-70: these documents, the pictures, and a strict reading of the whole branch: 14 findings, 12 corrected (`docs/rounds/PQ-70-report.md`).
 
+## Done on the evening of 26 December
+No paid call. The AI's instructions (hash 199999f37e88) and the models are unchanged.
+- PQ-71: **not possible yet.** It takes in the result of the paid test of PQ-68, and `docs/day0/PQ-68-COMPANIES.md` isn't there. Do it as soon as it is: every mark passed or failed, with causes, then only general corrections.
+- PQ-72: the same chat saved again is one conversation that grows. Only its new messages are read.
+- PQ-73: "Save a copy" and "Open a copy": the report as one file for another device (`src/live/copy.ts`).
+- PQ-74: `docs/OPERATE.md`, two new log lines, and a test with three owners, prepared in `private/PQ-74-user-test/`.
+- PQ-75: papers for an interview, in `private/`.
+- PQ-76: a strict reading of the whole branch, files made to do harm (`tests/hostile.test.ts`), and the list for the day of the merge in `docs/DEPLOY.md`.
+
 The first version for product managers is still at `/demo` and `/add`. New there: recordings may be .mp4 or .mov and up to 800 MB.
 
 ## Waiting for the owner
@@ -30,11 +39,11 @@ The first version for product managers is still at `/demo` and `/add`. New there
 - Rule 6 in `CLAUDE.md` asks for `PINQUOTE_LIVE_GO=yes` for every paid run. The night tests (PQ-59, 63, 68) ask for `PINQUOTE_NIGHT_USD` only, as the plans said. The owner decides which is right.
 - The 75% rule for one person (`CLAUDE.md`, rule 15) was decided by the reviewer and waits for the owner's look.
 - Read the words marked DRAFT: `docs/WORDS-TO-APPROVE.md`, `private/PRD-2.md` and `private/PRIVACY-OPEN-TRY.md`.
-- Decide whether the branch is merged. The live site then sends conversations to Anthropic for the business report, which is not zero data retention. The page says so.
+- Decide whether the branch is merged (`docs/DEPLOY.md`, "The day the business report goes live"). The live site then sends conversations to Anthropic for the business report, which is not zero data retention. The page says so.
 - Decide `AI_DAILY_CALL_CAP`. The 200 calls a day allow about 3 full reports.
 - `OPEN_TRY` stays off until the counts have a shared store (`docs/rounds/PQ-64-report.md`).
 - `SPEC_ZDR` stays off until the PQ-49 words are approved.
-- The user test in `private/PQ-45-user-test/` is about the first version and has no results. The new product needs a test of its own.
+- Ask three owners: `private/PQ-74-user-test/`. The older test in `private/PQ-45-user-test/` is about the first version and has no results.
 
 ## Standing rules
 1. No paid or AI call without the owner's go word; never set `PINQUOTE_LIVE_GO` or `PINQUOTE_NIGHT_USD`; never handle the access code. Tests never call the network.

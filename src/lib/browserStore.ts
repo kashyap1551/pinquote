@@ -23,11 +23,16 @@ export function browserStore(key: string) {
   return {
     subscribe(listener: () => void) {
       listeners.add(listener);
-      // Another tab of this site saved or deleted.
-      window.addEventListener("storage", listener);
+      // Another tab of this site saved or deleted: that is newer than what this tab could not save, and is never written over with it.
+      // shortcut: what this tab could not save is lost then; put the two together when somebody meets it.
+      const elsewhere = (event: StorageEvent) => {
+        if (event.key === key || event.key === null) held = null;
+        listener();
+      };
+      window.addEventListener("storage", elsewhere);
       return () => {
         listeners.delete(listener);
-        window.removeEventListener("storage", listener);
+        window.removeEventListener("storage", elsewhere);
       };
     },
 

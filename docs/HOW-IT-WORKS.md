@@ -21,7 +21,7 @@ For the owner or team lead of a small company. The pages are `/example` (an inve
 8. **The answer guide** shows, for each question, what was asked, what was said and a clear, true answer, with how that conversation ended. It never writes a new promise, price or fact.
 9. **The follow-up** counts the customers before and after the date of a fix. "Not raised since" needs at least five conversations after it.
 
-A conversation is read again only when something that was sent has changed: its kind, its result, who is on your side, or your description. Undo the change, and what was read counts again.
+A conversation is read again only when something that was sent has changed: its kind, its result, who is on your side, or your description. A new name in your team list changes the description too, when it stands in it. Undo the change, and what was read counts again.
 
 Everything is kept in your browser. "Save a copy" puts all of it into one file, and "Open a copy" reads that file on another device. Every quote in it is looked up again. "This is wrong" marks and fixes are in the file you download.
 

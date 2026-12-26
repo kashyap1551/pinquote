@@ -104,7 +104,11 @@ export type Match = { member: Member; by: "full" | "first" };
 /** The team member a speaker is, by the whole name, or by a first name that only one member has. */
 export function memberOf(speaker: string, team: readonly Member[]): Match | null {
   const name = fold(bare(speaker));
-  const full = team.find((member) => fold(member.name) === name);
+  // "Berg, Ana" and "Ana Berg - Acme" are Ana Berg, when that whole name is in the list.
+  const [, last, before] = /^([^,]+), ([^,]+)$/.exec(name) ?? [];
+  const written = [name, last ? `${before} ${last}` : name, name.replace(/\s+[-–—|]\s.*$/, "")];
+  // A first name alone proves little: "Maria - Dana Foods" may be a customer.
+  const full = team.find((member) => fold(member.name) === name || (/\s/.test(member.name.trim()) && written.includes(fold(member.name))));
   if (full) return { member: full, by: "full" };
   const first = team.filter((member) => {
     const theirs = fold(member.name).split(" ");
@@ -146,7 +150,10 @@ const letterwise = (text: string) => [...text.normalize("NFC")].map((letter) => 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** First and last names that are words too: in small letters they are left alone. */
-const ALSO_WORDS = new Set("will mark may june april august grace rose bill art rich sue pat hope faith joy frank drew chase grant miles dale lane young long short brown white black green gray grey king price cook baker butler carter miller smith page field fields hill wood woods stone rivers marsh banks best good rush sharp wise wells an de la le".split(" "));
+const ALSO_WORDS = new Set("will mark may june april august grace rose bill art rich sue pat hope faith joy frank drew chase grant miles dale lane young long short brown white black green gray grey king price cook baker butler carter miller smith page field fields hill wood woods stone rivers marsh banks best good rush sharp wise wells an de la le do does don so no to in on my he we be go me us as at by it up am can but not day sun bell".split(" "));
+
+/** In front of a name or inside it, and no name by itself. */
+const NOT_A_NAME = new Set("dr prof mr mrs ms miss sir herr frau von van der den del della di da do dos das du y e bin ibn".split(" "));
 
 /**
  * A text without the names of our people: whole names, and each part of them, also in small letters unless it is a word. `others`: the customer's people in this
@@ -156,20 +163,26 @@ const ALSO_WORDS = new Set("will mark may june april august grace rose bill art 
  */
 export function hideTeam(text: string, team: readonly Member[], others: readonly string[] = []): string {
   const theirs = new Set(others.map((name) => fold(bare(name)).split(" ")[0]));
+  const middle = new Set<string>();
   const names = team.flatMap(({ name }) => {
-    const parts = name.split(/\s+/);
-    const first = theirs.has(fold(parts[0])) ? [] : [parts[0]];
-    return parts.length > 1 ? [parts.join(" "), ...first, ...(!theirs.has(fold(parts[parts.length - 1])) ? [parts[parts.length - 1]] : [])] : first;
+    // "Berg, Ana" and "Dr. Ana Berg" are Ana and Berg. An initial alone is a letter of other words: "can't" holds the T of "Sam T".
+    const all = name.split(/[\s,]+/).filter(Boolean);
+    const isTitle = (part: string, i: number) => all.length > 1 && NOT_A_NAME.has(fold(part).replace(/\.$/, "")) && (i > 0 ? i < all.length - 1 : /^(dr|prof|mr|mrs|ms|miss|sir|herr|frau)\.?$/i.test(part));
+    const parts = all.filter((part, i) => !isTitle(part, i));
+    const alone = parts.filter((part) => !theirs.has(fold(part)) && (all.length === 1 || part.replace(/[^\p{L}]/gu, "").length > 1));
+    // A part in the middle is hidden only with a capital: "Rotaplum Support Team" takes no "support" out of a sentence.
+    parts.slice(1, -1).forEach((part) => middle.add(part));
+    return all.length > 1 ? [name.replace(/\s+/g, " "), all.join(" "), ...(parts.length > 1 ? [parts.join(" "), `${parts[0]} ${parts[parts.length - 1]}`] : []), ...alone.filter((part) => !middle.has(part) || /^\p{Lu}/u.test(part))] : alone;
   });
   if (names.length === 0) return text;
   // The longest first, so that "Tom Keller" is not left as "[our colleague] Keller". NFC on both sides, so that an accent is one character.
-  const pattern = [...new Set(names.flatMap((name) => [name, name.toUpperCase(), ...(ALSO_WORDS.has(name.toLowerCase()) ? [] : [name.toLowerCase()])].map(letterwise)))].sort((a, b) => b.length - a.length).map(escaped).join("|");
+  const pattern = [...new Set(names.flatMap((name) => [name, name.toUpperCase(), ...(ALSO_WORDS.has(name.toLowerCase()) || NOT_A_NAME.has(name.toLowerCase()) || middle.has(name) ? [] : [name.toLowerCase()])].map(letterwise)))].sort((a, b) => b.length - a.length).map(escaped).join("|");
   // "Zoe" for "Zoë": the text is searched without its accents, letter for letter, and cut where the name stands.
   const written = text.normalize("NFC");
   const letters = letterwise(written);
   let out = "";
   let at = 0;
-  for (const found of letters.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, "gu"))) {
+  for (const found of letters.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])(?!['’][tT](?!\\p{L}))`, "gu"))) {
     out += written.slice(at, found.index) + COLLEAGUE;
     at = found.index + found[0].length;
   }

@@ -2,9 +2,46 @@
 
 Do the steps in order, one at a time. This file names the settings. Their secret values never go in a file, a message or the repository.
 
+**The site is online already.** To put the business report online, only the next part is needed. The stages below say how the site was set up.
+
 There are two stages. **Stage 1** puts the site and the demo online with live mode off. You can do it now. **Stage 2** switches live mode on. It waits for the live check to pass: see step 11.
 
 Vercel's and OpenRouter's screens and limits could not be checked while this was written. If a screen differs from a step, follow the screen and tell the reviewer.
+
+## The day the business report goes live (branch `overnight-1225`)
+
+About 20 minutes. Until step 3 nothing changes for visitors. Vercel's screens could not be looked at while this was written.
+
+**The settings the live site needs** (Vercel, **Settings**, **Environment Variables**, Production; names only, never write a value here):
+
+| Name | For the business report |
+|---|---|
+| `ANTHROPIC_API_KEY` | Reads the conversations and groups the problems. **Without it no report can be made** |
+| `OPENROUTER_API_KEY` | Only for recordings, and for "Add calls" |
+| `ACCESS_CODE` | As before |
+| `LIVE_MODE` | As before: the word `on` |
+| `AI_DAILY_CALL_CAP` | New to decide. One report of 60 conversations takes 61 requests, more when an answer has to be asked again. The 200 of today are about 3 full reports a day |
+| `LIVE_DAILY_CAP` | As before. Here one run is one report |
+| `AI_PROVIDER`, `OPEN_TRY`, `OPEN_TRY_DAILY_USD`, `SPEC_ZDR` | Leave them out |
+
+**The order:**
+
+1. In Vercel, under **Deployments**, write down which deployment is live now. That is the one to go back to.
+2. At console.anthropic.com, check that the key has a monthly limit you can live with.
+3. On GitHub, merge the pull request of `overnight-1225`. Its checks must be green first. Vercel then puts `main` online by itself.
+4. Set `AI_DAILY_CALL_CAP` if you decided on another number, and redeploy.
+
+**Five things to click afterwards,** on a phone too:
+
+1. The home page, then **See the example report**. The first sentence names 5 customers.
+2. In the example: **Show in the conversation** on the first quote. The line is marked.
+3. `/demo`, then `/add`. Both addresses stand in your CV.
+4. `/report`: add three invented conversations from `fixtures/day0/`, type the code, and make the report. It costs less than one cent. This is the only step that uses AI.
+5. On that report: **Save a copy**, then **Delete everything**, then **Open a copy**.
+
+**Back in one step:** Vercel, **Deployments**, the one from step 1, **Instant Rollback**. The settings stay as they are. Reports in people's browsers stay too, but the first version has no page for them.
+
+Afterwards, once a week: `docs/OPERATE.md`.
 
 ## Stage 1: the site and the demo
 

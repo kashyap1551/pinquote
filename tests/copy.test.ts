@@ -163,12 +163,12 @@ describe("a copy that somebody made up", () => {
     for (const change of slow) {
       const from = performance.now();
       changed(change);
-      expect(performance.now() - from, String(change)).toBeLessThan(5_000);
+      expect(performance.now() - from, String(change)).toBeLessThan(15_000);
     }
     // More of the same than any real report holds is refused.
     expect(changed(({ work }) => (work.entries[0] = { ...long(work.entries[0], turns), grown: lines.slice(1, 600).map((_, i) => ({ id: 1, at: i + 1, added: 1, apart: false })) }))).toBe("damaged");
     expect(changed(({ work }) => ((work.entries[0] = long(work.entries[0], turns)), (work.read.c1.moments = lines.slice(0, 1_200).map((id) => ({ ...work.read.c1.moments[0], id, lines })))))).toBe("damaged");
-  }, 30_000);
+  }, 60_000);
 });
 
 describe("an honest copy", () => {

@@ -565,7 +565,7 @@ describe("the example", () => {
 
   it("writes what Markdown would read as a sign as words", () => {
     expect(plain("# [x](http://a) *b*\n1. c")).toBe("\\# \\[x\\](http://a) \\*b\\* 1. c");
-    expect(plain("1. c")).toBe("\\1. c");
+    expect(plain("1. c")).toBe("1\\. c");
   });
 });
 

@@ -5,7 +5,7 @@ import { MAX_LINES } from "../live/limits";
 import { MAX_CHARACTERS, sizeOf } from "../transcript/gate";
 import type { Line } from "../transcript/parse";
 import { redactText } from "../transcript/redact";
-import { MOMENTS_SYSTEM, momentsUser, PROBLEMS_SYSTEM } from "../ai/businessPrompts";
+import { MOMENTS_SYSTEM, momentsUser, PROBLEMS_SYSTEM, problemsUser } from "../ai/businessPrompts";
 import { groupMoments, readMoments } from "./analyse";
 import { MAX_FILES } from "./conversation";
 import { MAX_DESCRIPTION, MAX_MOMENTS, MAX_SUMMARY } from "./limits";
@@ -44,7 +44,7 @@ const memory: Counter = { day: "", runs: 0 };
 /** A run of the daily cap is one report: each of its conversations, and the grouping. */
 const allowed = (env: Record<string, string | undefined>, deps: Deps) => takeRun(env, deps.counter ?? memory, deps.now?.() ?? new Date(), MAX_FILES + 1);
 
-const clean = (text: string) => redactText(text.replace(/[\r\n\p{Zl}\p{Zp}]+/gu, " ").trim()).text;
+const clean = (text: string) => redactText(text.replace(/[\r\n\v\f\u0085\p{Zl}\p{Zp}]+/gu, " ").trim()).text;
 
 type Chat = GroqClient["chat"];
 /** `tries`: what visitors without a code have used today (PQ-64). */
@@ -119,6 +119,6 @@ export async function handleGroup(request: Request, deps: BusinessDeps = {}): Pr
   const business = redactText(body.data.business).text;
   if (new Set(moments.map((m) => m.id)).size < moments.length) return refuse(400, "conversation");
   const known = moments.map((m) => ({ ...m, conversation: m.id, quote: "", lines: [], severity: "low" as const }));
-  return withChat(request, deps, open, "problems", worstTryUsd("problems", PROBLEMS_SYSTEM, JSON.stringify(body.data)), async (chat) => ({ groups: await groupMoments(business, known, new Map(moments.map((m) => [m.id, m.type])), [], chat) }));
+  return withChat(request, deps, open, "problems", worstTryUsd("problems", PROBLEMS_SYSTEM, problemsUser(business, moments)), async (chat) => ({ groups: await groupMoments(business, known, new Map(moments.map((m) => [m.id, m.type])), [], chat) }));
 }
 

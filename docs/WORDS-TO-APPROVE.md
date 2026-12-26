@@ -370,6 +370,9 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 342 | This browser can’t keep this copy: there is no room for it, or saving is switched off. What was here before is still here. | “Your report”, at the end, fault | PQ-73 |
 | 343 | Your marks and notes could not be read, so they are not in the copy. | “Your report”, at the end, fault | PQ-73 |
 | 344 | “Save a copy” makes a file on your own device with all of it, names included. It is sent nowhere. “Delete everything” can’t delete that file: delete it yourself. | Privacy page, “If you make a report on your business” | PQ-73 |
+| 345 | This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation. | “Your report”, a row of the list, fault | PQ-76 |
+| 346 | This is an email as a mail program saves it, and it can’t be read yet. “Where do I find my conversations?” says how to add emails as text. | “Your report”, a row of the list, fault | PQ-76 |
+| 347 | It is one conversation | “Your report”, a row of the list, button | PQ-76 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

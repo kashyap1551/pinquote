@@ -7,16 +7,19 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **Only invented conversations so far.** The same family of AI models wrote them, their planted answers and much of the product. How it does on real ones is not known.
 - **Planted problems are missed.** One of ten in each of the three runs as they were made, and still one in run 2 with the rule that was corrected afterwards ([EVALUATION.md](EVALUATION.md)). The test prints totals only, so it is not known which.
 - **English instructions, English checks.** Other languages are read, but nothing was measured with them. The list of names that are also words is English.
-- **Names.** Your team's names are hidden by code. A name that is also a word, such as "Will", stays when it is written in small letters. Names of customers are shown and are sent as written.
+- **Names.** Your team's names are hidden by code. A name that is also a word, such as "Will", stays when it is written in small letters. So does the middle part of a longer name. Names of customers are shown and are sent as written.
 - **A first name that a colleague and the customer share stays** in that customer's quotes: hiding it would hide the customer's own name too.
 - **When it is not known who had some of the conversations,** and one person had all the others, at least half, the problem counts as that person's.
 - **Whether a customer is lost** is what the last sales call with a date says. Of two on the same day, the later in the list counts.
 - **A customer called like one of your people and more,** such as “Ana Silva Santos” beside your Ana Silva, loses the part that is your colleague's name. Correct it on the row.
 - **WhatsApp chats and meeting files were tried with invented files only.** WhatsApp, Zoom and Google Meet show no example of theirs, so how the lines look is partly a guess.
 - **A chat that grew is read in two steps,** when its older part was read and still counts: only its new messages are sent, with a few older ones before them. A question that was open last month and is answered in the new messages still counts as open. No AI run has measured this way of reading.
-- **A message that was edited or deleted later** stays as it was when you first added the chat.
+- **A message that was edited or deleted later** stays as it was when you first added the chat. A last message that was deleted, with another one sent in the same minute, is taken for one that was edited.
 - **Whether a chat is there already** is told by its words, days and times. A chat saved in another time zone isn't noticed, and neither is text without days whose names changed. Then remove the older one.
 - **A chat that goes on after a fix** counts among the conversations before and after it, also when only a "thank you" came after.
+- **Of one table, the first 2,000 conversations are looked at, and of one .zip about 20 million characters of text.** A report takes 60 conversations.
+- **An email as a mail program saves it (.eml) can't be read.** The row says so. Emails copied into one text file can.
+- **A promise that one person makes can still count for the business** when other people take the complaints about it.
 - **The table that Zendesk saves cannot be used:** it holds no messages.
 - **A small team can hide a real problem.** When one person stands behind three quarters of a problem's conversations, the report treats it as that person's, also when the cause is the business.
 - **A colleague who is missing in your team list counts as a customer.** The row of each file shows who is on which side.
@@ -28,6 +31,7 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **A recording with two customers:** 74.8% of the words were given to the right side in the one that was tried, 99.6% or more in the other seven.
 - **A transcript of a recording is not saved until you use it.** The browser asks before the page is closed.
 - **The report is kept in one browser.** Another one has it only after you save a copy there and open it. Two copies are never put together: the one you open takes the place of the other.
+- **Two tabs, and no room left in the browser:** what one tab could not save is lost as soon as the other one saves or deletes.
 - **A copy is not locked.** Whoever has the file can read it. When it is opened, every quote is looked up in the conversation that the file holds. Somebody who changes a conversation and its quote alike is not noticed.
 
 ## Known limits of the first version

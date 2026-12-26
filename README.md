@@ -38,7 +38,7 @@ Not tested with users yet. One invented company, 60 invented conversations, ten 
 
 ## How the report is made
 
-You add text files, subtitles, WhatsApp chats, saved emails, a table of messages or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
+You add text files, subtitles, WhatsApp chats, emails copied into a text file, a table of messages or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
 
 A main problem needs at least two customers. With fewer than five sales calls behind it, the report says that there are too few to conclude anything about won and lost.
 

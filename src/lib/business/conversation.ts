@@ -20,6 +20,10 @@ export type Draft = {
   format: Format;
   turns: Turn[];
   messages: number;
+  /** The customer before the team took a part of the name, and after it. */
+  called?: { from: string; to: string };
+  /** A table that does not say which messages belong together. */
+  several?: boolean;
   /** In the order they first speak. */
   speakers: string[];
   type: ConversationType;
@@ -82,7 +86,8 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 
 /** "Mon, 28 Sep 2026 10:21" and "September 28, 2026". shortcut: English months only; the person fills in the rest. */
 export function dateInWords(text: string): string {
-  const [, day, month, year] = /(?<!\d)(\d{1,2})\.?\s+(\p{L}{3,})\.?\s+(\d{4})/u.exec(text) ?? (/(\p{L}{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/u.exec(text) ?? []).map((part, i, all) => all[[0, 2, 1, 3][i]]);
+  // No month has more than 20 letters: without a limit one endless word is searched again from each of its letters.
+  const [, day, month, year] = /(?<!\d)(\d{1,2})\.?\s+(\p{L}{3,20})\.?\s+(\d{4})/u.exec(text) ?? (/(?<!\p{L})(\p{L}{3,20})\.?\s+(\d{1,2}),?\s+(\d{4})/u.exec(text) ?? []).map((part, i, all) => all[[0, 2, 1, 3][i]]);
   const at = month ? MONTHS.indexOf(month.slice(0, 3).toLowerCase()) : -1;
   return at === -1 ? "" : realDate(Number(year), at + 1, Number(day));
 }
@@ -237,10 +242,14 @@ function fromName(file: string): { type: ConversationType | null; result: SalesR
   return { type, result, customer: NOT_A_CUSTOMER.test(name) || !/\p{L}{2}/u.test(name) ? "" : name };
 }
 
+/** What meeting programs and people put in brackets behind a name that is no company: a role, a device, how to speak of somebody. */
+const PRONOUN = "(?:she|her|hers|he|him|his|they|them|theirs|ze|zir|xe|xem|sie|ihr|er|ihm|elle|il|ella|él|any|all pronouns)";
+const NO_COMPANY = new RegExp(`^(?:guest|external|host|co-?host|customer|client|unverified|me|you|owner|founder|co-?founder|manager|director|ceo|cto|cfo|coo|iphone|ipad|android|mobile|phone|laptop|desktop|pc|mac|${PRONOUN}(?:\\s*[/,|]\\s*${PRONOUN})*|gm|vp|work|home|office|sales|support|service|.*\\b(?:iphone|ipad|galaxy|pixel)\\b.*|(?:she|he|they)\\s*/.*|.*\\b(?:manager|director|officer|assistant|owner))$`, "i");
+
 /** A company in brackets after a customer's name, else the first customer's own name. */
 function customerOf(speakers: readonly string[], ours: readonly string[]): string {
   const theirs = speakers.filter((speaker) => !ours.includes(speaker));
-  const company = theirs.map((speaker) => /\(([^()]+)\)\s*$/.exec(speaker)?.[1].trim()).find((inside) => inside && !/^(guest|external|host|customer|client|unverified)$/i.test(inside));
+  const company = theirs.flatMap((speaker) => [...speaker.matchAll(/\(([^()]+)\)/g)].map(([, inside]) => inside.trim())).find((inside) => inside && !NO_COMPANY.test(inside));
   // "Speaker 2" is no customer: with it, every such conversation would count as one and the same.
   return company ?? (theirs[0] && !isLabel(bare(theirs[0])) ? bare(theirs[0]) : "");
 }
@@ -291,7 +300,10 @@ export const retype = (draft: Draft, team: readonly Member[]): Draft => (draft.g
 /** The same file after the team in the description changed. */
 export function rematch(draft: Draft, team: readonly Member[]): Draft {
   const side = sideOf(draft.speakers, draft.turns, team);
-  return { ...retype({ ...draft, ...side }, team), customer: customerOnly(draft.customer, team) || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "") };
+  // A name is saved at each letter: "Dana" on the way to "Dana Berg" takes nothing from "Dana Foods" for good.
+  const from = draft.called && draft.called.to === draft.customer ? draft.called.from : draft.customer;
+  const to = customerOnly(from, team) || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "");
+  return { ...retype({ ...draft, ...side }, team), customer: to, called: to !== from ? { from, to } : undefined };
 }
 
 export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
@@ -299,6 +311,11 @@ export function readDraft(fileName: string, text: string, team: readonly Member[
   const { format, turns, messages } = readTurns(text);
   return draftOf(file, fromName(file), format, turns, messages, text, team);
 }
+
+const othersIn = (draft: Pick<Draft, "speakers" | "ours">): number => draft.speakers.filter((speaker) => !draft.ours.includes(speaker)).length;
+
+/** Whether the messages of a table may be of several customers, and the person has not said that they are one conversation. */
+export const maySeveral = (draft: Draft): boolean => draft.several === true && draft.ours.length > 0 && othersIn(draft) > 1;
 
 /** All conversations of a file: one, those a table holds, or the parts of a chat that goes over months. Null: a table without the columns it needs. */
 export function readDrafts(fileName: string, text: string, team: readonly Member[]): Draft[] | null {
@@ -308,12 +325,14 @@ export function readDrafts(fileName: string, text: string, team: readonly Member
   const file = repairName(fileName).normalize("NFC");
   // One program wrote the whole table: a day above 12 in one conversation says how it is written in all.
   const order = orderIn(talks.flatMap((talk) => talk.turns));
-  return talks.map(({ name, turns: read }) => {
+  return talks.map(({ name, turns: read, unsure }) => {
     const turns = read.map((turn) => ({ ...turn, start: dateIn(turn.start!) || SHORT_DAY.test(turn.start!) || !dateInWords(turn.start!) ? turn.start : `${dateInWords(turn.start!)} ${turn.start}` }));
     // Some programs save the newest message first.
     const [first, last] = [turns[0], turns[turns.length - 1]];
     const newestFirst = (order ? [order] : (["day", "month"] as const)).every((o) => momentOf(last.start!, o) < momentOf(first.start!, o));
-    return draftOf(name ? `${file}, ${name}` : file, { type: null, result: "", customer: "" }, "text", newestFirst ? turns.reverse() : turns, turns.length, "", team, order);
+    const draft = draftOf(name ? `${file}, ${name}` : file, { type: null, result: "", customer: "" }, "text", newestFirst ? turns.reverse() : turns, turns.length, "", team, order);
+    // Nothing says which messages belong together: with more than one customer in it, these may be several conversations.
+    return (!name || unsure) && othersIn(draft) > 1 ? { ...draft, several: true } : draft;
   });
 }
 
@@ -339,6 +358,7 @@ function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format
   const customer = subject && (called === plain(subject) || (called.length >= 15 && plain(subject).startsWith(called))) ? "" : name.customer;
   // "won" or "lost" in the name is said of a sales call, whoever had it.
   const guessed = name.type === null && !name.result;
+  const theirs = customerOnly(customer, team) || (side.ours.length > 0 ? customerOf(speakers, side.ours) : "");
   const type = name.type ?? (name.result && format !== "email" ? "sales" : guessType({ format, turns, person: side.person }, team));
   return {
     file,
@@ -350,7 +370,8 @@ function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format
     guessed,
     date: dateOf(file, text, format, turns),
     result: type === "sales" ? name.result : "",
-    customer: customerOnly(customer, team) || (side.ours.length > 0 ? customerOf(speakers, side.ours) : ""),
+    customer: theirs,
+    ...(customer && theirs !== customer ? { called: { from: customer, to: theirs } } : {}),
     ...side,
   };
 }

@@ -66,7 +66,7 @@ export function endOf(model: Model, moment: Moment): string {
 export const piecesOf = (quote: string): string[] => quote.split(PART_JOIN);
 
 /** Words that Markdown would read as a heading, a list, a link or a picture stay words. */
-export const plain = (text: string): string => text.replace(/\s+/g, " ").replace(/([\\`*_[\]<>#|~])/g, "\\$1").replace(/^([-+]|\d+(?=[.)]))/, "\\$1");
+export const plain = (text: string): string => text.replace(/\s+/g, " ").replace(/([\\`*_[\]<>#|~])/g, "\\$1").replace(/^([-+])/, "\\$1").replace(/^(\d+)([.)])/, "$1\\$2");
 
 const quoted = (model: Model, m: Moment) => `- “${piecesOf(m.quote).map(plain).join("” … “")}” (${plain(sourceOf(model, m))})`;
 

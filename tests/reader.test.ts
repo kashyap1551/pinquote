@@ -188,7 +188,11 @@ describe("whose words they are, in harder files", () => {
   });
 
   it("a name like one of ours is asked about", () => {
-    for (const label of ["Aisha R.", "Rahman, Aisha", "A. Rahman", "Aisha from Rotaplum"]) expect(readDraft("a.txt", `${lines("Dana")}${label}: Me too.\n${label}: Yes.\n`, team).check, label).toEqual([label]);
+    for (const label of ["Aisha R.", "A. Rahman", "Aisha from Rotaplum"]) expect(readDraft("a.txt", `${lines("Dana")}${label}: Me too.\n${label}: Yes.\n`, team).check, label).toEqual([label]);
+  });
+
+  it("a whole name of ours in the other order, or with the company behind it, is ours (PQ-76)", () => {
+    for (const label of ["Rahman, Aisha", "Aisha Rahman - Rotaplum"]) expect(readDraft("a.txt", lines("Dana").replaceAll("Aisha Rahman", label), team), label).toMatchObject({ ours: [label], person: "Aisha Rahman", check: [] });
   });
 
   it("a call with clock times stays a call", () => {

@@ -34,7 +34,9 @@ test("the landing's hero: the buttons in one row, one note of at most two lines 
   // What a first-time visitor needs is in the first screen: the buttons and the note. The early line and the links may follow below it.
   for (const element of [demo, add, note]) await expect(element).toBeInViewport({ ratio: 1 });
 
-  const [d, a, h, n, e, l] = await Promise.all([demo, add, headline, note, early, links].map((element) => element.boundingBox()));
+  // All in the same moment: the page may still be sliding in.
+  const elements = await Promise.all([demo, add, headline, note, early, links].map((element) => element.elementHandle()));
+  const [d, a, h, n, e, l] = await page.evaluate((all) => all.map((element) => element!.getBoundingClientRect().toJSON() as DOMRect), elements);
   // The same height, the first aligned with the headline.
   expect(d!.height).toBeCloseTo(a!.height, 2);
   expect(Math.abs(d!.x - h!.x)).toBeLessThanOrEqual(1);
@@ -57,8 +59,9 @@ test("the landing's hero: the buttons in one row, one note of at most two lines 
   expect(n!.height, "lines of the note").toBeLessThanOrEqual(mostLines * lineHeight + 0.5);
   expect(e!.y).toBeGreaterThan(n!.y + n!.height - 1);
   expect(l!.y).toBeGreaterThan(e!.y + e!.height - 1);
-  const [first, second] = await Promise.all([links.getByRole("link").nth(0).boundingBox(), links.getByRole("link").nth(1).boundingBox()]);
-  expect(first!.y).toBeCloseTo(second!.y, 1);
+  // Both in the same moment: the page may still be sliding in.
+  const [first, second] = await links.getByRole("link").evaluateAll((all) => all.map((link) => link.getBoundingClientRect().y));
+  expect(first).toBeCloseTo(second, 1);
 
   await expect(note).toHaveText(HOME.exampleNote);
   await expect(page.locator("[data-code-note] a")).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");

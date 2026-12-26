@@ -14,21 +14,35 @@ import { piecesOf, type Entry } from "./business";
 export const MAX_BYTES = MAX_CHARACTERS * 8;
 /** Of a chat or a table, which can hold many conversations, this much is read. */
 const MAX_FILE_BYTES = 4_000_000;
+/** So many conversations of one table are looked at. The list is full long before. */
+const MAX_COMPARED = 2_000;
+/** "tickets.csv, 5521" is number 5521. */
+const ticketOf = (file: string): string => /\.[ct]sv, (.+)$/i.exec(file)?.[1] ?? "";
+/** All the text of one .zip: a small one can name the same large file a thousand times. */
+const MAX_UNPACKED = 20_000_000;
 /** Media in a chat's .zip can be large; only its text is unpacked. */
 const MAX_ZIP_BYTES = 200_000_000;
 
-type Source = Pick<File, "name" | "size" | "arrayBuffer"> & { damaged?: true };
+/** `arrayBuffer` gives null for a file of a .zip that holds too much. */
+type Source = Pick<File, "name" | "size"> & { arrayBuffer: () => Promise<ArrayBuffer | null>; damaged?: true };
 
 /** A .zip as the text files in it, named after it when it holds one. */
-async function unpacked(file: Source): Promise<Source[]> {
+async function unpacked(file: File | Source): Promise<Source[]> {
   if (!/\.zip$/i.test(file.name)) return [file];
   const damaged: Source[] = [{ name: file.name, size: 0, arrayBuffer: file.arrayBuffer, damaged: true }];
   if (file.size > MAX_ZIP_BYTES) return damaged;
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const bytes = new Uint8Array((await file.arrayBuffer())!);
     const texts = isZip(bytes) ? textsIn(bytes, MAX_FILE_BYTES) : [];
     if (texts.length === 0) return damaged;
-    return texts.map(({ name, read }) => ({ name: texts.length === 1 ? `${file.name.replace(/\.zip$/i, "")}.${name.split(".").at(-1)}` : name, size: 0, arrayBuffer: async () => (await read()).buffer }));
+    let room = MAX_UNPACKED;
+    const unpack = async (read: () => Promise<Uint8Array<ArrayBuffer>>) => {
+      if (room <= 0) return null;
+      const text = await read();
+      room -= text.length;
+      return text.buffer;
+    };
+    return texts.map(({ name, read }) => ({ name: texts.length === 1 ? `${file.name.replace(/\.zip$/i, "")}.${name.split(".").at(-1)}` : name, size: 0, arrayBuffer: () => unpack(read) }));
   } catch {
     return damaged;
   }
@@ -42,10 +56,16 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
   for (const file of (await Promise.all(files.map(unpacked))).flat()) {
     const bad = (why: Entry["bad"]) => found.push({ file: file.name, bad: why, drafts: [] });
     try {
-      const bytes = file.damaged || file.size > MAX_FILE_BYTES ? null : new Uint8Array(await file.arrayBuffer());
+      const held = file.damaged || file.size > MAX_FILE_BYTES ? null : await file.arrayBuffer();
+      const bytes = held && new Uint8Array(held);
       const read = file.damaged ? "zip" : !bytes || bytes.length > MAX_FILE_BYTES ? "too_big" : decodeText(bytes);
       if (typeof read === "string") {
         bad(read);
+        continue;
+      }
+      // As a mail program saves it, with the letters packed: its words can't be read.
+      if (/\.eml$/i.test(file.name) && /^(received|delivered-to|mime-version|content-transfer-encoding|return-path|message-id):/im.test(read.text.slice(0, 20_000))) {
+        bad("mail");
         continue;
       }
       const drafts = readDrafts(file.name, read.text, team);
@@ -75,7 +95,13 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
     }
     // One program wrote the table: its conversations are different ones, however alike they begin.
     const there = new Set(talks.length > 1 ? list.map((entry) => entry.key) : []);
-    for (const parts of talks) {
+    const numbers = new Set(talks.length > MAX_COMPARED ? list.map((entry) => ticketOf(entry.file)).filter(Boolean) : []);
+    for (const [n, parts] of talks.entries()) {
+      // Later in the table only what has the number of one that is there: it may have grown.
+      if (n >= MAX_COMPARED && !numbers.has(ticketOf(parts[0].file))) {
+        leftOut++;
+        continue;
+      }
       const whole = parts.length > 1 ? joinChat(parts) : parts[0];
       const old = whole.turns.length > 0 ? oldOf(talks.length > 1 ? list.filter((entry) => there.has(entry.key)) : list, whole) : null;
       if (old?.again.kind === "same" && old.again.added > 0) {
@@ -127,8 +153,14 @@ function grow(entries: readonly Entry[], { chat, again }: Old, now: Draft, isRea
     const theirs = new Set(of.map((speaker) => renamed.get(speaker) ?? speaker));
     return [...new Set(turns.map((turn) => turn.speaker))].filter((speaker) => !draft.speakers.includes(speaker) && theirs.has(speaker));
   };
+  /** One more customer in a table that does not say which messages belong together. */
+  const another = (draft: Draft, turns: readonly Turn[]) => {
+    const ours = [...draft.ours, ...now.ours.map((speaker) => renamed.get(speaker) ?? speaker)];
+    return now.several === true && turns.some(({ speaker }) => !draft.speakers.includes(speaker) && !ours.includes(speaker));
+  };
   const longer = (draft: Draft, turns: Turn[]): Draft => ({
     ...draft,
+    ...(another(draft, turns) ? { several: true } : {}),
     turns,
     messages: messagesIn(draft.format, turns),
     speakers: [...new Set([...draft.speakers, ...turns.map((turn) => turn.speaker)])],

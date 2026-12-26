@@ -69,6 +69,11 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
               </select>
             </label>
           )}
+          {needsOf(entry) === "several" && (
+            <button type="button" className="k-btn2 mt-2" onClick={() => set({ ...entry, draft: { ...draft, several: undefined } })}>
+              {WORK.oneTalk}
+            </button>
+          )}
           {needsOf(entry) === "check" && (
             <button type="button" className="k-btn2 mt-2" onClick={() => set({ ...entry, checked: true })}>
               {WORK.sideRight}
