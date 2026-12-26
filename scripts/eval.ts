@@ -22,6 +22,7 @@ import { nightRecordings } from "../src/lib/day0/nightRecordings";
 import { audioEval, RECORDINGS_DIR } from "../src/lib/day0/audioEval";
 import { HARD_DIR } from "../src/lib/day0/hardSet";
 import { NIGHT_DIR } from "../src/lib/day0/night";
+import { companiesEval, COMPANIES_RAW, COMPANIES_RESULTS } from "../src/lib/day0/companiesEval";
 import { rotaplumEval } from "../src/lib/day0/rotaplumEval";
 import { hardAudioEval } from "../src/lib/day0/hardEval";
 import { specZdrCheck } from "../src/lib/day0/specZdrCheck";
@@ -35,6 +36,10 @@ import { audioStandIn } from "../tests/fixtures/audioStandIn";
 import { siteStandIn } from "../tests/fixtures/siteStandIn";
 import { standIn } from "../tests/fixtures/smokeStandIn";
 
+// PQ-68: the business report on four invented companies it has never seen, three times each (src/lib/day0/companiesEval.ts).
+// npm run eval -- --companies --dry                 what would be sent and what it could cost; nothing is sent
+// PINQUOTE_NIGHT_USD=1 npm run eval -- --companies  the paid run, typed by the owner: at most that many dollars, all tries together
+//
 // PQ-59: the business report on the invented company Rotaplum, scored against its planted problems (src/lib/day0/rotaplumEval.ts).
 // npm run eval -- --rotaplum --round-1 --dry        shows the plan; nothing is sent
 // npm run eval -- --rotaplum --round-1 [--model=x]  20 conversations. Paid: only with PINQUOTE_NIGHT_USD set by the owner, the most the night may cost
@@ -104,6 +109,16 @@ const kept =
 
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
+  if (args.includes("--companies")) {
+    if (args.some((a) => a !== "--companies" && a !== "--dry")) {
+      console.error("Use: npm run eval -- --companies [--dry]");
+      return 1;
+    }
+    const loadSettings = () => {
+      if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+    };
+    return companiesEval({ dry: args.includes("--dry"), env: process.env, loadSettings, say: (line) => console.log(line), publish: (markdown) => writeFileSync(COMPANIES_RESULTS, markdown), keep: (name, value) => writeJson(join(COMPANIES_RAW, `${name}.json`), value) });
+  }
   if (args.includes("--rotaplum")) {
     const loadSettings = () => {
       if (existsSync(".env.local")) process.loadEnvFile(".env.local");

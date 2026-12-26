@@ -14,8 +14,8 @@ export type Row = { id: string; file: string; date: string; type: ConversationTy
 /** One line of a CSV file, with quotes. */
 const cells = (row: string): string[] => [...row.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] === undefined ? m[2] : m[1].replace(/""/g, '"')));
 
-export function readRows(folder: string): Row[] {
-  const [head, ...rest] = readFileSync(join(folder, "conversations.csv"), "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).map(cells);
+export function readRows(folder: string, table = join(folder, "conversations.csv")): Row[] {
+  const [head, ...rest] = readFileSync(table, "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).map(cells);
   const at = (row: string[], name: string) => row[head.indexOf(name)] ?? "";
   return rest.map((row) => ({
     id: at(row, "id"),
@@ -40,8 +40,8 @@ export function fileOf(folder: string, id: string): string {
 
 export type Item = { row: Row; text: string; name: string };
 
-export const readSet = (folder: string): Item[] =>
-  readRows(folder).map((row) => {
+export const readSet = (folder: string, table?: string): Item[] =>
+  readRows(folder, table).map((row) => {
     const name = fileOf(folder, row.id);
     return { row, name, text: readFileSync(join(folder, name), "utf8") };
   });

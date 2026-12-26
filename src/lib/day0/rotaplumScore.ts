@@ -6,7 +6,7 @@ import { FIXES, type Fix } from "../business/types";
 
 export const FIX_WORDS: Record<string, Fix> = { offer: "offer", promise: "promise", "missing answer": "missing_answer", missing_answer: "missing_answer", conversation: "conversation" };
 
-const said = z.object({ conversation: z.coerce.string(), quote: z.string() });
+const said = z.object({ conversation: z.coerce.string(), quote: z.string(), /** Whose words: only the companies of PQ-68 say it. */ side: z.enum(["customer", "us"]).optional() });
 
 export const answersSchema = z.object({
   problems: z.array(
@@ -72,6 +72,15 @@ function match(reported: readonly Reported[], planted: readonly Planted[], among
 }
 
 /**
+ * Whether a reported problem is the planted habit of one person: it shares enough with it, and with no other planted problem more. The habit
+ * may share its conversations with other problems, and then a right report of those is not a report of the habit (PQ-68).
+ */
+export function isHabit(reported: Pick<Reported, "conversations">, habit: Planted, planted: readonly Planted[], among: ReadonlySet<string>): boolean {
+  const shared = overlap(reported, conversationsOf(habit, among));
+  return shared > 0 && planted.every((p) => p === habit || overlap(reported, conversationsOf(p, among)) <= shared);
+}
+
+/**
  * `among`: the conversations that were read, with the customer of each. A planted problem that fewer than 2 of their customers show cannot be
  * found in them and is not asked for (it matters for round 1 only; for all 60 every planted problem counts).
  */
@@ -81,9 +90,9 @@ export function score(answers: Answers, report: Scored, among: ReadonlyMap<strin
   const planted = whole ? answers.problems : answers.problems.filter((p) => new Set([...conversationsOf(p, ids)].map((id) => among.get(id)!.customer)).size >= 2);
   const main = match(report.main, planted, ids);
   const alone = match(report.onePerson, planted, ids);
-  // One person's problem is found under the one-person line only, and not when any problem of the business holds it too, also one that stands for another planted problem.
+  // One person's problem is found under the one-person line only, and not when a problem of the business is that habit too.
   const right = new Map(planted.flatMap((p) => {
-    const hit = p.scope === "team" ? main.get(p.id) : report.main.some((r) => overlap(r, conversationsOf(p, ids)) > 0) ? undefined : alone.get(p.id);
+    const hit = p.scope === "team" ? main.get(p.id) : report.main.some((r) => isHabit(r, p, planted, ids)) ? undefined : alone.get(p.id);
     return hit ? [[p.id, hit] as const] : [];
   }));
   const used = new Set(report.main.flatMap((r) => r.conversations));

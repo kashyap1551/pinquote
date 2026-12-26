@@ -56,7 +56,12 @@ export type Run = { conversations: Conversation[]; moments: Moment[]; dropped: n
 export async function readAll(conversations: Conversation[], description: string, chat: Chat): Promise<Run> {
   const team = teamOf(description);
   const business = withoutTeam(description, team);
-  const read = await Promise.all(conversations.map((conversation) => readMoments(business, conversation, team, chat)));
+  // All are waited for, also when one fails: an answer that is on its way is paid, and is saved for the next try.
+  const ended = await Promise.allSettled(conversations.map((conversation) => readMoments(business, conversation, team, chat)));
+  const read = ended.map((end) => {
+    if (end.status === "rejected") throw end.reason;
+    return end.value;
+  });
   const moments = read.flatMap((r) => r.moments);
   const groups = await groupMoments(business, moments, new Map(conversations.map((c) => [c.id, c.type])), team, chat);
   return { conversations, moments, dropped: read.reduce((sum, r) => sum + r.dropped, 0), groups, report: buildReport(conversations, moments, groups) };
