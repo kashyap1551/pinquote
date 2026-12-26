@@ -21,6 +21,9 @@ export type Ledger = {
   round1Runs: string[];
   /** The instructions and the models of the final run, set when it starts. No other may run on all 60 after that. */
   frozen?: string;
+  /** PQ-68: how often the test of the four companies was started, and what its first complete result was, with the rules that scored it. */
+  starts?: number;
+  first?: { day: string; rules: string; result: string };
 };
 
 function writeJson(path: string, value: unknown): void {

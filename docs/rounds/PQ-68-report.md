@@ -24,19 +24,34 @@ The owner starts it with `PINQUOTE_NIGHT_USD=1 npm run eval -- --companies`. It 
 
 The first try was different: the perfect AI found 14 of 18 and missed the mark for the one-person habit. Two causes, both corrected before any run:
 
-1. **The scoring was wrong.** The habit shares conversations with other planted problems, and a right report of those was counted as a report of the habit. Now a problem counts as the habit only when it shares more with it than with any other, or as much. The saved scores of the 60 conversations stay the same with this rule.
+1. **The scoring was wrong.** The habit shares conversations with other planted problems, and a right report of those was counted as a report of the habit. Now a problem counts as the habit only when it shares more with it than with any other, or as much. The saved scores of the 60 conversations stay the same with this rule (`npx tsx scripts/rescore.ts`: found 10, 9 and 10 of 10; fix right 10, 8 and 10, as after PQ-66).
 2. **One planted problem did not fit the product's own rule.** In the freight company a problem of the team rested on one person in 3 of its 4 conversations. Its writer corrected it, told only the numbers. A check for this was added for all four.
 
 ## Checks
-- `npm run verify`: exit 0, 847 tests.
+- `npm run verify`: exit 0, 847 tests; 859 after the checker's faults.
 - The browser tests were not run again for this commit: it changes scripts, tests and documents only, and nothing of the site. They ran on the commit before and run on the next.
-- Without `PINQUOTE_NIGHT_USD` the command says "Nothing was sent" and ends with 1. The tests show that it stops before 95% of the amount, goes on after a stop without paying twice, and refuses other instructions, models or conversations once it has started.
+- Without `PINQUOTE_NIGHT_USD` the command says "Nothing was sent" and ends with 1. The tests show that it stops before 95% of the amount, goes on after a stop without asking again for an answer it has, and refuses other instructions, models or conversations once it has started.
 
 ## Screenshots
 None: nothing of the site changed.
 
 ## Checker
-Runs after this commit. Its result is in the next commit of this round.
+The round-checker looked at commit 15ad3d7 and found 11 faults. It found no way to pay more than the limit. Corrected in the next commit, before any run:
+
+| Fault | Now |
+|---|---|
+| After a failed result somebody could change a rule and get a new page for nothing, without a trace | The first result is kept, and a later page says "Scored again" and shows it |
+| "Never pays twice" was not true for an answer that was paid and could not be used | It says "every answer that could be used is saved" |
+| A run that stops was not mentioned anywhere | The page says how often the test was started |
+| "Everything's fine" was not seen as following the order; a quote with the complaint and the order was ignored | Both are |
+| The checks of the planted answers passed empty quotes, empty traps, a wrong colleague and complaints of our own side | They fail; tests added. All four companies still have 0 faults |
+| Three of the marks were never seen to fail in a test | Each mark is tested at its edge and one step past it |
+| `EVALUATION.md` did not say that one company was corrected | It does, and so does the page |
+| The page did not name the company for two of the marks | Two columns more |
+| `checkCompanies.ts` could not fail on the made-up AIs | It can, and looks at all three runs |
+| The cost could be an upper limit without saying so | "at most" |
+
+One stays as a limit and is written in `EVALUATION.md`: a very wide problem that holds the habit among many other conversations is not seen as the habit.
 
 ## Live runs
 None. Nothing was sent. Prompt hash unchanged: 199999f37e88.

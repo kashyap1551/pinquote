@@ -36,6 +36,9 @@ const TRAPS: Record<Company, string[]> = {
   bakery: ["not_about_us", "true_but_unsure"],
 };
 
+/** In how many conversations a trap stands, where the plan says so. */
+const TRAP_SIZE: Record<string, number> = { same_customer_three_times: 3 };
+
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** What is wrong with the planted answers, by number only: where a quote does not stand, on which side, and which count of the plan is not met. */
@@ -50,7 +53,8 @@ export function plantedFaults(name: Company, answers: CompanyAnswers, items: rea
       faults.push(`conversation ${item.row.id} cannot be used`);
     }
   }
-  const sideOf = (id: string, quote: string) => talks.get(id)?.lines.filter((line) => flat(line.text).includes(flat(quote))).map((line) => (line.role === "customer" ? "customer" : "us")) ?? [];
+  // Fewer than three words prove nothing.
+  const sideOf = (id: string, quote: string) => (flat(quote).split(" ").length < 3 ? undefined : talks.get(id))?.lines.filter((line) => flat(line.text).includes(flat(quote))).map((line) => (line.role === "customer" ? "customer" : "us")) ?? [];
   const evidence = answers.problems.flatMap((p) => p.evidence.map((e, i) => ({ ...e, at: `${p.id} evidence ${i + 1} (conversation ${e.conversation})` })));
   for (const e of evidence) {
     const sides = sideOf(e.conversation, e.quote);
@@ -58,7 +62,7 @@ export function plantedFaults(name: Company, answers: CompanyAnswers, items: rea
     need(sides.length === 0 || (e.side !== undefined && sides.includes(e.side)), `${e.at}: said by the other side`);
   }
   answers.good_answers.forEach((g, i) => need(sideOf(g.conversation, g.quote).includes("us"), `good answer ${i + 1} (conversation ${g.conversation}): not said by our side there`));
-  answers.one_off.forEach((o, i) => need(sideOf(o.conversation, o.quote).length > 0, `one-off ${i + 1} (conversation ${o.conversation}): not in it`));
+  answers.one_off.forEach((o, i) => need(name === "bakery" ? sideOf(o.conversation, o.quote).includes("customer") : sideOf(o.conversation, o.quote).length > 0, `one-off ${i + 1} (conversation ${o.conversation}): not in it${name === "bakery" ? ", or not said by the customer" : ""}`));
 
   need(items.length === 24 && new Set(items.map((item) => item.row.id)).size === 24, `${items.length} conversations, not 24`);
   const team = new Set(teamOf(business).map((member) => fold(member.name)));
@@ -68,7 +72,7 @@ export function plantedFaults(name: Company, answers: CompanyAnswers, items: rea
   for (const id of nothing) need(!evidence.some((e) => e.conversation === id) && !answers.one_off.some((o) => o.conversation === id), `conversation ${id} has nothing wrong and is evidence`);
   for (const kind of TRAPS[name]) {
     const trap = answers.traps.find((t) => t.kind === kind);
-    need(Boolean(trap) && trap!.conversations.every((id) => talks.has(id)), `the trap ${kind} is missing`);
+    need(Boolean(trap) && new Set(trap!.conversations).size >= (TRAP_SIZE[kind] ?? 1) && trap!.conversations.every((id) => talks.has(id)), `the trap ${kind} is missing`);
     if (kind === "same_customer_three_times") {
       need(trap?.conversations.length === 3 && new Set(trap.conversations.map((id) => customerKey(talks.get(id)?.customer ?? id))).size === 1, `the trap ${kind}: not one customer in three conversations`);
       need(answers.problems.some((p) => trap?.conversations.every((id) => p.evidence.some((e) => e.conversation === id))), `the trap ${kind}: not one planted problem`);
@@ -103,6 +107,10 @@ export function plantedFaults(name: Company, answers: CompanyAnswers, items: rea
     const people = [...new Set(alone[0].evidence.map((e) => e.conversation))].map((id) => fold(talks.get(id)?.person ?? ""));
     const most = Math.max(...people.map((person) => people.filter((other) => other === person).length));
     need(most >= 4 && new Set(people).size === 2 && people.length - most === 1, `the habit: ${most} conversations of one person, ${people.length - most} of others`);
+    const habitual = fold(talks.get(alone[0].evidence.map((e) => e.conversation).find((id) => people.filter((other) => other === fold(talks.get(id)?.person ?? "")).length === most) ?? "")?.person ?? "");
+    const colleague = fold(talks.get(weak.conversation)?.person ?? "");
+    need(colleague !== habitual && colleague === fold(weak.person), "the weak line is not a colleague's");
+    need(alone[0].evidence.some((e) => e.conversation === weak.conversation && e.side === "us"), "the weak line is not in the habit's evidence");
     need(weak.problem === alone[0].id && sideOf(weak.conversation, weak.quote).includes("us"), "the weak line of a colleague is not where it is said to be");
   } else need(false, "no weak line of a colleague");
   const answered = answers.problems.filter((p) => p.fix === "missing_answer" && p.scope === "team").some((p) => {

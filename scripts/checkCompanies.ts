@@ -27,7 +27,8 @@ for (const name of COMPANIES) {
   bad ||= read.length > 0 || faults.length > 0;
 }
 async function standIns() {
-  for (const kind of ["perfect", "finds nothing", "invents problems"] as const) {
+  let wrong = false;
+  for (const [kind, missed] of [["perfect", []], ["finds nothing", [2, 4, 7]], ["invents problems", [6]]] as const) {
     const raw = mkdtempSync(join(tmpdir(), "pinquote-stand-in-"));
     const said: string[] = [];
     try {
@@ -37,7 +38,15 @@ async function standIns() {
     }
     console.log(`made-up AI, ${kind}:`);
     for (const line of said.filter((l) => l.startsWith("run 1:") || l.includes("stopped"))) console.log(`  ${line}`);
+    // The seven marks of each of the three runs, in the order of docs/EVALUATION.md.
+    const right = [1, 2, 3].every((n) => {
+      const marks = said.filter((l) => l.startsWith(`run ${n}:`));
+      return marks.length === 7 && marks.every((l, i) => l.includes("FAIL") === (missed as readonly number[]).includes(i + 1));
+    });
+    console.log(right ? "  as it deserves, in all three runs" : "  NOT as it deserves");
+    wrong ||= !right;
   }
+  process.exit(wrong ? 1 : 0);
 }
 
 if (bad) process.exit(1);

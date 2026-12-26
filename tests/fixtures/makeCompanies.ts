@@ -61,7 +61,7 @@ function makeCompany(dir: string, name: Company): void {
       one_off: oneOff,
       nothing_wrong: Array.from({ length: 24 }, (_, i) => id(i + 1)).filter((n) => !evidence.has(n)),
       fix_marked: ill ? { problem: "P2", date: "2026-06-01" } : { problem: "", date: "" },
-      ...(ill ? { weak_line: { problem: "P4", conversation: "16", quote: quote("P4", 16), person: "Dan Dole" } } : {}),
+      ...(ill ? { weak_line: { problem: "P4", conversation: "16", quote: quote("P4", 16), person: "Cat Cole" } } : {}),
       traps,
     }),
   );
