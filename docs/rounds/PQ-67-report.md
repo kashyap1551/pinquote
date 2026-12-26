@@ -32,7 +32,7 @@ All pages were read on 2026-12-26.
 Not in the plan, and added because the vendor's page showed that it was needed: `src/live/zip.ts`. An iPhone saves a chat only as a .zip, and an owner would have had to unpack it first. The browser unpacks it, no package was added, only the text files in it are read, and a file that unpacks to more than a text file may have is refused.
 
 ## Checks
-- `tests/exports.test.ts`: 24 tests with invented files, one or more for each layout.
+- `tests/exports.test.ts`: 34 tests with invented files, one or more for each layout.
 - `npx tsx scripts/checkReading.ts`: 60 of 60 old files read right. The variations made by code are part of `npm test` and pass.
 - `e2e/report.e2e.ts`: the team's list, the old form, and the help with exports with a divided chat and an unclear day, each at 390 and 1280 px, with the check for accessibility.
 - The click sweep has a new state for these parts.
@@ -42,7 +42,26 @@ Not in the plan, and added because the vendor's page showed that it was needed: 
 None kept. New pictures come with PQ-70.
 
 ## Checker
-Runs after this commit. Its result is in the next commit of this round.
+The round-checker looked at commit a9435a8 and found 15 faults. Fourteen are corrected in the next commit, each with a test where code can have one:
+
+| Fault | Now |
+|---|---|
+| Moving the old form could take lines such as "Prices" for people and spoil a finished report, or lose what else stood on the team's line | The team moves only when nothing else would be lost. Else the description stays as it was, and its names are found there as before |
+| Putting the parts of a chat together kept the first part's reading and lost the second's without a word | The conversation is read again |
+| A finished report lost its chats with an unclear day | They stay, without a date as before |
+| The question could offer the same day twice | It asks about the first day that can mean two: “3/4/26” is 3 April 2026, or 4 March |
+| A long chat with an unclear day could not be used at all; files over 480,000 bytes were refused before they were divided | The day is asked first. Chats and tables up to 4 MB are read |
+| A day and a time inside a message, or above a transcript, broke the turns | Only lines written exactly as the file's first are stamps |
+| "Nobody joined the call." was cut out as a program's line | It stays |
+| `26-12-03` became 2003 | It is 2026 |
+| "Ana Ruiz (Sales)" or a pasted table did not match, and part of the name was sent | The name is taken without its place |
+| Tables: newest first within one day, and one ticket's days did not help the others | Both work, and one answer settles a whole table |
+| The same chat was not recognised after its parts were put together or its day was chosen | It is |
+| A .zip that cannot be opened said "Photos, PDF and Word files cannot be read"; all its files were unpacked at once | It has a sentence of its own, and a file is unpacked only when there is room for it |
+| "The names stay in this browser", though names inside the lines are sent | "This list stays in this browser" |
+| The email help left out the date; Spanish and French file names; an old sentence in HOW-IT-WORKS | Corrected |
+
+One is a limit and stands in `docs/LIMITS.md`: a chat that is saved again later, with new messages in it, is taken for another conversation.
 
 ## Live runs
 None. Nothing was sent. Prompt hash unchanged: 199999f37e88.

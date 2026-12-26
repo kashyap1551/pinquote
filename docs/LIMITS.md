@@ -8,6 +8,10 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **One of ten planted problems was missed in each run.** The test prints totals only, so it is not known which.
 - **English instructions, English checks.** Other languages are read, but nothing was measured with them. The list of names that are also words is English.
 - **Names.** Your team's names are hidden by code. A name that is also a word, such as "Will", stays when it is written in small letters. Names of customers are shown and are sent as written.
+- **WhatsApp chats and meeting files were tried with invented files only.** WhatsApp, Zoom and Google Meet show no example of theirs, so how the lines look is partly a guess.
+- **A chat that you save and add again later, with new messages in it, is taken for another conversation.** Remove the older one. Customers are counted once all the same.
+- **The table that Zendesk saves cannot be used:** it holds no messages.
+- **A small team can hide a real problem.** When one person stands behind three quarters of a problem's conversations, the report treats it as that person's, also when the cause is the business.
 - **A colleague who is missing in your team list counts as a customer.** The row of each file shows who is on which side.
 - **A call with clock times but no seconds is taken for a chat,** so a shorter one is accepted.
 - **Two answers that contradict each other** stand on one card, but code says "Our answers differ" only when one of them was a good one.

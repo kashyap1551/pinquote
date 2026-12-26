@@ -127,7 +127,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 99 | Add prices, contract terms, delivery times and the facts your team should know. Five sentences are enough to start. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 100 | Example: “We rent coffee machines to offices in Leeds. A machine costs £40 a month, for at least one year. We deliver within five working days. Repairs are free, and we come within two days.” | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 101 | The description is {n} characters too long. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 102 | Your team, with the names in your description: {names}. They stay in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
+| 102 | Your team, with the names in your description: {names}. This list stays in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 103 | No names yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 105 | Text (.txt), subtitles (.vtt, .srt), a chat as WhatsApp saves it (.txt or .zip), or a table of messages (.csv). Pick many at once. A date, the customer and “won” or “lost” in the file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
@@ -319,11 +319,11 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 291 | There is a transcript only if somebody started it in the meeting. | “Where do I find my conversations?” on your report | PQ-67 |
 | 292 | https://support.google.com/meet/answer/12849897?hl=en | “Where do I find my conversations?” on your report | PQ-67 |
 | 293 | Email | “Where do I find my conversations?” on your report | PQ-67 |
-| 294 | We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write a line “From: the name” and a line “Subject: the subject”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 294 | We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”. | “Where do I find my conversations?” on your report | PQ-67 |
 | 295 | A help desk program | “Where do I find my conversations?” on your report | PQ-67 |
 | 296 | A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages. | “Where do I find my conversations?” on your report | PQ-67 |
 | 297 | Who talks to your customers? | The team’s list on your report | PQ-67 |
-| 298 | One name on each line, as it stands in your conversations. It tells us which side is yours. The names stay in this browser and are not in the report. | The team’s list on your report | PQ-67 |
+| 298 | One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report. | The team’s list on your report | PQ-67 |
 | 299 | Name of person {n} | The team’s list on your report | PQ-67 |
 | 300 | Ana Ruiz | The team’s list on your report | PQ-67 |
 | 301 | Where person {n} works | The team’s list on your report | PQ-67 |
@@ -331,12 +331,13 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 303 | Add a person | The team’s list on your report | PQ-67 |
 | 304 | Remove person: {name} | The team’s list on your report | PQ-67 |
 | 305 | This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt). | A table that cannot be read | PQ-67 |
-| 306 | The day in this chat can be read in two ways. Choose when it begins. | A chat in the list of conversations | PQ-67 |
-| 307 | It begins on {day} | A chat in the list of conversations | PQ-67 |
+| 306 | A day in this conversation can be read in two ways. Choose the right one. | A chat in the list of conversations | PQ-67 |
+| 307 | “{written}” is {day} | A chat in the list of conversations | PQ-67 |
 | 308 | This chat goes from {day} to {day}. Its date in the report is {day}. | A chat in the list of conversations | PQ-67 |
 | 309 | This chat goes from {day} to {day}. It has no date in the report. | A chat in the list of conversations | PQ-67 |
 | 310 | Part {n} of {n} of this chat. It was divided where nobody wrote for 14 days or more. | A chat in the list of conversations | PQ-67 |
 | 311 | Make it one conversation again | A chat in the list of conversations | PQ-67 |
+| 312 | This .zip file could not be opened. Open it on your computer, and add the text file that is in it. | A .zip that cannot be opened | PQ-67 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

@@ -1,4 +1,4 @@
-import { chooseDays, decodeText, joinChat, MAX_FILES, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { chooseDays, daysToAsk, decodeText, joinChat, MAX_FILES, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
 import type { Member } from "../lib/business/team";
@@ -8,37 +8,38 @@ import { choose, type Entry } from "./business";
 
 // Files become entries (PQ-60). One that cannot be read says why and stops no other.
 
-/** No more of a file is read than is needed to refuse it: times and headings take room beside the words. */
+/** A longer file is no single conversation: times and headings take room beside the words. */
 export const MAX_BYTES = MAX_CHARACTERS * 8;
-
-type Source = Pick<File, "name" | "size" | "arrayBuffer">;
-
+/** Of a chat or a table, which can hold many conversations, this much is read. */
+const MAX_FILE_BYTES = 4_000_000;
 /** Media in a chat's .zip can be large; only its text is unpacked. */
 const MAX_ZIP_BYTES = 200_000_000;
 
-/** A .zip as the text files in it, named after it when it holds one. What is no .zip, or can't be unpacked, stays as it is. */
+type Source = Pick<File, "name" | "size" | "arrayBuffer"> & { damaged?: true };
+
+/** A .zip as the text files in it, named after it when it holds one. */
 async function unpacked(file: Source): Promise<Source[]> {
-  if (!/\.zip$/i.test(file.name) || file.size > MAX_ZIP_BYTES) return [file];
+  if (!/\.zip$/i.test(file.name)) return [file];
+  const damaged: Source[] = [{ name: file.name, size: 0, arrayBuffer: file.arrayBuffer, damaged: true }];
+  if (file.size > MAX_ZIP_BYTES) return damaged;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const texts = isZip(bytes) ? await textsIn(bytes, MAX_BYTES) : [];
-    if (texts.length === 0) return [file];
-    return texts.map(({ name, bytes: text }) => ({
-      name: texts.length === 1 ? `${file.name.replace(/\.zip$/i, "")}.${name.split(".").at(-1)}` : name,
-      size: text?.length ?? MAX_BYTES + 1,
-      arrayBuffer: async () => (text ?? new Uint8Array()).slice().buffer,
-    }));
+    const texts = isZip(bytes) ? textsIn(bytes, MAX_FILE_BYTES) : [];
+    if (texts.length === 0) return damaged;
+    return texts.map(({ name, read }) => ({ name: texts.length === 1 ? `${file.name.replace(/\.zip$/i, "")}.${name.split(".").at(-1)}` : name, size: 0, arrayBuffer: async () => (await read()).buffer }));
   } catch {
-    return [file];
+    return damaged;
   }
 }
+
+/** The words with their times, but not how the day is written: the person may have said that since. */
+const wordsOf = (draft: Draft): string => draft.turns.map((turn) => `\n${turn.speaker}\t${(turn.start ?? "").replace(/^\d{1,4}[-./]\d{1,2}[-./]\d{1,4}/, "")}\t${turn.text}\n`).join("");
 
 export async function addFiles(entries: readonly Entry[], files: readonly Source[], team: readonly Member[]): Promise<{ entries: Entry[]; leftOut: number }> {
   let next = nextKey(entries);
   let leftOut = 0;
   const added = [...entries];
-  const wordsOf = (entry: Entry) => JSON.stringify(entry.draft?.turns);
-  const known = new Set(entries.filter((entry) => entry.draft).map(wordsOf));
+  const known = entries.flatMap((entry) => (entry.draft ? [wordsOf(entry.draft)] : []));
   for (const file of (await Promise.all(files.map(unpacked))).flat()) {
     if (added.length >= MAX_FILES) {
       leftOut++;
@@ -47,15 +48,20 @@ export async function addFiles(entries: readonly Entry[], files: readonly Source
     let found: Entry[] = [{ key: `c${next}`, file: file.name, draft: null, bad: null, checked: false }];
     const [entry] = found;
     try {
-      const read = file.size > MAX_BYTES ? "too_big" : decodeText(new Uint8Array(await file.arrayBuffer()));
+      const bytes = file.damaged || file.size > MAX_FILE_BYTES ? null : new Uint8Array(await file.arrayBuffer());
+      const read = file.damaged ? "zip" : !bytes || bytes.length > MAX_FILE_BYTES ? "too_big" : decodeText(bytes);
       if (typeof read === "string") entry.bad = read;
       else {
         const drafts = readDrafts(file.name, read.text, team);
         if (!drafts || drafts.length === 0) entry.bad = "table";
+        else if (drafts.length === 1 && bytes!.length > MAX_BYTES && !daysToAsk(drafts[0])) entry.bad = "too_big";
         else found = entriesOf(drafts, next);
         for (const one of found) {
-          if (one.draft && one.draft.turns.length > 0 && known.has(wordsOf(one))) Object.assign(one, { draft: null, bad: "twice" });
-          else if (one.draft) known.add(wordsOf(one));
+          if (!one.draft || one.draft.turns.length === 0) continue;
+          const words = wordsOf(one.draft);
+          // Also when it was put together with other parts of its chat since.
+          if (known.some((other) => other.includes(words))) Object.assign(one, { draft: null, bad: "twice" });
+          else known.push(words);
         }
       }
     } catch {
@@ -81,12 +87,16 @@ export function partOf(entries: readonly Entry[], entry: Entry): { n: number; of
   return parts.length > 1 ? { n: parts.indexOf(entry) + 1, of: parts.length } : null;
 }
 
-/** The person says how the days of a chat are written. Only now it can be divided. */
+/** The table a conversation comes from: "tickets.csv, 5521" is of "tickets.csv". */
+const tableOf = (entry: Entry): string => /^.*\.[ct]sv(?=, )/i.exec(entry.file)?.[0] ?? "";
+
+/** The person says how the days of a chat, or of a whole table, are written. Only now a chat can be divided. */
 export function settleDays(entries: readonly Entry[], key: string, order: Order): Entry[] {
+  const table = tableOf(entries.find((entry) => entry.key === key)!);
   return entries.flatMap((entry) => {
-    if (entry.key !== key || !entry.draft) return [entry];
+    if (!entry.draft || !(entry.key === key || (table && tableOf(entry) === table && daysToAsk(entry.draft)))) return [entry];
     const draft = chooseDays(entry.draft, order);
-    const parts = splitChat(draft);
+    const parts = table ? [draft] : splitChat(draft);
     if (parts.length === 1 || entries.length + parts.length - 1 > MAX_FILES) return [{ ...entry, draft }];
     return entriesOf(parts, nextKey(entries)).map((part) => ({ ...part, checked: entry.checked }));
   });

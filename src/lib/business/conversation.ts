@@ -55,7 +55,7 @@ const realDate = (y: number, m: number, d: number): string => {
   return y >= 1990 && y < 2100 && date.getUTCMonth() === m - 1 && date.getUTCDate() === d ? date.toISOString().slice(0, 10) : "";
 };
 
-const ISO_DATE = /(?<!\d)(\d{4})[-._/](\d{2})[-._/](\d{2})(?!\d)/;
+const ISO_DATE = /(?<!\d)(\d{4})([-._/])(\d{1,2})\2(\d{1,2})(?!\d)/;
 const DAY_FIRST = /(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)/;
 
 const SLASHED = /(?<!\d)(\d{1,2})([-./])(\d{1,2})\2(\d{4})(?!\d)/;
@@ -63,7 +63,7 @@ const SLASHED = /(?<!\d)(\d{1,2})([-./])(\d{1,2})\2(\d{4})(?!\d)/;
 /** A date written year first or with dots. "03/04/2026" can mean two days, so it is not read; "03/14/2026" can mean one only. */
 export function dateIn(text: string): string {
   const iso = ISO_DATE.exec(text);
-  if (iso) return realDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  if (iso) return realDate(Number(iso[1]), Number(iso[3]), Number(iso[4]));
   const [, a, , b, year] = SLASHED.exec(text) ?? [];
   if (Number(b) > 12) return realDate(Number(year), Number(a), Number(b));
   if (Number(a) > 12) return realDate(Number(year), Number(b), Number(a));
@@ -83,29 +83,38 @@ export function dateInWords(text: string): string {
 // The days of a chat (PQ-67). "3/4/26" is 3 April or March 4: a number above 12 anywhere in the file decides, dots mean day first, and else the
 // person is asked. Once the order is known each line's day is written year first, and stays so.
 
+/** "year": 26-12-03, which nobody has to be asked about. */
 export type Order = "day" | "month";
+type Written = Order | "year";
 const SHORT_DAY = /^(\d{1,2})([-./])(\d{1,2})\2(\d{4}|\d{2})(?!\d)/;
 
-function orderIn(turns: readonly Turn[]): Order | null {
+function orderIn(turns: readonly Pick<Turn, "start">[]): Written | null {
   const days = turns.map((turn) => SHORT_DAY.exec(turn.start ?? "")).filter((day) => day !== null);
+  // The same high number in front all the time, and another behind it each day, or a year long past: the year stands in front.
+  const [first] = days;
+  if (first && days.every((d) => d[4].length === 2 && d[1] === first[1]) && Number(first[1]) >= 20 && (new Set(days.map((d) => d[4])).size > 1 || Number(first[4]) < 15)) return "year";
   const day = days.some((d) => Number(d[1]) > 12);
   const month = days.some((d) => Number(d[3]) > 12);
   if (day !== month) return day ? "day" : "month";
   return !day && days.length > 0 && days.every((d) => d[2] === "." || d[1] === d[3]) ? "day" : null;
 }
 
-const dayOf = (start: string, order: Order): string => {
+const dayOf = (start: string, order: Written): string => {
   const [, a, , b, year] = SHORT_DAY.exec(start) ?? [];
+  if (order === "year") return year ? realDate(Number(`20${a}`), Number(b), Number(year)) : "";
   return year ? realDate(Number(year.length === 2 ? `20${year}` : year), Number(order === "day" ? b : a), Number(order === "day" ? a : b)) : "";
 };
 
-const withDays = (turns: readonly Turn[], order: Order): Turn[] => turns.map((turn) => (turn.start && dayOf(turn.start, order) ? { ...turn, start: turn.start.replace(SHORT_DAY, dayOf(turn.start, order)) } : turn));
+const withDays = (turns: readonly Turn[], order: Written): Turn[] => turns.map((turn) => (turn.start && dayOf(turn.start, order) ? { ...turn, start: turn.start.replace(SHORT_DAY, dayOf(turn.start, order)) } : turn));
 
-/** The two days the first line of a chat can mean, when nothing says which: the person is asked. */
-export function daysToAsk(draft: Pick<Draft, "date" | "turns">): Record<Order, string> | null {
-  const start = draft.turns[0]?.start ?? "";
-  const days = { day: dayOf(start, "day"), month: dayOf(start, "month") };
-  return !draft.date && days.day && days.month ? days : null;
+/** The first day of a chat that can mean two, as it is written and as both, when nothing says which: the person is asked. */
+export function daysToAsk(draft: Pick<Draft, "date" | "turns">): (Record<Order, string> & { written: string }) | null {
+  if (draft.date) return null;
+  for (const { start = "" } of draft.turns) {
+    const days = { written: SHORT_DAY.exec(start)?.[0] ?? "", day: dayOf(start, "day"), month: dayOf(start, "month") };
+    if (days.day && days.month && days.day !== days.month) return days;
+  }
+  return null;
 }
 
 /** The person says which day it is. */
@@ -196,7 +205,7 @@ const NOT_A_CUSTOMER = /^(transcript|call|recording|meeting|zoom|teams|meet|goog
 function fromName(file: string): { type: ConversationType | null; result: SalesResult; customer: string } {
   let name = file.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/_/g, " ");
   // WhatsApp's own name for a chat. Who it is with stands in its lines.
-  if (/^\W*(\d{1,4}\s+)?whatsapp[ -]?chat\b/i.test(name)) return { type: null, result: "", customer: "" };
+  if (/^\W*(\d{1,4}\s+)?(whatsapp[ -]?chat|(chat|conversación|discussion|conversation) (de |do |del )?whatsapp)\b/i.test(name)) return { type: null, result: "", customer: "" };
   name = name.replace(ISO_DATE, " ").replace(DAY_FIRST, " ").replace(/^\s*\d{1,4}\s*[-.)]?\s+/, " ").trim();
   const type = SERVICE_WORDS.test(name) ? "service" : SALES_WORDS.test(name) ? "sales" : null;
   const result = type === "service" ? "" : ((/\W(won|lost)$/i.exec(name)?.[1].toLowerCase() ?? "") as SalesResult);
@@ -268,18 +277,28 @@ export function readDrafts(fileName: string, text: string, team: readonly Member
   const talks = tableTalks(text);
   if (!talks) return null;
   const file = repairName(fileName).normalize("NFC");
-  return talks.map(({ name, turns }) => {
-    const draft = draftOf(name ? `${file}, ${name}` : file, { type: null, result: "", customer: "" }, "text", turns.map((turn) => ({ ...turn, start: dateIn(turn.start!) || SHORT_DAY.test(turn.start!) || !dateInWords(turn.start!) ? turn.start : `${dateInWords(turn.start!)} ${turn.start}` })), turns.length, "", team);
+  // One program wrote the whole table: a day above 12 in one conversation says how it is written in all.
+  const order = orderIn(talks.flatMap((talk) => talk.turns));
+  return talks.map(({ name, turns: read }) => {
+    const turns = read.map((turn) => ({ ...turn, start: dateIn(turn.start!) || SHORT_DAY.test(turn.start!) || !dateInWords(turn.start!) ? turn.start : `${dateInWords(turn.start!)} ${turn.start}` }));
     // Some programs save the newest message first.
-    const [first, last] = [draft.turns[0], draft.turns[draft.turns.length - 1]].map((turn) => dateIn(turn.start ?? ""));
-    return first && last && last < first ? { ...draft, turns: [...draft.turns].reverse(), date: last } : draft;
+    const [first, last] = [turns[0], turns[turns.length - 1]];
+    const newestFirst = (order ? [order] : (["day", "month"] as const)).every((o) => momentOf(last.start!, o) < momentOf(first.start!, o));
+    return draftOf(name ? `${file}, ${name}` : file, { type: null, result: "", customer: "" }, "text", newestFirst ? turns.reverse() : turns, turns.length, "", team, order);
   });
 }
 
-function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format, read: Turn[], messages: number, text: string, team: readonly Member[]): Draft {
+/** A day and a time as text that sorts: "2026-03-12 14:05:00". */
+function momentOf(start: string, order: Written): string {
+  const [, hour = "0", minute = "00", second = "00", half = ""] = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?/i.exec(start) ?? [];
+  const h = half ? (Number(hour) % 12) + (half.toLowerCase() === "p" ? 12 : 0) : Number(hour);
+  return `${dateIn(start) || dayOf(start, order)} ${String(h).padStart(2, "0")}:${minute}:${second}`;
+}
+
+function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format, read: Turn[], messages: number, text: string, team: readonly Member[], known: Written | null = null): Draft {
   // A date in the file's name can say which of its two days a chat's first line means.
   const named = dateIn(file);
-  const order = orderIn(read) ?? (["day", "month"] as const).find((o) => named && read[0]?.start && dayOf(read[0].start, o) === named) ?? null;
+  const order = known ?? orderIn(read) ?? (["day", "month"] as const).find((o) => named && read[0]?.start && dayOf(read[0].start, o) === named) ?? null;
   const turns = order ? withDays(read, order) : read;
   const speakers = [...new Set(turns.map((turn) => turn.speaker))];
   const side = sideOf(speakers, turns, team);

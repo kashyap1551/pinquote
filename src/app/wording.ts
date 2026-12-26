@@ -633,7 +633,7 @@ export const EXPORTS = {
     { name: "Zoom", steps: ["On the Zoom website, open “Recordings and Transcripts”, then “Cloud recordings”.", "Click the meeting.", "Take the file with the audio transcript (.vtt)."], note: "This needs a paid Zoom account that recorded the call in the cloud with a transcript.", page: "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0064927" },
     { name: "Microsoft Teams", steps: ["Open the chat of the meeting.", "Choose “Recap”, then “Transcript”.", "Click the arrow beside “Download” and choose .vtt."], note: "Normally only the person who set up the meeting can do this.", page: "https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings" },
     { name: "Google Meet", steps: ["Open the transcript in Google Drive. It is a Google document.", "Choose “File”, then “Download”, then plain text (.txt)."], note: "There is a transcript only if somebody started it in the meeting.", page: "https://support.google.com/meet/answer/12849897?hl=en" },
-    { name: "Email", steps: [], note: "We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write a line “From: the name” and a line “Subject: the subject”." },
+    { name: "Email", steps: [], note: "We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”." },
     { name: "A help desk program", steps: [], note: "A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages." },
   ],
 } as const;
@@ -650,7 +650,7 @@ export const WORK = {
   // PQ-67. An invented business.
   descriptionExample: "Example: “We rent coffee machines to offices in Leeds. A machine costs £40 a month, for at least one year. We deliver within five working days. Repairs are free, and we come within two days.”",
   people: "Who talks to your customers?",
-  peopleHint: "One name on each line, as it stands in your conversations. It tells us which side is yours. The names stay in this browser and are not in the report.",
+  peopleHint: "One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report.",
   personName: (n: number) => `Name of person ${n}`,
   personExample: "Ana Ruiz",
   personRole: (n: number) => `Where person ${n} works`,
@@ -658,7 +658,7 @@ export const WORK = {
   addPerson: "Add a person",
   removePerson: (name: string) => `Remove person: ${name}`,
   descriptionLong: (over: number) => `The description is ${over} characters too long.`,
-  team: (names: string) => `Your team, with the names in your description: ${names}. They stay in this browser.`,
+  team: (names: string) => `Your team, with the names in your description: ${names}. This list stays in this browser.`,
   noTeam: "No names yet. Without them you choose your side in every conversation yourself.",
   add: (most: number) => `Add files: up to ${most} conversations`,
   addHint: "Text (.txt), subtitles (.vtt, .srt), a chat as WhatsApp saves it (.txt or .zip), or a table of messages (.csv). Pick many at once. A date, the customer and “won” or “lost” in the file name are read too.",
@@ -695,11 +695,12 @@ export const WORK = {
     customer: "Type the name of the customer.",
     // PQ-67.
     table: "This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt).",
-    date: "The day in this chat can be read in two ways. Choose when it begins.",
+    date: "A day in this conversation can be read in two ways. Choose the right one.",
+    zip: "This .zip file could not be opened. Open it on your computer, and add the text file that is in it.",
     check: "One of the speakers may be on your side. Check who is.",
   },
   // PQ-67: a chat that goes over more than one day.
-  begins: (day: string) => `It begins on ${day}`,
+  means: (written: string, day: string) => `“${written}” is ${day}`,
   span: (from: string, to: string, used: string) => `This chat goes from ${from} to ${to}. ${used ? `Its date in the report is ${used}.` : "It has no date in the report."}`,
   part: (n: number, of: number) => `Part ${n} of ${of} of this chat. It was divided where nobody wrote for 14 days or more.`,
   joinParts: "Make it one conversation again",

@@ -6,7 +6,7 @@ The longer version of the README's "How it works": the steps, the demo, what hap
 
 For the owner or team lead of a small company. The pages are `/example` (an invented company, finished, no code needed) and `/report` (your own).
 
-1. **You describe your business once.** What you sell, what you promise, the facts your team should know, and a line with the names of your team. The names tell your side from the customer's. They stay in the browser.
+1. **You describe your business once.** What you sell, what you promise and the facts your team should know. Below it you list who talks to your customers. The list tells your side from the customer's, and it stays in the browser.
 2. **You add up to 60 conversations.** Text in the usual layouts of meeting programs, .vtt and .srt subtitles, a WhatsApp chat as the phone saves it, email threads, a table of messages (.csv), or recordings. A chat that was silent for 14 days is divided there, and you can undo that. When a day can be read in two ways, the page asks. Code reads the speakers, the date, the customer and the result from the file and its name. Every one of these can be corrected. When it is not clear who is on your side, the page asks.
 3. **Code cleans the text.** Email addresses, phone numbers and the list of your team are taken out. You can read exactly what will be sent.
 4. **An AI model reads one conversation at a time** (Claude Haiku 5.5). It lists moments: a problem, an unmet need, an open question, a promise, a weak answer, poor handling, or a good answer. Each comes with an exact quote and its lines. A request that fails loses one conversation, not the run.

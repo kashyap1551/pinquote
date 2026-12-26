@@ -18,6 +18,19 @@ export const fold = (text: string): string =>
 /** A name without the company or the note in brackets after it. */
 export const bare = (name: string): string => name.replace(/\s*\([^()]*\)\s*$/, "").trim() || name.trim();
 
+/** A name as a person types it into a list or pastes it from a table, without what stands beside it: "Ana Ruiz (Sales)", "Ana Ruiz - Sales". */
+export const typedName = (text: string): string => bare(text.split("\t")[0].replace(/[*_]/g, "").replace(/\s+[-–—:]\s.*$/, "").trim());
+
+/** Names pasted from somewhere else, one on each line or with commas between, each with its place where one is named. */
+export function pastedNames(text: string, role: Role): Member[] {
+  const isRole = (word: string) => roleOf(word) !== "" && word.trim().split(/\s+/).length <= 3;
+  return text.split(/\r?\n|;/).flatMap((row) => {
+    const cells = row.split(/[\t,]/).map((cell) => cell.trim()).filter(Boolean);
+    const named = cells.find(isRole) ?? "";
+    return cells.filter((cell) => !isRole(cell)).map((cell) => ({ name: typedName(cell), role: roleOf(named) || roleOf(/[(\-–—]\s*([^()]*)\)?$/.exec(cell)?.[1] ?? "") || role }));
+  });
+}
+
 /** "Sales: Ana Ruiz, Ben Cole. Customer service: Mia Lund." on one line: each part with its own label. */
 const labelled = (text: string, role: Role): Member[] =>
   text.split(/[.;]\s*(?=[^.;:,]{2,30}:)/).flatMap((part) => {
@@ -66,6 +79,24 @@ export function teamAndRest(description: string): { team: Member[]; rest: string
     if (team.length === before) others.push(raw);
   }
   return { team: team.filter((member, i) => team.findIndex((other) => fold(other.name) === fold(member.name)) === i), rest: others };
+}
+
+/**
+ * The team taken out of a description that still lists it, or null when that is not safe: when something else stands on its lines ("Returns: 30
+ * days"), or when what is left would be read as a team again. Then the description stays as it is, and its names are found there as before.
+ */
+export function moveTeam(description: string): { team: Member[]; rest: string } | null {
+  const { team, rest } = teamAndRest(description);
+  if (team.length === 0) return null;
+  const left = [...rest];
+  const listed = description.split(/\r\n?|\n/).filter((row) => (left[0] === row ? (left.shift(), false) : true));
+  const other = listed.join("\n").replace(/[^.;:,\n]{2,30}:/g, (label) => (TEAM_HEADING.test(label.slice(0, -1).replace(/[*_#•-]/g, "").trim()) || roleOf(label) ? " " : label));
+  const names = [...team].sort((a, b) => b.name.length - a.name.length).reduce((text, { name }) => text.replaceAll(name, " "), other);
+  const words = names.replace(/\(([^()]*)\)|\s[-–—]\s([^,;\n]*)/g, (all, a?: string, b?: string) => (roleOf(a ?? b ?? "") ? " " : all)).replace(/\b(and|und|et|y)\b/g, " ");
+  if (/[\p{L}\p{N}]/u.test(words)) return null;
+  // The heading goes with its list.
+  const kept = rest.filter((row) => !TEAM_HEADING.test(row.replace(/[#*_:•-]/g, "").trim())).join("\n").trim();
+  return teamOf(kept).length > 0 ? null : { team, rest: kept };
 }
 
 export type Match = { member: Member; by: "full" | "first" };

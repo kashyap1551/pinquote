@@ -139,7 +139,7 @@ export function FileRow({ entry, team, set, remove, part, join, settle }: RowPro
         <div data-days className="mt-2 flex flex-wrap gap-2">
           {(["day", "month"] as const).map((order) => (
             <button key={order} type="button" className="k-btn2" onClick={() => settle(order)}>
-              {WORK.begins(inWords(days[order]))}
+              {WORK.means(days.written, inWords(days[order]))}
             </button>
           ))}
         </div>

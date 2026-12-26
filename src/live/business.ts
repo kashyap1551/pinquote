@@ -5,14 +5,14 @@ import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
 import { redactText } from "../lib/transcript/redact";
-import { bare, customerOnly, fold, hideTeam, teamAndRest, teamOf, withoutTeam, type Member } from "../lib/business/team";
+import { bare, customerOnly, fold, hideTeam, moveTeam, teamOf, typedName, withoutTeam, type Member } from "../lib/business/team";
 import { FIXES, MOMENT_KINDS, type Group, type Moment } from "../lib/business/types";
 import { CODE_HEADER } from "../lib/live/limits";
 
 // The business report in the browser (PQ-60). Pure code: what the person has added, what is sent, and what the page shows of the answers.
 
 /** A file as the page holds it. `bad`: why nothing could be read from it at all. */
-export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string };
+export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | "zip" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string; /** Read before the page asked for an unclear day: it stays without a date. */ undated?: boolean };
 
 export type Read = { moments: Moment[]; dropped: number };
 
@@ -28,9 +28,11 @@ export function needsOf(entry: Entry): Needs | null {
   if (entry.bad) return entry.bad;
   const draft = entry.draft!;
   const problem = problemOf(draft);
-  if (problem) return problem;
+  const day = !entry.undated && daysToAsk(draft) !== null;
+  // A chat of years can be divided once its days are known.
+  if (problem) return problem === "too_long" && day ? "date" : problem;
   if (!entry.checked && (draft.oursBy === "first" || draft.check.length > 0)) return "check";
-  if (daysToAsk(draft)) return "date";
+  if (day) return "date";
   return customerKey(draft.customer) ? null : "customer";
 }
 
@@ -53,7 +55,7 @@ export function withBusiness(work: Work, changed: Partial<Pick<Work, "descriptio
 export function withEntries(work: Work, change: (entries: Entry[]) => Entry[]): Work {
   const entries = change(work.entries);
   const before = new Map(work.entries.map((entry) => [entry.key, entry]));
-  const same = new Set(entries.filter((entry) => sentOf(before.get(entry.key)) === sentOf(entry)).map((entry) => entry.key));
+  const same = new Set(entries.filter((entry) => sentOf(before.get(entry.key)) === sentOf(entry) && sameWords(before.get(entry.key), entry)).map((entry) => entry.key));
   const read = Object.fromEntries(Object.entries(work.read).filter(([key]) => same.has(key)));
   // A conversation taken out takes its moments with it; the problems of the others stand.
   // One that was left out before may still be waiting: the report was made without it.
@@ -65,11 +67,17 @@ export function withEntries(work: Work, change: (entries: Entry[]) => Entry[]): 
 /** The part of an entry that the AI is given. A corrected name or date changes only what code counts. */
 const sentOf = (entry: Entry | undefined): string => (entry?.draft && isUsable(entry) ? JSON.stringify([entry.draft.type, entry.draft.result, entry.draft.ours]) : "");
 
+/** Two chats put together under the first one's key are another conversation. */
+const sameWords = (a: Entry | undefined, b: Entry): boolean => {
+  const [one, two] = [a?.draft?.turns ?? [], b.draft?.turns ?? []];
+  return one === two || (one.length === two.length && one.every((turn, i) => turn.text === two[i].text && turn.speaker === two[i].speaker));
+};
+
 export const waitingOf = (work: Work): Entry[] => work.entries.filter((entry) => isUsable(entry) && !work.read[entry.key]);
 
 /** The team's list, and names that the description itself holds in the older form ("Our team: ..."). */
 export const teamIn = (work: Pick<Work, "description" | "people">): Member[] => {
-  const all = [...work.people.map(({ name, role }) => ({ name: name.trim(), role })).filter(({ name }) => name), ...teamOf(work.description)];
+  const all = [...work.people.map(({ name, role }) => ({ name: typedName(name), role })).filter(({ name }) => name), ...teamOf(work.description)];
   return all.filter((member, i) => all.findIndex((other) => fold(other.name) === fold(member.name)) === i);
 };
 
@@ -162,7 +170,7 @@ const draftSchema: z.ZodType<Draft> = z.object({
 const workSchema = z.object({
   description: z.string(),
   people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]) })).optional(),
-  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table"]).nullable(), checked: z.boolean(), chat: z.string().optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
+  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
   read: z.record(z.string(), z.object({ moments: z.array(momentSchema), dropped: z.number() })),
   failed: z.array(z.string()),
   groups: z.array(z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() })).nullable(),
@@ -174,9 +182,10 @@ export function parseWork(text: string | null): Work | null {
   try {
     const { people, ...work } = workSchema.parse(JSON.parse(text));
     if (people) return { ...work, people };
-    // Saved before the team had a list of its own (PQ-67): it moves out of the description.
-    const { team, rest } = teamAndRest(work.description);
-    return { ...work, people: team, description: team.length > 0 ? rest.join("\n").trim() : work.description };
+    // Saved before the team had a list of its own (PQ-67): it moves out of the description. A report that is finished stays whole.
+    const moved = moveTeam(work.description);
+    const entries = work.entries.map((entry) => (work.read[entry.key] && entry.draft && daysToAsk(entry.draft) ? { ...entry, undated: true } : entry));
+    return { ...work, entries, people: moved?.team ?? [], description: moved?.rest ?? work.description };
   } catch {
     // Not what this version saves. The page says so and offers to delete it.
     return null;

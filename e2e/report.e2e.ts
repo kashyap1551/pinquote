@@ -183,7 +183,7 @@ test("the help with exports, a chat of months and a day that can be read in two 
   await expect(rows).toHaveAttribute("data-needs", "date");
   await accessible(page);
   // Month first: March 4 and March 6 are one conversation. Day first: 3 April and 3 June are two.
-  await page.getByRole("button", { name: WORK.begins("3 April 2026") }).click();
+  await page.getByRole("button", { name: WORK.means("3/4/26", "3 April 2026") }).click();
   await expect(rows).toHaveCount(2);
   await expect(page.locator("[data-count]")).toHaveText(WORK.count(2, 2));
   await expect(rows.nth(1)).toContainText(WORK.part(2, 2));

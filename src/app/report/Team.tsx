@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ClipboardEvent } from "react";
-import type { Member, Role } from "../../lib/business/team";
+import { pastedNames, type Member, type Role } from "../../lib/business/team";
 import { WORK } from "../wording";
 
 // The people on our side (PQ-67): one name on each line, with where they work. The names stay in this browser.
@@ -20,10 +20,11 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
   };
   // A list from somewhere else: each name gets a line of its own.
   function paste(event: ClipboardEvent<HTMLInputElement>, i: number) {
-    const names = event.clipboardData.getData("text").split(/[\n,;]+/).map((name) => name.trim()).filter(Boolean);
-    if (names.length < 2) return;
+    const text = event.clipboardData.getData("text");
+    const names = pastedNames(text, rows[i].role);
+    if (names.length === 0 || (names.length === 1 && !/[\t,;\n(]/.test(text.trim()))) return;
     event.preventDefault();
-    set([...rows.slice(0, i), ...(rows[i].name.trim() ? [rows[i]] : []), ...names.map((name) => ({ name, role: rows[i].role })), ...rows.slice(i + 1)]);
+    set([...rows.slice(0, i), ...(rows[i].name.trim() ? [rows[i]] : []), ...names, ...rows.slice(i + 1)]);
   }
   return (
     <fieldset className="min-w-0">
