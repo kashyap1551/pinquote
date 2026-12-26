@@ -1,10 +1,12 @@
-import { chooseDays, daysToAsk, decodeText, joinChat, MAX_FILES, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { chooseDays, chooseOurs, daysToAsk, decodeText, joinChat, MAX_FILES, messagesIn, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
 import type { Member } from "../lib/business/team";
+import type { Turn } from "../lib/transcript/parse";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 import { isZip, textsIn } from "./zip";
-import { choose, type Entry } from "./business";
+import { againOf, type Again } from "../lib/business/again";
+import { piecesOf, type Entry } from "./business";
 
 // Files become entries (PQ-60). One that cannot be read says why and stops no other.
 
@@ -32,50 +34,203 @@ async function unpacked(file: Source): Promise<Source[]> {
   }
 }
 
-/** The words with their times, but not how the day is written: the person may have said that since. */
-const wordsOf = (draft: Draft): string => draft.turns.map((turn) => `\n${turn.speaker}\t${(turn.start ?? "").replace(/^\d{1,4}[-./]\d{1,2}[-./]\d{1,4}/, "")}\t${turn.text}\n`).join("");
+/** What was in the chosen files, before it has a place in the list. */
+export type Found = { file: string; bad: Entry["bad"]; drafts: Draft[] };
 
-export async function addFiles(entries: readonly Entry[], files: readonly Source[], team: readonly Member[]): Promise<{ entries: Entry[]; leftOut: number }> {
-  let next = nextKey(entries);
-  let leftOut = 0;
-  const added = [...entries];
-  const known = entries.flatMap((entry) => (entry.draft ? [wordsOf(entry.draft)] : []));
+export async function readFiles(files: readonly Source[], team: readonly Member[]): Promise<Found[]> {
+  const found: Found[] = [];
   for (const file of (await Promise.all(files.map(unpacked))).flat()) {
-    if (added.length >= MAX_FILES) {
-      leftOut++;
-      continue;
-    }
-    let found: Entry[] = [{ key: `c${next}`, file: file.name, draft: null, bad: null, checked: false }];
-    const [entry] = found;
+    const bad = (why: Entry["bad"]) => found.push({ file: file.name, bad: why, drafts: [] });
     try {
       const bytes = file.damaged || file.size > MAX_FILE_BYTES ? null : new Uint8Array(await file.arrayBuffer());
       const read = file.damaged ? "zip" : !bytes || bytes.length > MAX_FILE_BYTES ? "too_big" : decodeText(bytes);
-      if (typeof read === "string") entry.bad = read;
-      else {
-        const drafts = readDrafts(file.name, read.text, team);
-        if (!drafts || drafts.length === 0) entry.bad = "table";
-        else if (drafts.length === 1 && bytes!.length > MAX_BYTES && !daysToAsk(drafts[0])) entry.bad = "too_big";
-        else found = entriesOf(drafts, next);
-        for (const one of found) {
-          if (!one.draft || one.draft.turns.length === 0) continue;
-          const words = wordsOf(one.draft);
-          // Also when it was put together with other parts of its chat since.
-          if (known.some((other) => other.includes(words))) Object.assign(one, { draft: null, bad: "twice" });
-          else known.push(words);
-        }
+      if (typeof read === "string") {
+        bad(read);
+        continue;
       }
+      const drafts = readDrafts(file.name, read.text, team);
+      if (!drafts || drafts.length === 0) bad("table");
+      else if (drafts.length === 1 && bytes!.length > MAX_BYTES && !daysToAsk(drafts[0])) bad("too_big");
+      else found.push({ file: file.name, bad: null, drafts });
     } catch {
-      entry.bad = "unreadable";
+      bad("unreadable");
     }
-    const room = MAX_FILES - added.length;
-    leftOut += Math.max(0, found.length - room);
-    added.push(...found.slice(0, room));
-    next += found.length;
   }
-  return { entries: added, leftOut };
+  return found;
 }
 
+/** Whether something was read under this key: what was read stays, and only what is new is sent. */
+type IsRead = (key: string) => boolean;
+
+/** Gives what was found its place in the list. A chat that is there already grows, or the row asks (PQ-72). */
+export function place(entries: readonly Entry[], found: readonly Found[], isRead: IsRead = () => false): { entries: Entry[]; leftOut: number } {
+  let list = [...entries];
+  let leftOut = 0;
+  for (const { file, bad, drafts } of found) {
+    // The parts of a divided chat are one; the conversations of a table are not.
+    const talks: Draft[][] = bad ? [] : drafts.length > 1 && drafts[1].file === drafts[0].file ? [drafts] : drafts.map((draft) => [draft]);
+    if (bad) {
+      if (list.length >= MAX_FILES) leftOut++;
+      else list.push({ key: `c${nextKey(list)}`, file, draft: null, bad, checked: false });
+    }
+    // One program wrote the table: its conversations are different ones, however alike they begin.
+    const there = new Set(talks.length > 1 ? list.map((entry) => entry.key) : []);
+    for (const parts of talks) {
+      const whole = parts.length > 1 ? joinChat(parts) : parts[0];
+      const old = whole.turns.length > 0 ? oldOf(talks.length > 1 ? list.filter((entry) => there.has(entry.key)) : list, whole) : null;
+      if (old?.again.kind === "same" && old.again.added > 0) {
+        list = grow(list, old, whole, isRead);
+        continue;
+      }
+      const next: Entry[] = !old ? entriesOf(parts, nextKey(list)) : [{ key: `c${nextKey(list)}`, file: whole.file, checked: false, ...(old.again.kind === "ask" ? { draft: whole, bad: null, same: old.chat[0].key } : { draft: null, bad: "twice" }) }];
+      const room = Math.max(0, MAX_FILES - list.length);
+      leftOut += Math.max(0, next.length - room);
+      list.push(...next.slice(0, room));
+    }
+  }
+  return { entries: list, leftOut };
+}
+
+export const addFiles = async (entries: readonly Entry[], files: readonly Source[], team: readonly Member[], isRead?: IsRead) => place(entries, await readFiles(files, team), isRead);
+
 const nextKey = (entries: readonly Entry[]): number => Math.max(0, ...entries.map((entry) => Number(entry.key.slice(1)))) + 1;
+
+type Old = { chat: Entry[]; draft: Draft; again: Again };
+
+const chatOf = (entries: readonly Entry[], entry: Entry): Entry[] => (entry.chat ? entries.filter((other) => other.chat === entry.chat && other.draft && !other.same) : [entry]);
+const wholeOf = (chat: readonly Entry[]): Draft => (chat.length > 1 ? joinChat(chat.map((entry) => entry.draft!)) : chat[0].draft!);
+
+/** The conversation in the list that this one is, for sure or perhaps, or null. */
+function oldOf(entries: readonly Entry[], draft: Draft): Old | null {
+  let ask: Old | null = null;
+  for (const entry of entries) {
+    if (!entry.draft) continue;
+    const chat = entry.same ? [entry] : chatOf(entries, entry);
+    if (chat[0] !== entry) continue;
+    const old = wholeOf(chat);
+    const again = againOf(old, draft);
+    // One that is asked about itself can only be there twice.
+    if (again?.kind === "same" && (!entry.same || again.added === 0)) return { chat, draft: old, again };
+    if (again && !entry.same && !ask) ask = { chat, draft: old, again };
+  }
+  return ask;
+}
+
+/** Once more than any before, so that one growth can be told from the next. */
+const growthId = (entries: readonly Entry[]): number => Math.max(0, ...entries.flatMap((entry) => entry.grown?.map(({ id }) => id) ?? [])) + 1;
+
+/** The list with a chat made longer. What stood there keeps its key, its corrections and, where nothing came between its messages, what was read. */
+function grow(entries: readonly Entry[], { chat, again }: Old, now: Draft, isRead: IsRead): Entry[] {
+  const { items, days, renamed } = again;
+  const id = growthId(entries);
+  const newcomers = (draft: Draft, turns: readonly Turn[], of: readonly string[]) => {
+    const theirs = new Set(of.map((speaker) => renamed.get(speaker) ?? speaker));
+    return [...new Set(turns.map((turn) => turn.speaker))].filter((speaker) => !draft.speakers.includes(speaker) && theirs.has(speaker));
+  };
+  const longer = (draft: Draft, turns: Turn[]): Draft => ({
+    ...draft,
+    turns,
+    messages: messagesIn(draft.format, turns),
+    speakers: [...new Set([...draft.speakers, ...turns.map((turn) => turn.speaker)])],
+    ours: [...draft.ours, ...(draft.ours.length > 0 ? newcomers(draft, turns, now.ours) : [])],
+    check: [...draft.check, ...(draft.ours.length > 0 ? newcomers(draft, turns, now.check) : [])],
+  });
+  // Each new message goes to the part whose messages stand before it.
+  let before = 0;
+  let next = 0;
+  const changed = new Map<string, Entry[]>();
+  for (const [n, one] of chat.entries()) {
+    const draft = days ? chooseDays(one.draft!, days) : one.draft!;
+    const end = before + draft.turns.length;
+    const from = next;
+    while (next < items.length && (items[next].old === null || items[next].old! < end)) next++;
+    const mine = items.slice(from, next);
+    before = end;
+    const lastOld = mine.findLastIndex((item) => item.old !== null);
+    const between = mine.slice(0, lastOld + 1).some((item) => item.old === null);
+    const tail = mine.slice(lastOld + 1).length;
+    if (!between && tail === 0 && !days) continue;
+    const turns = mine.map((item) => item.turn);
+    const whole = longer(draft, turns);
+    // Only what comes after the last message can be a part of its own. A full list has no place for one: then the chat stays as it is.
+    const parts = n === chat.length - 1 ? splitChat(whole, lastOld + 1) : [whole];
+    const [first, ...rest] = entries.length + parts.length - 1 > MAX_FILES ? [whole] : parts;
+    const checked = one.checked && whole.check.length === draft.check.length;
+    const stood = between ? null : lastOld + 1;
+    const added = messagesIn(draft.format, (stood === null ? mine.filter((item) => item.old === null) : mine.slice(stood)).map((item) => item.turn)) - rest.reduce((sum, part) => sum + part.messages, 0);
+    // With new messages between the old ones nothing can be cut out again, and that part is read anew.
+    const kept: Entry = { ...one, draft: first, checked, ...(added > 0 ? { grown: stood === null ? [{ id, at: null, added, apart: false }] : [...(one.grown ?? []), { id, at: stood, added, apart: isRead(piecesOf(one).at(-1)!.key) }] } : {}) };
+    const mark = rest.length > 0 || one.chat ? { chat: one.chat ?? one.key } : {};
+    const key = nextKey(entries);
+    changed.set(one.key, [{ ...kept, ...mark }, ...rest.map((part, i): Entry => ({ key: `c${key + i}`, file: one.file, draft: { ...part, result: "" }, bad: null, checked, grown: [{ id, at: stood === null ? null : 0, added: part.messages, apart: false }], ...mark }))]);
+  }
+  return entries.flatMap((entry) => changed.get(entry.key) ?? [entry]);
+}
+
+/** The last time this chat grew, when it can be taken back: the row offers it. */
+export function lastGrowth(entries: readonly Entry[], entry: Entry): { added: number; undo: boolean } | null {
+  const mine = entry.grown?.at(-1);
+  if (!mine) return null;
+  const all = chatOf(entries, entry).flatMap((other) => other.grown?.at(-1) ?? []);
+  const same = all.filter((growth) => growth.id === mine.id);
+  // Taken back, the newer file needs a place of its own.
+  const room = entries.length - same.filter((growth) => growth.at === 0).length + 1 <= MAX_FILES;
+  return { added: mine.added, undo: room && same.every((growth) => growth.at !== null) && all.every((growth) => growth.id <= mine.id) };
+}
+
+/** Taken back: the old conversation is as it was, and the newer file stands beside it as one of its own. */
+export function notTheSame(entries: readonly Entry[], key: string): Entry[] {
+  const entry = entries.find((other) => other.key === key)!;
+  if (entry.same) return tidy(entries.map((other) => (other === entry ? { ...other, same: undefined } : other)), key);
+  const id = entry.grown!.at(-1)!.id;
+  const chat = chatOf(entries, entry);
+  const list = entries.flatMap((other): Entry[] => {
+    const growth = chat.includes(other) && other.grown?.at(-1)?.id === id ? other.grown.at(-1)! : null;
+    if (!growth) return [other];
+    if (!growth.at) return [];
+    const draft = other.draft!;
+    const turns = draft.turns.slice(0, growth.at);
+    const speaks = (speaker: string) => turns.some((turn) => turn.speaker === speaker);
+    return [{ ...other, grown: other.grown!.length > 1 ? other.grown!.slice(0, -1) : undefined, draft: { ...draft, turns, messages: messagesIn(draft.format, turns), speakers: draft.speakers.filter(speaks), ours: draft.ours.filter(speaks), check: draft.check.filter(speaks) } }];
+  });
+  const next = nextKey(entries);
+  return tidy([...list, { key: `c${next}`, file: entry.file, draft: wholeOf(chat), bad: null, checked: entry.checked }], `c${next}`);
+}
+
+/** What the question on a row is about: the file that is there, and how many messages would be new. */
+export function maybeAdded(entries: readonly Entry[], entry: Entry): { file: string; added: number } | null {
+  const old = entry.same && entries.find((other) => other.key === entry.same);
+  return old ? { file: old.file, added: againOf(wholeOf(chatOf(entries, old)), entry.draft!, true)?.added ?? 0 } : null;
+}
+
+/** The person says that a conversation is one that is there. */
+export function theSame(entries: readonly Entry[], key: string, isRead: IsRead): Entry[] {
+  const entry = entries.find((other) => other.key === key)!;
+  const list = entries.filter((other) => other !== entry);
+  const chat = chatOf(list, list.find((other) => other.key === entry.same)!);
+  const draft = wholeOf(chat);
+  const again = againOf(draft, entry.draft!, true);
+  if (!again) return notTheSame(entries, key);
+  return again.added > 0 ? grow(list, { chat, draft, again }, entry.draft!, isRead) : list;
+}
+
+/** A conversation that was asked about and stands alone now is divided like any other. So is one whose question is about something that is gone. */
+function tidy(entries: readonly Entry[], alone = ""): Entry[] {
+  const keys = new Set(entries.map((entry) => entry.key));
+  return entries.flatMap((entry): Entry[] => {
+    if (entry.key !== alone && (!entry.same || keys.has(entry.same))) return [entry];
+    const parts = splitChat(entry.draft!);
+    if (parts.length === 1 || entries.length + parts.length - 1 > MAX_FILES) return [{ ...entry, same: undefined }];
+    return entriesOf(parts, nextKey(entries)).map((part) => ({ ...part, checked: entry.checked }));
+  });
+}
+
+/** Without one conversation. A question about the first part of a chat goes on about the part that is left. */
+export function removeOne(entries: readonly Entry[], key: string): Entry[] {
+  const chat = chatOf(entries, entries.find((entry) => entry.key === key)!);
+  const other = chat.find((entry) => entry.key !== key)?.key;
+  return tidy(entries.filter((entry) => entry.key !== key).map((entry) => (entry.same === key && other ? { ...entry, same: other } : entry)));
+}
 
 /** One entry for each conversation of a file. The parts of a divided chat have the same file's name and are marked as belonging together. */
 const entriesOf = (drafts: readonly Draft[], next: number): Entry[] =>
@@ -93,13 +248,17 @@ const tableOf = (entry: Entry): string => /^.*\.[ct]sv(?=, )/i.exec(entry.file)?
 /** The person says how the days of a chat, or of a whole table, are written. Only now a chat can be divided. */
 export function settleDays(entries: readonly Entry[], key: string, order: Order): Entry[] {
   const table = tableOf(entries.find((entry) => entry.key === key)!);
-  return entries.flatMap((entry) => {
+  /** A question about one that is divided now is about its first part. */
+  const moved = new Map<string, string>();
+  const settled = entries.flatMap((entry) => {
     if (!entry.draft || !(entry.key === key || (table && tableOf(entry) === table && daysToAsk(entry.draft)))) return [entry];
     const draft = chooseDays(entry.draft, order);
     const parts = table ? [draft] : splitChat(draft);
     if (parts.length === 1 || entries.length + parts.length - 1 > MAX_FILES) return [{ ...entry, draft }];
+    moved.set(entry.key, `c${nextKey(entries)}`);
     return entriesOf(parts, nextKey(entries)).map((part) => ({ ...part, checked: entry.checked }));
   });
+  return tidy(settled.map((entry) => (entry.same && moved.has(entry.same) ? { ...entry, same: moved.get(entry.same) } : entry)));
 }
 
 /** A chat that was divided, as one conversation again, in the place of its first part. */
@@ -116,7 +275,7 @@ export function joinParts(entries: readonly Entry[], chat: string): Entry[] {
 export const recordingText = (units: readonly Marked[]): string => transcriptText(units, OUR_RECORDING.roles);
 
 /** A recording that was written down and checked: from here on it is a text like the others, with the recording's own name. */
-export async function addRecording(entries: readonly Entry[], units: readonly Marked[], fileName: string, team: readonly Member[]): Promise<{ entries: Entry[]; leftOut: number }> {
-  const added = await addFiles(entries, [new File([recordingText(units)], fileName)], team);
-  return { ...added, entries: added.entries.map((entry, i) => (i < entries.length || !entry.draft ? entry : choose(entry, [OUR_RECORDING.roles.interviewer], team))) };
+export async function readRecording(units: readonly Marked[], fileName: string, team: readonly Member[]): Promise<Found[]> {
+  const found = await readFiles([new File([recordingText(units)], fileName)], team);
+  return found.map((one) => ({ ...one, drafts: one.drafts.map((draft) => chooseOurs(draft, [OUR_RECORDING.roles.interviewer], team)) }));
 }

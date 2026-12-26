@@ -17,7 +17,7 @@ import { CODE_HEADER } from "@/lib/live/limits";
 import type { Counter, Deps } from "@/lib/live/handler";
 import type { Line } from "@/lib/transcript/parse";
 import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, takeMoments, teamIn, twoQuotes, waitingOf, withBusiness, withEntries, type Study, type Work } from "@/live/business";
-import { addFiles, addRecording } from "@/live/files";
+import { addFiles, place, readRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
 import { endOf, factsOf, headline, noProblem, plain, problemTarget, reportMarkdown, withOneNotes } from "@/live/reportText";
@@ -115,10 +115,10 @@ describe("files", () => {
 describe("a recording", () => {
   it("becomes a text like the others: our side is known, and the customer is asked for unless the file's name says it", async () => {
     const units = Array.from({ length: 12 }, (_, i) => ({ text: i === 3 ? "Note: our side is late." : `Sentence ${i}.`, role: i % 2 ? ("customer" as const) : ("interviewer" as const) }));
-    const { entries } = await addRecording([], units, "2026-03-01 sales Dana Foods lost.mp4", teamOf(DESCRIPTION));
+    const { entries } = place([], await readRecording(units, "2026-03-01 sales Dana Foods lost.mp4", teamOf(DESCRIPTION)));
     expect(entries[0]).toMatchObject({ key: "c1", draft: { ours: ["Our side"], customer: "Dana Foods", type: "sales", result: "lost", date: "2026-03-01", person: "" } });
     expect(needsOf(entries[0])).toBeNull();
-    const second = await addRecording(entries, units.map((u) => ({ ...u, text: `${u.text} Yes.` })), "audio.m4a", teamOf(DESCRIPTION));
+    const second = place(entries, await readRecording(units.map((u) => ({ ...u, text: `${u.text} Yes.` })), "audio.m4a", teamOf(DESCRIPTION)));
     expect([second.entries.length, needsOf(second.entries[1])]).toEqual([2, "customer"]);
     // "Our side" is a label: the same words in a sentence stay.
     const work = { ...withBusiness(NO_WORK, { description: DESCRIPTION }), entries, read: { c1: { moments: [], dropped: 0 } } };

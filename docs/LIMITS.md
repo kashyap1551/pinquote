@@ -13,7 +13,10 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **Whether a customer is lost** is what the last sales call with a date says. Of two on the same day, the later in the list counts.
 - **A customer called like one of your people and more,** such as “Ana Silva Santos” beside your Ana Silva, loses the part that is your colleague's name. Correct it on the row.
 - **WhatsApp chats and meeting files were tried with invented files only.** WhatsApp, Zoom and Google Meet show no example of theirs, so how the lines look is partly a guess.
-- **A chat that you save and add again later, with new messages in it, is taken for another conversation.** Remove the older one. Customers are counted once all the same.
+- **A chat that grew is read in two steps,** when its older part was read and still counts: only its new messages are sent, with a few older ones before them. A question that was open last month and is answered in the new messages still counts as open. No AI run has measured this way of reading.
+- **A message that was edited or deleted later** stays as it was when you first added the chat.
+- **Whether a chat is there already** is told by its words, days and times. A chat saved in another time zone isn't noticed, and neither is text without days whose names changed. Then remove the older one.
+- **A chat that goes on after a fix** counts among the conversations before and after it, also when only a "thank you" came after.
 - **The table that Zendesk saves cannot be used:** it holds no messages.
 - **A small team can hide a real problem.** When one person stands behind three quarters of a problem's conversations, the report treats it as that person's, also when the cause is the business.
 - **A colleague who is missing in your team list counts as a customer.** The row of each file shows who is on which side.

@@ -1,6 +1,7 @@
 import { FEEDBACK, FOLLOWUP, GUIDE, REPORT } from "../app/wording";
 import { followUp, markOf, newSince } from "../lib/business/followup";
 import { guideOf } from "../lib/business/guide";
+import { dayOfLine } from "../lib/business/conversation";
 import { inOrder, MIN_SALES_CALLS, type Problem } from "../lib/business/report";
 import type { Moment } from "../lib/business/types";
 import { PART_JOIN } from "../lib/evidence/verify";
@@ -48,7 +49,10 @@ export const lostNote = ({ report }: Model): boolean => [...report.main, ...repo
 
 /** Whose words a quote is, where and when. Our side has a role and never a name. */
 export function sourceOf(model: Model, moment: Moment): string {
-  const { customer, type, date } = model.byId.get(moment.conversation)!;
+  const said = model.byId.get(moment.conversation)!;
+  const { customer, type } = said;
+  // Of a chat over months, the day of these words.
+  const date = dayOfLine(said, moment.lines[0] ?? "");
   return moment.who === "customer" ? [REPORT.who.customer, customer, date].filter(Boolean).join(", ") : [`${REPORT.who[type]} ${REPORT.with(customer)}`, date].filter(Boolean).join(", ");
 }
 
@@ -118,6 +122,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     note,
     ...(study.dropped > 0 ? [REPORT.leftOut(study.dropped)] : []),
     ...(study.failed > 0 ? [REPORT.notRead(study.failed)] : []),
+    ...(study.partly ? [REPORT.partNotRead(study.partly)] : []),
     "",
     `**${plain(headline(model))}**`,
     "",

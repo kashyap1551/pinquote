@@ -1,4 +1,4 @@
-import { customerKey, type Conversation } from "./conversation";
+import { customerKey, dayOfLine, type Conversation } from "./conversation";
 import { fold, type Member } from "./team";
 import type { Fix, Group, Moment, MomentKind } from "./types";
 
@@ -137,7 +137,7 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
       tooFewCalls: sales.length < MIN_SALES_CALLS,
       answered: group.question && group.fix !== "offer" ? answeredOf(mine, conversationOf) : null,
       people: new Set(peopleBehind(shown).filter(Boolean)).size,
-      firstDate: behind.find((c) => c.date)?.date ?? "",
+      firstDate: shown.map((m) => dayOfLine(conversationOf.get(m.conversation)!, m.lines[0] ?? "")).filter(Boolean).sort()[0] ?? "",
     };
   };
 

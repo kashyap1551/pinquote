@@ -93,9 +93,9 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
   );
 }
 
-type RowProps = { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void; /** Which part of a divided chat it is. */ part: { n: number; of: number } | null; join: () => void; settle: (order: Order) => void };
+type RowProps = { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void; /** Which part of a divided chat it is. */ part: { n: number; of: number } | null; join: () => void; /** How much longer a newer file made it, and whether that can be taken back. */ grown: { added: number; undo: boolean } | null; /** What stood there before is read and counts. */ onlyNew: boolean; /** The conversation it may be. */ asked: { file: string; added: number } | null; same: (yes: boolean) => void; settle: (order: Order) => void };
 
-export function FileRow({ entry, team, set, remove, part, join, settle }: RowProps) {
+export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, asked, same, settle }: RowProps) {
   const needs = needsOf(entry);
   const { draft } = entry;
   const said = draft ? [REPORT.types[draft.type], draft.date || REPORT.noDate, bare(draft.customer)].filter(Boolean).join(", ") : "";
@@ -119,10 +119,34 @@ export function FileRow({ entry, team, set, remove, part, join, settle }: RowPro
               </button>
             </p>
           )}
+          {grown && (
+            <p data-grown className="flex flex-wrap items-center gap-x-4">
+              {WORK.grown(grown.added)}
+              {onlyNew && entry.grown!.at(-1)!.apart && ` ${WORK.onlyNew}`}
+              {grown.undo && (
+                <button type="button" className="ds-link" aria-label={`${WORK.notSame}: ${entry.file}`} onClick={() => same(false)}>
+                  {WORK.notSame}
+                </button>
+              )}
+            </p>
+          )}
         </div>
         <span className={`k-pill ${needs ? "k-neu" : "k-up"}`}>{needs ? WORK.needsYou : WORK.ready}</span>
       </div>
       {needs && <p className="k-problem mt-3">{WORK.problems[needs]}</p>}
+      {asked && (
+        <div data-same className="mt-2 space-y-2">
+          <p>{WORK.maybeSame(asked.file, asked.added)}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="k-btn2" onClick={() => same(true)}>
+              {WORK.isSame}
+            </button>
+            <button type="button" className="k-btn2" onClick={() => same(false)}>
+              {WORK.notSame}
+            </button>
+          </div>
+        </div>
+      )}
       {days && (
         <div data-days className="mt-2 flex flex-wrap gap-2">
           {(["day", "month"] as const).map((order) => (

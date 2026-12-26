@@ -343,6 +343,17 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 315 | 1 sales call has no result yet. Did you win or lose it? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
 | 316 | {n} sales calls have no result yet. Which did you win or lose? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
 | 317 | Customer {n} without a name | The report and its download, for a customer who is only a phone number or an email address in the file | PQ-70 |
+| 318 | This may be a conversation that is in the list already. | A row that asks, in the list of conversations | PQ-72 |
+| 319 | Is it the one from “{file}”? Nothing in it is new. | A row that asks, in the list of conversations | PQ-72 |
+| 320 | Is it the one from “{file}”? Then 1 message in it is new. | A row that asks, in the list of conversations | PQ-72 |
+| 321 | Is it the one from “{file}”? Then {n} messages in it are new. | A row that asks, in the list of conversations | PQ-72 |
+| 322 | Yes, the same | A row that asks, button, in the list of conversations | PQ-72 |
+| 323 | No, another conversation | A row that asks, and a chat that grew, button, in the list of conversations | PQ-72 |
+| 324 | This chat was already here. 1 new message was added. | A chat that grew, in the list of conversations | PQ-72 |
+| 325 | This chat was already here. {n} new messages were added. | A chat that grew, in the list of conversations | PQ-72 |
+| 326 | Only the new messages will be read. What was read before stays. | A chat that grew, when it was read before, in the list of conversations | PQ-72 |
+| 327 | The newest messages of 1 conversation could not be read and are not in this report. | The report, at the top | PQ-72 |
+| 328 | The newest messages of {n} conversations could not be read and are not in this report. | The report, at the top | PQ-72 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

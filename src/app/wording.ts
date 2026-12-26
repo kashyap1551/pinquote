@@ -521,6 +521,8 @@ export const REPORT = {
   ownNote: (conversations: number) => `From ${plural(conversations, "conversation", "conversations")}. An AI model read them. Code checked every quote and counted everything.`,
   leftOut: (moments: number) => (moments === 1 ? "1 quote was left out: code could not confirm it." : `${moments} quotes were left out: code could not confirm them.`),
   notRead: (conversations: number) => (conversations === 1 ? "1 conversation could not be read and is not in this report." : `${conversations} conversations could not be read and are not in this report.`),
+  // PQ-72.
+  partNotRead: (conversations: number) => (conversations === 1 ? "The newest messages of 1 conversation could not be read and are not in this report." : `The newest messages of ${conversations} conversations could not be read and are not in this report.`),
   views: "Parts of the report",
   report: "Problems",
   // The sentence at the top.
@@ -704,7 +706,14 @@ export const WORK = {
     date: "A day in this conversation can be read in two ways. Choose the right one.",
     zip: "This .zip file could not be opened. Open it on your computer, and add the text file that is in it.",
     check: "One of the speakers may be on your side. Check who is.",
+    // PQ-72.
+    same: "This may be a conversation that is in the list already.",
   },
+  maybeSame: (file: string, added: number) => `Is it the one from “${file}”? ${added === 0 ? "Nothing in it is new." : added === 1 ? "Then 1 message in it is new." : `Then ${added} messages in it are new.`}`,
+  isSame: "Yes, the same",
+  notSame: "No, another conversation",
+  grown: (messages: number) => `This chat was already here. ${messages === 1 ? "1 new message was" : `${messages} new messages were`} added.`,
+  onlyNew: "Only the new messages will be read. What was read before stays.",
   // PQ-67: a chat that goes over more than one day.
   means: (written: string, day: string) => `“${written}” is ${day}`,
   span: (from: string, to: string, used: string) => `This chat goes from ${from} to ${to}. ${used ? `Its date in the report is ${used}.` : "It has no date in the report."}`,

@@ -50,7 +50,12 @@ export type Conversation = {
   customer: string;
   person: string;
   lines: Line[];
+  /** The day of each line, for a chat or an email thread that goes over more than one (PQ-72). */
+  days?: string[];
 };
+
+/** The day of a line, such as "L3": a chat of months says more than the day it began. */
+export const dayOfLine = (conversation: Pick<Conversation, "date" | "days">, line: string): string => conversation.days?.[Number(line.slice(1)) - 1] || conversation.date;
 
 const realDate = (y: number, m: number, d: number): string => {
   const date = new Date(Date.UTC(y, m - 1, d));
@@ -125,6 +130,16 @@ export function chooseDays(draft: Draft, order: Order): Draft {
   return { ...draft, turns, date: dateIn(turns[0].start ?? "") };
 }
 
+/** How many messages these turns are: an email has one turn for each of its paragraphs. */
+export const messagesIn = (format: Format, turns: readonly Turn[]): number => (format === "email" ? turns.filter((turn, i) => i === 0 || turn.speaker !== turns[i - 1].speaker || turn.start !== turns[i - 1].start).length : turns.length);
+
+/** The day of each turn, for a chat or an email thread that goes over more than one. */
+function daysOf(draft: Pick<Draft, "format" | "turns">): string[] | null {
+  if (draft.format !== "text" && draft.format !== "email") return null;
+  const days = draft.turns.map(({ start = "" }) => dateIn(start) || (draft.format === "email" ? dateInWords(start) : ""));
+  return new Set(days.filter(Boolean)).size > 1 ? days : null;
+}
+
 /** From when to when a chat goes, when that is more than one day. */
 export function spanOf(draft: Pick<Draft, "format" | "turns">): { from: string; to: string } | null {
   const days = draft.format === "text" ? draft.turns.map((turn) => dateIn(turn.start ?? "")).filter(Boolean).sort() : [];
@@ -137,13 +152,14 @@ export const SILENCE_DAYS = 14;
 /**
  * A chat of many months as the conversations it holds: a new one begins after a silence of 14 days. What cannot stand alone (fewer than 3
  * messages, or one side only) stays with what was before it. The page shows that it was divided and can put it together again.
+ * `from`: what stands before this turn was put together already and stays so.
  */
-export function splitChat(draft: Draft): Draft[] {
+export function splitChat(draft: Draft, from = 0): Draft[] {
   const days = draft.format === "text" ? draft.turns.map((turn) => Date.parse(dateIn(turn.start ?? ""))) : [];
   if (days.length === 0 || days.some(Number.isNaN)) return [draft];
   const parts: Turn[][] = [];
   draft.turns.forEach((turn, i) => {
-    if (i === 0 || days[i] - days[i - 1] >= SILENCE_DAYS * 86_400_000) parts.push([]);
+    if (i === 0 || (i >= from && days[i] - days[i - 1] >= SILENCE_DAYS * 86_400_000)) parts.push([]);
     parts[parts.length - 1].push(turn);
   });
   const stands = (turns: readonly Turn[]) => {
@@ -383,6 +399,7 @@ export const conversationOf = (draft: Draft, id: string): Conversation => ({
   customer: redactText(draft.customer).text,
   person: draft.person,
   lines: linesOf(draft),
+  ...(daysOf(draft) ? { days: daysOf(draft)! } : {}),
 });
 
 /** One customer company, however it is written: "Smoke & Barrel" and "Smoke and Barrel" are one, "Whitlock's" and "Whitlocks" too. */

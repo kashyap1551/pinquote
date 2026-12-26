@@ -1,6 +1,6 @@
 import { AT_ONCE, GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { WORK } from "../app/wording";
-import { ask, groupBody, hasProblems, readBody, takeGroups, takeMoments, waitingOf, type Work } from "./business";
+import { ask, groupBody, hasProblems, piecesOf, readBody, takeGroups, takeMoments, waitingOf, type Piece, type Work } from "./business";
 
 // The reading of the visitor's conversations (PQ-60): one request each, so that a failure loses one conversation and not the run. What is
 // read is saved at once, so that a page loaded again goes on from there.
@@ -8,6 +8,8 @@ import { ask, groupBody, hasProblems, readBody, takeGroups, takeMoments, waiting
 /** Where the run is. `seconds`: how long one conversation took so far, or 0 before the first. */
 export type Progress = { done: number; all: number; seconds: number; grouping: boolean };
 export type Ended = { kind: "report" } | { kind: "failed" } | { kind: "stopped"; message: string } | { kind: "asked" } | { kind: "unreachable" } | /** Something was added, corrected or deleted in another tab meanwhile. */ { kind: "changed" };
+
+const pieceIn = (work: Work, key: string): Piece | undefined => work.entries.flatMap(piecesOf).find((piece) => piece.key === key);
 
 /** What one conversation takes, before any was read: measured in the final runs of PQ-59, at 12 side by side. */
 export const FIRST_GUESS_SECONDS = 9;
@@ -33,7 +35,7 @@ export async function runWork({ read, change, code, say, signal, send = ask, now
     for (let entry = queue.shift(); entry && !ended && !signal.aborted; entry = queue.shift()) {
       const { key } = entry;
       // Taken out or deleted meanwhile: it is not sent.
-      const current = read().entries.find((other) => other.key === key);
+      const current = pieceIn(read(), key);
       if (!current?.draft) continue;
       const sent = readBody(read(), current);
       const started = now();
@@ -51,7 +53,7 @@ export async function runWork({ read, change, code, say, signal, send = ask, now
       }
       const answer = "answer" in result ? result.answer : null;
       change((work) => {
-        const now = work.entries.find((other) => other.key === key);
+        const now = pieceIn(work, key);
         // Removed or corrected in another tab meanwhile, or the description was: this answer is for words that are no longer there.
         if (!now?.draft || readBody(work, now) !== sent) return work;
         const failed = work.failed.filter((other) => other !== key);

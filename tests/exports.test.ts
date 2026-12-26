@@ -208,7 +208,7 @@ describe("files that hold more than one thing", () => {
     const joined = joinParts(entries, "c1");
     expect(joined.map((entry) => [entry.key, entry.chat, entry.draft!.turns.length])).toEqual([["c1", undefined, 6]]);
     // The same file again is the same conversation.
-    expect((await addFiles(entries, [new File([long("3/14/26")], "b.txt")], team)).entries.map((entry) => entry.bad)).toEqual([null, null, "twice", "twice"]);
+    expect((await addFiles(entries, [new File([long("3/14/26")], "b.txt")], team)).entries.map((entry) => entry.bad)).toEqual([null, null, "twice"]);
   });
 
   it("asks for the day first and divides after that", async () => {
@@ -290,7 +290,7 @@ describe("the round-checker's cases (PQ-67)", () => {
     const joined = withEntries(work, (list) => joinParts(list, "c1"));
     expect([joined.entries.length, joined.read, joined.groups]).toEqual([1, {}, null]);
     // Added once more it is known, whole or in parts.
-    expect((await addFiles(joined.entries, [new File([chat], "b.txt")], team)).entries.map((entry) => entry.bad)).toEqual([null, "twice", "twice"]);
+    expect((await addFiles(joined.entries, [new File([chat], "b.txt")], team)).entries.map((entry) => entry.bad)).toEqual([null, "twice"]);
     const unclear = (await addFiles([], [new File([UNCLEAR], "a.txt")], team)).entries.map((entry) => ({ ...entry, undated: true }));
     const settled = withEntries({ ...work, entries: unclear, read: { c1: nothing } }, (list) => settleDays(list, "c1", "day"));
     expect([settled.entries[0].draft!.date, settled.read]).toEqual(["2026-04-03", { c1: nothing }]);

@@ -225,6 +225,7 @@ export function Report({ study, owner, heading, note, load, made = false, childr
       )}
       <p className="text-ink-2">{note}</p>
       {study.failed > 0 && <p className="k-problem">{REPORT.notRead(study.failed)}</p>}
+      {(study.partly ?? 0) > 0 && <p className="k-problem">{REPORT.partNotRead(study.partly!)}</p>}
 
       {!flat && (
         <nav aria-label={REPORT.views} className="flex flex-wrap gap-2">

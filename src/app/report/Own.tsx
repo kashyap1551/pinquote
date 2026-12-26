@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work } from "../../live/business";
-import { addFiles, addRecording, joinParts, partOf, recordingText, settleDays } from "../../live/files";
+import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Work } from "../../live/business";
+import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
 import { notesStore } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
@@ -162,13 +162,20 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
     setAgreed(false);
     // Two choices at once would take the same places in the list.
     setAdding(true);
-    keep(await addFiles(work.entries, files, team).finally(() => setAdding(false)));
+    put(await readFiles(files, team).finally(() => setAdding(false)));
   }
 
-  function keep({ entries, leftOut }: { entries: Entry[]; leftOut: number }) {
+  /** Only what counts now: after a change of the description the whole chat is read again, and in one piece. */
+  const wasRead = (now: Work) => (key: string) => key in now.read;
+
+  function put(found: Found[]) {
+    let leftOut = 0;
+    change((now) => {
+      const placed = place(now.entries, found, wasRead(now));
+      leftOut = placed.leftOut;
+      return withEntries(now, () => placed.entries);
+    });
     setNote(leftOut > 0 ? WORK.leftOut(leftOut, MAX_FILES) : "");
-    const had = new Set(work.entries.map((entry) => entry.key));
-    change((now) => withEntries(now, (list) => [...list, ...entries.filter((entry) => !had.has(entry.key))]));
   }
 
   async function start(without = false) {
@@ -199,16 +206,18 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
           setHeard({ ...heard, units });
         }}
         use={async () => {
-          const added = await addRecording(work.entries, heard.units, heard.name, team);
-          const needs = added.leftOut > 0 ? null : needsOf(added.entries.at(-1)!);
+          const found = await readRecording(heard.units, heard.name, team);
+          const added = place(work.entries, found, wasRead(work));
+          const last = added.entries.at(-1)!;
+          const needs = added.leftOut > 0 || work.entries.some((entry) => entry.key === last.key) ? null : needsOf(last);
           // The words are paid for: what can't be used stays here, where the sides can be corrected and the text saved.
-          const wrong = added.leftOut > 0 ? OUR_RECORDING.fullNow : needs === "one_speaker" ? OUR_RECORDING.oneSide : needs && needs !== "customer" && needs !== "check" ? `${WORK.problems[needs]} ${OUR_RECORDING.saveFirst}` : "";
+          const wrong = added.leftOut > 0 ? OUR_RECORDING.fullNow : needs === "one_speaker" ? OUR_RECORDING.oneSide : needs && needs !== "customer" && needs !== "check" && needs !== "same" ? `${WORK.problems[needs]} ${OUR_RECORDING.saveFirst}` : "";
           setRecordingProblem(wrong);
           if (wrong) return;
           setAgreed(false);
           setHeard(null);
           setRecordingNote(OUR_RECORDING.added);
-          keep(added);
+          put(found);
         }}
         discard={() => setHeard(null)}
         problem={recordingProblem}
@@ -325,6 +334,13 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
                 entry={entry}
                 team={team}
                 part={partOf(work.entries, entry)}
+                grown={lastGrowth(work.entries, entry)}
+                onlyNew={entry.key in work.read}
+                asked={maybeAdded(work.entries, entry)}
+                same={(yes) => {
+                  setAgreed(false);
+                  change((now) => withEntries(now, (list) => (yes ? theSame(list, entry.key, wasRead(now)) : notTheSame(list, entry.key))));
+                }}
                 join={() => {
                   setAgreed(false);
                   change((now) => withEntries(now, (list) => joinParts(list, entry.chat!)));
@@ -337,7 +353,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
                   setAgreed(false);
                   change((now) => withEntries(now, (list) => list.map((other) => (other.key === next.key ? next : other))));
                 }}
-                remove={() => change((now) => withEntries(now, (list) => list.filter((other) => other.key !== entry.key)))}
+                remove={() => change((now) => withEntries(now, (list) => removeOne(list, entry.key)))}
               />
             ))}
           </ul>
@@ -372,7 +388,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
           {!running && (
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="k-btn" disabled={needs.length > 0} aria-describedby={needs.length > 0 ? "needs" : undefined} onClick={() => start()}>
-                {waiting.length === 0 ? WORK.finish : Object.keys(work.read).length > 0 ? WORK.goOn(waiting.length) : WORK.start(waiting.length)}
+                {waiting.length === 0 ? WORK.finish : Object.keys(work.read).length > 0 ? WORK.goOn(conversationsIn(waiting)) : WORK.start(conversationsIn(waiting))}
               </button>
               {waiting.length > 0 && <span className="k-meta">{WORK.about(minutesLeft(waiting.length, 0) + 1)}</span>}
             </div>
