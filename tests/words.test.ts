@@ -159,6 +159,10 @@ const NOT_A_SENTENCE = new Set([
   "live outcome=no_theme findings=",
   "ask outcome=nothing_held dropped=",
   "spec outcome=claims_dropped dropped=",
+  // And of the business report (PQ-74).
+  "business step=",
+  "outcome=refused kind=",
+  "business step=moments kept=",
   "Pinquote",
   // A key's name, and a recording's server log line and inner error, which the visitor is told as "failed" (PQ-29).
   "Enter",

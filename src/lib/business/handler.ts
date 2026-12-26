@@ -25,7 +25,8 @@ const type = z.enum(["sales", "service"]);
 const readSchema = z.object({
   business: description,
   conversation: z.object({
-    id,
+    // It stands in the log, so it can only be the page's own number for a conversation, or for a part of one: never a name.
+    id: z.string().regex(/^c\d{1,15}(-\d{1,6})?$/),
     type,
     result: z.enum(["won", "lost", "open", ""]),
     lines: z.array(z.object({ role: z.enum(["customer", "interviewer"]), text: z.string().max(MAX_CHARACTERS) })).min(2).max(MAX_LINES),
@@ -54,10 +55,15 @@ const triesHere = noTries();
 async function withChat(request: Request, deps: BusinessDeps, open: { env: Record<string, string | undefined>; log: (line: string) => void; provider: () => { chat: unknown } }, kind: "moments" | "problems", worstUsd: number, work: (chat: Chat) => Promise<object>): Promise<Response> {
   const tries = deps.tries ?? triesHere;
   const taken = isTry(request, open.env) ? takeTry(tries, visitorOf(request), kind, worstUsd, open.env, deps.now?.() ?? new Date()) : null;
-  if (typeof taken === "string") return refuse(429, taken);
+  // Numbers and kinds only, never a word of what was sent (docs/OPERATE.md).
+  const turnedAway = (why: Parameters<typeof refuse>[1]) => {
+    open.log(`business step=${kind} outcome=refused kind=${why}`);
+    return refuse(429, why);
+  };
+  if (typeof taken === "string") return turnedAway(taken);
   if (!allowed(open.env, taken ? { ...deps, counter: tries.runs } : deps)) {
     taken?.giveBack();
-    return refuse(429, "daily_cap");
+    return turnedAway("daily_cap");
   }
   // Null: nothing was sent. An answer that failed says no cost: its worst stays counted.
   let usd: number | null = null;
@@ -97,7 +103,11 @@ export async function handleRead(request: Request, deps: BusinessDeps = {}): Pro
   if (sizeOf(lines) > MAX_CHARACTERS || new Set(lines.map((line) => line.role)).size < 2) return refuse(400, "conversation");
   const known = { ...conversation, date: "", customer: "", person: "", lines };
   // Only what stands in the lines comes back. The browser checks it once more, and hides the names of our people.
-  return withChat(request, deps, open, "moments", worstTryUsd("moments", MOMENTS_SYSTEM, momentsUser(business, known)), (chat) => readMoments(business, known, [], chat));
+  return withChat(request, deps, open, "moments", worstTryUsd("moments", MOMENTS_SYSTEM, momentsUser(business, known)), async (chat) => {
+    const read = await readMoments(business, known, [], chat);
+    open.log(`business step=moments kept=${read.moments.length} dropped=${read.dropped}`);
+    return read;
+  });
 }
 
 export async function handleGroup(request: Request, deps: BusinessDeps = {}): Promise<Response> {

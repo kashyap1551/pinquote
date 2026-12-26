@@ -8,6 +8,7 @@ import { MOMENTS_SYSTEM, PROBLEMS_SYSTEM } from "@/lib/ai/businessPrompts";
 import type { ChatRequest } from "@/lib/ai/groq";
 import { holds } from "@/lib/business/analyse";
 import { markFor } from "@/lib/business/followup";
+import { createClaudeClient } from "@/lib/ai/claude";
 import { guideOf } from "@/lib/business/guide";
 import { handleGroup, handleRead } from "@/lib/business/handler";
 import { noTries } from "@/lib/business/openTry";
@@ -565,5 +566,49 @@ describe("the example", () => {
   it("writes what Markdown would read as a sign as words", () => {
     expect(plain("# [x](http://a) *b*\n1. c")).toBe("\\# \\[x\\](http://a) \\*b\\* 1. c");
     expect(plain("1. c")).toBe("\\1. c");
+  });
+});
+
+describe("the server's log (docs/OPERATE.md)", () => {
+  const LINE = (step: string, outcome: string) => new RegExp(`^ai step=${step} prompt=[0-9a-f]{12} model=claude-haiku-5-5 tokens=100\\+20=120 seconds=\\d+\\.\\d cost=\\$0\\.\\d{4} requests=\\d outcome=${outcome}$`);
+  /** The real client, with an answer made up here in place of the service. */
+  function logged(reply: (user: string) => string, env2: object = {}) {
+    const logs: string[] = [];
+    const log = (line: string) => void logs.push(line);
+    const send = async (params: { messages: { content: unknown }[] }) => ({ stop_reason: "end_turn", usage: { input_tokens: 100, output_tokens: 20 }, content: [{ type: "text", text: reply(JSON.stringify(params.messages)) }] });
+    const deps = { log, env: { ...env, ...env2 }, counter: { day: "", runs: 0 }, provider: () => createClaudeClient({ send: send as never, onLog: log }) as never };
+    return { logs, deps };
+  }
+  const SECRET = /ana|dana|silva|foods|oven|setup|ten days|live tomorrow|we never said|invented/i;
+
+  it("has one line for each request to the AI and one for the quotes, and no word of a customer, no name and no code", async () => {
+    const work = await three();
+    const good = logged(() => JSON.stringify(MOMENTS));
+    expect((await handleRead(post(readBody(work, waitingOf(work)[0])), good.deps)).status).toBe(200);
+    expect(good.logs).toEqual([expect.stringMatching(LINE("moments-c1", "ok")), "business step=moments kept=2 dropped=1"]);
+
+    const bad = logged(() => "Dana Foods said: It took ten days");
+    expect((await handleRead(post(readBody(work, waitingOf(work)[0])), bad.deps)).status).toBeGreaterThan(400);
+    expect(bad.logs).toEqual([expect.stringMatching(/^ai step=moments-c1 .*tokens=200\+40=240 .*requests=2 outcome=invalid_answer$/), "live outcome=failed kind=invalid_answer"]);
+
+    const group = logged(() => JSON.stringify({ problems: [{ title: "Setup takes longer", fix: "promise", moment_ids: ["M1"], question: "", fact: "" }] }));
+    const moments = [{ id: "c1-a", kind: "problem", who: "customer", summary: "Dana waited ten days.", type: "sales" }];
+    expect((await handleGroup(post(JSON.stringify({ business: DESCRIPTION, moments })), group.deps)).status).toBe(200);
+    expect(group.logs).toEqual([expect.stringMatching(LINE("problems", "ok"))]);
+
+    const full = logged(() => "", { LIVE_DAILY_CAP: "0" });
+    expect((await handleRead(post(readBody(work, waitingOf(work)[0])), full.deps)).status).toBe(429);
+    expect(full.logs).toEqual(["business step=moments outcome=refused kind=daily_cap"]);
+
+    // A service that repeats what it was sent, and a request made by hand with a name for its number.
+    const thrown = logged(() => { throw new Error(`Dana Foods, ${CODE}, invented-key: ten days`); });
+    expect((await handleRead(post(readBody(work, waitingOf(work)[0])), thrown.deps)).status).toBeGreaterThan(400);
+    expect((await handleGroup(post(JSON.stringify({ business: DESCRIPTION, moments })), thrown.deps)).status).toBeGreaterThan(400);
+    expect(thrown.logs).toHaveLength(4);
+    const named = logged(() => JSON.stringify(MOMENTS));
+    expect((await handleRead(post(readBody(work, waitingOf(work)[0]).replace('"id":"c1"', '"id":"Dana-Foods"')), named.deps)).status).toBe(400);
+    expect(named.logs).toEqual([]);
+
+    for (const line of [good, bad, group, full, thrown].flatMap(({ logs }) => logs)) expect([SECRET.test(line), line.includes(CODE), line.includes("invented-key")]).toEqual([false, false, false]);
   });
 });
