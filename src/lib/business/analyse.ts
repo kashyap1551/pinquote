@@ -37,6 +37,13 @@ const seenBy = (lines: readonly Line[], who: Who): Line[] => (who === "customer"
 /** Whether a moment's quote stands in the lines it names, on the side it names. */
 export const holds = (moment: Pick<Moment, "quote" | "lines" | "who">, lines: readonly Line[]): boolean => verifyFindings([moment], seenBy(lines, moment.who)).kept.length === 1;
 
+/** Who of our people said it. A label such as "Speaker 1" names nobody: then it is the conversation's own person who counts. */
+export function speakerOf(moment: Pick<Moment, "who" | "lines">, lines: readonly Line[], team: readonly Member[]): { person?: string } {
+  const speaker = moment.who === "us" ? lines.find((line) => line.id === moment.lines[0])?.speaker : undefined;
+  const person = speaker && memberOf(speaker, team)?.member.name;
+  return person ? { person } : {};
+}
+
 /** Keeps the moments whose exact words stand in the lines they name, on the side they name, and gives each an id. */
 export function checkMoments(said: readonly Said[], conversation: Pick<Conversation, "id" | "lines">, team: readonly Member[]): { moments: Moment[]; dropped: number } {
   const moments: Moment[] = [];
@@ -50,10 +57,7 @@ export function checkMoments(said: readonly Said[], conversation: Pick<Conversat
     }
     // The same words twice are one moment.
     if (moments.some((other) => other.kind === moment.kind && other.quote === kept.quote)) continue;
-    const speaker = moment.who === "us" ? conversation.lines.find((line) => line.id === kept.lines[0])?.speaker : undefined;
-    // A label such as "Speaker 1" names nobody: then it is the conversation's own person who counts.
-    const person = speaker && memberOf(speaker, team)?.member.name;
-    moments.push({ id: `${conversation.id}-${moments.length + 1}`, conversation: conversation.id, kind: moment.kind, who: moment.who, quote: kept.quote, lines: kept.lines, summary: hideTeam(shownSummary(moment.summary), team), severity: moment.severity, ...(person ? { person } : {}) });
+    moments.push({ id: `${conversation.id}-${moments.length + 1}`, conversation: conversation.id, kind: moment.kind, who: moment.who, quote: kept.quote, lines: kept.lines, summary: hideTeam(shownSummary(moment.summary), team), severity: moment.severity, ...speakerOf({ who: moment.who, lines: kept.lines }, conversation.lines, team) });
   }
   return { moments, dropped };
 }
@@ -70,9 +74,9 @@ export async function readMoments(business: string, conversation: Conversation, 
   return checkMoments(data.moments, conversation, team);
 }
 
-/** The AI never counts: "seven customers waited" is "customers waited". */
+/** The AI never counts: "seven customers waited" is "customers waited". "Two calls a month" is a fact of the offer, and no count. */
 const withoutCounts = (title: string) => {
-  const text = title.replace(/\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|many|most)\s+(?:of\s+(?:\d+|the|our)\s+)?(?=(?:lost\s+|won\s+)?(?:customers|clients|calls|conversations|deals)\b)/gi, "");
+  const text = title.replace(/\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|several|many|most)\s+(?:of\s+(?:\d+|the|our)\s+)?(?=(?:lost\s+|won\s+)?(?:customers|clients|calls|conversations|deals)\b(?!\s+(?:a|per|each|every)\b))/gi, "");
   return text === title ? title : text.charAt(0).toUpperCase() + text.slice(1);
 };
 

@@ -60,7 +60,7 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
             {people.length > 0 && (
               <button
                 type="button"
-                className="ds-link min-w-10 shrink-0 justify-center max-sm:-mr-2 max-sm:min-w-8"
+                className="ds-link min-w-10 shrink-0 justify-center max-sm:-mr-2"
                 aria-label={WORK.removePerson(name.trim() || String(i + 1))}
                 onClick={() => {
                   set(rows.filter((_, at) => at !== i));

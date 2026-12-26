@@ -126,7 +126,15 @@ export function customerOnly(customer: string, team: readonly Member[]): string 
   const parts = customer.split(/(\s+[-–—|]\s+|\s*,\s+|\s+(?:with|and|und|et|y|&)\s+)/i);
   const kept = parts.filter((part, i) => i % 2 === 0 && part.trim() && !memberOf(part, team));
   // Nobody of ours in it: as it was written, its "and" and commas with it.
-  return kept.length === Math.ceil(parts.length / 2) ? customer : kept.join(" ").trim();
+  const rest = kept.length === Math.ceil(parts.length / 2) ? customer : kept.join(" ").trim();
+  // "Ana Silva Dana Foods", with nothing between the two: every whole name of ours is cut out, letter for letter as in hideTeam.
+  // shortcut: a customer called "Ana Silva Santos" becomes "Santos"; the person can correct it on the row.
+  const names = team.map(({ name }) => letterwise(name.trim())).filter((name) => /\s/.test(name)).sort((a, b) => b.length - a.length);
+  if (names.length === 0) return rest;
+  const written = [...rest.normalize("NFC")];
+  const cut = letterwise(rest).replace(new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.map(escaped).join("|")})(?:['’]s)?(?![\\p{L}\\p{N}])`, "giu"), (name) => "\u0000".repeat([...name].length));
+  if (!cut.includes("\u0000")) return rest;
+  return [...cut].map((letter, i) => (letter === "\u0000" ? " " : written[i])).join("").replace(/\(\s*\)|\[\s*\]/g, " ").replace(/\s+/g, " ").replace(/^[\s\-–,./|&]+|[\s\-–,./|&]+$/g, "");
 }
 
 /** DRAFT wording: what stands in place of an employee's name. */

@@ -47,9 +47,9 @@ export type Report = {
   lostCalls: number;
   wonCalls: number;
   main: Problem[];
-  /** One customer only. */
+  /** One customer only, and not in the list below. */
   once: Problem[];
-  /** Two customers or more, but only, or almost only, with one of our people. */
+  /** Two customers or more, or three conversations or more with one, but only, or almost only, with one of our people. */
   onePerson: Problem[];
 };
 
@@ -85,14 +85,14 @@ export function answeredOf(moments: readonly Pick<Moment, "kind" | "who" | "conv
 /**
  * Seen with one of our people only, or almost only: with someone who stands behind at least 3 of its conversations and 75% of them, for one
  * weak line of a colleague makes no problem of the business. `people`: who each moment is about, in the same order, empty when unknown.
- * Someone unknown counts as no other person, but when nobody at all is known this cannot be said.
+ * Someone unknown may be the same person, as long as the one who is known stands behind at least half of it. With nobody known this cannot be said.
  * What customers say the offer lacks is nobody's doing, whoever was on the call; as soon as our own words or our handling show it, it is.
  */
 export function isOnePerson(fix: Fix, moments: readonly Pick<Moment, "kind" | "who" | "conversation">[], people: readonly string[]): boolean {
   if (fix === "offer" && moments.every((m) => m.who === "customer" && m.kind !== "poor_handling")) return false;
   const known = new Set(people.filter(Boolean));
-  if (known.size === 1) return true;
   const all = new Set(moments.map((m) => m.conversation)).size;
+  if (known.size === 1) return new Set(moments.filter((_, i) => people[i]).map((m) => m.conversation)).size * 2 >= all;
   // Two people who had the same conversations together are two.
   return [...known].filter((person) => {
     const theirs = new Set(moments.filter((_, i) => people[i] === person).map((m) => m.conversation)).size;
@@ -108,7 +108,8 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
   const place = new Map(ordered.map((c, i) => [c.id, i]));
   const byId = new Map(moments.map((m) => [m.id, m]));
   const conversationOf = new Map(ordered.map((c) => [c.id, c]));
-  const lost = new Set(ordered.filter((c) => c.result === "lost").map((c) => customerKey(c.customer)));
+  // How the last sales call that was decided ended: a customer who was lost and then won is not lost.
+  const ended = new Map([...ordered.filter((c) => !c.date), ...ordered.filter((c) => c.date)].filter((c) => c.result === "won" || c.result === "lost").map((c) => [customerKey(c.customer), c.result]));
 
   const peopleBehind = (shown: readonly Moment[]) => shown.map((m) => personOf(m, ordered[place.get(m.conversation)!]));
 
@@ -129,7 +130,7 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
       good: mine.filter((m) => m.kind === "good_answer"),
       conversations: behind.map((c) => c.id),
       customers: [...names.values()],
-      lostCustomers: [...names.keys()].filter((key) => lost.has(key)).length,
+      lostCustomers: [...names.keys()].filter((key) => ended.get(key) === "lost").length,
       salesCalls: sales.length,
       lostCalls: sales.filter((c) => c.result === "lost").length,
       wonCalls: sales.filter((c) => c.result === "won").length,
@@ -142,7 +143,7 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
 
   const grouped = new Set(groups.flatMap((g) => g.momentIds));
   // What the AI put in no group is not lost: it stands alone, and so among what was mentioned once.
-  const loose = moments.filter((m) => m.kind !== "good_answer" && m.who === "customer" && !grouped.has(m.id)).map((m): Group => ({ title: m.summary, fix: FIX_OF[m.kind], momentIds: [m.id], question: "", fact: "" }));
+  const loose = moments.filter((m) => m.kind !== "good_answer" && (m.who === "customer" || m.kind === "poor_handling") && !grouped.has(m.id)).map((m): Group => ({ title: m.summary, fix: FIX_OF[m.kind], momentIds: [m.id], question: "", fact: "" }));
   const problems = [...groups, ...loose]
     .map(problemOf)
     // Our side's words alone are no problem: a customer must be hurt by it. Their own words show it, or, when they were handled poorly, that the call was lost.
@@ -155,6 +156,8 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
 
   const alone = (p: Problem) => isOnePerson(p.fix, p.moments, peopleBehind(p.moments));
   const many = problems.filter((p) => p.customers.length >= MIN_CUSTOMERS);
+  // One customer again and again with the same person of ours is that person's too. In one or two conversations it may be chance.
+  const often = (p: Problem) => p.customers.length >= MIN_CUSTOMERS || p.conversations.length >= MIN_ONE_PERSON;
   const calls = ordered.filter((c) => c.type === "sales");
   return {
     conversations: ordered.length,
@@ -163,8 +166,8 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
     lostCalls: calls.filter((c) => c.result === "lost").length,
     wonCalls: calls.filter((c) => c.result === "won").length,
     main: many.filter((p) => !alone(p)),
-    onePerson: many.filter(alone),
-    once: problems.filter((p) => p.customers.length < MIN_CUSTOMERS),
+    onePerson: problems.filter((p) => often(p) && alone(p)),
+    once: problems.filter((p) => p.customers.length < MIN_CUSTOMERS && !(often(p) && alone(p))),
   };
 }
 

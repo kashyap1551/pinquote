@@ -40,8 +40,8 @@ describe("what a pasted link shows", () => {
 
 describe("the page that adds calls", () => {
   it("says up front that an access code is needed, and where the demo is", () => {
-    expect(LIVE.codeNote).toMatch(/needs an access code/);
-    expect(LIVE.codeNote).toMatch(/demo needs no code/);
+    expect(HOME.codeNote).toMatch(/needs an access code/);
+    expect(HOME.codeNote).toMatch(/demo needs no code/);
     const source = readFileSync("src/app/add/Add.tsx", "utf8");
     expect(source.indexOf("<CodeNote />"), "there").toBeGreaterThan(-1);
     expect(source.indexOf("<CodeNote />"), "said before the first call's fields").toBeLessThan(source.indexOf("<fieldset"));
@@ -53,7 +53,6 @@ describe("the page that adds calls", () => {
 describe("the access code, said the same everywhere", () => {
   it("has one note for the landing and the page that adds calls, and one line under every code field", () => {
     expect(HOME.codeNote).toBe("The demo needs no code. Finding themes in your own calls needs an access code. Ask for one at contact@chinmaykashyap.com.");
-    expect(LIVE.codeNote).toBe(HOME.codeNote);
     expect(LIVE.codeHelp).toBe("Needs an access code. Ask for one at contact@chinmaykashyap.com.");
     for (const file of ["src/app/add/Add.tsx", "src/app/add/Recording.tsx", "src/app/demo/Ask.tsx", "src/app/demo/Spec.tsx"]) {
       const source = readFileSync(file, "utf8");
@@ -70,7 +69,7 @@ describe("the access code, said the same everywhere", () => {
 
   // UX-1 (PQ-57): the CV is not how a code is got. No text about the access code names it, and nothing in the code or the README does.
   it("says nothing of a CV in any text about the access code, in the code or in the README", () => {
-    const aboutTheCode = [LIVE.codeNote, HOME.codeNote, LIVE.codeHelp, LIVE.errors.access_code, LIVE.needs.code, LIVE.code, RECORDING.code];
+    const aboutTheCode = [HOME.codeNote, LIVE.codeHelp, LIVE.errors.access_code, LIVE.needs.code, LIVE.code, RECORDING.code];
     for (const text of aboutTheCode) expect(text, text).not.toMatch(/\bCV\b/i);
     const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.(tsx?|css|json|txt)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
     for (const file of [...files("src"), "README.md"]) expect(readFileSync(file, "utf8"), file).not.toMatch(/\bCV\b/);

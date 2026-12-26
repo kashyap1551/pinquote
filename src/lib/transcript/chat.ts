@@ -42,8 +42,8 @@ export const isProgramRow = (row: string): boolean => isProgramText(row) || (/^\
 
 const withoutProgram = (text: string): string => (isProgramText(text) ? "" : text.replace(EDITED, ""));
 
-/** "Ana changed the group name to: x" is the program's line, not the words of somebody called "Ana changed the group name to". */
-const EVENT = /\b(changed (the|this|their)|created (the )?group|added|removed|joined using|pinned a message|turned (on|off))\b/i;
+/** "Ana changed the group name to: x" is the program's line, not the words of somebody called "Ana changed the group name to". Lines such as "Ana added Bo" have no colon, and "Added Value Ltd" is somebody. */
+const EVENT = /\b(changed (the|this|their)|created (the )?group|joined using|pinned a message|turned (on|off))\b/i;
 
 /** How a stamp is written, without its numbers: a program writes all of a file's in one way. */
 const shapeOf = (stamp: string) => stamp.replace(/\uFEFF/g, "").replace(/\d+/g, "0").replace(/[ap](?=\.?\s?m)/i, "x").toLowerCase();

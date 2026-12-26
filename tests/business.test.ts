@@ -148,7 +148,28 @@ describe("the report", () => {
     // An unknown person may be the same one. With nobody known, it cannot be said.
     expect(isOnePerson("promise", [moment("a", "1"), moment("b", "2")], ["ana", ""])).toBe(true);
     expect(isOnePerson("promise", [moment("a", "1"), moment("b", "2")], ["", ""])).toBe(false);
+    // One known among eight unknown says nothing about one person.
+    expect(isOnePerson("promise", Array.from({ length: 9 }, (_, i) => moment(`m${i}`, `${i}`)), ["ana", ...Array(8).fill("")])).toBe(false);
     expect(isOnePerson("promise", [moment("a", "1"), moment("b", "2")], ["ana", "bo"])).toBe(false);
+  });
+
+  it("a customer lost first and won later is not lost, and one customer three times with one person is that person's", () => {
+    const talk = (id: string, date: string, result: "won" | "lost", person: string) => ({ ...talks[0], id, date, result, type: "sales" as const, customer: "Oak", person });
+    const calls = [talk("x", "2026-01-01", "lost", "ana"), talk("y", "2026-02-01", "won", "bo")];
+    const both = buildReport(calls, [moment("a", "x"), moment("b", "y")], [group("promise", "a", "b")]).once[0];
+    expect([both.customers, both.lostCustomers, both.lostCalls]).toEqual([["Oak"], 0, 1]);
+    // A call without a date is not taken for the last one.
+    expect(buildReport([{ ...calls[0], date: "" }, calls[1]], [moment("a", "x"), moment("b", "y")], [group("promise", "a", "b")]).once[0].lostCustomers).toBe(0);
+    const again = [1, 2, 3].map((n) => talk(`${n}`, `2026-01-0${n}`, "lost", "ana"));
+    const report = buildReport(again, again.map((c) => moment(`m${c.id}`, c.id, "weak_answer", { who: "us" })).concat(again.map((c) => moment(`c${c.id}`, c.id))), [group("missing_answer", "m1", "m2", "m3", "c1", "c2", "c3")]);
+    expect([report.main.length, report.once.length, report.onePerson.length]).toEqual([0, 0, 1]);
+    // Poor handling in our words, in a lost call, is kept when the AI puts it in no group.
+    expect(buildReport(again, [moment("p", "1", "poor_handling", { who: "us" })], []).once).toHaveLength(1);
+  });
+
+  it("takes the AI's counts out of a title and leaves the facts of the offer", () => {
+    const title = (text: string) => checkGroups({ problems: [{ title: text, fix: "offer", moment_ids: ["a"] }] }, [moment("a", "1")], "", team)[0].title;
+    expect(["Price came up in seven lost calls", "The plan covers only two calls a month", "Two calls a month are not enough", "Many customers waited"].map(title)).toEqual(["Price came up in lost calls", "The plan covers only two calls a month", "Two calls a month are not enough", "Customers waited"]);
   });
 
   it("counts almost only one person as one person: from 3 conversations and 75% on", () => {

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { HOME, LIVE } from "../src/app/wording";
+import { HOME } from "../src/app/wording";
 
 // PQ-21, from the walk over the live site. What a pasted link and a tab show, and what the page that adds calls says first. The production build
 // of this machine; no call to the network but its own.
@@ -28,7 +28,7 @@ test("every page names itself for a pasted link, with a picture that is served, 
 
 test("the page that adds calls says first that it needs an access code, and leads to the demo", async ({ page }) => {
   await page.goto("/add", { waitUntil: "networkidle" });
-  const note = page.getByText(LIVE.codeNote, { exact: false });
+  const note = page.getByText(HOME.codeNote, { exact: false });
   await expect(note).toBeVisible();
   // UX-1 (PQ-57): the same note says where to ask, with the address a link to mail.
   await expect(note.getByRole("link")).toHaveAttribute("href", "mailto:contact@chinmaykashyap.com");

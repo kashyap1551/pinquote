@@ -113,6 +113,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
   const [agreed, setAgreed] = useState(false);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [adding, setAdding] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
   const [elsewhere, setElsewhere] = useState(false);
@@ -140,12 +141,18 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
   const waiting = waitingOf(work);
   const open = work.entries.length - usable.length;
   const bad = work.entries.filter((entry) => entry.bad).length;
-  const over = work.description.length - MAX_DESCRIPTION;
+  // A hidden name can be longer than the name: what is sent must fit too.
+  const over = Math.max(work.description.length, businessFor(work).length) - MAX_DESCRIPTION;
   const running = progress !== null;
   const noResult = usable.filter(({ draft }) => draft!.type === "sales" && !draft!.result).length;
   const alone = withOneOnly(usable.map(({ draft }) => ({ type: draft!.type, person: draft!.person, ours: draft!.ours.length })));
   const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, transcribing && WORK.needs.recording, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
+
+  function describe(changed: Partial<Pick<Work, "description" | "people">>) {
+    setAgreed(false);
+    change((now) => withBusiness(now, changed));
+  }
 
   async function add(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -153,7 +160,9 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
     // So that the same file can be chosen again.
     input.value = "";
     setAgreed(false);
-    keep(await addFiles(work.entries, files, team));
+    // Two choices at once would take the same places in the list.
+    setAdding(true);
+    keep(await addFiles(work.entries, files, team).finally(() => setAdding(false)));
   }
 
   function keep({ entries, leftOut }: { entries: Entry[]; leftOut: number }) {
@@ -239,9 +248,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
               aria-invalid={over > 0}
               value={work.description}
               onChange={(e) => {
-                const { value } = e.target;
-                setAgreed(false);
-                change((now) => withBusiness(now, { description: value }));
+                describe({ description: e.target.value });
               }}
             />
           </label>
@@ -252,10 +259,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
           {over > 0 && <p id="description-long" className="k-problem">{WORK.descriptionLong(over)}</p>}
           <Team
             people={work.people}
-            set={(people) => {
-              setAgreed(false);
-              change((now) => withBusiness(now, { people }));
-            }}
+            set={(people) => describe({ people })}
           />
           {(team.length === 0 ? work.description.trim() : inText) && <p data-team className="text-ink-2">{team.length > 0 ? WORK.team(team.map((member) => member.name).join(", ")) : WORK.noTeam}</p>}
         </section>
@@ -268,7 +272,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
             <Exports />
             <label className="block font-medium">
               {WORK.add(MAX_FILES)}
-              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.zip,text/plain,text/csv,application/zip" className="k-input" aria-describedby="files-hint" onChange={add} />
+              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.zip,text/plain,text/csv,application/zip" className="k-input" aria-describedby="files-hint" disabled={adding} onChange={add} />
             </label>
             <p id="files-hint" className="k-meta">
               {WORK.addHint}

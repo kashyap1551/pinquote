@@ -185,6 +185,8 @@
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 20px;
+    /* A long name without a space, such as a file's, goes on in the next line. */
+    overflow-wrap: break-word;
   }
   /* A visible ring for keyboard users, on every control. */
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {

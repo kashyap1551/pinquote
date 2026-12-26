@@ -342,6 +342,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 314 | One person did all the customer service here. So we can't tell if a problem comes from them or from your business. Add a colleague's conversations, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
 | 315 | 1 sales call has no result yet. Did you win or lose it? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
 | 316 | {n} sales calls have no result yet. Which did you win or lose? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
+| 317 | Customer {n} without a name | The report and its download, for a customer who is only a phone number or an email address in the file | PQ-70 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

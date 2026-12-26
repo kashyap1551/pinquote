@@ -12,11 +12,11 @@ import { guideOf } from "@/lib/business/guide";
 import { handleGroup, handleRead } from "@/lib/business/handler";
 import { noTries } from "@/lib/business/openTry";
 import { MAX_DESCRIPTION } from "@/lib/business/limits";
-import { COLLEAGUE, fold, teamOf } from "@/lib/business/team";
+import { COLLEAGUE, customerOnly, fold, teamOf } from "@/lib/business/team";
 import { CODE_HEADER } from "@/lib/live/limits";
 import type { Counter, Deps } from "@/lib/live/handler";
 import type { Line } from "@/lib/transcript/parse";
-import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, twoQuotes, waitingOf, withBusiness, withEntries, type Study, type Work } from "@/live/business";
+import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, takeMoments, teamIn, twoQuotes, waitingOf, withBusiness, withEntries, type Study, type Work } from "@/live/business";
 import { addFiles, addRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
@@ -351,11 +351,11 @@ describe("what the round-checker found", () => {
     const { work } = await run(await three(), server());
     const [problem] = modelOf(studyOf(work)).top;
     const mark = markFor(problem, "2026-03-02");
-    const again = await run(withBusiness(work, { description: `${DESCRIPTION}\nMore.` }), server());
+    const again = await run(withBusiness(work, { description: `More. ${DESCRIPTION}` }), server());
     expect(markOf(modelOf(studyOf(again.work)).top[0], [mark])).toEqual(mark);
     const other = { dropped: 0, moments: [{ kind: "problem", who: "customer", quote: "Yes, write to [email removed]", lines: ["L6"], summary: "x", severity: "high" }] };
     const { send } = server();
-    const moved = await run(withBusiness(work, { description: `${DESCRIPTION}\nMore.` }), { send: (async (path: string, body: string, code: string) => (path.endsWith("group") ? send(path, body, code) : { answer: other })) as never });
+    const moved = await run(withBusiness(work, { description: `More. ${DESCRIPTION}` }), { send: (async (path: string, body: string, code: string) => (path.endsWith("group") ? send(path, body, code) : { answer: other })) as never });
     const now = modelOf(studyOf(moved.work)).top[0];
     expect(now.moments.length).toBeGreaterThan(1);
     expect(markOf(now, [mark])).toBeNull();
@@ -418,6 +418,55 @@ describe("what the round-checker found", () => {
     expect([withOneNotes(model), reportMarkdown(model, NO_NOTES, "x", "x").includes(REPORT.withOne.sales)]).toEqual([[REPORT.withOne.sales], true]);
     const talks = model.study.conversations;
     expect(withOneNotes({ ...model, study: { ...model.study, conversations: [...talks, { ...talks[0], id: "x", person: "Ana Silva" }, { ...talks[0], id: "y", type: "service" }, { ...talks[0], id: "z", type: "service" }] } })).toEqual([]);
+  });
+
+  it("what the reading of the whole branch found (PQ-70)", async () => {
+    // Three senders shown only by a number are three customers, and no number is shown.
+    const numbers = ["+44 7700 900123", "+44 7700 900456", "+44 7700 900789", "07700 900123"];
+    const { work } = await run(await workWith(numbers.map((number, n) => file(`2026-03-0${n + 1} sales.txt`, call(n % 2 ? "Bo Li" : "Ana Silva", number, `It took ten days, ana. ${n}`)))), server());
+    const model = modelOf(studyOf(work));
+    expect(model.report.customers).toBe(3);
+    expect(model.top[0].customers).toEqual([1, 2, 3].map(REPORT.unnamed));
+    expect(reportMarkdown(model, NO_NOTES, "x", "x")).not.toMatch(/7700|removed/);
+
+    // What is read stays when nothing that was sent changed, and comes back when it is as before again, also after a reload.
+    const count = (now: Work) => [Object.keys(now.read).length, now.groups !== null];
+    expect(count(withBusiness(work, { people: [{ name: "Zed Young", role: "sales" }] }))).toEqual([4, true]);
+    expect(count(withBusiness(work, { description: `${DESCRIPTION} ` }))).toEqual([4, true]);
+    const changed = withBusiness(work, { description: `New. ${DESCRIPTION}` });
+    expect(count(changed)).toEqual([0, false]);
+    expect(count(withBusiness(parseWork(JSON.stringify(changed))!, { description: DESCRIPTION }))).toEqual([4, true]);
+    // A half-typed name stands in the description: it costs nothing once it is whole.
+    const half = withBusiness(work, { people: [{ name: "We", role: "sales" }] });
+    expect(count(half)).toEqual([0, false]);
+    expect(count(withBusiness(half, { people: [{ name: "Wendy", role: "sales" }] }))).toEqual([4, true]);
+    // One more conversation has become ready: the report is no longer whole.
+    const blocked = withEntries(await workWith([file("sales Oak.txt", call("Nia Holt", "Rio", "It took ten days, ana. 9"))]), (list) => list.map((e) => ({ ...e, key: "c9" })));
+    const one = withEntries(work, (list) => [...list, ...blocked.entries]);
+    expect(count(one)).toEqual([4, true]);
+    expect(count(withBusiness(one, { people: [{ name: "Nia Holt", role: "sales" }] }))).toEqual([4, false]);
+    // One conversation changed and changed back; taken out, it is gone, and the others stand.
+    const result = (now: Work, value: "won" | "lost") => withEntries(now, (list) => list.map((e, i) => (i === 0 ? { ...e, draft: { ...e.draft!, result: value } } : e)));
+    const before = result(work, "lost");
+    expect([count(before), count(result(before, work.entries[0].draft!.result as "won"))]).toEqual([[3, false], [4, true]]);
+    const without = withEntries(work, (list) => list.slice(1));
+    expect([count(without), Object.keys(without.kept!.read).length]).toEqual([[3, true], 3]);
+    expect(count(withEntries(without, () => work.entries))).toEqual([3, false]);
+
+    // A whole name of ours is cut out of a file's name, with nothing between the two.
+    const { work: named } = await run(await workWith([file("2026-03-12 sales Ana Silva Dana Foods lost.txt", call("Ana Silva", "Dana", "It took ten days, ana."))]), server());
+    expect(studyOf(named).conversations[0].customer).toBe("Dana Foods");
+    expect(["Ana Silva Bo Li Oak", "Dana Foods (Ana Silva)", "Ana Silva / Dana Foods", "Oak and Elm", "Anna Silvana Ovens"].map((name) => customerOnly(name, teamIn(work)))).toEqual(["Oak", "Dana Foods", "Dana Foods", "Oak and Elm", "Anna Silvana Ovens"]);
+  });
+
+  it("who of ours said it follows the team as it is now, without reading again (PQ-70)", async () => {
+    const quote = "It is ready tomorrow.";
+    const talk = Array.from({ length: 12 }, (_, i) => (i % 3 === 0 ? `Bo Li: Bo says ${i}.` : i % 3 === 1 ? `Dana: Dana says ${i}.` : `Rob Fox: ${i === 2 ? quote : `Rob says ${i}.`}`)).join("\n");
+    const start = withEntries(await workWith([file("sales Oak lost.txt", talk)]), (list) => list.map((e) => choose(e, ["Bo Li", "Rob Fox"], [{ name: "Bo Li", role: "sales" }])));
+    const read: Work = { ...start, read: { [start.entries[0].key]: takeMoments(start, start.entries[0], { dropped: 0, moments: [{ kind: "promise", who: "us", quote, lines: ["L3"], summary: "x", severity: "high" }] }) }, groups: [] };
+    const listed = withBusiness(read, { people: [{ name: "Rob Fox", role: "sales" }] });
+    expect(Object.keys(listed.read)).toHaveLength(1);
+    expect(studyOf(listed).moments[0].person).toBe("Rob Fox");
   });
 
   it("removes addresses and numbers from the description, in the browser and on the server", async () => {

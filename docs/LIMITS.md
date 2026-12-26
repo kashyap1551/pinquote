@@ -5,9 +5,13 @@ The full list behind the README's "Status and limits". Figures are from invented
 ## The business report
 
 - **Only invented conversations so far.** The same family of AI models wrote them, their planted answers and much of the product. How it does on real ones is not known.
-- **One of ten planted problems was missed in each run.** The test prints totals only, so it is not known which.
+- **Planted problems are missed.** One of ten in each of the three runs as they were made, and still one in run 2 with the rule that was corrected afterwards ([EVALUATION.md](EVALUATION.md)). The test prints totals only, so it is not known which.
 - **English instructions, English checks.** Other languages are read, but nothing was measured with them. The list of names that are also words is English.
 - **Names.** Your team's names are hidden by code. A name that is also a word, such as "Will", stays when it is written in small letters. Names of customers are shown and are sent as written.
+- **A first name that a colleague and the customer share stays** in that customer's quotes: hiding it would hide the customer's own name too.
+- **When it is not known who had some of the conversations,** and one person had all the others, at least half, the problem counts as that person's.
+- **Whether a customer is lost** is what the last sales call with a date says. Of two on the same day, the later in the list counts.
+- **A customer called like one of your people and more,** such as “Ana Silva Santos” beside your Ana Silva, loses the part that is your colleague's name. Correct it on the row.
 - **WhatsApp chats and meeting files were tried with invented files only.** WhatsApp, Zoom and Google Meet show no example of theirs, so how the lines look is partly a guess.
 - **A chat that you save and add again later, with new messages in it, is taken for another conversation.** Remove the older one. Customers are counted once all the same.
 - **The table that Zendesk saves cannot be used:** it holds no messages.

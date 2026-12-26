@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { checkGroups, checkMoments, holds, momentsSchema } from "../lib/business/analyse";
+import { checkGroups, checkMoments, holds, momentsSchema, speakerOf } from "../lib/business/analyse";
 import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, nameIn, problemOf, rematch, retype, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
-import { WORK } from "../app/wording";
+import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
-import { redactText } from "../lib/transcript/redact";
+import { EMAIL_REMOVED, PHONE_REMOVED, redactText } from "../lib/transcript/redact";
 import { bare, customerOnly, fold, hideTeam, moveTeam, teamOf, typedName, withoutTeam, type Member } from "../lib/business/team";
 import { FIXES, MOMENT_KINDS, type Group, type Moment } from "../lib/business/types";
 import { CODE_HEADER } from "../lib/live/limits";
@@ -17,7 +17,9 @@ export type Entry = { key: string; file: string; draft: Draft | null; bad: "empt
 export type Read = { moments: Moment[]; dropped: number };
 
 /** Everything the person has done so far, kept in this browser. */
-export type Work = { description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null };
+export type Work = { description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null; /** What was read or grouped before a change, with what it was made from. When that is there again, as after a name is typed to its end or a change is undone, it counts again: it was paid for. */ kept?: Kept };
+
+type Kept = { read: Record<string, { of: string; read: Read }>; groups: { groups: Group[]; /** What each conversation in it was. */ of: Record<string, string>; /** Those that waited then: the report was made without them. */ without: string[] } | null };
 
 export const NO_WORK: Work = { description: "", people: [], entries: [], read: {}, failed: [], groups: null };
 
@@ -38,40 +40,51 @@ export function needsOf(entry: Entry): Needs | null {
 
 export const isUsable = (entry: Entry): boolean => needsOf(entry) === null;
 
+/** A number for the words of a conversation, worked out once: its turns are never changed in place. */
+const wordsNumber = new WeakMap<Draft["turns"], string>();
+function numberOf(turns: Draft["turns"]): string {
+  const known = wordsNumber.get(turns);
+  if (known) return known;
+  const made = hashOf(JSON.stringify(turns.map(({ speaker, text }) => [speaker, text])));
+  wordsNumber.set(turns, made);
+  return made;
+}
+
+/** All that the AI is given of an entry, as one short text. Empty when it cannot be read. A corrected name or date changes only what code counts. */
+const madeFrom = (business: string, entry: Entry | undefined): string =>
+  entry?.draft && isUsable(entry) ? [hashOf(business), numberOf(entry.draft.turns), hashOf(JSON.stringify([entry.draft.type, entry.draft.result, entry.draft.ours]))].join("-") : "";
+
+/** The work after a change: what was made from the same words still counts, or counts again. The rest is read again. */
+function after(work: Work, next: Work): Work {
+  const [business, now] = [businessFor(work), businessFor(next)];
+  const before = new Map(work.entries.map((entry) => [entry.key, madeFrom(business, entry)]));
+  const of = new Map(next.entries.map((entry) => [entry.key, madeFrom(now, entry)]));
+  const kept: Kept = {
+    // What was taken out of the list is gone.
+    read: Object.fromEntries(Object.entries({ ...work.kept?.read, ...Object.fromEntries(Object.entries(work.read).map(([key, read]) => [key, { of: before.get(key)!, read }])) }).filter(([key]) => of.has(key))),
+    groups: work.groups ? { groups: work.groups, of: Object.fromEntries(Object.keys(work.read).map((key) => [key, before.get(key)!])), without: waitingOf(work).map((entry) => entry.key) } : (work.kept?.groups ?? null),
+  };
+  const read = Object.fromEntries(Object.entries(kept.read).flatMap(([key, was]) => (was.of && was.of === of.get(key) ? [[key, was.read] as const] : [])));
+  // A conversation taken out takes its moments with it; the problems of the others stand.
+  const made = kept.groups;
+  const stands = made !== null && Object.entries(made.of).every(([key, was]) => !of.has(key) || (read[key] !== undefined && of.get(key) === was)) && next.entries.filter(isUsable).every(({ key }) => key in made.of || made.without.includes(key));
+  return { ...next, read, failed: work.failed.filter((key) => of.has(key) && of.get(key) === before.get(key)), groups: stands ? made.groups : null, kept };
+}
+
 /** The description, or the team, as it is now. With another team every file whose side the person did not choose is matched again. */
 export function withBusiness(work: Work, changed: Partial<Pick<Work, "description" | "people">>): Work {
   const next = { ...work, ...changed };
   const team = teamIn(next);
   const names = (of: readonly Member[]) => JSON.stringify(of.map((member) => member.name));
   const same = names(team) === names(teamIn(work));
-  // Sales or customer service, or a line that is still empty: no word of a conversation changes. One that is read already stays as it was read.
-  if (same && next.description === work.description) return { ...next, entries: work.entries.map((entry) => (entry.draft && !work.read[entry.key] ? { ...entry, draft: retype(entry.draft, team) } : entry)) };
-  const entries = same ? work.entries : work.entries.map((entry) => (entry.draft && entry.draft.oursBy !== "chosen" ? { ...entry, checked: false, draft: rematch(entry.draft, team) } : entry));
-  // What was read was read with the old description.
-  return { ...next, entries, read: {}, failed: [], groups: null };
+  // The kind of a conversation follows the team, but one that was read stays as it was read.
+  const placed = (entry: Entry, draft: Draft): Draft => (work.read[entry.key] || work.kept?.read[entry.key] ? { ...draft, type: entry.draft!.type } : retype(draft, team));
+  const entries = work.entries.map((entry) => (!entry.draft ? entry : same || entry.draft.oursBy === "chosen" ? { ...entry, draft: placed(entry, entry.draft) } : { ...entry, checked: false, draft: placed(entry, rematch(entry.draft, team)) }));
+  return after(work, { ...next, entries });
 }
 
-/** A changed file is read again, and the problems are grouped again. */
-export function withEntries(work: Work, change: (entries: Entry[]) => Entry[]): Work {
-  const entries = change(work.entries);
-  const before = new Map(work.entries.map((entry) => [entry.key, entry]));
-  const same = new Set(entries.filter((entry) => sentOf(before.get(entry.key)) === sentOf(entry) && sameWords(before.get(entry.key), entry)).map((entry) => entry.key));
-  const read = Object.fromEntries(Object.entries(work.read).filter(([key]) => same.has(key)));
-  // A conversation taken out takes its moments with it; the problems of the others stand.
-  // One that was left out before may still be waiting: the report was made without it.
-  const waited = new Set(waitingOf(work).map((entry) => entry.key));
-  const kept = entries.every((entry) => !work.read[entry.key] || read[entry.key]) && entries.filter(isUsable).every((entry) => read[entry.key] || waited.has(entry.key));
-  return { ...work, entries, read, failed: work.failed.filter((key) => same.has(key)), groups: kept ? work.groups : null };
-}
-
-/** The part of an entry that the AI is given. A corrected name or date changes only what code counts. */
-const sentOf = (entry: Entry | undefined): string => (entry?.draft && isUsable(entry) ? JSON.stringify([entry.draft.type, entry.draft.result, entry.draft.ours]) : "");
-
-/** Two chats put together under the first one's key are another conversation. */
-const sameWords = (a: Entry | undefined, b: Entry): boolean => {
-  const [one, two] = [a?.draft?.turns ?? [], b.draft?.turns ?? []];
-  return one === two || (one.length === two.length && one.every((turn, i) => turn.text === two[i].text && turn.speaker === two[i].speaker));
-};
+/** The work with its files changed. */
+export const withEntries = (work: Work, change: (entries: Entry[]) => Entry[]): Work => after(work, { ...work, entries: change(work.entries) });
 
 /** The kinds of conversations, two or more, that are all with one of our people: what comes up in them can't be told from that person's habit. */
 export function withOneOnly(conversations: readonly (Pick<Conversation, "type" | "person"> & { /** How many of our people speak in it. */ ours: number })[]): Conversation["type"][] {
@@ -177,13 +190,16 @@ const draftSchema: z.ZodType<Draft> = z.object({
   oursBy: z.enum(["full", "first", "none", "chosen"]),
   check: z.array(z.string()),
 });
+const readSchema = z.object({ moments: z.array(momentSchema), dropped: z.number() });
+const groupSchema = z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() });
 const workSchema = z.object({
   description: z.string(),
   people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]) })).optional(),
   entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
-  read: z.record(z.string(), z.object({ moments: z.array(momentSchema), dropped: z.number() })),
+  read: z.record(z.string(), readSchema),
   failed: z.array(z.string()),
-  groups: z.array(z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() })).nullable(),
+  groups: z.array(groupSchema).nullable(),
+  kept: z.object({ read: z.record(z.string(), z.object({ of: z.string(), read: readSchema })), groups: z.object({ groups: z.array(groupSchema), of: z.record(z.string(), z.string()), without: z.array(z.string()) }).nullable() }).optional(),
 });
 
 /** What is saved, or null when it cannot be read. */
@@ -224,10 +240,23 @@ export function hideNames(study: Study): Study {
   };
 }
 
+/** "+44 7700 900123" or an email address, and no name beside it. */
+const isNumberOnly = (customer: string): boolean => {
+  const hidden = redactText(customer).text;
+  return hidden !== customer && !/\p{L}{2}/u.test(hidden.replaceAll(EMAIL_REMOVED, "").replaceAll(PHONE_REMOVED, ""));
+};
+// "+44 7700 900123" and "07700 900123" are one number.
+const sameNumber = (customer: string): string => (customer.includes("@") ? fold(customer) : customer.replace(/\D/g, "").slice(-9));
+
 export function studyOf(work: Work): Study {
   const entries = work.entries.filter((entry) => work.read[entry.key] && isUsable(entry));
-  const conversations = entries.map(conversationIn);
-  const all = entries.flatMap((entry) => work.read[entry.key].moments);
+  // A customer who is only a number or an address keeps neither, and is still one customer and not another.
+  const unnamed = [...new Set(entries.map((entry) => entry.draft!.customer).filter(isNumberOnly).map(sameNumber))];
+  const conversations = entries.map((entry) => ({ ...conversationIn(entry), ...(isNumberOnly(entry.draft!.customer) ? { customer: REPORT.unnamed(unnamed.indexOf(sameNumber(entry.draft!.customer)) + 1) } : {}) }));
+  // Who of ours said it is worked out from the team as it is now: somebody may have been added since.
+  const team = teamIn(work);
+  const spoken = new Map(conversations.map((c) => [c.id, c.lines]));
+  const all = entries.flatMap((entry) => work.read[entry.key].moments).map((m) => ({ ...m, person: undefined, ...speakerOf(m, spoken.get(m.conversation)!, team) }));
   const lines = new Map(conversations.map((c) => [c.id, c.lines]));
   // Kept in the browser since: looked for once more before it is shown.
   const moments = all.filter((m) => holds(m, lines.get(m.conversation)!));

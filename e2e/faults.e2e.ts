@@ -215,3 +215,24 @@ test("at 200% zoom, dark and light, with less motion, nothing runs off the page 
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length), path).toBe(0);
   }
 });
+
+test("what is read comes back when a change is undone, and a new colleague costs nothing", async ({ page }) => {
+  await server(page);
+  await page.goto("/report");
+  await describeIt(page);
+  await add(page, [file("2026-03-01 sales Oak lost.txt", call("Ana Silva", "Rio")), file("2026-03-02 sales Elm lost.txt", call("Bo Li", "Kim"))]);
+  await read(page);
+  await expect(page.locator("[data-headline]")).toBeVisible();
+  await page.getByRole("button", { name: WORK.change }).click();
+  const finished = page.getByRole("button", { name: WORK.toReport });
+  await expect(finished).toBeVisible();
+  await describeIt(page, `New. ${DESCRIPTION}`);
+  await expect(finished).toHaveCount(0);
+  await expect(page.getByRole("button", { name: WORK.start(2) })).toBeVisible();
+  await page.reload();
+  await describeIt(page);
+  await expect(finished).toBeVisible();
+  // "We" stands in the description, and hides a word of it until the name is whole.
+  await page.getByLabel(WORK.personName(1)).pressSequentially("Wendy Young");
+  await expect(finished).toBeVisible();
+});

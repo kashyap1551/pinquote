@@ -403,4 +403,10 @@ describe("what the walk of three owners showed (PQ-69)", () => {
     // A colleague spoke in one of them too.
     expect(withOneOnly([talk("service", "Ana Ruiz"), talk("service", "Ana Ruiz", 2)])).toEqual([]);
   });
+
+  it("a contact called Added Value is somebody, and the program's own line is nobody (PQ-70)", () => {
+    const lines = ["Added Value Ltd: Hi", "Ana Ruiz: Hello", "Ana Ruiz changed the group name to: Tables", "Added Value Ltd: Where is it?", "Ana Ruiz: Tomorrow"].map((line, i) => `14.05.26, 09:1${i} - ${line}`).join("\n");
+    expect(readDraft("_chat.txt", lines, people)).toMatchObject({ speakers: ["Added Value Ltd", "Ana Ruiz"], customer: "Added Value Ltd", messages: 4 });
+    expect(readDraft("_chat.txt", lines.replaceAll("Added Value", "Value Added"), people).speakers).toEqual(["Value Added Ltd", "Ana Ruiz"]);
+  });
 });

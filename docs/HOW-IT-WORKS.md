@@ -13,12 +13,15 @@ For the owner or team lead of a small company. The pages are `/example` (an inve
 5. **Code checks every quote.** One that isn't in the lines it names, or is on the wrong side, is dropped and counted.
 6. **The AI groups the moments into problems** and says where each fix belongs: the offer, a promise, a missing answer, or how people are handled. It sees your description and one-sentence summaries, with the kind, the side and the type of each. It does not see the conversations again.
 7. **Code counts and holds the rules:**
-   - A main problem needs at least two customers. The rest goes to "Mentioned once".
+   - A customer whose last decided sales call was won is not lost, whatever came before.
+   - A main problem needs at least two customers. The rest goes to "Mentioned once", or, when it came up in three conversations or more with the same person of yours, to the closed line below.
    - What was seen with only, or almost only, one of your people goes to a closed line, without a name. When one person had all the conversations of a kind, the page says that the two can't be told apart.
    - It says "came up in 4 lost sales calls", never "was the reason for". With fewer than five sales calls it says that there are too few. Where some calls got a clear, true answer and others didn't, it shows how both kinds ended, and never that the answer was the reason.
    - At most five main problems are shown first.
 8. **The answer guide** shows, for each question, what was asked, what was said and a clear, true answer, with how that conversation ended. It never writes a new promise, price or fact.
 9. **The follow-up** counts the customers before and after the date of a fix. "Not raised since" needs at least five conversations after it.
+
+A conversation is read again only when something that was sent has changed: its kind, its result, who is on your side, or your description. Undo the change, and what was read counts again.
 
 Everything is kept in your browser. "This is wrong" marks and fixes are in the file you download.
 

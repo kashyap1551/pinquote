@@ -246,7 +246,6 @@ export const LIVE = {
   heading: "Add your calls",
   intro: `Up to ${MAX_CALLS} calls, each up to ${characters} characters, one customer for each call. Nothing is sent until you say so.`,
   backToResults: "Back to your results",
-  codeNote: HOME.codeNote,
   call: (n: number) => `Call ${n}`,
   // PQ-56. DRAFT. What the "Still needed" line says of a call the gate refused for being too short, in place of the general line.
   tooShort: (n: number) => `Call ${n} is too short: at least ${MIN_TURNS} turns.`,
@@ -547,6 +546,8 @@ export const REPORT = {
   // Whose words a quote is.
   who: { customer: "Customer", sales: "Our salesperson", service: "Our customer service" },
   with: (customer: string) => `with ${customer}`,
+  // PQ-70: a customer who is only a phone number or an address in the file.
+  unnamed: (n: number) => `Customer ${n} without a name`,
   allQuotes: (n: number) => `All ${n} quotes`,
   open: "Show in the conversation",
   conversation: (customer: string) => `Conversation with ${customer}`,
