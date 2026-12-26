@@ -6,7 +6,7 @@ import { EXPORTS } from "../wording";
 export function Exports() {
   return (
     <details data-exports className="rounded-xl bg-sunken px-4 py-1">
-      <summary className="flex min-h-10 cursor-pointer items-center font-medium text-ink">{EXPORTS.title}</summary>
+      <summary className="cursor-pointer py-2.5 font-medium text-ink">{EXPORTS.title}</summary>
       <div className="space-y-4 pt-1 pb-3">
         {(EXPORTS.programs as readonly { name: string; steps: readonly string[]; note?: string; page?: string }[]).map(({ name, steps, note, page }) => (
           <section key={name}>

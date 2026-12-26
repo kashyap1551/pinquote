@@ -20,7 +20,7 @@ import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBod
 import { addFiles, addRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
-import { endOf, factsOf, headline, noProblem, plain, problemTarget, reportMarkdown } from "@/live/reportText";
+import { endOf, factsOf, headline, noProblem, plain, problemTarget, reportMarkdown, withOneNotes } from "@/live/reportText";
 import { runWork, type Progress } from "@/live/run";
 
 // The business report from files to page, with a made-up AI (PQ-60). Every person and company is invented.
@@ -414,6 +414,10 @@ describe("what the round-checker found", () => {
     // Three calls with one of two salespeople, and our words among the evidence.
     expect([model.top.length, model.report.onePerson.length]).toEqual([0, 1]);
     expect([headline(model), noProblem(model)]).toEqual([REPORT.onePersonTitle, REPORT.onePersonOnly(3)]);
+    // Nobody else had a sales call: the report says that it can't tell the two apart, and not when the only one had the other kind of conversation.
+    expect([withOneNotes(model), reportMarkdown(model, NO_NOTES, "x", "x").includes(REPORT.withOne.sales)]).toEqual([[REPORT.withOne.sales], true]);
+    const talks = model.study.conversations;
+    expect(withOneNotes({ ...model, study: { ...model.study, conversations: [...talks, { ...talks[0], id: "x", person: "Ana Silva" }, { ...talks[0], id: "y", type: "service" }, { ...talks[0], id: "z", type: "service" }] } })).toEqual([]);
   });
 
   it("removes addresses and numbers from the description, in the browser and on the server", async () => {

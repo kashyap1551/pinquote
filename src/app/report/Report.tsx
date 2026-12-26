@@ -7,7 +7,7 @@ import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
 import { modelOf, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
-import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf } from "../../live/reportText";
+import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, withOneNotes } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Drawer } from "../demo/Drawer";
 import { QuoteText } from "../QuoteText";
@@ -51,7 +51,8 @@ export function Quote({ on, moment }: { on: On; moment: Moment }) {
     <figure data-quote={moment.id} data-who={moment.who} className={`border-l-2 pl-3 ${moment.who === "customer" ? "border-accent" : "border-(--border-control)"}`}>
       <QuoteText parts={piecesOf(moment.quote).map((quote) => ({ quote, lines: moment.lines }))} className="text-[15px] leading-[23px] text-ink" />
       <figcaption className="k-meta mt-1 flex flex-wrap items-center gap-x-4">
-        <span>{sourceOf(on.model, moment)}</span>
+        {/* A date stays on one line. */}
+        <span>{sourceOf(on.model, moment).split(/(\d{4}-\d{2}-\d{2})$/).map((part, i) => (i === 1 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}</span>
         {!on.flat && (
           <button type="button" className="ds-link" onClick={open}>
             {REPORT.open}
@@ -265,6 +266,11 @@ export function Report({ study, owner, heading, note, load, made = false, childr
                   <li key={problem.title}>{problem.title}</li>
                 ))}
               </ul>
+              {withOneNotes(model).map((note) => (
+                <p key={note} data-alone className="text-ink-2">
+                  {note}
+                </p>
+              ))}
             </Closed>
           )}
         </>

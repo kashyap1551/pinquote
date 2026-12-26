@@ -73,7 +73,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 45 | Fix in how we handle people | The report pages | PQ-60 |
 | 46 | Came up in 1 lost sales call and 1 won sales call. | The report, the example and yours, and its download | PQ-60 |
 | 47 | Came up in {n} lost sales calls and {n} won sales calls. | The report, the example and yours, and its download | PQ-60 |
-| 48 | Won and lost: too few calls to conclude anything. | The report, the example and yours, and its download | PQ-60 |
+| 48 | Too few calls to say anything about won and lost. | The report, the example and yours, and its download | PQ-69 |
 | 49 | Seen with {n} of 1 salesperson. | The report, the example and yours, and its download | PQ-60 |
 | 50 | Seen with {n} of {all} salespeople. | The report, the example and yours, and its download | PQ-60 |
 | 51 | Seen with {n} of {all} in customer service. | The report, the example and yours, and its download | PQ-60 |
@@ -108,7 +108,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 80 | You marked this as wrong: {reason} | The report, the example and yours, and its download | PQ-60 |
 | 81 | This is wrong: {words} | The report, the example and yours, and its download | PQ-60 |
 | 82 | Your marks in this browser could not be read. Delete them to start again. | The report, the example and yours, and its download | PQ-60 |
-| 83 | This browser would not save your marks. They stay only until you leave this page. | The report pages | PQ-60 |
+| 83 | This browser could not save your marks. They stay only until you leave this page. | The report pages | PQ-69 |
 | 84 | Delete my marks | The report, the example and yours, and its download | PQ-60 |
 | 85 | Delete your marks on this report? | The report, the example and yours, and its download | PQ-60 |
 | 86 | Download the report | The report, the example and yours, and its download | PQ-60 |
@@ -130,7 +130,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 102 | Your team, with the names in your description: {names}. This list stays in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 103 | No names yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 105 | Text (.txt), subtitles (.vtt, .srt), a chat as WhatsApp saves it (.txt or .zip), or a table of messages (.csv). Pick many at once. A date, the customer and “won” or “lost” in the file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
+| 105 | Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a WhatsApp chat (.txt or .zip) or a table of messages (.csv). A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-69 |
 | 106 | 1 conversation was left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 107 | {n} conversations were left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 108 | {n} of 1 conversation ready. | The report pages | PQ-60 |
@@ -186,12 +186,12 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 158 | Try them again | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 159 | Make the report without them | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 160 | The server cannot be reached. Check your internet connection. What is read is kept, and you can go on from there. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 161 | This browser would not save your work. It stays only until you leave this page. | The report pages | PQ-60 |
+| 161 | This browser could not save your work. It stays only until you leave this page. | The report pages | PQ-69 |
 | 162 | What this browser had saved could not be read. | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 163 | Change or add conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 164 | Back to your report | “Your report”: describing the business, adding and reading conversations | PQ-60 |
 | 165 | Delete your description, conversations, report and marks from this browser? | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 166 | This browser would not delete what it saved. Clear this site’s data in your browser’s settings. | The report pages | PQ-60 |
+| 166 | This browser could not delete what it saved. Clear this site’s data in your browser’s settings. | The report pages | PQ-69 |
 | 167 | {n} customers, all of them lost | The report pages | PQ-60 |
 | 168 | {n} customers, {lost} of them lost | The report pages | PQ-60 |
 | 169 | Answer guide | The answer guide | PQ-61 |
@@ -217,8 +217,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 189 | Not raised since. | “We fixed this” in the report | PQ-62 |
 | 190 | Too early to say. | “We fixed this” in the report | PQ-62 |
 | 191 | First heard on {date} | “We fixed this” in the report | PQ-66 |
-| 192 | 1 moment was left out: its quote could not be confirmed in the conversation. | The report, the example and yours, and its download | PQ-60 |
-| 193 | {n} moments were left out: their quotes could not be confirmed in the conversations. | The report, the example and yours, and its download | PQ-60 |
+| 192 | 1 quote was left out: code could not confirm it. | The report, the example and yours, and its download | PQ-69 |
+| 193 | {n} quotes were left out: code could not confirm them. | The report, the example and yours, and its download | PQ-69 |
 | 194 | No problem here belongs to the whole business. | The report, the example and yours, and its download | PQ-60 |
 | 195 | In 1 conversation, what came up again was seen only, or almost only, with one of your people. It is in the last line. | The menu | PQ-66 |
 | 196 | In {n} conversations, what came up again was seen only, or almost only, with one of your people. It is in the last line. | The menu | PQ-66 |
@@ -272,8 +272,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 244 | All sentences are on one side. Mark who said what. | The report pages | PQ-65 |
 | 245 | Save the words as a text file, change them there, and add that file. | The report pages | PQ-65 |
 | 246 | Save the words as a text file | The report pages | PQ-65 |
-| 247 | Describe your business, add your conversations, and read what is costing you customers. Your text is sent only when you press the button at the end. A recording is sent earlier, when you ask to have it transcribed. | “Your report”: describing the business, adding and reading conversations | PQ-65 |
-| 248 | the end of the transcription | “Your report”: describing the business, adding and reading conversations | PQ-65 |
+| 247 | Describe your business, add your conversations, and read what is costing you customers. Your text is sent only when you press the button at the end. A recording is sent earlier, when you ask for its text. | “Your report”: describing the business, adding and reading conversations | PQ-69 |
+| 248 | the text of your recording | “Your report”: describing the business, adding and reading conversations | PQ-69 |
 | 249 | quotes in its report, each found in its conversation by code | The home page | PQ-65 |
 | 250 | main problems first, so that you know where to start | The home page | PQ-65 |
 | 251 | In the report, every quote opens the conversation it comes from. A quote that code can't find there is never shown. | The home page | PQ-65 |
@@ -338,6 +338,10 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 310 | Part {n} of {n} of this chat. It was divided where nobody wrote for 14 days or more. | A chat in the list of conversations | PQ-67 |
 | 311 | Make it one conversation again | A chat in the list of conversations | PQ-67 |
 | 312 | This .zip file could not be opened. Open it on your computer, and add the text file that is in it. | A .zip that cannot be opened | PQ-67 |
+| 313 | One person had all the sales calls here. So we can't tell if a problem comes from them or from your business. Add a colleague's sales calls, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
+| 314 | One person did all the customer service here. So we can't tell if a problem comes from them or from your business. Add a colleague's conversations, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
+| 315 | 1 sales call has no result yet. Did you win or lose it? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
+| 316 | {n} sales calls have no result yet. Which did you win or lose? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

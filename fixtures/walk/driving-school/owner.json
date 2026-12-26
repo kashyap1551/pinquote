@@ -1,0 +1,125 @@
+{
+  "name": "Driving school, 8 people",
+  "description": "We are a driving school in Leeds. A lesson costs 40 pounds and takes one hour. The test fee of 62 pounds is not in the price, the car for the test is. If we have to cancel, we tell the student the day before. Lessons that were not taken are paid back within 14 days.",
+  "people": [
+    [
+      "Colin Webb",
+      "sales"
+    ],
+    [
+      "Tess Rowan",
+      "service"
+    ],
+    [
+      "Dana Frost",
+      "service"
+    ]
+  ],
+  "results": {
+    "call dad of Ben lost.txt": "lost",
+    "call new student Mrs Novak.txt": "won"
+  },
+  "problems": [
+    {
+      "id": "cancel",
+      "title": "Lessons are cancelled and the student is not told",
+      "fix": "promise",
+      "question": "Do you tell me when a lesson is cancelled?",
+      "fact": "If we have to cancel, we tell the student the day before."
+    },
+    {
+      "id": "price",
+      "title": "The office can't say what the price includes",
+      "fix": "missing_answer",
+      "question": "Is the test fee in the price?",
+      "fact": "The test fee of 62 pounds is not in the price, the car for the test is."
+    }
+  ],
+  "moments": [
+    {
+      "quote": "thats the second time you cancelled and nobody told me",
+      "problem": "cancel",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "I waited 40 minutes outside. A message would have been nice",
+      "problem": "cancel",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "my lesson in April was cancelled and I stood at the corner for nothing",
+      "problem": "cancel",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "Um, I think so. I would have to ask.",
+      "problem": "price",
+      "kind": "weak_answer",
+      "who": "us",
+      "severity": "high"
+    },
+    {
+      "quote": "The other school told me straight away what is included.",
+      "problem": "price",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "Is the test fee in the price?",
+      "problem": "price",
+      "kind": "open_question",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "No, the test fee is separate, that's sixty two pounds. The car for the test is included.",
+      "problem": "price",
+      "kind": "good_answer",
+      "who": "us",
+      "severity": "high"
+    }
+  ],
+  "cost": {
+    "clicks": 9,
+    "words": 63
+  },
+  "read": {
+    "Re_ Refund for lessons.txt": [
+      "service",
+      "2026-06-08",
+      "Joanna Pike"
+    ],
+    "WhatsApp Chat with Leah Marsh.txt": [
+      "service",
+      "2026-05-14",
+      "Leah Marsh"
+    ],
+    "WhatsApp Chat with Omar Haddad.txt": [
+      "service",
+      "2026-05-21",
+      "Omar Haddad"
+    ],
+    "WhatsApp Chat with Priya.txt": [
+      "service",
+      "2026-06-02",
+      "Priya"
+    ],
+    "call dad of Ben lost.txt": [
+      "sales",
+      "",
+      "call dad of Ben"
+    ],
+    "call new student Mrs Novak.txt": [
+      "sales",
+      "",
+      "call new student Mrs Novak"
+    ]
+  }
+}

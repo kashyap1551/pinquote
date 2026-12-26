@@ -1,0 +1,36 @@
+From: Joanna Pike <joanna@example.org>
+To: Driving school <office@example.org>
+Date: 8 June 2026 19:12
+Subject: Refund for lessons
+
+Hello,
+
+I paid for ten lessons in March and took four. We are moving to another city in July. Can I get the money for the other six back?
+
+Regards
+Joanna Pike
+
+----------
+
+From: Tess Rowan <office@example.org>
+To: Joanna Pike <joanna@example.org>
+Date: 9 June 2026 08:40
+Subject: Re: Refund for lessons
+
+Dear Joanna,
+
+Yes. Lessons you did not take are paid back within 14 days. I have started it today: 240 pounds.
+
+Kind regards
+Tess Rowan
+
+----------
+
+From: Joanna Pike <joanna@example.org>
+To: Tess Rowan <office@example.org>
+Date: 9 June 2026 12:03
+Subject: Re: Refund for lessons
+
+That was quick, thank you. Only a pity that my lesson in April was cancelled and I stood at the corner for nothing.
+
+Joanna

@@ -1,0 +1,134 @@
+{
+  "name": "IT support firm, 30 people",
+  "description": "We look after computers and networks for companies with 10 to 80 people. A person costs 39 euros a month, for at least 12 months. We answer within one hour. For an emergency we are on site within 4 hours in our city, and within one working day elsewhere. That is in the contract. Each customer has one fixed contact.",
+  "people": [
+    [
+      "Nora Fields",
+      "sales"
+    ],
+    [
+      "Luis Ortega",
+      "sales"
+    ],
+    [
+      "Dev Malik",
+      "sales"
+    ],
+    [
+      "Tim Osei",
+      "service"
+    ],
+    [
+      "Ivy Blake",
+      "service"
+    ]
+  ],
+  "results": {
+    "GMT20260311-090214_Recording.transcript.vtt": "lost",
+    "GMT20260318-133005_Recording.transcript.vtt": "won",
+    "GMT20260402-101500_Recording.transcript.vtt": "lost"
+  },
+  "problems": [
+    {
+      "id": "site",
+      "title": "Sales can't say how fast somebody comes",
+      "fix": "missing_answer",
+      "question": "How fast is somebody here in an emergency?",
+      "fact": "For an emergency we are on site within 4 hours in our city, and within one working day elsewhere."
+    },
+    {
+      "id": "again",
+      "title": "Customers explain the same fault again and again",
+      "fix": "conversation",
+      "question": "",
+      "fact": ""
+    }
+  ],
+  "moments": [
+    {
+      "quote": "the last company answered very nicely and came two days later",
+      "problem": "site",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "I'd have to check that with a colleague.",
+      "problem": "site",
+      "kind": "weak_answer",
+      "who": "us",
+      "severity": "high"
+    },
+    {
+      "quote": "Who comes when the router in Porto is dead?",
+      "problem": "site",
+      "kind": "open_question",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "We would find a partner, I guess.",
+      "problem": "site",
+      "kind": "weak_answer",
+      "who": "us",
+      "severity": "high"
+    },
+    {
+      "quote": "Four hours on site, that's in the contract, and one hour until we answer.",
+      "problem": "site",
+      "kind": "good_answer",
+      "who": "us",
+      "severity": "high"
+    },
+    {
+      "quote": "Every time I had to explain it all from the start.",
+      "problem": "again",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "I told the story to four people.",
+      "problem": "again",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    }
+  ],
+  "cost": {
+    "clicks": 13,
+    "words": 71
+  },
+  "read": {
+    "GMT20260311-090214_Recording.transcript.vtt": [
+      "sales",
+      "2026-03-11",
+      "Greg Tanner"
+    ],
+    "GMT20260318-133005_Recording.transcript.vtt": [
+      "sales",
+      "2026-03-18",
+      "Amy Chen"
+    ],
+    "GMT20260402-101500_Recording.transcript.vtt": [
+      "sales",
+      "2026-04-02",
+      "Paul Reyes"
+    ],
+    "Meeting started 2026_04_21 14_00 - Notes by Gemini.txt": [
+      "service",
+      "2026-04-21",
+      "Ellen Ford"
+    ],
+    "Ticket review Bright Dental.vtt": [
+      "service",
+      "",
+      "Bright Dental"
+    ],
+    "Weekly call with Harbor Foods.vtt": [
+      "service",
+      "",
+      "Harbor Foods"
+    ]
+  }
+}

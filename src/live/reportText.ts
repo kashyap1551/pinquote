@@ -4,7 +4,7 @@ import { guideOf } from "../lib/business/guide";
 import { inOrder, MIN_SALES_CALLS, type Problem } from "../lib/business/report";
 import type { Moment } from "../lib/business/types";
 import { PART_JOIN } from "../lib/evidence/verify";
-import { seenWith, type Model } from "./business";
+import { seenWith, type Model, withOneOnly } from "./business";
 import type { Notes } from "./notes";
 
 // The sentences of the report that hold a number, and the report as Markdown. Made by code from what the page shows: no AI call.
@@ -35,6 +35,13 @@ export const headline = (model: Model): string => {
 
 /** The sentence under it when there is no main problem. */
 export const noProblem = (model: Model): string => (model.report.onePerson.length > 0 ? REPORT.onePersonOnly(model.report.conversations) : REPORT.none(model.report.conversations));
+
+/** Beside what was seen with one person: where nobody else had such conversations, the two can't be told apart. */
+export function withOneNotes({ report, study, byId }: Model): string[] {
+  const seen = new Set(report.onePerson.flatMap((p) => p.moments.map((m) => byId.get(m.conversation)!.type)));
+  const talks = study.conversations.map(({ type, person, lines }) => ({ type, person, ours: new Set(lines.filter((line) => line.role === "interviewer").map((line) => line.speaker)).size }));
+  return withOneOnly(talks).filter((type) => seen.has(type)).map((type) => REPORT.withOne[type]);
+}
 
 /** A problem of the report says "lost": it is said once that this need not be why. */
 export const lostNote = ({ report }: Model): boolean => [...report.main, ...report.once].some((p) => p.lostCustomers > 0);
@@ -119,7 +126,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),
     ...(report.once.length > 0 ? [`## ${REPORT.once(report.once.length)}`, "", REPORT.onceNote, "", ...report.once.flatMap((p) => block(p, "###"))] : []),
-    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)}`]), ""] : []),
+    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)}`]), "", ...withOneNotes(model).flatMap((note) => [note, ""])] : []),
     ...guideLines(model, quote, mark),
     ...(notes.wrong.length > 0 ? [FEEDBACK.stays, ""] : []),
   ].join("\n");

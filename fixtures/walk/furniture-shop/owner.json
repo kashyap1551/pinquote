@@ -1,0 +1,103 @@
+{
+  "name": "Online furniture shop, 15 people",
+  "description": "We sell furniture online in Germany and Austria. Delivery takes 5 working days when a piece is in stock, and up to 6 weeks when it is not. When an order is late, we write to the customer. Customers can send everything back within 30 days, for free. A broken piece is replaced at once.",
+  "people": [
+    [
+      "Marco Silva",
+      "service"
+    ],
+    [
+      "Ines Duarte",
+      "service"
+    ]
+  ],
+  "results": {},
+  "problems": [
+    {
+      "id": "late",
+      "title": "Orders come later than the page says",
+      "fix": "promise",
+      "question": "When does my order come?",
+      "fact": "Delivery takes 5 working days when a piece is in stock, and up to 6 weeks when it is not."
+    },
+    {
+      "id": "silent",
+      "title": "Nobody writes when an order is late",
+      "fix": "conversation",
+      "question": "",
+      "fact": ""
+    }
+  ],
+  "moments": [
+    {
+      "quote": "the site says 5 days for the oak table. It is day 12 now.",
+      "problem": "late",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "My sofa was promised for last week.",
+      "problem": "late",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "I ordered the bed three weeks ago and I sleep on the floor.",
+      "problem": "late",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "It should arrive soon.",
+      "problem": "late",
+      "kind": "weak_answer",
+      "who": "us",
+      "severity": "high"
+    },
+    {
+      "quote": "And nobody writes to me? I took a day off for this.",
+      "problem": "silent",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "I called twice and wrote once. You only answer when I am angry.",
+      "problem": "silent",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    },
+    {
+      "quote": "I have heard nothing from you.",
+      "problem": "silent",
+      "kind": "problem",
+      "who": "customer",
+      "severity": "high"
+    }
+  ],
+  "cost": {
+    "clicks": 7,
+    "words": 60
+  },
+  "read": {
+    "Broken leg on chair.txt": [
+      "service",
+      "2026-04-20",
+      "Peter Lang"
+    ],
+    "Order 88213 where is it.txt": [
+      "service",
+      "2026-04-27",
+      "Sofia Brandt"
+    ],
+    "_chat.txt": [
+      "service",
+      "2026-05-05",
+      "Jonas Keller"
+    ]
+  }
+}

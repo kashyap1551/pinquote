@@ -22,7 +22,7 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="font-medium">
           {WORK.type}
-          <select className={PICK} value={draft.type} onChange={(e) => change({ type: e.target.value as ConversationType })}>
+          <select className={PICK} value={draft.type} onChange={(e) => change({ type: e.target.value as ConversationType, guessed: false })}>
             {(["sales", "service"] as const).map((type) => (
               <option key={type} value={type}>
                 {REPORT.types[type]}
@@ -30,18 +30,6 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
             ))}
           </select>
         </label>
-        {draft.type === "sales" && (
-          <label className="font-medium">
-            {WORK.result}
-            <select className={PICK} value={draft.result} onChange={(e) => change({ result: e.target.value as SalesResult })}>
-              {(["", "won", "lost", "open"] as const).map((result) => (
-                <option key={result} value={result}>
-                  {REPORT.results[result]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label className="font-medium">
           {WORK.customer}
           <input className={PICK} value={draft.customer} maxLength={200} onChange={(e) => change({ customer: e.target.value })} />
@@ -110,7 +98,7 @@ type RowProps = { entry: Entry; team: readonly Member[]; set: (entry: Entry) => 
 export function FileRow({ entry, team, set, remove, part, join, settle }: RowProps) {
   const needs = needsOf(entry);
   const { draft } = entry;
-  const said = draft ? [REPORT.types[draft.type], draft.date || REPORT.noDate, bare(draft.customer), draft.type === "sales" ? REPORT.results[draft.result] : ""].filter(Boolean).join(", ") : "";
+  const said = draft ? [REPORT.types[draft.type], draft.date || REPORT.noDate, bare(draft.customer)].filter(Boolean).join(", ") : "";
   const span = draft && spanOf(draft);
   const days = needs === "date" ? daysToAsk(draft!)! : null;
   // Open while it needs something, and it stays as the person leaves it.
@@ -143,6 +131,18 @@ export function FileRow({ entry, team, set, remove, part, join, settle }: RowPro
             </button>
           ))}
         </div>
+      )}
+      {draft?.type === "sales" && (
+        <label className="mt-2 flex flex-wrap items-center gap-x-3 font-medium">
+          {WORK.result}
+          <select aria-label={`${WORK.result}: ${entry.file}`} className="k-input mt-0! h-11 w-auto!" value={draft.result} onChange={(e) => set({ ...entry, draft: { ...draft, result: e.target.value as SalesResult } })}>
+            {(["", "won", "lost", "open"] as const).map((result) => (
+              <option key={result} value={result}>
+                {REPORT.results[result]}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       <div className="mt-1 flex flex-wrap items-center gap-x-5">
         {draft && (

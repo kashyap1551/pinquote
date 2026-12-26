@@ -97,6 +97,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "WORK.personRole": [["{n}"]],
   "WORK.removePerson": [["{name}"]],
   "WORK.means": [["{written}", "{day}"]],
+  "WORK.noResult": [[1], ["{n}"]],
   "WORK.span": [["{day}", "{day}", "{day}"], ["{day}", "{day}", ""]],
   "WORK.part": [["{n}", "{n}"]],
   "EXPORTS.help": [["{program}"]],

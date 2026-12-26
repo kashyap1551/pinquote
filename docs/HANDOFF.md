@@ -1,10 +1,10 @@
 # Handoff
 
-Refreshed 2026-12-25. Read `CLAUDE.md` first; "next" means the round skill.
+Refreshed 2026-12-26. Read `CLAUDE.md` first; "next" means the round skill.
 
 ## Branches
 - `main` = origin/main `ba0621f`: pull requests up to #37. The live site https://pinquote.vercel.app deploys `main` only.
-- **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-65. No pull request is opened. Nothing of it is on the live site.
+- **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-70. No pull request is opened. Nothing of it is on the live site.
 
 ## Done in the night of 25 December
 Pinquote is now for the owner or team lead of a small company. Each round has its report in `docs/rounds/`.
@@ -15,9 +15,19 @@ Pinquote is now for the owner or team lead of a small company. Each round has it
 - PQ-64: a try without a code. Built, and **switched off**.
 - PQ-65: the new home page and these documents.
 
+## Done in the night of 26 December
+No paid call. The AI's instructions (hash 199999f37e88) and the models are unchanged.
+- PQ-66: a fairer report. A habit of almost only one person is no longer a problem of the business. The saved answers, scored again: 10, 9, 10 problems found (9, 9, 9 before).
+- PQ-67: files as they come: WhatsApp (.txt, .zip), meeting programs, emails, tables. The team is a list. Help on where to find conversations.
+- PQ-68: a test on four companies it has never seen. Its marks are fixed. **Prepared, not run.** Don't open `private/companies/`: only the scripts read it.
+- PQ-69: three invented owners walk from the home page to the report (`e2e/walk.e2e.ts`, `docs/walk/PQ-69.md`), and ten fixes.
+- PQ-70: these documents and the pictures.
+
 The first version for product managers is still at `/demo` and `/add`. New there: recordings may be .mp4 or .mov and up to 800 MB.
 
 ## Waiting for the owner
+- The paid run of PQ-68: `PINQUOTE_NIGHT_USD=1 npm run eval -- --companies`. It should cost about $0.28 and stops before $0.95. Look first with `npm run eval -- --companies --dry`, which is free.
+- The 75% rule for one person (`CLAUDE.md`, rule 15) was decided by the reviewer and waits for the owner's look.
 - Read the words marked DRAFT: `docs/WORDS-TO-APPROVE.md`, `private/PRD-2.md` and `private/PRIVACY-OPEN-TRY.md`.
 - Decide whether the branch is merged. The live site then sends conversations to Anthropic for the business report, which is not zero data retention. The page says so.
 - Decide `AI_DAILY_CALL_CAP`. The 200 calls a day allow about 3 full reports.
@@ -32,7 +42,7 @@ The first version for product managers is still at `/demo` and `/add`. New there
 4. Visitor words stay DRAFT until approved; drafts wait in `private/`.
 5. Never merge, never push to `main`, never install a package (name the command), never edit `.claude/`. After a refusal, ask.
 6. Public repo: invented data only. Quotes found by code; counts by code. Nobody on the team is named, ranked or scored.
-7. Commit only when `npm run verify` ends with exit code 0. Don't pipe it: the pipe hides the code. Browser tests in about 6 minutes: after a build, four times side by side, `PINQUOTE_E2E_BUILT=yes PINQUOTE_E2E_PORT=343x npx playwright test --shard=x/4`.
+7. Commit only when `npm run verify` ends with exit code 0. Don't pipe it: the pipe hides the code. Browser tests in about 10 minutes: after a build, four times side by side, `PINQUOTE_E2E_BUILT=yes PINQUOTE_E2E_PORT=343x npx playwright test --shard=x/4`. Eight at once overload the computer.
 8. Don't open the planted answers in `private/rotaplum/answers/`. Only the scoring code reads them.
 
 ## Next round

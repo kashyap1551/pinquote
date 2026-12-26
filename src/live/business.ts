@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { checkGroups, checkMoments, holds, momentsSchema } from "../lib/business/analyse";
-import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, nameIn, problemOf, rematch, type Conversation, type Draft } from "../lib/business/conversation";
+import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, nameIn, problemOf, rematch, retype, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
@@ -44,8 +44,8 @@ export function withBusiness(work: Work, changed: Partial<Pick<Work, "descriptio
   const team = teamIn(next);
   const names = (of: readonly Member[]) => JSON.stringify(of.map((member) => member.name));
   const same = names(team) === names(teamIn(work));
-  // Sales or customer service, or a line that is still empty: only the counting knows of it.
-  if (same && next.description === work.description) return next;
+  // Sales or customer service, or a line that is still empty: no word of a conversation changes. One that is read already stays as it was read.
+  if (same && next.description === work.description) return { ...next, entries: work.entries.map((entry) => (entry.draft && !work.read[entry.key] ? { ...entry, draft: retype(entry.draft, team) } : entry)) };
   const entries = same ? work.entries : work.entries.map((entry) => (entry.draft && entry.draft.oursBy !== "chosen" ? { ...entry, checked: false, draft: rematch(entry.draft, team) } : entry));
   // What was read was read with the old description.
   return { ...next, entries, read: {}, failed: [], groups: null };
@@ -72,6 +72,15 @@ const sameWords = (a: Entry | undefined, b: Entry): boolean => {
   const [one, two] = [a?.draft?.turns ?? [], b.draft?.turns ?? []];
   return one === two || (one.length === two.length && one.every((turn, i) => turn.text === two[i].text && turn.speaker === two[i].speaker));
 };
+
+/** The kinds of conversations, two or more, that are all with one of our people: what comes up in them can't be told from that person's habit. */
+export function withOneOnly(conversations: readonly (Pick<Conversation, "type" | "person"> & { /** How many of our people speak in it. */ ours: number })[]): Conversation["type"][] {
+  return (["sales", "service"] as const).filter((type) => {
+    const these = conversations.filter((c) => c.type === type);
+    const people = these.map((c) => fold(c.person));
+    return people.length > 1 && these.every((c) => c.ours === 1) && people[0] !== "" && new Set(people).size === 1;
+  });
+}
 
 export const waitingOf = (work: Work): Entry[] => work.entries.filter((entry) => isUsable(entry) && !work.read[entry.key]);
 
@@ -158,6 +167,7 @@ const draftSchema: z.ZodType<Draft> = z.object({
   turns: z.array(z.object({ speaker: z.string(), text: z.string(), start: z.string().optional() })),
   messages: z.number(),
   speakers: z.array(z.string()),
+  guessed: z.boolean().optional(),
   type: z.enum(["sales", "service"]),
   date: z.string(),
   result: z.enum(["won", "lost", "open", ""]),

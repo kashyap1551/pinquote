@@ -34,11 +34,11 @@ Not tested with users yet. One invented company, 60 invented conversations, ten 
 | Fix placed correctly | at least 7 of 10 | 9 | 8 | 9 |
 | Cost of reading all 60 | | $0.057 | $0.058 | $0.057 |
 
-**Read these numbers with care.** The same family of AI models wrote the test conversations, the planted answers and much of this product. Real conversations are messier, and real problems are not planted. The example company shows run 1. More in [docs/EVALUATION.md](docs/EVALUATION.md) and the [report of that round](docs/rounds/PQ-59-report.md).
+**Read these numbers with care.** The same family of AI models wrote the test conversations, the planted answers and much of this product. Real conversations are messier, and real problems are not planted. The example company shows run 1. A rule in the code was corrected afterwards (PQ-66): the same saved answers then give 10, 9 and 10 problems found and 10, 8 and 10 fixes placed. That is a correction made after seeing the result, not a new test. A test on four companies that Pinquote has never seen is prepared and has not been run. More in [docs/EVALUATION.md](docs/EVALUATION.md) and the [report of that round](docs/rounds/PQ-59-report.md).
 
 ## How the report is made
 
-Your browser reads the files and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
+You add text files, subtitles, WhatsApp chats, saved emails, a table of messages or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
 
 A main problem needs at least two customers. With fewer than five sales calls behind it, the report says that there are too few to conclude anything about won and lost.
 

@@ -4,7 +4,7 @@ import type { Member } from "@/lib/business/team";
 import { isProgramText } from "@/lib/transcript/chat";
 import { pastedNames } from "@/lib/business/team";
 import { cellsOf } from "@/lib/transcript/table";
-import { businessFor, needsOf, NO_WORK, parseWork, readBody, teamIn, withBusiness, withEntries, type Work } from "@/live/business";
+import { businessFor, needsOf, NO_WORK, parseWork, readBody, teamIn, withBusiness, withEntries, withOneOnly, type Entry, type Work } from "@/live/business";
 import { addFiles, joinParts, settleDays } from "@/live/files";
 
 // Files as programs save them (PQ-67). Everybody in them is invented.
@@ -341,5 +341,66 @@ describe("the round-checker's cases (PQ-67)", () => {
 
   it("knows WhatsApp's own file names in Spanish and French", () => {
     for (const name of ["Chat de WhatsApp con Dana Reed.txt", "Discussion WhatsApp avec Dana Reed.txt", "WhatsApp Chat mit Dana Reed.txt"]) expect(readDraft(name, ANDROID, team).customer).toBe("John Smith");
+  });
+});
+
+describe("what the walk of three owners showed (PQ-69)", () => {
+  const people: Member[] = [{ name: "Ana Ruiz", role: "service" }, { name: "Ben Cole", role: "sales" }];
+  const call = (us: string) => Array.from({ length: 6 }, (_, i) => `${us}: words ${i}\nDana Reed: more ${i}`).join("\n");
+
+  it("names of meeting programs and subjects of emails are no customers, and a meeting is with somebody", () => {
+    const of = (file: string, text = call("Ana Ruiz")) => readDraft(file, text, people).customer;
+    expect(of("Meeting started 2026_04_21 14_00 - Notes by Gemini.txt")).toBe("Dana Reed");
+    expect(of("Weekly call with Harbor Foods.txt")).toBe("Harbor Foods");
+    expect(["Sales call with Harbor Foods - won.txt", "support call with Harbor Foods.txt", "Ticket review Bright Dental.txt"].map((file) => readDraft(file, call("Ben Cole"), people)).map((d) => [d.type, d.result, d.customer])).toEqual([["sales", "won", "Harbor Foods"], ["service", "", "Harbor Foods"], ["service", "", "Bright Dental"]]);
+    const mail = (subject: string) => `From: Dana Reed <d@example.org>\nDate: 14 May 2026\nSubject: ${subject}\n\nWhere is it?\n\nFrom: Ana Ruiz <a@example.org>\nDate: 15 May 2026\nSubject: Re: ${subject}\n\nOn its way.`;
+    expect(of("Re_ Order 88, where is it_.txt", mail("Order 88, where is it?"))).toBe("Dana Reed");
+    expect(of("Harbor Foods.txt", mail("Order 88, where is it?"))).toBe("Harbor Foods");
+  });
+
+  it("the place of our person says which kind it is, unless the file's name does", () => {
+    expect([readDraft("a.txt", call("Ana Ruiz"), people).type, readDraft("a.txt", call("Ben Cole"), people).type, readDraft("sales a.txt", call("Ana Ruiz"), people).type]).toEqual(["service", "sales", "sales"]);
+  });
+
+  it("what stands in front of a meeting stays the customer, and real names are not cut", () => {
+    const of = (file: string) => readDraft(file, call("Ben Cole"), people).customer;
+    for (const file of ["Bright Dental - meeting with owner.txt", "Harbor Foods - call with Ben.txt", "Harbor Foods - demo with Dana - won.txt"]) expect(of(file)).toMatch(/^(Bright Dental|Harbor Foods)/);
+    expect(["Case Review Partners.txt", "Call Review Software won.txt"].map(of)).toEqual(["Case Review Partners", "Call Review Software"]);
+    expect(["Meeting started 2026_04_21 14_00 CET - Notes by Gemini.txt", "Harbor Foods - 2026_04_21 14_00 GMT+2 - Notes by Gemini.txt", "IKEA 2026-04-21.txt"].map(of)).toEqual(["Dana Reed", "Harbor Foods", "IKEA"]);
+  });
+
+  it("an email's subject is no customer, also with a word for the kind in it, copied, or cut short", () => {
+    const of = (file: string, subject: string) => readDraft(file, `From: Dana Reed <d@example.org>\nDate: 14 May 2026\nSubject: ${subject}\n\nWhere is it?\n\nFrom: Ana Ruiz <a@example.org>\nDate: 15 May 2026\nSubject: Re: ${subject}\n\nOn its way.`, people).customer;
+    expect([of("Ticket 88 broken chair.txt", "Ticket 88: broken chair"), of("Refund for lessons (2).txt", "Refund for lessons"), of("Gmail - Refund.txt", "Refund"), of("Order 88213 lost.txt", "Order 88213"), of("Where is my new kitchen ta.txt", "Where is my new kitchen table?")]).toEqual(Array(5).fill("Dana Reed"));
+  });
+
+  it("won or lost in the name is a sales call, whoever had it", () => {
+    expect(readDraft("Harbor Foods won.txt", call("Ana Ruiz"), people)).toMatchObject({ type: "sales", result: "won", customer: "Harbor Foods" });
+  });
+
+  it("the kind follows the team's list also when the list comes later, but not what the person chose or what is read already", () => {
+    const add = (name: string, us: string, more: object = {}): Entry => ({ key: name, file: name, draft: { ...readDraft(name, call(us), []), ...more }, bad: null, checked: false });
+    const typed = add("c.txt", "Ana Ruiz", { type: "sales" as const, guessed: false });
+    const before: Work = { ...NO_WORK, entries: [add("a.txt", "Ana Ruiz"), typed, add("sales d.txt", "Ana Ruiz")] };
+    const types = (work: Work) => work.entries.map((entry) => entry.draft!.type);
+    const listed = withBusiness(before, { people });
+    expect(types(listed)).toEqual(["service", "sales", "sales"]);
+    const moved = withBusiness(listed, { people: [{ name: "Ana Ruiz", role: "sales" }, people[1]] });
+    expect(types(moved)).toEqual(["sales", "sales", "sales"]);
+    const read = { ...listed, read: { "a.txt": { moments: [], dropped: 0 } } };
+    expect(types(withBusiness(read, { people: [{ name: "Ana Ruiz", role: "sales" }, people[1]] }))).toEqual(["service", "sales", "sales"]);
+  });
+
+  it("the day in the name of a Zoom file is read", () => {
+    expect(readDraft("GMT20260311-090214_Recording.transcript.vtt", call("Ben Cole"), people)).toMatchObject({ date: "2026-03-11", customer: "Dana Reed" });
+  });
+
+  it("knows when one person had all conversations of a kind", () => {
+    const talk = (type: "sales" | "service", person: string, ours = 1) => ({ type, person, ours });
+    expect(withOneOnly([talk("service", "Ana Ruiz"), talk("service", "ana ruiz"), talk("sales", "Ben Cole")])).toEqual(["service"]);
+    expect(withOneOnly([talk("service", "Ana Ruiz"), talk("service", "")])).toEqual([]);
+    expect(withOneOnly([talk("service", "Ana Ruiz"), talk("service", "Ben Cole")])).toEqual([]);
+    // A colleague spoke in one of them too.
+    expect(withOneOnly([talk("service", "Ana Ruiz"), talk("service", "Ana Ruiz", 2)])).toEqual([]);
   });
 });

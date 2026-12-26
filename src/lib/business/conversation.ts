@@ -23,6 +23,8 @@ export type Draft = {
   /** In the order they first speak. */
   speakers: string[];
   type: ConversationType;
+  /** The type is only guessed: it follows the place of our person until the person sets it. */
+  guessed?: boolean;
   /** YYYY-MM-DD, or empty when neither the file nor its name says. */
   date: string;
   result: SalesResult;
@@ -169,7 +171,9 @@ export function joinChat(parts: readonly Draft[]): Draft {
 }
 
 function dateOf(file: string, text: string, format: Format, turns: readonly Turn[]): string {
-  const named = dateIn(file);
+  // Zoom writes "GMT20260311-090214": the day in world time, which can be a day off far from it. The person can correct it.
+  const [, y, m, d] = /(?<![A-Za-z])GMT(\d{4})(\d{2})(\d{2})-\d{6}/.exec(file) ?? [];
+  const named = dateIn(file) || (y ? realDate(Number(y), Number(m), Number(d)) : "");
   if (named) return named;
   // An email's date, or the day in front of a chat's time, as written: no time zone can move it.
   const written = turns[0]?.start ? dateIn(turns[0].start) || (format === "email" ? dateInWords(turns[0].start) : "") : "";
@@ -206,10 +210,12 @@ function fromName(file: string): { type: ConversationType | null; result: SalesR
   let name = file.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/_/g, " ");
   // WhatsApp's own name for a chat. Who it is with stands in its lines.
   if (/^\W*(\d{1,4}\s+)?(whatsapp[ -]?chat|(chat|conversación|discussion|conversation) (de |do |del )?whatsapp)\b/i.test(name)) return { type: null, result: "", customer: "" };
-  name = name.replace(ISO_DATE, " ").replace(DAY_FIRST, " ").replace(/^\s*\d{1,4}\s*[-.)]?\s+/, " ").trim();
+  // Google Meet's own words around a meeting's name, with its time and often the time zone.
+  name = name.replace(/[\s\-–]*\bnotes by gemini$/i, "").replace(/\b20\d\d \d\d \d\d \d\d \d\d\b(?:\s+(?:GMT[+-]\d{1,2}(?::?\d\d)?|[A-Z]{2,5})(?=\s*(?:[-–]|$)))?/, " ").replace(/^\s*meeting started\b/i, "").replace(ISO_DATE, " ").replace(DAY_FIRST, " ").replace(/^\s*\d{1,4}\s*[-.)]?\s+/, " ").trim();
   const type = SERVICE_WORDS.test(name) ? "service" : SALES_WORDS.test(name) ? "sales" : null;
   const result = type === "service" ? "" : ((/\W(won|lost)$/i.exec(name)?.[1].toLowerCase() ?? "") as SalesResult);
   if (result) name = name.replace(/\W+(won|lost)$/i, "");
+  name = name.replace(/^(?:(?:weekly|monthly|first|second|intro|discovery|sales|support|service|follow-?up|short|quick|video|phone|zoom|teams)\s+)*(?:call|meeting|chat|demo|check-in) with (?=\p{L})/iu, "").replace(/^ticket review\s+/i, "");
   // Only a type word at the start or the end is about the file: "Harbour Room Service" keeps its name when "sales" stands in front.
   name = name.replace(type === "service" ? SERVICE_WORDS : SALES_WORDS, " ").replace(/^[\s\-–,.]+|[\s\-–,.]+$/g, "").replace(/\s+/g, " ");
   return { type, result, customer: NOT_A_CUSTOMER.test(name) || !/\p{L}{2}/u.test(name) ? "" : name };
@@ -259,10 +265,17 @@ function sideOf(speakers: readonly string[], turns: readonly Turn[], team: reado
   };
 }
 
+/** Customer service says more than how the file is written. Sales does not: a salesperson's chat need not be a sales call. */
+const guessType = ({ format, turns, person }: Pick<Draft, "format" | "turns" | "person">, team: readonly Member[]): ConversationType =>
+  team.find((member) => member.name === person)?.role === "service" || format === "email" || (format === "text" && turns[0]?.start && isTimeOfDay(turns[0].start)) ? "service" : "sales";
+
+/** The kind of conversation again, after the team or our side changed. What the file's name says, or the person, stays. */
+export const retype = (draft: Draft, team: readonly Member[]): Draft => (draft.guessed ? { ...draft, type: guessType(draft, team) } : draft);
+
 /** The same file after the team in the description changed. */
 export function rematch(draft: Draft, team: readonly Member[]): Draft {
   const side = sideOf(draft.speakers, draft.turns, team);
-  return { ...draft, ...side, customer: customerOnly(draft.customer, team) || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "") };
+  return { ...retype({ ...draft, ...side }, team), customer: customerOnly(draft.customer, team) || (side.ours.length > 0 ? customerOf(draft.speakers, side.ours) : "") };
 }
 
 export function readDraft(fileName: string, text: string, team: readonly Member[]): Draft {
@@ -302,7 +315,15 @@ function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format
   const turns = order ? withDays(read, order) : read;
   const speakers = [...new Set(turns.map((turn) => turn.speaker))];
   const side = sideOf(speakers, turns, team);
-  const type = name.type ?? (format === "email" || (format === "text" && turns[0]?.start && isTimeOfDay(turns[0].start)) ? "service" : "sales");
+  // A saved email is often called after its subject, which is no customer.
+  const subject = format === "email" ? customerKey(/^subject:\s*(.*)$/im.exec(text)?.[1] ?? "") : "";
+  const plain = (words: string) => words.replace(/^(?:(?:gmail|re|fwd?|aw|wg)\s+)+/, "");
+  const called = plain(customerKey(file.replace(/\.[a-z0-9]{1,5}$/i, "").replace(/\W+(won|lost)$/i, "").replace(/\s*\(\d+\)$/, "")));
+  // Programs cut a long subject short in the file's name.
+  const customer = subject && (called === plain(subject) || (called.length >= 15 && plain(subject).startsWith(called))) ? "" : name.customer;
+  // "won" or "lost" in the name is said of a sales call, whoever had it.
+  const guessed = name.type === null && !name.result;
+  const type = name.type ?? (name.result && format !== "email" ? "sales" : guessType({ format, turns, person: side.person }, team));
   return {
     file,
     format,
@@ -310,9 +331,10 @@ function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format
     messages,
     speakers,
     type,
+    guessed,
     date: dateOf(file, text, format, turns),
     result: type === "sales" ? name.result : "",
-    customer: customerOnly(name.customer, team) || (side.ours.length > 0 ? customerOf(speakers, side.ours) : ""),
+    customer: customerOnly(customer, team) || (side.ours.length > 0 ? customerOf(speakers, side.ours) : ""),
     ...side,
   };
 }
@@ -332,7 +354,7 @@ export function chooseOurs(draft: Draft, ours: readonly string[], team: readonly
   const known = chosen.map((speaker) => memberOf(speaker, team)?.member.name).find(Boolean);
   // A label such as "Speaker 1" is not a person: which of our people it is stays unknown until the person says so.
   const label = chosen.map(bare).find((speaker) => !isLabel(speaker));
-  return { ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none", check: [] };
+  return retype({ ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none", check: [] }, team);
 }
 
 /** The numbered lines, without email addresses and phone numbers: nothing after this step sees one. */

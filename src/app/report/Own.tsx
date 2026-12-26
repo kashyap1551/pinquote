@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withBusiness, withEntries, type Entry, type Work } from "../../live/business";
+import { businessFor, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work } from "../../live/business";
 import { addFiles, addRecording, joinParts, partOf, recordingText, settleDays } from "../../live/files";
 import { notesStore } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
@@ -142,6 +142,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
   const bad = work.entries.filter((entry) => entry.bad).length;
   const over = work.description.length - MAX_DESCRIPTION;
   const running = progress !== null;
+  const noResult = usable.filter(({ draft }) => draft!.type === "sales" && !draft!.result).length;
+  const alone = withOneOnly(usable.map(({ draft }) => ({ type: draft!.type, person: draft!.person, ours: draft!.ours.length })));
   const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, transcribing && WORK.needs.recording, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
 
@@ -281,6 +283,12 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton 
                 {WORK.count(usable.length, work.entries.length)}
               </p>
             )}
+            {noResult > 0 && <p data-no-result>{WORK.noResult(noResult)}</p>}
+            {alone.map((type) => (
+              <p key={type} data-alone>
+                {REPORT.withOne[type]}
+              </p>
+            ))}
             <div className="flex flex-wrap items-center gap-3">
               {(open > 0 || onlyOpen) && (
                 <button type="button" className="ds-chip" aria-pressed={onlyOpen} onClick={() => setOnlyOpen(!onlyOpen)}>

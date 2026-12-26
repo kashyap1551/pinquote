@@ -50,7 +50,7 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
                 add();
               }}
             />
-            <select className="k-input mt-0! h-11 w-auto! shrink-0 max-sm:max-w-[8.5rem]" aria-label={WORK.personRole(i + 1)} value={role} onChange={(e) => change(i, { role: e.target.value as Role })}>
+            <select className="k-input mt-0! h-11 w-auto! shrink-0 max-sm:max-w-[10.25rem] max-sm:px-2!" aria-label={WORK.personRole(i + 1)} value={role} onChange={(e) => change(i, { role: e.target.value as Role })}>
               {(["sales", "service", ""] as const).map((value) => (
                 <option key={value} value={value}>
                   {WORK.roles[value]}
@@ -60,7 +60,7 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
             {people.length > 0 && (
               <button
                 type="button"
-                className="ds-link min-w-10 shrink-0"
+                className="ds-link min-w-10 shrink-0 justify-center max-sm:-mr-2 max-sm:min-w-8"
                 aria-label={WORK.removePerson(name.trim() || String(i + 1))}
                 onClick={() => {
                   set(rows.filter((_, at) => at !== i));

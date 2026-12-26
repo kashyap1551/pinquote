@@ -1,0 +1,34 @@
+From: Sofia Brandt <sofia@example.org>
+To: shop@example.org
+Date: 27 April 2026 20:02
+Subject: Order 88213, where is it?
+
+Hello,
+
+your page says delivery in 5 working days. I ordered the bed three weeks ago and I sleep on the floor. I have heard nothing from you.
+
+Sofia Brandt
+
+----------
+
+From: Marco Silva <shop@example.org>
+To: Sofia Brandt
+Date: 28 April 2026 11:10
+Subject: Re: Order 88213, where is it?
+
+Dear Sofia,
+
+the bed was out of stock. It should arrive soon.
+
+Marco Silva
+
+----------
+
+From: Sofia Brandt <sofia@example.org>
+To: Marco Silva
+Date: 28 April 2026 11:32
+Subject: Re: Order 88213, where is it?
+
+Soon is not a date. Please cancel the order.
+
+Sofia Brandt
