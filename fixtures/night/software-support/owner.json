@@ -1,0 +1,2364 @@
+{
+ "name": "Booking software, 25 people",
+ "description": "We sell Quillslot, online booking and calendar software for small shops such as salons, barbers, groomers and clinics, on two plans: Starter at £19 a month and Pro at £39 a month. We promise a text reminder to the client 24 hours before every appointment, with 100 texts a month on Starter and 500 on Pro, after which reminders go by email. Pro includes two-way Google Calendar sync so nobody can be booked twice. Owners can take their data with them: Settings > Data > Export gives the client list, and a file of client notes is sent by support on request within 3 working days. Plans can be cancelled at any time, and unused full months of an annual plan are refunded. Support is 6 people and aims to answer within one working day.",
+ "people": [
+  [
+   "Priya Raman",
+   "service"
+  ],
+  [
+   "Dan Okafor",
+   "service"
+  ],
+  [
+   "Marta Kowalczyk",
+   "service"
+  ],
+  [
+   "Theo Lindqvist",
+   "service"
+  ],
+  [
+   "Aisha Bello",
+   "service"
+  ],
+  [
+   "Connor Walsh",
+   "service"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "reminders",
+   "title": "Text reminders are late or never arrive",
+   "fix": "promise",
+   "question": "Will my clients get the reminder, and when?",
+   "fact": "Reminders are meant to go 24 hours before every appointment."
+  },
+  {
+   "id": "sync",
+   "title": "Google Calendar sync duplicates or misses bookings",
+   "fix": "promise",
+   "question": "When will the calendar sync work properly?",
+   "fact": ""
+  },
+  {
+   "id": "export",
+   "title": "Owners cannot find how to take their data, above all notes",
+   "fix": "missing_answer",
+   "question": "How do I get my client list and notes out?",
+   "fact": "Settings > Data > Export gives the client list. Notes are sent by support on request within 3 working days."
+  },
+  {
+   "id": "darkmode",
+   "title": "White screen and colours are hard to look at",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "ipad",
+   "title": "Day view crashed on iPad",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "closed_early",
+   "title": "Tickets closed before the problem is solved",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "refunds",
+   "title": "Unclear whether annual plans are refunded",
+   "fix": "missing_answer",
+   "question": "Is money back on an annual plan?",
+   "fact": "Unused full months of an annual plan are refunded."
+  },
+  {
+   "id": "sms_allowance",
+   "title": "Unclear how many texts are included",
+   "fix": "missing_answer",
+   "question": "How many texts do I get and what happens after?",
+   "fact": "100 a month on Starter, 500 on Pro, then reminders go by email."
+  },
+  {
+   "id": "double_charge",
+   "title": "A deposit was taken twice",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "screenreader",
+   "title": "Booking page does not work with a screen reader",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "welsh",
+   "title": "Booking page in Welsh",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "two_pets",
+   "title": "Two dogs cannot be booked together",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "deletion",
+   "title": "Deleting a client for good",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "timezone",
+   "title": "Client abroad was shown the wrong time",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "weekview",
+   "title": "New week view shows fewer hours",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "the app shuts itself every time I open the day view on the shop iPad",
+   "problem": "ipad",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It's a bug on our side. Until it's fixed, week view with the \"today\" filter will show the same bookings.",
+   "problem": "ipad",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "You have 3. I'll mark this solved.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "four clients message me to say the reminder text for their appointment arrived at 3 in the morning",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Reminders should go 24 hours before the appointment, so a 10am booking gets a 10am text.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The logs show they were queued at the right time and released late by our texting supplier.",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "day view on ipad = instant crash. every time.",
+   "problem": "ipad",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Whoever chose the orange for confirmed bookings needs their eyes testing.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I want to change the background too. All that white. Do you have a dark one?",
+   "problem": "darkmode",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "a regular did not get a reminder for Tuesday and missed it",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "it shows as sent. Probably the client's phone. Closing.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "is anyone else having the app quit on them? It's the one where you see the whole day.",
+   "problem": "ipad",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I can't give a date yet. I'll write to you when the update is out.",
+   "problem": "ipad",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "now every booking is in there twice. Some three times.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "my screen reader reads the time slots as \"button, button, button\" with no times",
+   "problem": "screenreader",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've logged it as high and I'll update you by the end of next week.",
+   "problem": "screenreader",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Yes it's in settings. Solved.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Settings > Data > Export, then \"Clients (CSV)\". It'll open in Excel.",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "my notes about them aren't in it though?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Notes are a separate file that we make for you. I can request it, it takes up to 3 working days.",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Any news on the day view crash? My two juniors use the iPad and they keep ringing me at home about it.",
+   "problem": "ipad",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "paid her £40 deposit and her bank shows it gone twice",
+   "problem": "double_charge",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've refunded the second one now. It can take 5 working days to show.",
+   "problem": "double_charge",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Three no-shows since Monday and all three say they got no text.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "one never queued at all, which I can't explain yet",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It still crashes on the day screen. Not a disaster, we use the desktop",
+   "problem": "ipad",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Priti probably isn't set up for that service. Closing as resolved.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The reminder said \"tomorrow\" but her booking is Thursday, and the text came on Tuesday.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Settings > Data > Export > Appointments, set the dates from 6 April",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Just press save. Closing.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "mainly my clients on one network who say the reminder never comes. About half of them.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "White screen all day gives me a headache.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Her confirmation said 3pm, my calendar says 2pm. She came at 3.",
+   "problem": "timezone",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "That's what I've asked for.",
+   "problem": "timezone",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "if I ever leave, what can I take with me?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "You can export your data any time, so you're never locked in.",
+   "problem": "export",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Including the client notes? They're years of colour formulas.",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Told him to restart both. Solved.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "My personal dentist appointment vanished from my Google calendar after I connected yours.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Sync should only ever touch entries we created.",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Still crashing as of today.",
+   "problem": "ipad",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "no reminder texts at all since Friday",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "your account had stopped sending because the monthly allowance counter did not reset on the 1st",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'll credit a month of your subscription.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Updated the app this morning and the day view opens.",
+   "problem": "ipad",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "If your service went down or I left, how would I get those?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "There is an export under Settings > Data.",
+   "problem": "export",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It has names and numbers. No notes.",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I had two people turn up for 10:30 on Saturday.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It's meant to be within a couple of minutes.",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "my client just got her reminder. she is sitting in the chair.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "third one this month",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "third month of white screen. just saying",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It isn't on this quarter's plan and I don't want to pretend it is.",
+   "problem": "darkmode",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I cleared them all by hand last night (two hours!) and this morning there they are again.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Please disconnect the sync before clearing next time",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "the sms reminders are a lottery. some arrive, some dont, one arrived at midnight",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I need a name. Closing until you send one.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "11 of 214 sends were more than 6 hours late.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Is there any way to have the booking page in Welsh? Even just the buttons.",
+   "problem": "welsh",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "the buttons and emails are English only. I've recorded the request and won't promise a date.",
+   "problem": "welsh",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "When a client cancels online, the slot frees up on your side but stays in Google.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "A cancellation made by the client doesn't send the delete to Google.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I don't have a date. I'll tell you as soon as I do.",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Mine seem to go whenever they like, one client had hers four days early.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Reminders are fixed at 24 hours before.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "100 a month on Starter, 500 on Pro. The counter is under Billing > Usage.",
+   "problem": "sms_allowance",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I need everything out, especially notes. What do I ask for?",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "reply to this ticket with \"notes export\" and we'll send the file within 3 working days",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It's been six working days, any sign?",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "When I print the day sheet the colours come out as identical grey blobs.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "you fixed the doubles in january. they're back",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I want a copy of my client list on my own computer, for safety. Where is the button?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Data is backed up our end. No need to worry. Closing.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Settings > Data > Export > Clients (CSV). Open it in Excel or Google Sheets.",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "she keeps her phone off at night and it never came through after",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "just \"Busy\", on days I'm wide open. Clients can't book those times",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've turned the sync off and cleared the blocks while we look.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Nine in April. Six didn't turn up.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'm not going to tell you it's fixed until I can see it is.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "That's the limit. Closing.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "so what happens to the rest of the month?? do my ladies get reminded or not",
+   "problem": "sms_allowance",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "texts stop at 100 on Starter but email reminders carry on",
+   "problem": "sms_allowance",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "My clients are getting reminders at 4am. Two have asked me to take their numbers off.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "We're moving to a second supplier this summer which should help.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "some appointments appear an hour later in Google than in Quillslot",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "why is it yellow on white, can't see it",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Has the late text thing been sorted?",
+   "problem": "reminders",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It's much improved now.",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "client drove 40 minutes on the wrong day. she says no reminder",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "if it fails it just gives up?",
+   "problem": "reminders",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "At the moment, yes. A retry is being built.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "What do I need to take out before the account shuts, and how long do you keep it?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "We keep data 90 days after closing, then delete it.",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "two clients booked into 5pm with the same barber, one online and one blocked in his Google calendar days before",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "So it just stops and doesn't say?",
+   "problem": "sync",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It should show a red banner. It didn't.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "No, annual plans are not refundable.",
+   "problem": "refunds",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "unused full months are refunded if you cancel an annual plan",
+   "problem": "refunds",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'm now texting from my own phone every evening, which is the job I pay you to do.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "we're switching route in July",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "A former client has asked me in writing to erase everything we hold on her.",
+   "problem": "deletion",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'll delete the record, notes and message history, and confirm in writing",
+   "problem": "deletion",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It is there. Closing.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The system makes them book two separate slots and often they get times three hours apart.",
+   "problem": "two_pets",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've stopped telling new clients they'll get a text.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "New supplier goes live next month.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I don't get on with the new week view, the old one showed more hours at once.",
+   "problem": "weekview",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've had wrong or missing reminders all year.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Still got a lady yesterday with no text.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Switch started last week, shops move over in batches.",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Is one of them a dark background? No.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "still happening. cancelled clients stay in google. 3 months now",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "it's not released yet",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "my partner sent someone away again on saturday",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "what happens to the eight months I've paid for?",
+   "problem": "refunds",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The unused full months of Pro are refunded to the card",
+   "problem": "refunds",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I want the client notes out. All of them.",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Requested. Give us until Thursday.",
+   "problem": "export",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Friday morning and nothing here.",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Don't send those notes until it's true.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've moved you today.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'm turning the Google thing off for good. I can't risk another Saturday like March.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Disconnecting removes nothing from either side.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "shame, it was why I chose you",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "June had seven of them.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Two months of Pro refunded, today.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The buttons still say \"button\".",
+   "problem": "screenreader",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It is scheduled for September and I will send you a test link first.",
+   "problem": "screenreader",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "one evening of sync doing something strange",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "One barber double booked from the calendar thing on Friday",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "on Saturday two no shows with no texts",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'll ring you at 2 tomorrow.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "new supplier. same old story, one text at 1am last night",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Third time this year my Google calendar filled with copies.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "You shouldn't have to do it by hand.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "And stop it happening again?",
+   "problem": "sync",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The cause isn't fully fixed.",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "January: 3am texts. August: 3am texts.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "nothing goes out between 9pm and 8am, rolling out this month",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "So, do they come?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "They don't come in the button export. We make a notes file for you on request",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Why not just put it in the button?",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "ghost \"busy\" blocks are back now i reconnected",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "which again I DID NOT TICK",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Her future bookings still held the old number from when they were made.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "None of last Friday's clients got a text. None. Eleven people.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The night rule held the Thursday evening sends and then dropped them instead of sending at 8.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "So the fix for 3am is no text at all?",
+   "problem": "reminders",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Every shop affected will hear from us today.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "eight months. you could have painted the whole thing black by now",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Do I really have to ask every time?",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "For allergy information I'd like to have it whenever I want it, not in three days.",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "youve lost me if this isnt sorted by october",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'll send you your send report every Monday until you're satisfied.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I have just learned to subtract an hour, which is mad.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "It reads London. It always read London.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Still the odd late one.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "My assistant now rings everyone the night before. That is an hour of wages a day.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Both queued, both handed over, neither delivered.",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Is it safe to turn on yet? Honest answer please.",
+   "problem": "sync",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The deleting fault was fixed in April. Duplicates still happen for some shops.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Then I'll leave it off.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Yes, texts are unlimited on all plans.",
+   "problem": "sms_allowance",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "my mistake. Starter has 100, Pro has 500.",
+   "problem": "sms_allowance",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Client refuses to pay the no show fee because she got no reminder.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Then I can't charge her.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Same as any refund. Closing.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I had one Tuesday that arrived after the appointment.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've asked for the wording to be looked at",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "six months. cancellations still not leaving google",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The fix is written and in testing, Marco.",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "monday clients got nothing. Same as March, counter not reset.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "third different reason this year",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Can you send me the notes file every month without me asking?",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I can put a reminder in my own diary to send it on the 1st.",
+   "problem": "export",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Yes, they follow shop local time.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "google is still doubling the odd one mind",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Another client stood up because no text.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I can't show you that it never fails, because it still does sometimes.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "any news on booking them together",
+   "problem": "two_pets",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "October: two missed. Down from nine but not nothing.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'm moving at the end of the year. The calendar copies were the reason.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Please tell me how to get my client list and the notes before I go.",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've already requested your notes file, you'll have it by Thursday.",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I kept waiting for a missed text and there wasn't one.",
+   "problem": "reminders",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Check the cable. Solved.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "one client today no text. just logging it",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Since last week my Google calendar has two of everything for Fridays.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The confirm step still says \"button\".",
+   "problem": "screenreader",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "leaving sync off. just tell me when the busy block thing is dead",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "All I want for Christmas is a dark screen.",
+   "problem": "darkmode",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The calendar is another matter.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "the fix for cancellations is due in December and duplicates after that",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Settings > Data > Export > Clients (CSV).",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "last week two didnt go",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I'm not able to guarantee it",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "so i do it myself then",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "the christmas snow on your login page. on WHITE. who can see that",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "Cancellations are now leaving Google.",
+   "problem": "sync",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "My calendar has 60 duplicates.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The duplicate fix is planned for January.",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "can you confirm the double charge thing from last January can't happen again?",
+   "problem": "double_charge",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "The payment button now locks after one press.",
+   "problem": "double_charge",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "every appointment shows two times on my phone",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "I've removed the second calendar and cleared the copies.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "quillslot_tickets_2026.csv",
+   "quote": "it came back. the doubles. since monday",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "Since January I have had reminder texts go out at 3am, at midnight, a day early and not at all.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "What you should be able to expect is a text 24 hours before the appointment, inside daytime hours.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "If nothing goes before 8, does the person at 8 get it the same morning?",
+   "problem": "reminders",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "An 8am booking gets its text at 8am the day before, so still 24 hours.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "Friday's clients got NOTHING. Not late. Nothing.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "The rule held the messages overnight and then threw them away instead of sending them in the morning.",
+   "problem": "reminders",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "My assistant now rings every client the night before.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "If I'm paying her to do it, what am I paying you for?",
+   "problem": "reminders",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "I would not tell you to stop the phone calls yet.",
+   "problem": "reminders",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reminders-brierley-hair.txt",
+   "quote": "October: one late, none missing that I know of.",
+   "problem": "reminders",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "the slot becomes free with you but the appointment stays in Google",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "cancellations made by the client are not passed to Google, cancellations made by you are",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "When will it be fixed?",
+   "problem": "sync",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "I don't have a date to give you.",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "Saturday she turned away a man who wanted a full back piece consultation.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "it is on the list for this quarter",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "I am paying £39 a month for a sync that only syncs half.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "google-sync-bellini.txt",
+   "quote": "I expect it in your account by the end of November",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "Where do I get it? I have looked through every menu.",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "You can export your data from Settings > Data > Export.",
+   "problem": "export",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "It has name, phone, email and last visit. Not one note.",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "Notes aren't included in that export. We can produce a notes file for you on request",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "I don't understand why I have to ask for my own records. Is there a reason?",
+   "problem": "export",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "it was built this way originally and hasn't been revisited",
+   "problem": "export",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "Can I please have a way to take this myself?",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "The file I have is from March.",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "There's still no button for it.",
+   "problem": "export",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "client-notes-export-whitmore.txt",
+   "quote": "for allergy records, three working days is not good enough",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "by three o'clock I have a headache",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "Every program on my phone has a dark setting. Why doesn't yours?",
+   "problem": "darkmode",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "We don't have a dark theme and it isn't built yet.",
+   "problem": "darkmode",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "I want a black background.",
+   "problem": "darkmode",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "Confirmed bookings are orange on white with white writing inside them.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "you can change the booking colours under Settings > Calendar > Colours",
+   "problem": "darkmode",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "The little flag might as well not be there.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "Eight months. I could have painted every screen in the shop black by now.",
+   "problem": "darkmode",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "It is still not scheduled and I'm not going to pretend otherwise.",
+   "problem": "darkmode",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "colours-and-dark-mode-pugh.txt",
+   "quote": "All I want for Christmas is a dark screen.",
+   "problem": "darkmode",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "Today at 5pm two men arrived for the same barber.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "Kofi's Google connection had expired on 2 June.",
+   "problem": "sync",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "So it stops working and tells nobody. How do I know tomorrow that it is working?",
+   "problem": "sync",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "It isn't a good answer that you have to check it.",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "Saturday two clients did not come and both say no text.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "It happened again Friday.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "Priya is going to ring you tomorrow at 2.",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "If this is not sorted by October I will move.",
+   "problem": "reminders",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "You'll get your send report from Priya every Monday",
+   "problem": "reminders",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "double-booking-adebayo.txt",
+   "quote": "Calendar still not right but texts are fine.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "setting-up-ormond-grooming.txt",
+   "quote": "Can one person book two dogs together?",
+   "problem": "two_pets",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "setting-up-ormond-grooming.txt",
+   "quote": "They can book two services one after the other, or you can make a \"two dogs\" service",
+   "problem": "two_pets",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "setting-up-ormond-grooming.txt",
+   "quote": "People with two dogs book two slots and the system offers them separately",
+   "problem": "two_pets",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "setting-up-ormond-grooming.txt",
+   "quote": "There's an \"Add another service\" link under the first one.",
+   "problem": "two_pets",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "setting-up-ormond-grooming.txt",
+   "quote": "it won't let me add \"medium dog\" twice",
+   "problem": "two_pets",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "setting-up-ormond-grooming.txt",
+   "quote": "I've recorded it as a request.",
+   "problem": "two_pets",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "card-payments-okoro.txt",
+   "quote": "The answer was \"That's the limit. Closing.\"",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "card-payments-okoro.txt",
+   "quote": "This is the third time one of my messages has been closed with one line",
+   "problem": "closed_early",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "card-payments-okoro.txt",
+   "quote": "on Starter, texts stop after 100 in a month and reminders carry on by email only",
+   "problem": "sms_allowance",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "card-payments-okoro.txt",
+   "quote": "Could the system warn me before it stops, rather than after?",
+   "problem": "sms_allowance",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "card-payments-okoro.txt",
+   "quote": "As the ticket is old I've closed it off.",
+   "problem": "closed_early",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "If I move down now, is the money for the remaining months lost?",
+   "problem": "refunds",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "annual plans are non-refundable, I'm afraid",
+   "problem": "refunds",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "That is not what it says on your pricing page. Which is right?",
+   "problem": "refunds",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "Unused full months of an annual plan are refunded to your card if you cancel or move down.",
+   "problem": "refunds",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "I want a copy of every client note",
+   "problem": "export",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "I'll request the notes file for you anyway, give us until Thursday.",
+   "problem": "export",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "refund-question-horvat.txt",
+   "quote": "It is Friday today.",
+   "problem": "export",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "calendar-hour-devries.txt",
+   "quote": "Appointments that I edit in Quillslot show one hour later in my Google calendar.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "calendar-hour-devries.txt",
+   "quote": "I've passed it to the developers with your example.",
+   "problem": "sync",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "calendar-hour-devries.txt",
+   "quote": "This is still happening, four months later.",
+   "problem": "sync",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "calendar-hour-devries.txt",
+   "quote": "I've raised it again as high.",
+   "problem": "sync",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "calendar-hour-devries.txt",
+   "quote": "please actually tell me when it is done",
+   "problem": "sync",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  }
+ ]
+}

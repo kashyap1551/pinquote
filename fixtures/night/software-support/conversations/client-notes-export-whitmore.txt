@@ -1,0 +1,154 @@
+From: Grace Whitmore <grace.whitmore@example.org>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Mon, 16 Mar 2026 13:05:06 +0000
+Subject: Getting my client notes out
+
+Hello team,
+
+I run a small skin clinic. On each client I record allergies, patch test dates and what reacted last time. If anything happened to your service, or if I chose to leave, I need to be able to have all of that.
+
+Where do I get it? I have looked through every menu.
+
+Grace Whitmore
+Whitmore Skin Clinic
+07700 900318
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Grace Whitmore <grace.whitmore@example.org>
+Date: Mon, 16 Mar 2026 15:40:15 +0000
+Subject: Re: Getting my client notes out
+
+Hi Grace,
+
+You can export your data from Settings > Data > Export. Choose Clients and you'll get a spreadsheet.
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+----------------------------------------
+
+From: Grace Whitmore <grace.whitmore@example.org>
+To: Marta Kowalczyk <marta@quillslot.example.com>
+Date: Mon, 16 Mar 2026 16:02:26 +0000
+Subject: Re: Getting my client notes out
+
+I did. It has name, phone, email and last visit. Not one note. The notes are the important part.
+
+Grace Whitmore
+Whitmore Skin Clinic
+07700 900318
+
+On Mon, 16 Mar 2026 at 15:40, Marta Kowalczyk <marta@quillslot.example.com> wrote:
+> Hi Grace,
+>
+> You can export your data from Settings > Data > Export. Choose Clients and you'll get a spreadsheet.
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Grace Whitmore <grace.whitmore@example.org>
+Date: Tue, 17 Mar 2026 09:25:36 +0000
+Subject: Re: Getting my client notes out
+
+You're right, sorry. Notes aren't included in that export. We can produce a notes file for you on request; it takes up to three working days. Shall I ask for one?
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+On Mon, 16 Mar 2026 at 16:02, Grace Whitmore <grace.whitmore@example.org> wrote:
+> I did. It has name, phone, email and last visit. Not one note. The notes are the important part.
+
+----------------------------------------
+
+From: Grace Whitmore <grace.whitmore@example.org>
+To: Marta Kowalczyk <marta@quillslot.example.com>
+Date: Tue, 17 Mar 2026 09:31:37 +0000
+Subject: Re: Getting my client notes out
+
+Yes. But I don't understand why I have to ask for my own records. Is there a reason?
+
+Grace Whitmore
+Whitmore Skin Clinic
+07700 900318
+
+On Tue, 17 Mar 2026 at 09:25, Marta Kowalczyk <marta@quillslot.example.com> wrote:
+> You're right, sorry. Notes aren't included in that export. We can produce a notes file for you on request; it takes up to three working days. Shall I ask for one?
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Grace Whitmore <grace.whitmore@example.org>
+Date: Fri, 20 Mar 2026 11:00:22 +0000
+Subject: Re: Getting my client notes out
+
+Your file is attached. On why: it was built this way originally and hasn't been revisited. I've recorded that you'd like it self-service.
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+On Tue, 17 Mar 2026 at 09:31, Grace Whitmore <grace.whitmore@example.org> wrote:
+> Yes. But I don't understand why I have to ask for my own records. Is there a reason?
+
+----------------------------------------
+
+From: Grace Whitmore <grace.whitmore@example.org>
+To: Marta Kowalczyk <marta@quillslot.example.com>
+Date: Tue, 08 Sep 2026 08:47:03 +0100
+Subject: Re: Getting my client notes out
+
+Marta, or whoever picks this up. The file I have is from March. An inspector asked on Friday for a client's patch test history and I had it only because your system was up. Can I please have a way to take this myself?
+
+Grace Whitmore
+Whitmore Skin Clinic
+07700 900318
+
+----------------------------------------
+
+From: Aisha Bello <aisha@quillslot.example.com>
+To: Grace Whitmore <grace.whitmore@example.org>
+Date: Tue, 08 Sep 2026 10:30:11 +0100
+Subject: Re: Getting my client notes out
+
+Hi Grace, Aisha here while Marta is off. There's still no button for it. What I can do is request a fresh notes file today, and you'd have it by Friday at the latest.
+
+Aisha :)
+Quillslot support
+
+On Tue, 08 Sep 2026 at 08:47, Grace Whitmore <grace.whitmore@example.org> wrote:
+> Marta, or whoever picks this up. The file I have is from March. An inspector asked on Friday for a client's patch test history and I had it only because your system was up. Can I please have a way to take this myself?
+
+----------------------------------------
+
+From: Grace Whitmore <grace.whitmore@example.org>
+To: Aisha Bello <aisha@quillslot.example.com>
+Date: Tue, 08 Sep 2026 10:52:47 +0100
+Subject: Re: Getting my client notes out
+
+Please do. And please tell whoever decides these things that for allergy records, three working days is not good enough.
+
+Grace Whitmore
+Whitmore Skin Clinic
+07700 900318
+
+On Tue, 08 Sep 2026 at 10:30, Aisha Bello <aisha@quillslot.example.com> wrote:
+> Hi Grace, Aisha here while Marta is off. There's still no button for it. What I can do is request a fresh notes file today, and you'd have it by Friday at the latest.
+
+----------------------------------------
+
+From: Aisha Bello <aisha@quillslot.example.com>
+To: Grace Whitmore <grace.whitmore@example.org>
+Date: Tue, 08 Sep 2026 11:05:38 +0100
+Subject: Re: Getting my client notes out
+
+I will, in those words.
+
+Aisha :)
+Quillslot support
+
+On Tue, 08 Sep 2026 at 10:52, Grace Whitmore <grace.whitmore@example.org> wrote:
+> Please do. And please tell whoever decides these things that for allergy records, three working days is not good enough.

@@ -1,0 +1,36 @@
+Return-Path: <d.haines@example.com>
+Received: from smtp.example.com (smtp.example.com [198.51.100.7])
+	by mx.larchmont.example.com with ESMTPS id k18si0442871
+	for <info@larchmont.example.com>; Wed, 14 Oct 2026 06:09:52 +0100
+Date: Wed, 14 Oct 2026 06:09:48 +0100
+From: Derek Haines <d.haines@example.com>
+To: info@larchmont.example.com
+Message-ID: <1183340912.40219.1792132021417@example.com>
+Subject: Photo of the car in my space
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_40217_1183340912.1792132021417"
+
+------=_Part_40217_1183340912.1792132021417
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+U2VlIGF0dGFjaGVkLiBUYWtlbiA2LjA1IHRoaXMgbW9ybmluZy4NCg0KU2FtZSBzaWx2ZXIgY2Fy
+LiBCYXkgNy4gTVkgYmF5LiBJIGhhdmUgaGFkIHRvIHBhcmsgb24gdGhlIHN0cmVldCBhZ2FpbiBh
+bmQgSSBnb3QgYSB0aWNrZXQgZm9yIGl0LCDCozcwLCB3aGljaCBJIHdpbGwgYmUgc2VuZGluZyB0
+byB5b3UuDQoNCkQuIEhhaW5lcw0KRmxhdCAyIFBlbGxvdyBDb3VydA0KDQpTZW50IGZyb20gbXkg
+cGhvbmUNCg==
+------=_Part_40217_1183340912.1792132021417
+Content-Type: image/png; name="IMG_2291.png"
+Content-Disposition: attachment; filename="IMG_2291.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAAAAABxv6TAAAABvklEQVR4nJXQVyCQARQG0K+dJFlJ
+ERFlRdEeiLTQsJMyMhrSXiqjVDQoIbOdPQohilD2KIpKpb33oKHcx7/H+3aeD9BngIy8isaYiQam
+5lYOLivWbtkVeDAs+lRixqUrZdW37ra9/PD9T49+EoMV1bT1p8yYA4EX2C51W71hu//+kIi4sykX
+84vL6263Pn3zueNfbzHpocrquhOmzzSDwJaLnT29N+/cc+Bo1MmE9JzC0qqbLY9evP/2u7vIQNlh
+qlp6k41mz4fANo7LV63f5rfvcHjsmeQLeUU3apvuP3n9qf1vr/5SQ4aP0hk/zWTeIghs7+SxZtOO
+3cFHjp84n5ZdUFLZ0Pzw+buvv7r1FR+kMEJz7CTDWRbWEHiJ68p1W333HjoWczopM/fq9ZrGe49f
+ffzR2VNUUk5p5OhxU43nLrSDwMvcvTb6BASFRsafS826fK2i/s6DZ2+//Pz/EaxTegTrlB7BOqVH
+sE7pEaxTegTrlB7BOqVHsE7pEaxTegTrlB7BOqVHsE7pEaxTegTrlB7BOqVHsE7pEaxTegTrlB7B
+OqVHsE7pEaxTegTrlB7BOqVHsE7pEaxTeuwCaA++H0XNoCsAAAAASUVORK5CYII=
+------=_Part_40217_1183340912.1792132021417--

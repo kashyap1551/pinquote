@@ -1,0 +1,381 @@
+{
+ "name": "Brackwell Packaging Supplies",
+ "description": "We sell cartons, tape and filling material to other firms: online shops, food makers, breweries, nurseries. I am the sales manager and there are four salespeople. We promise a written quote within two working days, stock items delivered in three to five working days, and 30 days' written notice of any price change. The minimum order is 500 per size for stock boxes and 2,000 for printed ones, and samples are free.",
+ "people": [
+  [
+   "Helen Strand",
+   "sales"
+  ],
+  [
+   "Craig Dunmore",
+   "sales"
+  ],
+  [
+   "Priya Nair",
+   "sales"
+  ],
+  [
+   "Owen Latimer",
+   "sales"
+  ],
+  [
+   "Rosa Delgado",
+   "sales"
+  ]
+ ],
+ "results": {
+  "Hollin Candle Co intro - LOST.vtt": "lost",
+  "Quayside Ceramics review WON.txt": "won",
+  "Northgate Spares - lost.vtt": "lost",
+  "Saltby Brewery won.vtt": "won"
+ },
+ "problems": [
+  {
+   "id": "quote_slow",
+   "title": "Written quotes arrive late or not at all",
+   "fix": "promise",
+   "question": "When will I get the written quote?",
+   "fact": "Within two working days."
+  },
+  {
+   "id": "moq",
+   "title": "The minimum order is too big for smaller buyers",
+   "fix": "offer",
+   "question": "Can I order less than the minimum?",
+   "fact": "No. The minimum is 500 per size for stock boxes and 2,000 for printed ones."
+  },
+  {
+   "id": "price_notice",
+   "title": "Prices go up without the promised notice",
+   "fix": "promise",
+   "question": "Why was I not told the price was changing?",
+   "fact": "Customers are promised 30 days' written notice of any price change."
+  },
+  {
+   "id": "craig_dates",
+   "title": "Delivery dates given without checking stock",
+   "fix": "conversation",
+   "question": "When will it really arrive?",
+   "fact": "Stock items are delivered in three to five working days."
+  },
+  {
+   "id": "tape",
+   "title": "Tape from one batch was splitting (replaced in March)",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "plastic_free",
+   "title": "A wish for packing that is fully plastic free",
+   "fix": "missing_answer",
+   "question": "Is the paper fill plastic free?",
+   "fact": ""
+  },
+  {
+   "id": "invoice_address",
+   "title": "Invoices sent to an old address",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "file": "Hollin Candle Co intro - LOST.vtt",
+   "quote": "Is the paper fill plastic free? Completely?",
+   "problem": "plastic_free",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "Hollin Candle Co intro - LOST.vtt",
+   "quote": "I've got nowhere to put a thousand boxes.",
+   "problem": "moq",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Hollin Candle Co intro - LOST.vtt",
+   "quote": "Could you do two hundred and fifty of each? I'd pay a bit more per box.",
+   "problem": "moq",
+   "kind": "need",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Hollin Candle Co intro - LOST.vtt",
+   "quote": "You'll have a written quote by Thursday.",
+   "problem": "quote_slow",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "2026-02-19 Tarvin Foods catch up.vtt",
+   "quote": "Look, I'll be straight with you, the last lot of tape is splitting.",
+   "problem": "tape",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "2026-02-19 Tarvin Foods catch up.vtt",
+   "quote": "We're putting two strips on every case.",
+   "problem": "tape",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "2026-02-19 Tarvin Foods catch up.vtt",
+   "quote": "I'll send ten boxes from a different batch on tomorrow's van, no charge",
+   "problem": "tape",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "Marlow Pet Supplies.srt",
+   "quote": "You told me the mailer boxes would be with us on the fourteenth. It's the twentieth.",
+   "problem": "craig_dates",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Marlow Pet Supplies.srt",
+   "quote": "I thought we had them. I didn't check, to be honest, that's on me.",
+   "problem": "craig_dates",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "Marlow Pet Supplies.srt",
+   "quote": "I'll get them on the lorry Monday. Guaranteed.",
+   "problem": "craig_dates",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Marlow Pet Supplies.srt",
+   "quote": "I can't plan round a date that's made up.",
+   "problem": "craig_dates",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Quayside Ceramics review WON.txt",
+   "quote": "Nobody told us. I found out because I was reconciling it against the purchase order",
+   "problem": "price_notice",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Quayside Ceramics review WON.txt",
+   "quote": "We'd be sat on fourteen hundred Christmas boxes in January.",
+   "problem": "moq",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Quayside Ceramics review WON.txt",
+   "quote": "when we asked about the void fill in June it took nearly two weeks to get anything in writing.",
+   "problem": "quote_slow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Quayside Ceramics review WON.txt",
+   "quote": "I can't explain it. I'll raise it with Helen today.",
+   "problem": "price_notice",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Quayside Ceramics review WON.txt",
+   "quote": "Is there no way to do a short run? Digital print or something?",
+   "problem": "moq",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "call with Bramble and Oat 12 May.txt",
+   "quote": "The first I saw of it was the invoice.",
+   "problem": "price_notice",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "call with Bramble and Oat 12 May.txt",
+   "quote": "I've already printed my spring menu prices, so I just have to eat it",
+   "problem": "price_notice",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "call with Bramble and Oat 12 May.txt",
+   "quote": "It's the twelfth of May. I haven't had it.",
+   "problem": "quote_slow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "call with Bramble and Oat 12 May.txt",
+   "quote": "That's slipped, I'm really sorry. You'll have it tomorrow.",
+   "problem": "quote_slow",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "call with Bramble and Oat 12 May.txt",
+   "quote": "your invoices are still going to the old unit on Millrace Lane.",
+   "problem": "invoice_address",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "Northgate Spares - lost.vtt",
+   "quote": "That's two weeks Owen. Two weeks for a price on a box.",
+   "problem": "quote_slow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Northgate Spares - lost.vtt",
+   "quote": "I've gone with the other lot. They sent it the same day.",
+   "problem": "quote_slow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Northgate Spares - lost.vtt",
+   "quote": "We had someone off and it sat in a queue.",
+   "problem": "quote_slow",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Northgate Spares - lost.vtt",
+   "quote": "the carriage charge on my last order had gone up too, no notice, just on the bill.",
+   "problem": "price_notice",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "fenwick online_craig_0908.txt",
+   "quote": "you said they'd be here Thursday. It is now the following Tuesday.",
+   "problem": "craig_dates",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "fenwick online_craig_0908.txt",
+   "quote": "If they don't exist just tell me and I'll buy some somewhere.",
+   "problem": "craig_dates",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "fenwick online_craig_0908.txt",
+   "quote": "Right, they've not been picked. There's none on the shelf till the nineteenth.",
+   "problem": "craig_dates",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "fenwick online_craig_0908.txt",
+   "quote": "the minimum on the branded tissue, is it really a thousand sheets? We'd use two hundred.",
+   "problem": "moq",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Oakridge Nurseries renewal.srt",
+   "quote": "I budget the season in July. If I'd known I'd have bought ahead.",
+   "problem": "price_notice",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Oakridge Nurseries renewal.srt",
+   "quote": "Notice didn't go out to everyone and that's a process problem on our side, not yours.",
+   "problem": "price_notice",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "Oakridge Nurseries renewal.srt",
+   "quote": "Rang the office. Someone took the measurements down. Nothing since.",
+   "problem": "quote_slow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Oakridge Nurseries renewal.srt",
+   "quote": "Quote with you by Wednesday.",
+   "problem": "quote_slow",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "Saltby Brewery won.vtt",
+   "quote": "Three to five working days, or three to five Craig days?",
+   "problem": "craig_dates",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Saltby Brewery won.vtt",
+   "quote": "First order, you'd have it Thursday the sixth.",
+   "problem": "craig_dates",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Saltby Brewery won.vtt",
+   "quote": "The system's being slow. I'm pretty sure we've got them.",
+   "problem": "craig_dates",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "Saltby Brewery won.vtt",
+   "quote": "if I drop my current lot and yours don't turn up in December, I've got no Christmas.",
+   "problem": "craig_dates",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  }
+ ]
+}

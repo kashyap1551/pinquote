@@ -1,0 +1,182 @@
+From: Hannah Brierley <hannah@brierleyhair.example.com>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Fri, 14 Aug 2026 07:52:32 +0100
+Subject: Reminder texts - can we talk properly about this
+
+Priya,
+
+I know we've had tickets about this but I want it in one place. We are a three chair salon. Since January I have had reminder texts go out at 3am, at midnight, a day early and not at all. I started on your software BECAUSE of the reminders. My old diary never woke anybody's baby.
+
+Can you tell me honestly whether this is something you can fix, or whether I should be looking elsewhere?
+
+Hannah
+Brierley Hair, open Tue to Sat
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Hannah Brierley <hannah@brierleyhair.example.com>
+Date: Fri, 14 Aug 2026 11:20:23 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+Hannah,
+
+Honestly: yes, we can fix it, and no, it isn't fixed today. Most of the trouble came from our texting supplier holding messages in a queue and releasing them hours late. We've moved you to a new supplier. There is also a new rule going in so nothing is sent between 9pm and 8am.
+
+What you should be able to expect is a text 24 hours before the appointment, inside daytime hours. If you get anything else, I want to hear it from you directly.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Fri, 14 Aug 2026 at 07:52, Hannah Brierley <hannah@brierleyhair.example.com> wrote:
+> Priya,
+>
+> I know we've had tickets about this but I want it in one place. We are a three chair salon. Since January I have had reminder texts go out at 3am, at midnight, a day early and not at all. I started on your software BECAUSE of the reminders. My old diary never woke anybody's baby.
+>
+> Can you tell me honestly whether this is something you can fix, or whether I should be looking elsewhere?
+
+----------------------------------------
+
+From: Hannah Brierley <hannah@brierleyhair.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Fri, 14 Aug 2026 12:05:03 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+Fine. I'll give it until the end of September. I'm keeping the screenshots.
+
+What happens with appointments at 8am? If nothing goes before 8, does the person at 8 get it the same morning? That's no use to anyone.
+
+Hannah
+Brierley Hair, open Tue to Sat
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Hannah Brierley <hannah@brierleyhair.example.com>
+Date: Fri, 14 Aug 2026 16:40:35 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+Good question and I had to check. An 8am booking gets its text at 8am the day before, so still 24 hours. It is only anything booked for the small hours that would move, which shouldn't apply to you.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Fri, 14 Aug 2026 at 12:05, Hannah Brierley <hannah@brierleyhair.example.com> wrote:
+> Fine. I'll give it until the end of September. I'm keeping the screenshots.
+>
+> What happens with appointments at 8am? If nothing goes before 8, does the person at 8 get it the same morning? That's no use to anyone.
+
+----------------------------------------
+
+From: Hannah Brierley <hannah@brierleyhair.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Fri, 04 Sep 2026 09:15:49 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+Friday's clients got NOTHING. Not late. Nothing. I had two gaps and one very embarrassed regular who drove in on Saturday instead.
+
+This is your night rule, isn't it?
+
+Hannah
+Brierley Hair, open Tue to Sat
+
+On Fri, 14 Aug 2026 at 16:40, Priya Raman <priya@quillslot.example.com> wrote:
+> Good question and I had to check. An 8am booking gets its text at 8am the day before, so still 24 hours. It is only anything booked for the small hours that would move, which shouldn't apply to you.
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Hannah Brierley <hannah@brierleyhair.example.com>
+Date: Fri, 04 Sep 2026 10:02:19 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+It is. The rule held the messages overnight and then threw them away instead of sending them in the morning. That is as bad as it sounds. It has been switched to "send at 8" as of 9.40 today and I'm writing to every affected shop.
+
+I'm sorry. You were told this change would help and for one day it did the opposite.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Fri, 04 Sep 2026 at 09:15, Hannah Brierley <hannah@brierleyhair.example.com> wrote:
+> Friday's clients got NOTHING. Not late. Nothing. I had two gaps and one very embarrassed regular who drove in on Saturday instead.
+>
+> This is your night rule, isn't it?
+
+----------------------------------------
+
+From: Hannah Brierley <hannah@brierleyhair.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Fri, 25 Sep 2026 08:30:48 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+Two more this week. Mrs Ade and Colin. My assistant now rings every client the night before. That is an hour of wages a day, five days a week, on top of the subscription.
+
+If I'm paying her to do it, what am I paying you for?
+
+Hannah
+Brierley Hair, open Tue to Sat
+
+On Fri, 04 Sep 2026 at 10:02, Priya Raman <priya@quillslot.example.com> wrote:
+> It is. The rule held the messages overnight and then threw them away instead of sending them in the morning. That is as bad as it sounds. It has been switched to "send at 8" as of 9.40 today and I'm writing to every affected shop.
+>
+> I'm sorry. You were told this change would help and for one day it did the opposite.
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Hannah Brierley <hannah@brierleyhair.example.com>
+Date: Fri, 25 Sep 2026 14:11:55 +0100
+Subject: Re: Reminder texts - can we talk properly about this
+
+That's a reasonable thing to ask. I've refunded September and October. I've pulled Mrs Ade's and Mr Ferris's records: both were accepted by the supplier and never delivered. I'm sending those two to them by name with a deadline.
+
+I would not tell you to stop the phone calls yet.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Fri, 25 Sep 2026 at 08:30, Hannah Brierley <hannah@brierleyhair.example.com> wrote:
+> Two more this week. Mrs Ade and Colin. My assistant now rings every client the night before. That is an hour of wages a day, five days a week, on top of the subscription.
+>
+> If I'm paying her to do it, what am I paying you for?
+
+----------------------------------------
+
+From: Hannah Brierley <hannah@brierleyhair.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Fri, 30 Oct 2026 17:45:10 +0000
+Subject: Re: Reminder texts - can we talk properly about this
+
+Checking in as promised to myself. October: one late, none missing that I know of. Sara has stopped ringing everyone and only rings the new ones.
+
+I'm staying for now. Don't make me write another of these.
+
+Hannah
+Brierley Hair, open Tue to Sat
+
+On Fri, 25 Sep 2026 at 14:11, Priya Raman <priya@quillslot.example.com> wrote:
+> That's a reasonable thing to ask. I've refunded September and October. I've pulled Mrs Ade's and Mr Ferris's records: both were accepted by the supplier and never delivered. I'm sending those two to them by name with a deadline.
+>
+> I would not tell you to stop the phone calls yet.
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Hannah Brierley <hannah@brierleyhair.example.com>
+Date: Sat, 31 Oct 2026 09:05:42 +0000
+Subject: Re: Reminder texts - can we talk properly about this
+
+Thank you, Hannah. That's better and still one too many. I'll look at the late one today if you send me the name.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Fri, 30 Oct 2026 at 17:45, Hannah Brierley <hannah@brierleyhair.example.com> wrote:
+> Checking in as promised to myself. October: one late, none missing that I know of. Sara has stopped ringing everyone and only rings the new ones.
+>
+> I'm staying for now. Don't make me write another of these.

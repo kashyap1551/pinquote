@@ -1,0 +1,447 @@
+{
+ "name": "Larchmont Lettings",
+ "description": "We manage about 140 rented flats for private landlords. Rent is due on the 1st by bank transfer to our client account, and we never change bank details by email. We promise to attend an emergency within 24 hours and do other repairs within 14 days, and to tell the tenant when a contractor is coming. Deposits are held in a protection scheme and returned within 10 working days of agreeing any deductions, which are itemised with evidence. Pets need the landlord's written permission.",
+ "people": [
+  [
+   "Janine Cole",
+   "service"
+  ],
+  [
+   "Kemi Adeyemi",
+   "service"
+  ],
+  [
+   "Scott Rigby",
+   "service"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "repairs",
+   "title": "Reported repairs sit for weeks with no update",
+   "fix": "promise",
+   "question": "When will my repair be done?",
+   "fact": "Emergencies are attended within 24 hours and other repairs within 14 days."
+  },
+  {
+   "id": "noshow",
+   "title": "Contractors do not turn up and nobody warns the tenant",
+   "fix": "promise",
+   "question": "Is the contractor coming?",
+   "fact": "We promise to tell the tenant when a contractor is coming."
+  },
+  {
+   "id": "deposit",
+   "title": "Deposits come back late or with deductions nobody can show",
+   "fix": "promise",
+   "question": "When do I get my deposit back?",
+   "fact": "Within 10 working days of agreeing any deductions, which are itemised with evidence."
+  },
+  {
+   "id": "fan",
+   "title": "An extractor fan stopped (fixed in two days)",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "parking",
+   "title": "One tenant's parking space and bins",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "door",
+   "title": "The entry door and buzzer were broken (replaced in April)",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "cat",
+   "title": "Whether a cat is allowed",
+   "fix": "missing_answer",
+   "question": "Am I allowed a cat?",
+   "fact": "Pets need the landlord's written permission."
+  },
+  {
+   "id": "scam",
+   "title": "An email pretending to give new bank details",
+   "fix": "missing_answer",
+   "question": "Have your bank details changed?",
+   "fact": "No. We never change bank details by email."
+  }
+ ],
+ "moments": [
+  {
+   "file": "Damp in Flat 4 Ashdown House.txt",
+   "quote": "There is black mould coming through the wall in the back bedroom",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Damp in Flat 4 Ashdown House.txt",
+   "quote": "It has been three weeks. Nobody has phoned, nobody has emailed, nobody has come.",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Damp in Flat 4 Ashdown House.txt",
+   "quote": "I've logged it and a contractor will be in touch within 14 days.",
+   "problem": "repairs",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Damp in Flat 4 Ashdown House.txt",
+   "quote": "I took the morning off unpaid and waited. No one came and no one rang",
+   "problem": "noshow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Damp in Flat 4 Ashdown House.txt",
+   "quote": "Sorry to hear that. I've chased the contractor.",
+   "problem": "repairs",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Marcus Flat 12.txt",
+   "quote": "its 9 degrees in here",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Marcus Flat 12.txt",
+   "quote": "It's an emergency so within 24 hrs",
+   "problem": "repairs",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Marcus Flat 12.txt",
+   "quote": "thats me in a coat in my own kitchen. nobody came",
+   "problem": "noshow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Marcus Flat 12.txt",
+   "quote": "thats twice hes not turned up and twice nobody told me",
+   "problem": "noshow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Marcus Flat 12.txt",
+   "quote": "I understand you're upset. I've asked him why",
+   "problem": "noshow",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Sam Treadwell.txt",
+   "quote": "Any news on the plumber? Cupboard floor's gone all swollen now",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Sam Treadwell.txt",
+   "quote": "And you couldn't have told me at 9?",
+   "problem": "noshow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Sam Treadwell.txt",
+   "quote": "That's a day of my annual leave gone for nothing",
+   "problem": "noshow",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Sam Treadwell.txt",
+   "quote": "Still leaking btw. Nearly four weeks. The base of the unit has collapsed",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Sam Treadwell.txt",
+   "quote": "He's had an emergency elsewhere, he'll rearrange",
+   "problem": "noshow",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "deposit flat 9 - Chloe Finch.txt",
+   "quote": "I handed the keys back on 30 October and I still haven't heard anything",
+   "problem": "deposit",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "deposit flat 9 - Chloe Finch.txt",
+   "quote": "£380 for \"cleaning and redecoration\" is not an itemised list.",
+   "problem": "deposit",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "deposit flat 9 - Chloe Finch.txt",
+   "quote": "The landlord is proposing to deduct £380 for cleaning and redecoration.",
+   "problem": "deposit",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Priyesh Shah.txt",
+   "quote": "it's been 3 weeks since check out. When do I get the deposit back?",
+   "problem": "deposit",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Priyesh Shah.txt",
+   "quote": "There was never a blind in that window. Check the inventory",
+   "problem": "deposit",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Priyesh Shah.txt",
+   "quote": "Seven weeks for my own money",
+   "problem": "deposit",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Priyesh Shah.txt",
+   "quote": "Waiting on the landlord to confirm Priyesh",
+   "problem": "deposit",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Parking again - D Haines.txt",
+   "quote": "Bay 7 is mine, it is in my tenancy agreement",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Parking again - D Haines.txt",
+   "quote": "the bins have not been put back in the store and the lid of the blue one is broken.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "Parking again - D Haines.txt",
+   "quote": "This is the eleventh time I have written about this.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Parking again - D Haines.txt",
+   "quote": "I've put a note on the car and sent a reminder to all residents",
+   "problem": "parking",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Derek Haines.txt",
+   "quote": "parking. again. you lot couldnt manage a cupboard",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Derek Haines.txt",
+   "quote": "It's a visitor of flat 3, I've spoken to them",
+   "problem": "parking",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Derek Haines.txt",
+   "quote": "its like living next to a tip",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "front door entry system.txt",
+   "quote": "the main door to the block isn't catching and the buzzer is dead",
+   "problem": "door",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "front door entry system.txt",
+   "quote": "I've got a locksmith coming today to make it secure.",
+   "problem": "door",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "front door entry system.txt",
+   "quote": "am I allowed a cat? It's an indoor one",
+   "problem": "cat",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "front door entry system.txt",
+   "quote": "Pets need the landlord's written permission.",
+   "problem": "cat",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Lena Park.txt",
+   "quote": "bathroom extractor fan has stopped. Not urgent but I don't want it going mouldy",
+   "problem": "fan",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Lena Park.txt",
+   "quote": "Sparky can do Thursday between 10 and 12, ok?",
+   "problem": "fan",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "bank details email - T Wierzbicki.txt",
+   "quote": "Is this you? Rent is due tomorrow.",
+   "problem": "scam",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "bank details email - T Wierzbicki.txt",
+   "quote": "Our bank details have not changed and we will never change them by email.",
+   "problem": "scam",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Lift still out - Ashdown House.eml",
+   "quote": "The lift in Ashdown House has now been out of order for nineteen days.",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Lift still out - Ashdown House.eml",
+   "quote": "I use a wheelchair and I live on the third floor.",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Lift still out - Ashdown House.eml",
+   "quote": "Nobody will give me a date.",
+   "problem": "repairs",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Lift still out - Ashdown House.eml",
+   "quote": "I want a date in writing by tomorrow.",
+   "problem": "repairs",
+   "kind": "need",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Photo of the car in my space.eml",
+   "quote": "Same silver car. Bay 7. MY bay.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Photo of the car in my space.eml",
+   "quote": "I have had to park on the street again and I got a ticket for it",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "AW_ Rückzahlung der Kaution.eml",
+   "quote": "Ich bin am 31. August ausgezogen und warte seit über acht Wochen auf meine Kaution",
+   "problem": "deposit",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "AW_ Rückzahlung der Kaution.eml",
+   "quote": "schicken mir aber weder Fotos noch eine Rechnung.",
+   "problem": "deposit",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "AW_ Rückzahlung der Kaution.eml",
+   "quote": "Bitte zahlen Sie den Betrag bis Freitag zurück",
+   "problem": "deposit",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  }
+ ]
+}

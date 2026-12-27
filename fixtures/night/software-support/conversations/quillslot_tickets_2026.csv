@@ -1,0 +1,652 @@
+Ticket ID,Created at,Author,Message,Subject,Status,Priority,Channel
+QS-4119,2026-01-05 16:55:01,Stella Marsh,Morning. Since the weekend the app shuts itself every time I open the day view on the shop iPad. Week view is fine. I've turned it off and on again twice.,iPad keeps closing on day view,Solved,High,email
+QS-4119,2026-01-06 10:17:10,Dan Okafor,Sorry about that Stella. Which iPad is it and which iPadOS version? Settings > General > About will show both.,iPad keeps closing on day view,Solved,High,email
+QS-4119,2026-01-06 15:14:30,Stella Marsh,"iPad 9th gen, 17.2",iPad keeps closing on day view,Solved,High,email
+QS-4119,2026-01-07 10:12:24,Dan Okafor,"Thank you, that matches two other reports. It's a bug on our side. Until it's fixed, week view with the ""today"" filter will show the same bookings.",iPad keeps closing on day view,Solved,High,email
+QS-4120,2026-01-06 16:28:17,Pete Salter,"hiya new lad starts monday and i cant add him, button is greyed out",Can't add my new barber,Solved,Normal,chat
+QS-4120,2026-01-06 16:38:49,Connor Walsh,"Hi Pete, you're on Starter which covers 3 staff. You have 3. I'll mark this solved.",Can't add my new barber,Solved,Normal,chat
+QS-4120,2026-01-06 16:45:34,Pete Salter,hang on. one of them left in november. how do i remove him,Can't add my new barber,Solved,Normal,chat
+QS-4120,2026-01-06 16:58:50,Connor Walsh,Settings > Staff. Closing now.,Can't add my new barber,Solved,Normal,chat
+QS-4120,2026-01-06 17:13:14,Pete Salter,it says he has future bookings,Can't add my new barber,Solved,Normal,chat
+QS-4120,2026-01-06 17:16:43,Marta Kowalczyk,"Hi Pete, Marta here. Open his calendar, filter ""upcoming"", and use Move all to shift them to another barber. Then Archive him and the slot frees up. Shout if any of them refuse to move.",Can't add my new barber,Solved,Normal,chat
+QS-4120,2026-01-06 17:28:56,Pete Salter,sorted thank you marta,Can't add my new barber,Solved,Normal,chat
+QS-4122,2026-01-07 10:11:21,Hannah Brierley,"Hi, I've had four clients message me to say the reminder text for their appointment arrived at 3 in the morning. One of them was quite cross, it woke the baby.
+Can you sort this please?",Reminder texts went out at 3am,Solved,High,email
+QS-4122,2026-01-07 16:59:00,Priya Raman,"Hannah, I'm sorry, that's not on. Reminders should go 24 hours before the appointment, so a 10am booking gets a 10am text. I'm pulling the send logs now.",Reminder texts went out at 3am,Solved,High,email
+QS-4122,2026-01-07 21:28:11,Hannah Brierley,Well they didn't. These were all 11am and 12pm appointments.,Reminder texts went out at 3am,Solved,High,email
+QS-4122,2026-01-08 11:19:13,Priya Raman,The logs show they were queued at the right time and released late by our texting supplier. I've raised it with them.,Reminder texts went out at 3am,Solved,High,email
+QS-4123,2026-01-08 17:29:29,Aaron Pike,"We moved in December. Invoices still show the old unit. New one is Unit 4, Canal Works.",Change of business address on invoices,Solved,Low,web form
+QS-4123,2026-01-09 11:55:58,Aisha Bello,"Updated, Aaron. The next invoice on the 1st will show Unit 4, Canal Works. Do you want the old ones reissued too?",Change of business address on invoices,Solved,Low,web form
+QS-4123,2026-01-09 12:45:30,Aaron Pike,"No need, thanks.",Change of business address on invoices,Solved,Low,web form
+QS-4125,2026-01-09 19:37:48,Mo Farouk,day view on ipad = instant crash. every time. got a shop full of people,Day view crash,Solved,High,chat
+QS-4125,2026-01-09 19:47:17,Theo Lindqvist,"Hi Mo, known one, sorry. Week view works, or the website in Safari works fully. Fix is being built.",Day view crash,Solved,High,chat
+QS-4125,2026-01-09 19:53:46,Mo Farouk,safari will do for now,Day view crash,Solved,High,chat
+QS-4126,2026-01-12 15:10:02,Lorna Fielding,How do I block out bank holidays for the whole year in one go? I don't want to do it each time.,Opening hours for bank holidays,Solved,Low,email
+QS-4126,2026-01-12 17:28:02,Marta Kowalczyk,"Settings > Opening hours > Closures. There's an ""Add UK bank holidays"" tick box at the top which adds all of them for the year. You can untick any you do open.",Opening hours for bank holidays,Solved,Low,email
+QS-4126,2026-01-12 20:47:38,Lorna Fielding,"Brilliant, didn't see that box. Done.",Opening hours for bank holidays,Solved,Low,email
+QS-4127,2026-01-13 09:16:17,Gareth Pugh,Whoever chose the orange for confirmed bookings needs their eyes testing. Can I change it?,The new orange,Solved,Low,email
+QS-4127,2026-01-13 13:22:02,Dan Okafor,"Ha, you're not stuck with it. Settings > Calendar > Colours lets you pick a colour per service or per barber.",The new orange,Solved,Low,email
+QS-4127,2026-01-13 18:05:28,Gareth Pugh,I want to change the background too. All that white. Do you have a dark one?,The new orange,Solved,Low,email
+QS-4127,2026-01-13 20:30:48,Dan Okafor,Not yet. I've noted the request.,The new orange,Solved,Low,email
+QS-4128,2026-01-14 17:43:38,Sunil Mehta,Phone call: customer says a regular did not get a reminder for Tuesday and missed it. Wants to know whether it was sent.,Client says no reminder,Closed,Normal,phone
+QS-4128,2026-01-14 17:44:54,Connor Walsh,"Checked, it shows as sent. Probably the client's phone. Closing.",Client says no reminder,Closed,Normal,phone
+QS-4128,2026-01-14 17:59:34,Sunil Mehta,He has had every other one for two years. His phone is fine.,Client says no reminder,Closed,Normal,phone
+QS-4128,2026-01-14 18:05:34,Connor Walsh,Log says sent. Nothing else I can do.,Client says no reminder,Closed,Normal,phone
+QS-4129,2026-01-15 19:14:41,Kirsty Rae,"Hello, is anyone else having the app quit on them? It's the one where you see the whole day. I'm on an older iPad in the salon.",App quitting,Solved,Normal,email
+QS-4129,2026-01-16 09:28:18,Aisha Bello,"Yes, Kirsty, there's a crash in day view on some iPads and we're working on it. Week view is safe in the meantime.",App quitting,Solved,Normal,email
+QS-4129,2026-01-16 10:22:47,Kirsty Rae,OK. Any idea when?,App quitting,Solved,Normal,email
+QS-4129,2026-01-16 11:14:49,Aisha Bello,I can't give a date yet. I'll write to you when the update is out.,App quitting,Solved,Normal,email
+QS-4132,2026-01-16 13:27:35,Deborah Quinn,I've pressed reset three times and nothing comes. Checked spam.,Password reset email not arriving,Solved,Normal,web form
+QS-4132,2026-01-16 18:56:10,Theo Lindqvist,"The address on the account is deb.quinn with a dot, and the reset was requested for debquinn without. I've sent it to the right one.",Password reset email not arriving,Solved,Normal,web form
+QS-4132,2026-01-17 10:48:44,Deborah Quinn,Got it. My fault.,Password reset email not arriving,Solved,Normal,web form
+QS-4135,2026-01-19 14:19:50,Oliver Finch,I connected my Google calendar on Friday like your email suggested and now every booking is in there twice. Some three times. My phone keeps buzzing for each copy.,Google calendar showing everything twice,Solved,High,email
+QS-4135,2026-01-19 19:48:33,Dan Okafor,Sorry Oliver. Can you disconnect under Settings > Integrations for the moment? I'll remove the copies from our end once it's off.,Google calendar showing everything twice,Solved,High,email
+QS-4135,2026-01-20 11:35:31,Oliver Finch,"Done. Please do, I can't see my own week.",Google calendar showing everything twice,Solved,High,email
+QS-4135,2026-01-20 12:30:31,Dan Okafor,Copies removed. Reconnect when you like and tell me if it happens again.,Google calendar showing everything twice,Solved,High,email
+QS-4135,2026-01-20 19:15:04,Oliver Finch,Reconnected. Fingers crossed.,Google calendar showing everything twice,Solved,High,email
+QS-4138,2026-01-21 15:43:53,Ahmed Sesay,Where do I put our VAT number so it prints on client receipts?,VAT number on receipts,Solved,Low,email
+QS-4138,2026-01-21 16:54:30,Marta Kowalczyk,Settings > Business details > Tax. Once saved it appears at the foot of every receipt.,VAT number on receipts,Solved,Low,email
+QS-4139,2026-01-22 17:47:53,Alan Whitby,"I am registered blind and several of my regular clients are too. On the booking page my screen reader reads the time slots as ""button, button, button"" with no times. Neither I nor they can book without help.",Booking page and screen reader,Pending,High,email
+QS-4139,2026-01-22 20:14:57,Priya Raman,"Alan, thank you for telling us so precisely. That is a failure on our part. I've logged it as high and I'll update you by the end of next week.",Booking page and screen reader,Pending,High,email
+QS-4139,2026-01-22 21:55:13,Alan Whitby,I appreciate that. I can test anything you like.,Booking page and screen reader,Pending,High,email
+QS-4139,2026-01-23 11:29:59,Priya Raman,I'd be glad to take you up on that.,Booking page and screen reader,Pending,High,email
+QS-4140,2026-01-23 12:58:36,Leanne Pook,can i download all my clients? need them for a xmas card list (late i know),Getting my client list out,Closed,Normal,chat
+QS-4140,2026-01-23 13:08:12,Connor Walsh,Yes it's in settings. Solved.,Getting my client list out,Closed,Normal,chat
+QS-4140,2026-01-23 13:11:44,Leanne Pook,where in settings,Getting my client list out,Closed,Normal,chat
+QS-4140,2026-01-23 13:20:17,Leanne Pook,hello?,Getting my client list out,Closed,Normal,chat
+QS-4140,2026-01-23 13:31:54,Aisha Bello,"Hi Leanne, sorry for the gap. Settings > Data > Export, then ""Clients (CSV)"". It'll open in Excel.",Getting my client list out,Closed,Normal,chat
+QS-4140,2026-01-23 13:36:56,Leanne Pook,ta. my notes about them aren't in it though?,Getting my client list out,Closed,Normal,chat
+QS-4140,2026-01-23 13:42:02,Aisha Bello,"Notes are a separate file that we make for you. I can request it, it takes up to 3 working days.",Getting my client list out,Closed,Normal,chat
+QS-4141,2026-01-26 09:45:02,Luca Romano,Any news on the day view crash? My two juniors use the iPad and they keep ringing me at home about it.,Update for the crash?,Solved,Normal,email
+QS-4141,2026-01-26 16:43:11,Dan Okafor,A fix is in testing Luca. I don't have the release date yet but it's weeks not months.,Update for the crash?,Solved,Normal,email
+QS-4141,2026-01-27 11:32:15,Luca Romano,Fair enough.,Update for the crash?,Solved,Normal,email
+QS-4144,2026-01-27 07:18:07,Gareth Pugh,changed the colours. now the walk ins are the same grey as the cancelled ones,Colours again,Solved,Low,chat
+QS-4144,2026-01-27 07:32:39,Dan Okafor,"Walk-ins take the service colour, cancelled are always grey. If one of your services is set to grey, change that one.",Colours again,Solved,Low,chat
+QS-4144,2026-01-27 07:35:06,Gareth Pugh,its called slate not grey,Colours again,Solved,Low,chat
+QS-4144,2026-01-27 07:49:37,Dan Okafor,"Slate is the one, yes. Pick anything else for that service.",Colours again,Solved,Low,chat
+QS-4144,2026-01-27 08:01:40,Gareth Pugh,and the dark background?,Colours again,Solved,Low,chat
+QS-4144,2026-01-27 08:05:27,Dan Okafor,Still on the request list.,Colours again,Solved,Low,chat
+QS-4145,2026-01-29 16:59:31,Nisha Patel,"One of my brides paid her £40 deposit and her bank shows it gone twice. She is upset and frankly so am I, she thinks it's me.",Client charged deposit twice,Solved,Urgent,phone
+QS-4145,2026-01-29 17:10:34,Theo Lindqvist,I can see two successful charges 6 seconds apart for the same booking. I've refunded the second one now. It can take 5 working days to show.,Client charged deposit twice,Solved,Urgent,phone
+QS-4145,2026-01-29 17:18:15,Nisha Patel,Can you write something I can forward to her saying it was your system,Client charged deposit twice,Solved,Urgent,phone
+QS-4145,2026-01-29 17:32:08,Theo Lindqvist,"Of course, sending it in the next few minutes. It was our fault and I'll say so.",Client charged deposit twice,Solved,Urgent,phone
+QS-4146,2026-02-02 10:01:02,Rosa Delgado,Three no-shows since Monday and all three say they got no text. I pay for Pro mostly for the reminders. That's about £150 of work gone.,No shows this week,Open,High,email
+QS-4146,2026-02-02 16:18:23,Dan Okafor,"Rosa, I'm sorry. Two of the three show as ""sent, not delivered"" on our side and one never queued at all, which I can't explain yet.",No shows this week,Open,High,email
+QS-4146,2026-02-02 18:40:38,Rosa Delgado,"So what am I meant to do, ring everyone?",No shows this week,Open,High,email
+QS-4146,2026-02-02 21:45:47,Dan Okafor,For this week that's the safe option. I've passed all three to our developers.,No shows this week,Open,High,email
+QS-4147,2026-02-03 13:44:25,Imran Yusuf,Uploaded our logo and it's squashed on the booking page.,Logo looks squashed,Solved,Low,email
+QS-4147,2026-02-03 20:07:32,Marta Kowalczyk,"The page expects a square. I've added white space to yours so it sits properly, have a look.",Logo looks squashed,Solved,Low,email
+QS-4147,2026-02-04 08:10:52,Imran Yusuf,"Perfect, thank you.",Logo looks squashed,Solved,Low,email
+QS-4148,2026-02-04 15:30:45,Andre Petit,"I updated the iPad like your colleague said might help. It still crashes on the day screen. Not a disaster, we use the desktop, but thought you should know.",iPad crash again after update,Solved,Normal,email
+QS-4148,2026-02-04 20:53:26,Aisha Bello,"Thanks Andre. It's our bug, not your iPad. Fix is coming.",iPad crash again after update,Solved,Normal,email
+QS-4149,2026-02-05 15:00:45,Indira Shah,I drag a booking from Jess to Priti and it snaps back.,Can't move a booking to another stylist,Closed,Normal,web form
+QS-4149,2026-02-05 17:46:11,Connor Walsh,Priti probably isn't set up for that service. Closing as resolved.,Can't move a booking to another stylist,Closed,Normal,web form
+QS-4149,2026-02-06 11:36:50,Indira Shah,It isn't resolved. Priti does that service every single day.,Can't move a booking to another stylist,Closed,Normal,web form
+QS-4149,2026-02-06 13:21:47,Marta Kowalczyk,"Indira, I had a look: Priti's working hours end at 3:00 in the morning, not 3 in the afternoon, so the afternoon counts as outside her hours. Change 03:00 to 15:00 and drag again.",Can't move a booking to another stylist,Closed,Normal,web form
+QS-4149,2026-02-06 18:20:36,Indira Shah,Oh my word. Yes. That works.,Can't move a booking to another stylist,Closed,Normal,web form
+QS-4151,2026-02-09 12:19:28,Jenny Albescu,people are booking 10 minutes before. can i stop that,Minimum notice for online bookings,Solved,Low,chat
+QS-4151,2026-02-09 12:32:48,Theo Lindqvist,Yes. Settings > Online booking > Minimum notice. Most salons set 2 hours.,Minimum notice for online bookings,Solved,Low,chat
+QS-4151,2026-02-09 12:44:57,Jenny Albescu,set it to 3. thanks,Minimum notice for online bookings,Solved,Low,chat
+QS-4152,2026-02-10 13:40:06,Ben Oduya,"A client has just shown up a day early holding her phone. The reminder said ""tomorrow"" but her booking is Thursday, and the text came on Tuesday.",Reminder for wrong day,Solved,High,email
+QS-4152,2026-02-10 20:19:57,Priya Raman,"That's wrong on two counts, Ben, and I'm sorry you had to deal with it at the door. I've sent the message record to the developers.",Reminder for wrong day,Solved,High,email
+QS-4152,2026-02-11 10:06:13,Ben Oduya,It's the second time. The first I thought the client was confused.,Reminder for wrong day,Solved,High,email
+QS-4153,2026-02-12 14:14:33,Viktor Horvat,My accountant wants every appointment from last April with price and who did it. Is there a way or do I have to type it out?,Export for my accountant,Solved,Normal,email
+QS-4153,2026-02-12 18:26:38,Dan Okafor,"No typing needed. Settings > Data > Export > Appointments, set the dates from 6 April, and you get a CSV with service, price and staff member.",Export for my accountant,Solved,Normal,email
+QS-4153,2026-02-13 11:17:56,Viktor Horvat,Excellent. That saves my Sunday.,Export for my accountant,Solved,Normal,email
+QS-4154,2026-02-13 11:46:09,Wendy Okoro,i set deposits to £10 and it goes back to 0 every time i leave the page,Deposit setting not saving,Closed,Normal,chat
+QS-4154,2026-02-13 12:00:41,Connor Walsh,Just press save. Closing.,Deposit setting not saving,Closed,Normal,chat
+QS-4154,2026-02-13 12:05:40,Wendy Okoro,i am pressing save,Deposit setting not saving,Closed,Normal,chat
+QS-4154,2026-02-13 12:12:14,Connor Walsh,Then it's saved.,Deposit setting not saving,Closed,Normal,chat
+QS-4154,2026-02-13 12:21:00,Aisha Bello,"Wendy, Aisha here. You need to connect the card payments account before a deposit will stick. It should tell you that and it doesn't. Want me to walk you through it?",Deposit setting not saving,Closed,Normal,chat
+QS-4154,2026-02-13 12:23:35,Wendy Okoro,yes please,Deposit setting not saving,Closed,Normal,chat
+QS-4154,2026-02-13 12:34:30,Aisha Bello,Settings > Payments > Connect. It takes about five minutes and needs your sort code.,Deposit setting not saving,Closed,Normal,chat
+QS-4155,2026-02-17 09:58:32,Megan Thrower,We're opening a second unit in May. Do I need a second account?,"Two locations, one login",Solved,Low,email
+QS-4155,2026-02-17 10:51:34,Priya Raman,"One account can hold two locations on Pro, each with its own hours and staff, and one client list across both. You'd not pay twice for the same staff member.","Two locations, one login",Solved,Low,email
+QS-4155,2026-02-17 17:25:55,Megan Thrower,"Lovely, will upgrade nearer the time.","Two locations, one login",Solved,Low,email
+QS-4156,2026-02-18 08:14:29,Carys Morgan,I've noticed it's mainly my clients on one network who say the reminder never comes. About half of them. Is that a thing?,Texts not arriving for some networks,Open,Normal,email
+QS-4156,2026-02-18 10:15:07,Theo Lindqvist,"It can be, carriers sometimes filter business texts. Can you send me three numbers that missed one, with their permission?",Texts not arriving for some networks,Open,Normal,email
+QS-4156,2026-02-18 11:19:32,Carys Morgan,Sent by email. All three agreed.,Texts not arriving for some networks,Open,Normal,email
+QS-4156,2026-02-18 15:50:17,Theo Lindqvist,"Got them, thank you. I'll take it up with the supplier.",Texts not arriving for some networks,Open,Normal,email
+QS-4158,2026-02-19 19:16:27,Priti Lal,Which receipt printers work with you?,Receipt printer,Solved,Low,web form
+QS-4158,2026-02-19 21:48:18,Marta Kowalczyk,"Any printer your computer or tablet can already print to from the browser. We don't drive the printer directly, so AirPrint models are the easiest on iPad.",Receipt printer,Solved,Low,web form
+QS-4161,2026-02-20 07:41:20,Gareth Pugh,Can the names on the calendar be bigger? I'm 58 and I squint.,Font size,Solved,Low,email
+QS-4161,2026-02-20 09:18:25,Theo Lindqvist,"Pinch to zoom works on the tablet. On desktop, Ctrl and + makes everything bigger and the calendar re-flows.",Font size,Solved,Low,email
+QS-4161,2026-02-20 11:52:17,Gareth Pugh,Bigger and darker would be better. White screen all day gives me a headache.,Font size,Solved,Low,email
+QS-4161,2026-02-20 18:52:34,Theo Lindqvist,I'll add your vote for a dark theme.,Font size,Solved,Low,email
+QS-4164,2026-02-23 07:37:35,Owen Blakely,"A client booked from Spain while on holiday. Her confirmation said 3pm, my calendar says 2pm. She came at 3.",Client abroad saw wrong time,Solved,Normal,email
+QS-4164,2026-02-23 12:11:19,Dan Okafor,The confirmation was converted to the time zone of her phone without saying so. I agree that's no good for a shop visit. I've reported it.,Client abroad saw wrong time,Solved,Normal,email
+QS-4164,2026-02-23 14:46:59,Owen Blakely,Just show shop time surely,Client abroad saw wrong time,Solved,Normal,email
+QS-4164,2026-02-23 18:32:49,Dan Okafor,That's what I've asked for.,Client abroad saw wrong time,Solved,Normal,email
+QS-4166,2026-02-25 13:17:49,Joel Kimura,"Not planning to go anywhere, but before I commit to the annual plan: if I ever leave, what can I take with me?",Question about leaving,Pending,Normal,email
+QS-4166,2026-02-25 15:27:09,Aisha Bello,"You can export your data any time, so you're never locked in.",Question about leaving,Pending,Normal,email
+QS-4166,2026-02-25 16:20:39,Joel Kimura,Including the client notes? They're years of colour formulas.,Question about leaving,Pending,Normal,email
+QS-4166,2026-02-26 10:02:54,Aisha Bello,I'll check and come back to you.,Question about leaving,Pending,Normal,email
+QS-4169,2026-02-27 12:09:01,Simone Baptiste,how do i give a deposit back,Refund for a client deposit,Solved,Low,chat
+QS-4169,2026-02-27 12:19:29,Marta Kowalczyk,"Open the booking, Payments tab, Refund. Full or part, your choice.",Refund for a client deposit,Solved,Low,chat
+QS-4169,2026-02-27 12:21:10,Simone Baptiste,found it x,Refund for a client deposit,Solved,Low,chat
+QS-4170,2026-03-02 08:47:33,Callum Reid,Phone: new card reader will not pair with the shop tablet. Has a queue at weekends so wants it working before Saturday.,Card reader won't pair,Closed,Normal,phone
+QS-4170,2026-03-02 09:01:02,Connor Walsh,Told him to restart both. Solved.,Card reader won't pair,Closed,Normal,phone
+QS-4170,2026-03-02 09:12:17,Callum Reid,Still won't pair after restarting both. Ticket says solved. It is not.,Card reader won't pair,Closed,Normal,phone
+QS-4170,2026-03-02 09:14:24,Dan Okafor,"Callum, on the reader hold the side button for 8 seconds until the light flashes blue, then pair from inside our app and not from the tablet's Bluetooth menu. Paired from the menu it never shows up.",Card reader won't pair,Closed,Normal,phone
+QS-4170,2026-03-02 09:25:24,Callum Reid,That did it. Should have said that first.,Card reader won't pair,Closed,Normal,phone
+QS-4173,2026-03-03 12:41:48,Freya Nilsson,Something odd. My personal dentist appointment vanished from my Google calendar after I connected yours. I very nearly missed it.,Sync deleted my dentist,Solved,High,email
+QS-4173,2026-03-03 17:16:07,Priya Raman,That worries me more than duplicates do. Sync should only ever touch entries we created. Can you tell me the date and time it was at?,Sync deleted my dentist,Solved,High,email
+QS-4173,2026-03-03 20:00:52,Freya Nilsson,"27th Feb, 8.30",Sync deleted my dentist,Solved,High,email
+QS-4173,2026-03-04 11:55:11,Priya Raman,"Thank you. It's in your Google bin, I'd restore it from there. I've sent the event details to our developer.",Sync deleted my dentist,Solved,High,email
+QS-4176,2026-03-05 11:54:54,Stella Marsh,Still crashing as of today. Just checking I'm not forgotten.,Crash fix?,Solved,Normal,email
+QS-4176,2026-03-05 17:34:45,Dan Okafor,Not forgotten. The fix is in the release due next week.,Crash fix?,Solved,Normal,email
+QS-4178,2026-03-06 10:25:58,Tom Haverly,how do i stop people booking 1 to 2,Add a lunch break,Solved,Low,chat
+QS-4178,2026-03-06 10:36:22,Aisha Bello,Staff > your name > Hours > Add break. You can set it for one day or every day.,Add a lunch break,Solved,Low,chat
+QS-4178,2026-03-06 10:51:02,Tom Haverly,cheers,Add a lunch break,Solved,Low,chat
+QS-4179,2026-03-10 09:50:26,Kev Mallory,"Phone: no reminder texts at all since Friday. Tattoo studio, sessions of 3 to 6 hours, one no-show is half a day's pay. Very unhappy.",Reminders not sending at all since Friday,Solved,Urgent,phone
+QS-4179,2026-03-10 10:02:44,Priya Raman,"Kev, your account had stopped sending because the monthly allowance counter did not reset on the 1st. I've reset it by hand. That is our error.",Reminders not sending at all since Friday,Solved,Urgent,phone
+QS-4179,2026-03-10 10:08:01,Kev Mallory,and the bloke who didnt turn up yesterday?,Reminders not sending at all since Friday,Solved,Urgent,phone
+QS-4179,2026-03-10 10:18:21,Priya Raman,I'll credit a month of your subscription. I know it doesn't cover it.,Reminders not sending at all since Friday,Solved,Urgent,phone
+QS-4179,2026-03-10 10:24:23,Kev Mallory,It doesnt. But alright.,Reminders not sending at all since Friday,Solved,Urgent,phone
+QS-4180,2026-03-11 16:58:20,Luca Romano,Updated the app this morning and the day view opens. The lads have stopped ringing me. Cheers.,Crash fixed,Solved,Low,email
+QS-4180,2026-03-12 08:01:47,Dan Okafor,Great to hear. Yesterday's release fixed it. Thanks for bearing with us.,Crash fixed,Solved,Low,email
+QS-4181,2026-03-12 16:06:58,Kirsty Rae,Just to say the update worked. No more quitting.,All good now,Closed,Low,email
+QS-4181,2026-03-13 11:01:16,Aisha Bello,Thank you for confirming Kirsty!,All good now,Closed,Low,email
+QS-4184,2026-03-13 08:40:23,Yasmin Contreras,Do you sell gift vouchers through the booking page? Mother's Day is coming.,Gift vouchers,Solved,Low,web form
+QS-4184,2026-03-13 12:25:40,Theo Lindqvist,"Not built in yet. Some shops sell them as a ""service"" with no time slot and a note on the client record. It's a bit of a workaround.",Gift vouchers,Solved,Low,web form
+QS-4184,2026-03-13 13:07:46,Yasmin Contreras,I'll do that for now.,Gift vouchers,Solved,Low,web form
+QS-4187,2026-03-16 14:07:22,Grace Whitmore,"I keep allergy notes and patch test dates on every client. If your service went down or I left, how would I get those? I can't find it anywhere.",Client notes,Open,Normal,email
+QS-4187,2026-03-16 18:24:31,Marta Kowalczyk,There is an export under Settings > Data.,Client notes,Open,Normal,email
+QS-4187,2026-03-16 21:33:03,Grace Whitmore,I've done that export. It has names and numbers. No notes.,Client notes,Open,Normal,email
+QS-4187,2026-03-17 10:42:20,Marta Kowalczyk,Let me find out.,Client notes,Open,Normal,email
+QS-4188,2026-03-18 14:23:40,Sam Ferrier,whats my link to put in insta bio,Booking link for Instagram,Solved,Low,chat
+QS-4188,2026-03-18 14:37:54,Aisha Bello,It's under Online booking > Share. You can also copy a QR code there for the window.,Booking link for Instagram,Solved,Low,chat
+QS-4188,2026-03-18 14:52:12,Sam Ferrier,ooh the qr is good,Booking link for Instagram,Solved,Low,chat
+QS-4190,2026-03-19 10:09:54,Jodie Hart,"I had two people turn up for 10:30 on Saturday. One booked online, one I'd put in my Google calendar myself because she messaged me on there. I thought the whole point of the sync was that it blocked that time.",Double booked Saturday,Open,Urgent,email
+QS-4190,2026-03-19 14:16:43,Theo Lindqvist,"It should block it. From what I can see your Google entry reached us at 11:47 on Saturday, a day and a half after you made it.",Double booked Saturday,Open,Urgent,email
+QS-4190,2026-03-19 20:55:31,Jodie Hart,So the sync is slow or what,Double booked Saturday,Open,Urgent,email
+QS-4190,2026-03-20 08:23:04,Theo Lindqvist,It's meant to be within a couple of minutes. Something stalled. I'm raising it.,Double booked Saturday,Open,Urgent,email
+QS-4190,2026-03-20 13:52:20,Jodie Hart,Please do because I had to do one for free to say sorry.,Double booked Saturday,Open,Urgent,email
+QS-4191,2026-03-23 11:03:31,Pete Salter,need last 3 invoices for tax,Invoice copy,Solved,Low,web form
+QS-4191,2026-03-23 17:23:32,Marta Kowalczyk,Attached all three. You can also download them any time under Billing > History.,Invoice copy,Solved,Low,web form
+QS-4193,2026-03-24 09:21:46,Lucy Tran,my client just got her reminder. she is sitting in the chair. appt was 20 mins ago,Reminder sent after the appointment,Solved,High,chat
+QS-4193,2026-03-24 09:31:54,Dan Okafor,"That's a delayed send. I'm really sorry, Lucy. I can see a queue backed up this morning and it's clearing now.",Reminder sent after the appointment,Solved,High,chat
+QS-4193,2026-03-24 09:34:52,Lucy Tran,third one this month,Reminder sent after the appointment,Solved,High,chat
+QS-4193,2026-03-24 09:45:53,Dan Okafor,I've added yours to the open report.,Reminder sent after the appointment,Solved,High,chat
+QS-4194,2026-03-26 17:36:43,Charlotte Vance,My trial ends Friday and I'm away. Any chance of another week?,Trial ending,Solved,Low,email
+QS-4194,2026-03-26 19:55:55,Aisha Bello,I've extended it to the following Friday. Enjoy your time off.,Trial ending,Solved,Low,email
+QS-4194,2026-03-27 08:04:00,Charlotte Vance,"That's kind, thank you.",Trial ending,Solved,Low,email
+QS-4195,2026-03-30 07:29:20,Gareth Pugh,third month of white screen. just saying,Still no dark mode then,Solved,Low,chat
+QS-4195,2026-03-30 07:30:31,Priya Raman,"Heard, Gareth. It isn't on this quarter's plan and I don't want to pretend it is.",Still no dark mode then,Solved,Low,chat
+QS-4195,2026-03-30 07:43:43,Gareth Pugh,well put it on next quarters,Still no dark mode then,Solved,Low,chat
+QS-4196,2026-04-01 11:46:23,Mei Ling Chua,The doubles are back in my Google calendar. I cleared them all by hand last night (two hours!) and this morning there they are again.,Sync duplicates back,Open,High,email
+QS-4196,2026-04-01 17:31:06,Dan Okafor,"Sorry Mei Ling. Please disconnect the sync before clearing next time, otherwise we re-send whatever we think is missing.",Sync duplicates back,Open,High,email
+QS-4196,2026-04-01 20:51:52,Mei Ling Chua,Nobody told me that. Is it written anywhere?,Sync duplicates back,Open,High,email
+QS-4196,2026-04-02 09:07:52,Dan Okafor,"Not clearly enough, no. I'll ask for it to be added to the help page.",Sync duplicates back,Open,High,email
+QS-4197,2026-04-01 13:36:26,Aaron Pike,My senior barber charges £3 more. Can the booking page show that?,Price change for one barber,Solved,Low,web form
+QS-4197,2026-04-01 17:09:30,Marta Kowalczyk,Yes. Services > pick the cut > Price per staff member. The page shows the right price once the client picks who.,Price change for one barber,Solved,Low,web form
+QS-4198,2026-04-02 09:13:55,Theresa Mbeki,Can I write my own cancellation policy on the confirmation?,Cancellation policy wording,Solved,Low,email
+QS-4198,2026-04-02 10:39:57,Theo Lindqvist,Settings > Online booking > Policy text. Whatever you put there goes on the page and the confirmation email.,Cancellation policy wording,Solved,Low,email
+QS-4198,2026-04-02 13:16:26,Theresa Mbeki,"Done, 24 hours notice or the deposit stays with me.",Cancellation policy wording,Solved,Low,email
+QS-4199,2026-04-07 07:09:15,Paolo Greco,"the sms reminders are a lottery. some arrive, some dont, one arrived at midnight",sms,Open,High,chat
+QS-4199,2026-04-07 07:23:57,Connor Walsh,Which client?,sms,Open,High,chat
+QS-4199,2026-04-07 07:35:14,Paolo Greco,several. look at the last two weeks,sms,Open,High,chat
+QS-4199,2026-04-07 07:39:40,Connor Walsh,I need a name. Closing until you send one.,sms,Open,High,chat
+QS-4199,2026-04-07 07:52:43,Paolo Greco,unbelievable,sms,Open,High,chat
+QS-4199,2026-04-07 08:00:55,Aisha Bello,"Paolo, I've reopened this. I can pull two weeks of sends for your shop without names. Give me until tomorrow.",sms,Open,High,chat
+QS-4199,2026-04-07 08:14:10,Paolo Greco,thank you,sms,Open,High,chat
+QS-4199,2026-04-07 08:21:10,Aisha Bello,11 of 214 sends were more than 6 hours late. I've added the list to the engineering ticket.,sms,Open,High,chat
+QS-4200,2026-04-08 19:41:44,Hugh Danvers,"Phone: deleted ""full groom large dog"" by mistake, all the future bookings show as blank.",Accidentally deleted a service,Solved,Normal,phone
+QS-4200,2026-04-08 19:43:19,Marta Kowalczyk,Restored it from the archive while we were on the phone. Bookings show correctly again.,Accidentally deleted a service,Solved,Normal,phone
+QS-4201,2026-04-09 16:41:10,Rhian Pritchard,Most of my clients are Welsh speakers. Is there any way to have the booking page in Welsh? Even just the buttons.,Welsh booking page,Pending,Low,email
+QS-4201,2026-04-10 08:08:32,Priya Raman,"Not today, Rhian. You can write your service names and descriptions in Welsh, but the buttons and emails are English only. I've recorded the request and won't promise a date.",Welsh booking page,Pending,Low,email
+QS-4201,2026-04-10 11:15:30,Rhian Pritchard,Diolch for being straight.,Welsh booking page,Pending,Low,email
+QS-4202,2026-04-13 10:25:46,Sophie Lambert,"Not a problem this, for once! I moved over from a paper diary and a terrible old program that crashed every other day and lost bookings. Three months with you: no crashes, no lost bookings, no complaints. My Sundays are mine again.",No complaints!,Closed,Low,email
+QS-4202,2026-04-13 12:48:42,Aisha Bello,"This made our morning, Sophie. Thank you.",No complaints!,Closed,Low,email
+QS-4205,2026-04-14 15:19:20,Marco Bellini,"When a client cancels online, the slot frees up on your side but stays in Google. My partner looks only at Google and thinks I'm busy, and turns walk-ins away.",Google sync not removing cancelled,Open,High,email
+QS-4205,2026-04-15 08:11:36,Theo Lindqvist,I've reproduced it with your account. A cancellation made by the client doesn't send the delete to Google. One you make yourself does.,Google sync not removing cancelled,Open,High,email
+QS-4205,2026-04-15 13:02:22,Marco Bellini,When will it be fixed,Google sync not removing cancelled,Open,High,email
+QS-4205,2026-04-15 19:43:13,Theo Lindqvist,I don't have a date. I'll tell you as soon as I do.,Google sync not removing cancelled,Open,High,email
+QS-4207,2026-04-16 17:55:43,Fiona Leckie,Please change the login email to the new shop address.,Change email address,Solved,Low,web form
+QS-4207,2026-04-16 20:35:55,Marta Kowalczyk,Done. A confirmation has gone to both addresses; click the link in the new one.,Change email address,Solved,Low,web form
+QS-4207,2026-04-17 11:36:22,Fiona Leckie,clicked,Change email address,Solved,Low,web form
+QS-4208,2026-04-20 19:32:13,Ingrid Solberg,"Can I choose when reminders go? Mine seem to go whenever they like, one client had hers four days early.",Reminder timing setting,Solved,Normal,email
+QS-4208,2026-04-21 08:05:34,Aisha Bello,"Reminders are fixed at 24 hours before. Four days early shouldn't be possible, I'll report that one.",Reminder timing setting,Solved,Normal,email
+QS-4208,2026-04-21 13:40:40,Ingrid Solberg,It may not be possible but it happened. Screenshot attached.,Reminder timing setting,Solved,Normal,email
+QS-4210,2026-04-21 11:43:24,Neil Haddow,how many texts are in starter,How many texts do I get,Solved,Low,chat
+QS-4210,2026-04-21 11:54:18,Dan Okafor,"100 a month on Starter, 500 on Pro. The counter is under Billing > Usage.",How many texts do I get,Solved,Low,chat
+QS-4210,2026-04-21 11:58:57,Neil Haddow,ta,How many texts do I get,Solved,Low,chat
+QS-4212,2026-04-22 14:22:38,Bea Santos,"I'm trying a franchise system because head office wants it. I need everything out, especially notes. What do I ask for?",Moving notes to a new system,Solved,Normal,email
+QS-4212,2026-04-22 17:53:51,Marta Kowalczyk,"Client CSV is under Settings > Data > Export. For notes, reply to this ticket with ""notes export"" and we'll send the file within 3 working days.",Moving notes to a new system,Solved,Normal,email
+QS-4212,2026-04-22 20:47:20,Bea Santos,notes export,Moving notes to a new system,Solved,Normal,email
+QS-4212,2026-04-23 08:18:53,Marta Kowalczyk,Requested.,Moving notes to a new system,Solved,Normal,email
+QS-4212,2026-05-01 09:59:25,Bea Santos,"It's been six working days, any sign?",Moving notes to a new system,Solved,Normal,email
+QS-4212,2026-05-01 14:35:27,Marta Kowalczyk,"Sorry, it was not picked up. Attached now.",Moving notes to a new system,Solved,Normal,email
+QS-4213,2026-04-24 16:34:51,Gareth Pugh,When I print the day sheet the colours come out as identical grey blobs. Which is one more reason your colours are wrong.,Printing the day,Solved,Low,email
+QS-4213,2026-04-24 20:32:59,Dan Okafor,"Print view has a ""names only, no fill"" tick box, top right of the preview.",Printing the day,Solved,Low,email
+QS-4213,2026-04-24 21:59:01,Gareth Pugh,found it. fine.,Printing the day,Solved,Low,email
+QS-4215,2026-04-27 18:20:53,Oliver Finch,you fixed the doubles in january. they're back,Sync again,Open,High,chat
+QS-4215,2026-04-27 18:30:06,Theo Lindqvist,Sorry Oliver. I can see 41 copies since Sunday. Did you change anything on the Google side?,Sync again,Open,High,chat
+QS-4215,2026-04-27 18:36:29,Oliver Finch,new phone,Sync again,Open,High,chat
+QS-4215,2026-04-27 18:37:36,Theo Lindqvist,"That'd do it: the new phone added the calendar a second time. But it shouldn't create real copies, so there's still a fault here.",Sync again,Open,High,chat
+QS-4216,2026-04-29 16:50:54,Dana Whitlock,Can I stop my stylists seeing what the others have taken?,Staff see each other's takings,Solved,Normal,email
+QS-4216,2026-04-29 21:05:58,Priya Raman,"Yes. Staff > pick the person > Permissions > untick ""See business reports"". They keep their own diary and totals.",Staff see each other's takings,Solved,Normal,email
+QS-4216,2026-04-30 08:09:31,Dana Whitlock,Done for all four.,Staff see each other's takings,Solved,Normal,email
+QS-4217,2026-05-01 14:35:12,Hassan Ali,"I want a copy of my client list on my own computer, for safety. Where is the button?",How do I get my clients out,Open,Normal,web form
+QS-4217,2026-05-01 20:40:04,Connor Walsh,Data is backed up our end. No need to worry. Closing.,How do I get my clients out,Open,Normal,web form
+QS-4217,2026-05-02 08:36:36,Hassan Ali,That is not what I asked.,How do I get my clients out,Open,Normal,web form
+QS-4217,2026-05-02 13:24:20,Dan Okafor,"Hassan, it's Settings > Data > Export > Clients (CSV). Open it in Excel or Google Sheets. Notes aren't in that file, tell me if you want those too.",How do I get my clients out,Open,Normal,web form
+QS-4217,2026-05-02 18:24:42,Hassan Ali,thank you. yes notes too,How do I get my clients out,Open,Normal,web form
+QS-4218,2026-05-05 11:16:45,Louise Carmody,Is there a waiting list feature? Saturdays fill up weeks ahead.,Waiting list,Solved,Low,email
+QS-4218,2026-05-05 15:34:08,Aisha Bello,"There is, on Pro. Clients tick ""tell me if something comes up"" and get a text when a slot frees.",Waiting list,Solved,Low,email
+QS-4218,2026-05-06 08:24:59,Louise Carmody,Might upgrade for that.,Waiting list,Solved,Low,email
+QS-4221,2026-05-06 17:18:07,Shona McAllister,"mrs dunn says no text for today, can you check",Did the reminder go?,Solved,Normal,chat
+QS-4221,2026-05-06 17:28:02,Marta Kowalczyk,"It shows sent at 2:14 this morning for a 2pm appointment, which is not when it should have gone.",Did the reminder go?,Solved,Normal,chat
+QS-4221,2026-05-06 17:30:52,Shona McAllister,she keeps her phone off at night and it never came through after,Did the reminder go?,Solved,Normal,chat
+QS-4221,2026-05-06 17:43:30,Marta Kowalczyk,Sorry Shona. I've added it to the report.,Did the reminder go?,Solved,Normal,chat
+QS-4222,2026-05-07 19:48:51,Ruben Castillo,"There are bookings in my calendar with no client name, just ""Busy"", on days I'm wide open. Clients can't book those times and I've been wondering why May is so quiet.",Calendar shows ghost bookings,Open,High,email
+QS-4222,2026-05-07 21:16:26,Dan Okafor,Those are coming from your Google calendar. Is there a shared family calendar in there?,Calendar shows ghost bookings,Open,High,email
+QS-4222,2026-05-08 10:31:04,Ruben Castillo,There's one but it was never ticked. I only ticked my work one.,Calendar shows ghost bookings,Open,High,email
+QS-4222,2026-05-08 16:07:07,Dan Okafor,Then it's pulling calendars it shouldn't. I've turned the sync off and cleared the blocks while we look.,Calendar shows ghost bookings,Open,High,email
+QS-4223,2026-05-11 07:08:16,Karim Nasser,Can clients add a tip when they pay the card reader?,Tips on card payments,Solved,Low,web form
+QS-4223,2026-05-11 13:49:02,Theo Lindqvist,"Yes, switch on under Payments > Tips. It offers 5, 10 or 15 percent or a custom amount.",Tips on card payments,Solved,Low,web form
+QS-4223,2026-05-11 19:16:30,Karim Nasser,good,Tips on card payments,Solved,Low,web form
+QS-4225,2026-05-12 17:12:43,Becca Stroud,I'm off for a fortnight. Can I stop bookings for just me but keep the others open?,Holiday cover,Solved,Low,email
+QS-4225,2026-05-12 21:55:11,Marta Kowalczyk,"Staff > your name > Time off, pick the dates. Your column greys out and online booking skips you.",Holiday cover,Solved,Low,email
+QS-4225,2026-05-13 10:37:27,Becca Stroud,Perfect. Off to Crete!,Holiday cover,Solved,Low,email
+QS-4226,2026-05-14 12:41:38,Yusra Qureshi,"I've started writing down who says they didn't get a text. Nine in April. Six didn't turn up. I do lash sets, two hours each, you can do the sums.",Reminders and no shows,Open,High,email
+QS-4226,2026-05-14 15:52:44,Priya Raman,"Thank you for keeping a list, it's far more use to us than a general report. May I have the dates?",Reminders and no shows,Open,High,email
+QS-4226,2026-05-14 16:50:32,Yusra Qureshi,photo of the notebook attached,Reminders and no shows,Open,High,email
+QS-4226,2026-05-14 21:25:28,Priya Raman,All nine are in our logs as handed to the supplier. Somewhere between there and the phone they're lost or late. I'm not going to tell you it's fixed until I can see it is.,Reminders and no shows,Open,High,email
+QS-4226,2026-05-15 10:22:12,Yusra Qureshi,ok. but I want some money back if it goes on,Reminders and no shows,Open,High,email
+QS-4227,2026-05-18 07:30:14,Jason Treloar,"Phone: cannot log in, not sure which address.",Forgot which email I use,Solved,Low,phone
+QS-4227,2026-05-18 07:40:30,Aisha Bello,"Confirmed identity with postcode and last invoice amount, told him the address, sent reset.",Forgot which email I use,Solved,Low,phone
+QS-4227,2026-05-18 07:51:01,Jason Treloar,"Back in, thanks.",Forgot which email I use,Solved,Low,phone
+QS-4228,2026-05-19 14:05:18,Wendy Okoro,it says i've used 100 texts but its only the 19th,SMS count,Closed,Normal,chat
+QS-4228,2026-05-19 14:08:06,Connor Walsh,That's the limit. Closing.,SMS count,Closed,Normal,chat
+QS-4228,2026-05-19 14:18:49,Wendy Okoro,so what happens to the rest of the month?? do my ladies get reminded or not,SMS count,Closed,Normal,chat
+QS-4228,2026-05-19 14:28:31,Marta Kowalczyk,"Wendy, texts stop at 100 on Starter but email reminders carry on. You can add a top up of 100 for £5 under Billing, or move to Pro for 500.",SMS count,Closed,Normal,chat
+QS-4228,2026-05-19 14:42:20,Wendy Okoro,wish id been told it had stopped,SMS count,Closed,Normal,chat
+QS-4229,2026-05-20 19:54:42,Nadia Haddad,My clients are getting reminders at 4am. Two have asked me to take their numbers off.,Text arrived in the night,Solved,Normal,email
+QS-4229,2026-05-21 09:13:38,Theo Lindqvist,That's the delayed queue again. I'm sorry. We're moving to a second supplier this summer which should help.,Text arrived in the night,Solved,Normal,email
+QS-4229,2026-05-21 13:35:01,Nadia Haddad,Summer is a long time away when people are asking to be removed.,Text arrived in the night,Solved,Normal,email
+QS-4231,2026-05-21 14:55:51,Glenn Osei,Can the booking page match our green?,Colour of the booking page,Solved,Low,web form
+QS-4231,2026-05-21 20:12:17,Marta Kowalczyk,"Online booking > Appearance, paste your colour code. It updates straight away.",Colour of the booking page,Solved,Low,web form
+QS-4231,2026-05-22 09:57:51,Glenn Osei,Looks smart.,Colour of the booking page,Solved,Low,web form
+QS-4233,2026-05-22 15:47:35,Anneke de Vries,Since yesterday some appointments appear an hour later in Google than in Quillslot. Only the ones synced after I edit them.,Times shifting in Google,Open,Normal,email
+QS-4233,2026-05-22 17:21:33,Dan Okafor,"Can you send me one example of each, with the client initials and time?",Times shifting in Google,Open,Normal,email
+QS-4233,2026-05-23 10:55:26,Anneke de Vries,"J.B. Friday: 11:00 with you, 12:00 in Google. M.K. Friday: fine, 14:00 both.",Times shifting in Google,Open,Normal,email
+QS-4233,2026-05-23 13:59:16,Dan Okafor,"Thank you, passed on.",Times shifting in Google,Open,Normal,email
+QS-4236,2026-05-27 16:00:16,Stella Marsh,"want to go up to pro, do i lose anything",Upgrade to Pro,Solved,Low,chat
+QS-4236,2026-05-27 16:11:16,Aisha Bello,"Nothing is lost. You're charged the difference for the rest of this month, then £39 from the next.",Upgrade to Pro,Solved,Low,chat
+QS-4236,2026-05-27 16:17:52,Stella Marsh,go on then,Upgrade to Pro,Solved,Low,chat
+QS-4236,2026-05-27 16:20:05,Aisha Bello,Done.,Upgrade to Pro,Solved,Low,chat
+QS-4237,2026-05-28 17:53:50,Gareth Pugh,"What is the little flag icon. And why is it yellow on white, can't see it.",Icons,Closed,Low,email
+QS-4237,2026-05-28 21:11:59,Theo Lindqvist,"It marks a first-time client. Contrast point taken, I'll pass it on.",Icons,Closed,Low,email
+QS-4237,2026-05-29 10:02:16,Gareth Pugh,a dark background would fix it,Icons,Closed,Low,email
+QS-4239,2026-06-01 13:45:24,Lucy Tran,Has the late text thing been sorted? I don't want to tell clients it's safe to rely on it if it isn't.,Is it fixed,Open,Normal,email
+QS-4239,2026-06-01 19:49:33,Dan Okafor,It's much improved now.,Is it fixed,Open,Normal,email
+QS-4239,2026-06-02 11:22:53,Lucy Tran,Improved or fixed?,Is it fixed,Open,Normal,email
+QS-4239,2026-06-02 13:30:09,Dan Okafor,Improved. The full fix comes with the new supplier.,Is it fixed,Open,Normal,email
+QS-4241,2026-06-02 08:13:28,Harriet Cole,I need ten minutes after each colour to wash bowls.,Buffer between clients,Solved,Low,web form
+QS-4241,2026-06-02 13:19:15,Marta Kowalczyk,"Edit the service and set ""Time after"" to 10 minutes. It blocks your diary without showing to the client.",Buffer between clients,Solved,Low,web form
+QS-4241,2026-06-02 20:09:56,Harriet Cole,Just what I needed.,Buffer between clients,Solved,Low,web form
+QS-4244,2026-06-03 11:34:49,Dmitri Volkov,"client drove 40 minutes on the wrong day. she says no reminder, so she went off memory. left me a review saying we're disorganised","reminder not sent, client blames me",Open,High,chat
+QS-4244,2026-06-03 11:40:12,Priya Raman,I'm very sorry. That review is on us as much as anyone. I can see the reminder failed with no retry.,"reminder not sent, client blames me",Open,High,chat
+QS-4244,2026-06-03 11:41:58,Dmitri Volkov,no retry?? if it fails it just gives up?,"reminder not sent, client blames me",Open,High,chat
+QS-4244,2026-06-03 11:44:43,Priya Raman,"At the moment, yes. A retry is being built.","reminder not sent, client blames me",Open,High,chat
+QS-4245,2026-06-04 08:55:21,Amara Nwosu,"I may be closing the salon in the autumn. What do I need to take out before the account shuts, and how long do you keep it?",What happens to my data if I close,Solved,Normal,email
+QS-4245,2026-06-04 12:10:51,Aisha Bello,"Sorry to hear that. Export clients and appointments under Settings > Data > Export, and ask us for the notes file. We keep data 90 days after closing, then delete it.",What happens to my data if I close,Solved,Normal,email
+QS-4245,2026-06-04 14:22:53,Amara Nwosu,Is the notes file readable or some computer thing,What happens to my data if I close,Solved,Normal,email
+QS-4245,2026-06-04 20:29:09,Aisha Bello,"It's a spreadsheet, one row per note, with client name and date.",What happens to my data if I close,Solved,Normal,email
+QS-4248,2026-06-04 14:41:44,Tariq Aziz,"Salaam. Since I linked Google, every appointment shows two times on my phone. I thought two clients, it is one client. I nearly turned a man away.","Google calendar, two of each",Solved,High,email
+QS-4248,2026-06-04 19:07:40,Theo Lindqvist,"Sorry Tariq. You have our calendar added in Google twice, and we are also writing copies of our own. I've removed the second calendar and cleared the copies.","Google calendar, two of each",Solved,High,email
+QS-4248,2026-06-05 09:55:14,Tariq Aziz,It is good today. If it comes back I will tell you.,"Google calendar, two of each",Solved,High,email
+QS-4249,2026-06-08 19:20:14,Femi Adebayo,"Phone: two clients booked into 5pm with the same barber, one online and one blocked in his Google calendar days before. Second time.",Two bookings same chair,Open,Urgent,phone
+QS-4249,2026-06-08 19:24:03,Dan Okafor,The Google block never arrived. His connection shows as expired since the 2nd with no warning on screen.,Two bookings same chair,Open,Urgent,phone
+QS-4249,2026-06-08 19:38:30,Femi Adebayo,So it just stops and doesn't say?,Two bookings same chair,Open,Urgent,phone
+QS-4249,2026-06-08 19:53:16,Dan Okafor,It should show a red banner. It didn't. Reconnected now and logged.,Two bookings same chair,Open,Urgent,phone
+QS-4251,2026-06-09 13:33:17,Peggy Lawton,Can the printed day sheet be in bigger letters?,Large print day sheet,Solved,Low,web form
+QS-4251,2026-06-09 16:09:52,Theo Lindqvist,In the print preview set Scale to 130%.,Large print day sheet,Solved,Low,web form
+QS-4251,2026-06-09 18:12:43,Peggy Lawton,lovely,Large print day sheet,Solved,Low,web form
+QS-4252,2026-06-10 09:10:47,Ollie Branson,if i pay a year and pack it in after 4 months do i get anything back,Refund policy on annual,Solved,Normal,chat
+QS-4252,2026-06-10 09:15:25,Marta Kowalczyk,"No, annual plans are not refundable.",Refund policy on annual,Solved,Normal,chat
+QS-4252,2026-06-10 09:26:49,Ollie Branson,oh. your website says different,Refund policy on annual,Solved,Normal,chat
+QS-4252,2026-06-10 09:39:32,Theo Lindqvist,"Ollie, the website is right and we gave you the wrong answer: unused full months are refunded if you cancel an annual plan.",Refund policy on annual,Solved,Normal,chat
+QS-4252,2026-06-10 09:43:50,Ollie Branson,right ok good,Refund policy on annual,Solved,Normal,chat
+QS-4253,2026-06-12 12:12:52,Carys Morgan,"Same as February, the clients on that one network mostly don't get them. I'm now texting from my own phone every evening, which is the job I pay you to do.",Still the same network,Open,Normal,email
+QS-4253,2026-06-12 12:38:02,Theo Lindqvist,I understand. The supplier confirmed filtering and we're switching route in July.,Still the same network,Open,Normal,email
+QS-4256,2026-06-15 10:00:15,Aaron Pike,Can clients see a photo of who they're booking?,New barber photo,Solved,Low,email
+QS-4256,2026-06-15 12:24:46,Aisha Bello,"Yes, upload one under Staff > Photo. Square pictures look best.",New barber photo,Solved,Low,email
+QS-4256,2026-06-15 14:18:23,Aaron Pike,done,New barber photo,Solved,Low,email
+QS-4257,2026-06-16 15:10:13,Martin Koller,A former client has asked me in writing to erase everything we hold on her. Archiving only hides her. How do I actually delete?,Delete a client completely,Solved,High,email
+QS-4257,2026-06-16 20:46:40,Priya Raman,"You can't do a full erase yourself. Send me her name and the last four digits of her phone and I'll delete the record, notes and message history, and confirm in writing.",Delete a client completely,Solved,High,email
+QS-4257,2026-06-17 08:22:24,Martin Koller,Sent. I have one month to answer her.,Delete a client completely,Solved,High,email
+QS-4257,2026-06-17 15:01:17,Priya Raman,"Done today, confirmation attached.",Delete a client completely,Solved,High,email
+QS-4258,2026-06-18 19:28:53,Elena Popa,"I added ""brow lamination"" but clients can't see it.",Online bookings not showing my new service,Closed,Normal,web form
+QS-4258,2026-06-19 09:35:54,Connor Walsh,It is there. Closing.,Online bookings not showing my new service,Closed,Normal,web form
+QS-4258,2026-06-19 11:24:54,Elena Popa,It's there for me. Not for clients. Two people told me.,Online bookings not showing my new service,Closed,Normal,web form
+QS-4258,2026-06-19 11:52:51,Marta Kowalczyk,"Elena, the service exists but ""Bookable online"" is off. I've switched it on; please check from your phone.",Online bookings not showing my new service,Closed,Normal,web form
+QS-4258,2026-06-19 15:47:19,Elena Popa,Now it shows. Thank you.,Online bookings not showing my new service,Closed,Normal,web form
+QS-4259,2026-06-22 11:55:52,Tess Ormond,Lots of my owners have two dogs who come together. The system makes them book two separate slots and often they get times three hours apart.,Two dogs one owner,Pending,Normal,email
+QS-4259,2026-06-22 14:47:20,Marta Kowalczyk,"For now you can make a service called ""two small dogs"" with double length. I know it's clumsy with mixed sizes.",Two dogs one owner,Pending,Normal,email
+QS-4259,2026-06-22 19:56:01,Tess Ormond,I've got spaniels with chihuahuas. It's very clumsy.,Two dogs one owner,Pending,Normal,email
+QS-4260,2026-06-23 19:51:59,Sunil Mehta,Second regular in a month to miss because nothing came. I've stopped telling new clients they'll get a text.,Missed reminders again,Open,High,email
+QS-4260,2026-06-24 11:34:19,Dan Okafor,Sorry Sunil. New supplier goes live next month.,Missed reminders again,Open,High,email
+QS-4261,2026-06-25 11:41:09,Daisy Penrose,"the new week view is so much better!! i could never find the gaps before, it was driving me mad",Loving the new week view,Closed,Low,chat
+QS-4261,2026-06-25 11:55:23,Aisha Bello,So glad! It's been the most asked for change.,Loving the new week view,Closed,Low,chat
+QS-4261,2026-06-25 12:04:53,Daisy Penrose,tell whoever did it they're a star,Loving the new week view,Closed,Low,chat
+QS-4262,2026-06-26 15:07:21,Hugh Danvers,"I don't get on with the new week view, the old one showed more hours at once. Can I go back?",New week view,Solved,Low,email
+QS-4262,2026-06-26 20:14:34,Theo Lindqvist,"There's a ""compact"" switch at the top right that puts more hours on screen. The old view itself has been retired.",New week view,Solved,Low,email
+QS-4262,2026-06-27 08:31:50,Hugh Danvers,compact is tolerable,New week view,Solved,Low,email
+QS-4263,2026-06-29 17:42:30,Ben Oduya,My annual is up in August. I've had wrong or missing reminders all year. Give me a reason to renew.,Holding off renewing,Open,High,email
+QS-4263,2026-06-29 20:20:30,Priya Raman,That's a fair challenge. Can I ring you on Thursday and go through your send history together?,Holding off renewing,Open,High,email
+QS-4263,2026-06-29 20:59:09,Ben Oduya,Thursday after 6.,Holding off renewing,Open,High,email
+QS-4264,2026-07-01 16:27:24,Lorna Fielding,We're open till 9 on Thursdays for July only. Can I set that without changing every week by hand?,Summer late nights,Solved,Low,email
+QS-4264,2026-07-01 21:15:11,Marta Kowalczyk,"Opening hours > Seasonal. Set 1 to 31 July, Thursday 9 to 21:00, and it reverts by itself on 1 August.",Summer late nights,Solved,Low,email
+QS-4264,2026-07-02 10:03:00,Lorna Fielding,Clever. Thanks.,Summer late nights,Solved,Low,email
+QS-4265,2026-07-02 08:48:42,Kev Mallory,can deposit be 25% not a flat amount,deposit for long sessions,Solved,Low,chat
+QS-4265,2026-07-02 09:03:11,Aisha Bello,"Yes, on each service you can choose percent or fixed.",deposit for long sessions,Solved,Low,chat
+QS-4265,2026-07-02 09:16:56,Kev Mallory,nice one,deposit for long sessions,Solved,Low,chat
+QS-4266,2026-07-06 16:24:54,Rosa Delgado,You said new supplier in the summer. It's summer. Still got a lady yesterday with no text.,"Reminders, new supplier?",Open,Normal,email
+QS-4266,2026-07-07 11:01:20,Dan Okafor,"Switch started last week, shops move over in batches. Yours is in the next batch.","Reminders, new supplier?",Open,Normal,email
+QS-4267,2026-07-07 13:02:39,Priti Lal,Can my girls see their own rota on their phones?,Staff rota export to phone,Solved,Low,web form
+QS-4267,2026-07-07 18:00:11,Theo Lindqvist,"Each can log in with their own email, or subscribe to their own calendar link under Staff > Calendar feed.",Staff rota export to phone,Solved,Low,web form
+QS-4267,2026-07-08 08:47:08,Priti Lal,ok,Staff rota export to phone,Solved,Low,web form
+QS-4268,2026-07-08 15:12:38,Gareth Pugh,"Got your newsletter. ""Exciting new features"". Is one of them a dark background? No. Is one of them not orange? No.",Your email newsletter,Closed,Low,email
+QS-4268,2026-07-08 17:10:10,Priya Raman,"Neither, I'm afraid. I can promise the next one won't call it exciting.",Your email newsletter,Closed,Low,email
+QS-4268,2026-07-08 19:46:58,Gareth Pugh,ha. get on with it,Your email newsletter,Closed,Low,email
+QS-4269,2026-07-09 11:28:22,Marco Bellini,still happening. cancelled clients stay in google. 3 months now,Cancelled still in google,Open,High,chat
+QS-4269,2026-07-09 11:40:23,Theo Lindqvist,"I'm sorry Marco, it's not released yet.",Cancelled still in google,Open,High,chat
+QS-4269,2026-07-09 11:49:17,Marco Bellini,my partner sent someone away again on saturday,Cancelled still in google,Open,High,chat
+QS-4271,2026-07-10 15:31:34,Sadia Rahman,Phone: receptionist needs to take payments but not change prices.,Add a second till user,Solved,Low,phone
+QS-4271,2026-07-10 15:32:55,Marta Kowalczyk,"Set up a ""Reception"" role for her: bookings and payments only.",Add a second till user,Solved,Low,phone
+QS-4271,2026-07-10 15:39:52,Sadia Rahman,"Works, thank you.",Add a second till user,Solved,Low,phone
+QS-4273,2026-07-13 17:20:32,Viktor Horvat,"If I drop from annual Pro to monthly Starter, what happens to the eight months I've paid for?",Want my money for unused months,Solved,Normal,email
+QS-4273,2026-07-14 09:18:32,Theo Lindqvist,"The unused full months of Pro are refunded to the card, and Starter monthly begins the same day.",Want my money for unused months,Solved,Normal,email
+QS-4273,2026-07-14 11:54:04,Viktor Horvat,"Good. Before I do, I want the client notes out. All of them.",Want my money for unused months,Solved,Normal,email
+QS-4273,2026-07-14 14:21:31,Theo Lindqvist,Requested. Give us until Thursday.,Want my money for unused months,Solved,Normal,email
+QS-4273,2026-07-18 19:23:09,Viktor Horvat,Friday morning and nothing here.,Want my money for unused months,Solved,Normal,email
+QS-4273,2026-07-19 11:16:01,Theo Lindqvist,Apologies. Attached now.,Want my money for unused months,Solved,Normal,email
+QS-4275,2026-07-14 18:16:44,Jenny Albescu,can it send a happy birthday text,Birthday messages,Solved,Low,chat
+QS-4275,2026-07-14 18:23:15,Aisha Bello,Not automatically. You can filter clients by birthday month under Clients and message them in one go.,Birthday messages,Solved,Low,chat
+QS-4275,2026-07-14 18:34:41,Jenny Albescu,thats fine,Birthday messages,Solved,Low,chat
+QS-4278,2026-07-15 15:46:32,Ingrid Solberg,"Had your ""we've improved reminders"" note. Yesterday two didn't arrive. Don't send those notes until it's true.","Reminders, thank you... not",Open,High,email
+QS-4278,2026-07-15 21:55:54,Priya Raman,"Point taken. Your shop had not moved to the new route yet, and the note should not have gone to you. I've moved you today.","Reminders, thank you... not",Open,High,email
+QS-4281,2026-07-16 14:32:12,Nina Kovac,How do I put cuts above treatments on the page?,Change the order of services,Solved,Low,web form
+QS-4281,2026-07-16 19:29:52,Dan Okafor,"Services list, drag them by the dots on the left. The page follows that order.",Change the order of services,Solved,Low,web form
+QS-4282,2026-07-20 08:19:07,Jodie Hart,I'm turning the Google thing off for good. I can't risk another Saturday like March. Just tell me it won't delete anything when I do.,Turning sync off,Solved,Normal,email
+QS-4282,2026-07-20 11:36:39,Dan Okafor,Disconnecting removes nothing from either side. Entries already copied to Google stay there.,Turning sync off,Solved,Normal,email
+QS-4282,2026-07-20 12:39:58,Jodie Hart,"ok. shame, it was why I chose you",Turning sync off,Solved,Normal,email
+QS-4283,2026-07-21 12:08:22,Rob Keane,"every time i click a client it opens a new tab, drives me nuts",Opening a new tab each time,Solved,Low,chat
+QS-4283,2026-07-21 12:09:34,Theo Lindqvist,That's a browser setting with your middle mouse button or trackpad. A single left click stays in the same tab.,Opening a new tab each time,Solved,Low,chat
+QS-4283,2026-07-21 12:19:06,Rob Keane,oh it was the mouse. my bad,Opening a new tab each time,Solved,Low,chat
+QS-4284,2026-07-22 12:12:10,Yusra Qureshi,Notebook again: June had seven of them. I asked in May about money back. What are you offering?,Refund request,Open,High,email
+QS-4284,2026-07-22 17:06:25,Priya Raman,"Two months of Pro refunded, today. You're on the new route since the 9th; please keep the notebook going so we know if it has worked.",Refund request,Open,High,email
+QS-4284,2026-07-22 19:02:18,Yusra Qureshi,Thank you. I will.,Refund request,Open,High,email
+QS-4285,2026-07-23 07:08:49,Deborah Quinn,A client's confirmation bounced. What do I do?,Email bounce,Solved,Low,web form
+QS-4285,2026-07-23 11:43:40,Aisha Bello,Her address has a comma where the dot should be. I've corrected it and resent.,Email bounce,Solved,Low,web form
+QS-4285,2026-07-23 15:33:09,Deborah Quinn,eagle eyes,Email bounce,Solved,Low,web form
+QS-4286,2026-07-27 10:20:16,Simone Baptiste,"I've started a Tuesday class, up to 8 people. Can one slot take 8?",Class bookings,Pending,Normal,email
+QS-4286,2026-07-27 16:41:09,Marta Kowalczyk,"Not as a normal service. You'd need a ""group"" service, which is on Pro only. I can switch on a week's trial of Pro if you want to test it.",Class bookings,Pending,Normal,email
+QS-4286,2026-07-28 10:10:38,Simone Baptiste,Yes please.,Class bookings,Pending,Normal,email
+QS-4286,2026-07-28 10:35:52,Marta Kowalczyk,It's on until next Monday.,Class bookings,Pending,Normal,email
+QS-4287,2026-07-28 15:58:04,Alan Whitby,"In January I was told this was logged as high and I would hear within the week. I did hear, once. The buttons still say ""button"".",Screen reader follow up,Open,High,email
+QS-4287,2026-07-28 21:48:01,Priya Raman,You're right to chase. The work was pushed back and I did not tell you. It is scheduled for September and I will send you a test link first.,Screen reader follow up,Open,High,email
+QS-4288,2026-07-29 08:45:35,Glenn Osei,day total says 412 but card machine says 397,Till total doesn't match,Solved,Normal,chat
+QS-4288,2026-07-29 08:47:52,Dan Okafor,There's a £15 cash payment recorded at 3:40. 412 less 15 is 397.,Till total doesn't match,Solved,Normal,chat
+QS-4288,2026-07-29 08:54:07,Glenn Osei,the fiver and tenner in my apron. got it,Till total doesn't match,Solved,Normal,chat
+QS-4289,2026-07-30 10:22:01,Sophie Lambert,"A friend with a nail bar asked if it's any good. I said the only trouble I've had is one evening of sync doing something strange, and it put itself right. Do you have a referral code?",Recommending you,Closed,Low,email
+QS-4289,2026-07-30 12:45:10,Aisha Bello,We do! It's on your Billing page. You both get a month free.,Recommending you,Closed,Low,email
+QS-4289,2026-07-30 18:58:23,Sophie Lambert,Sent it to her.,Recommending you,Closed,Low,email
+QS-4292,2026-08-03 16:27:56,Femi Adebayo,"One barber double booked from the calendar thing on Friday, and on Saturday two no shows with no texts. I'm spending my evenings doing what the software should.","Reminder and sync, both",Open,Urgent,email
+QS-4292,2026-08-03 17:04:02,Priya Raman,"Femi, that is a bad week and both are things we've known about for too long. I'll ring you at 2 tomorrow.","Reminder and sync, both",Open,Urgent,email
+QS-4293,2026-08-04 17:08:51,Becca Stroud,can i email a receipt from 3 weeks ago,Client wants receipt,Solved,Low,chat
+QS-4293,2026-08-04 17:09:54,Theo Lindqvist,"Yes, open the appointment, Payments, Send receipt.",Client wants receipt,Solved,Low,chat
+QS-4293,2026-08-04 17:16:42,Becca Stroud,sent x,Client wants receipt,Solved,Low,chat
+QS-4296,2026-08-05 15:02:18,Paolo Greco,"new supplier. same old story, one text at 1am last night",sms again,Open,Normal,chat
+QS-4296,2026-08-05 15:04:51,Aisha Bello,Sorry Paolo. Can you give me the time on the booking so I can trace it?,sms again,Open,Normal,chat
+QS-4296,2026-08-05 15:15:33,Paolo Greco,1pm today. so 12 hours early. better than some i suppose,sms again,Open,Normal,chat
+QS-4297,2026-08-06 17:28:58,Theresa Mbeki,I got a warning my card expires. Where do I update?,Card expired,Solved,Low,email
+QS-4297,2026-08-07 10:12:14,Marta Kowalczyk,Billing > Payment method > Replace card. No charge is made when you save it.,Card expired,Solved,Low,email
+QS-4297,2026-08-07 13:09:20,Theresa Mbeki,Updated.,Card expired,Solved,Low,email
+QS-4298,2026-08-07 10:50:02,Harriet Cole,Can the system warn me if someone's patch test is older than 6 months?,Patch test reminders,Solved,Low,web form
+QS-4298,2026-08-07 17:11:59,Theo Lindqvist,"There's no automatic warning. Some salons put the date in the client's ""alert"" field, which pops up when you open the booking.",Patch test reminders,Solved,Low,web form
+QS-4298,2026-08-07 19:22:35,Harriet Cole,"That'll do, thank you.",Patch test reminders,Solved,Low,web form
+QS-4299,2026-08-10 12:06:05,Mei Ling Chua,Third time this year my Google calendar filled with copies. 200+ this time. I can't delete them one by one.,Giving up on duplicates,Open,High,email
+QS-4299,2026-08-10 19:05:26,Dan Okafor,I'll run a clean-up from our side now. You shouldn't have to do it by hand.,Giving up on duplicates,Open,High,email
+QS-4299,2026-08-11 10:19:23,Mei Ling Chua,And stop it happening again?,Giving up on duplicates,Open,High,email
+QS-4299,2026-08-11 13:51:56,Dan Okafor,I wish I could say yes. The cause isn't fully fixed.,Giving up on duplicates,Open,High,email
+QS-4300,2026-08-11 14:51:00,Ahmed Sesay,"Phone: shop shut 2 weeks in September for refit, wants bookings blocked and a note on the page.",Closing for refit,Solved,Low,phone
+QS-4300,2026-08-11 15:01:18,Aisha Bello,Added closure 7 to 20 September and a banner on the booking page.,Closing for refit,Solved,Low,phone
+QS-4300,2026-08-11 15:04:23,Ahmed Sesay,Spot on.,Closing for refit,Solved,Low,phone
+QS-4302,2026-08-12 17:30:55,Daisy Penrose,can i attach my price list pdf to the page,Can't upload price list,Solved,Low,chat
+QS-4302,2026-08-12 17:38:08,Marta Kowalczyk,"Not as a file, but you can paste a link to it in the page description.",Can't upload price list,Solved,Low,chat
+QS-4302,2026-08-12 17:51:14,Daisy Penrose,hm ok,Can't upload price list,Solved,Low,chat
+QS-4305,2026-08-13 12:51:33,Hannah Brierley,January: 3am texts. August: 3am texts. I have the screenshots from both. What exactly has changed?,"Text at 3am, again",Open,High,email
+QS-4305,2026-08-13 14:41:50,Priya Raman,"The supplier has changed and late sends are down, but not to zero. There is now a rule that nothing goes out between 9pm and 8am, rolling out this month.","Text at 3am, again",Open,High,email
+QS-4306,2026-08-17 18:06:51,Fiona Leckie,Can I stop new clients picking my junior for colour?,Client booked wrong person,Solved,Low,web form
+QS-4306,2026-08-18 09:38:58,Dan Okafor,Untick colour services on her profile and she won't be offered for them.,Client booked wrong person,Solved,Low,web form
+QS-4308,2026-08-18 10:45:17,Joel Kimura,"In February someone said they'd check whether notes come in the export and I never heard. So, do they come?","Notes export, still unsure",Solved,Normal,email
+QS-4308,2026-08-18 11:35:26,Marta Kowalczyk,"They don't come in the button export. We make a notes file for you on request, within 3 working days. I'm sorry nobody came back to you.","Notes export, still unsure",Solved,Normal,email
+QS-4308,2026-08-18 14:29:30,Joel Kimura,Why not just put it in the button?,"Notes export, still unsure",Solved,Normal,email
+QS-4308,2026-08-18 15:23:53,Marta Kowalczyk,A fair question. I've added it to the requests.,"Notes export, still unsure",Solved,Normal,email
+QS-4311,2026-08-19 12:49:33,Neil Haddow,one client doesnt want texts,Stop texts for one client,Solved,Low,chat
+QS-4311,2026-08-19 12:56:34,Aisha Bello,"Open their profile, Preferences, switch SMS off. Email still goes.",Stop texts for one client,Solved,Low,chat
+QS-4311,2026-08-19 13:00:08,Neil Haddow,done,Stop texts for one client,Solved,Low,chat
+QS-4313,2026-08-20 18:30:01,Kirsty Rae,Our internet drops in storms. Does the diary work without it?,Do you work offline,Solved,Low,email
+QS-4313,2026-08-20 19:03:40,Theo Lindqvist,The app keeps today and tomorrow readable offline. You can't add bookings until you're back on.,Do you work offline,Solved,Low,email
+QS-4313,2026-08-20 21:45:47,Kirsty Rae,"Good to know, I'll print Fridays.",Do you work offline,Solved,Low,email
+QS-4314,2026-08-24 16:50:05,Dana Whitlock,Is there a report of hours worked per stylist for payroll?,Payroll hours,Solved,Normal,web form
+QS-4314,2026-08-24 21:35:59,Priya Raman,"Reports > Staff hours, pick the month. It counts scheduled hours, not clock-ins.",Payroll hours,Solved,Normal,web form
+QS-4314,2026-08-25 10:16:53,Dana Whitlock,That's what I need.,Payroll hours,Solved,Normal,web form
+QS-4317,2026-08-25 12:04:11,Ruben Castillo,"ghost ""busy"" blocks are back now i reconnected. my kids swimming is blocking my clients",Busy blocks returned,Open,High,chat
+QS-4317,2026-08-25 12:10:47,Dan Okafor,Is swimming on the family calendar?,Busy blocks returned,Open,High,chat
+QS-4317,2026-08-25 12:24:05,Ruben Castillo,yes. which again I DID NOT TICK,Busy blocks returned,Open,High,chat
+QS-4317,2026-08-25 12:30:37,Dan Okafor,Noted and screenshotted. Turning it off again for you.,Busy blocks returned,Open,High,chat
+QS-4318,2026-08-26 10:44:35,Lucy Tran,Is the no-texts-at-night thing on for me? I want to tell my clients.,Night rule,Solved,Low,email
+QS-4318,2026-08-26 11:53:44,Priya Raman,It's been on for your shop since the 21st.,Night rule,Solved,Low,email
+QS-4318,2026-08-26 18:20:50,Lucy Tran,Thanks. So far so good.,Night rule,Solved,Low,email
+QS-4319,2026-08-27 17:30:49,Megan Thrower,Second unit finally opens in October. How do I add it?,Second location setup,Solved,Normal,email
+QS-4319,2026-08-28 09:31:31,Marta Kowalczyk,Billing > Locations > Add. It copies your services so you only change hours and staff.,Second location setup,Solved,Normal,email
+QS-4319,2026-08-28 14:31:28,Megan Thrower,Copied over fine. Very easy.,Second location setup,Solved,Normal,email
+QS-4320,2026-09-01 13:07:08,Shona McAllister,mrs dunn changed number and reminder went to old one even though i updated it,Reminder went to old number,Solved,Low,chat
+QS-4320,2026-09-01 13:21:44,Theo Lindqvist,"Her future bookings still held the old number from when they were made. I've refreshed them. That's a fault, I'll report it.",Reminder went to old number,Solved,Low,chat
+QS-4320,2026-09-01 13:33:13,Shona McAllister,thats sneaky,Reminder went to old number,Solved,Low,chat
+QS-4321,2026-09-02 07:54:33,Pete Salter,"want to open christmas eve morning, its blocked",Christmas opening,Solved,Low,web form
+QS-4321,2026-09-02 12:14:53,Aisha Bello,"The bank holiday box blocked it. Unticked 24 Dec for you, set hours 8 to 1.",Christmas opening,Solved,Low,web form
+QS-4321,2026-09-02 14:56:07,Pete Salter,ta,Christmas opening,Solved,Low,web form
+QS-4322,2026-09-03 11:38:17,Nadia Haddad,None of last Friday's clients got a text. None. Eleven people.,Reminders stopped for Friday clients,Open,High,email
+QS-4322,2026-09-03 16:55:24,Dan Okafor,I can see it. The night rule held the Thursday evening sends and then dropped them instead of sending at 8. I've raised it as urgent.,Reminders stopped for Friday clients,Open,High,email
+QS-4322,2026-09-03 19:22:20,Nadia Haddad,So the fix for 3am is no text at all?,Reminders stopped for Friday clients,Open,High,email
+QS-4322,2026-09-04 08:54:08,Priya Raman,"That was the effect, and it's not acceptable. Every shop affected will hear from us today.",Reminders stopped for Friday clients,Open,High,email
+QS-4323,2026-09-04 11:29:48,Gareth Pugh,eight months. you could have painted the whole thing black by now,My opinion,Closed,Low,chat
+QS-4323,2026-09-04 11:32:02,Dan Okafor,"You're persistent, I'll give you that. Still not scheduled.",My opinion,Closed,Low,chat
+QS-4323,2026-09-04 11:46:03,Gareth Pugh,i'll be back,My opinion,Closed,Low,chat
+QS-4325,2026-09-07 10:49:48,Tom Haverly,Can I see everything Mr Lomax has had done?,Client history,Solved,Low,email
+QS-4325,2026-09-07 12:50:34,Marta Kowalczyk,"Open his profile and the History tab, newest first, with who did it and what he paid.",Client history,Solved,Low,email
+QS-4325,2026-09-07 14:29:28,Tom Haverly,Ta.,Client history,Solved,Low,email
+QS-4328,2026-09-08 10:24:13,Grace Whitmore,I asked in March about my allergy notes. I got the file once. It's six months old now. Do I really have to ask every time?,"Notes export, autumn",Open,Normal,email
+QS-4328,2026-09-08 13:00:35,Aisha Bello,At the moment yes. I can request a fresh one now.,"Notes export, autumn",Open,Normal,email
+QS-4328,2026-09-08 18:37:07,Grace Whitmore,"For allergy information I'd like to have it whenever I want it, not in three days.","Notes export, autumn",Open,Normal,email
+QS-4329,2026-09-09 18:20:14,Yasmin Contreras,my booking link gives an error,Link not working,Solved,Normal,chat
+QS-4329,2026-09-09 18:23:48,Aisha Bello,It has a full stop on the end in your Instagram bio. Remove the dot.,Link not working,Solved,Normal,chat
+QS-4329,2026-09-09 18:32:17,Yasmin Contreras,omg yes,Link not working,Solved,Normal,chat
+QS-4332,2026-09-10 09:36:33,Sam Ferrier,the qr code prints blurry,QR poster,Solved,Low,web form
+QS-4332,2026-09-10 12:16:15,Theo Lindqvist,"Download the SVG version on the same page, it prints sharp at any size.",QR poster,Solved,Low,web form
+QS-4333,2026-09-14 07:25:56,Femi Adebayo,two more no texts this weekend. youve lost me if this isnt sorted by october,texts,Open,High,chat
+QS-4333,2026-09-14 07:37:27,Priya Raman,I understand. The dropped-message fault is fixed as of this morning. I'll send you your send report every Monday until you're satisfied.,texts,Open,High,chat
+QS-4334,2026-09-15 07:05:16,Louise Carmody,Do the waiting list texts come out of my 500?,Waiting list texts,Solved,Normal,email
+QS-4334,2026-09-15 12:13:08,Dan Okafor,"Yes, each one counts as a text.",Waiting list texts,Solved,Normal,email
+QS-4334,2026-09-15 18:38:05,Louise Carmody,"ok, fine.",Waiting list texts,Solved,Normal,email
+QS-4336,2026-09-16 16:22:49,Anneke de Vries,"The one hour later thing in Google never stopped. I have just learned to subtract an hour, which is mad.",Hour offset,Open,Normal,email
+QS-4336,2026-09-16 21:12:59,Dan Okafor,It shouldn't be on you. Can you check the time zone in Google settings reads London?,Hour offset,Open,Normal,email
+QS-4336,2026-09-17 11:22:40,Anneke de Vries,It reads London. It always read London.,Hour offset,Open,Normal,email
+QS-4338,2026-09-17 18:58:59,Imran Yusuf,Can clients fill a consultation form before a facial?,Add a consultation form,Solved,Low,web form
+QS-4338,2026-09-17 21:02:15,Marta Kowalczyk,"On Pro, yes: Services > Forms. They get it with the confirmation.",Add a consultation form,Solved,Low,web form
+QS-4338,2026-09-18 09:43:04,Imran Yusuf,"We're on Starter, maybe in the new year.",Add a consultation form,Solved,Low,web form
+QS-4339,2026-09-21 19:48:11,Carys Morgan,"Credit where due, the clients on that network have been getting texts since the change. Still the odd late one.","Network filtering, better",Closed,Normal,email
+QS-4339,2026-09-22 09:44:23,Theo Lindqvist,Thank you for telling us both halves.,"Network filtering, better",Closed,Normal,email
+QS-4340,2026-09-22 13:51:56,Ollie Branson,how do i do mates rates,Staff discount,Solved,Low,chat
+QS-4340,2026-09-22 14:00:53,Aisha Bello,"At payment tap the price and edit it, or add a discount code under Services > Discounts.",Staff discount,Solved,Low,chat
+QS-4340,2026-09-22 14:10:21,Ollie Branson,cool,Staff discount,Solved,Low,chat
+QS-4343,2026-09-23 17:20:59,Charlotte Vance,A client says she cancelled in time but was charged the fee. Can you check?,Client says she was charged a no show fee,Solved,Normal,email
+QS-4343,2026-09-23 18:18:34,Theo Lindqvist,"The cancellation is logged 26 hours before, inside your 24 hour rule. The fee was applied by hand from the Reception login. I'd refund it.",Client says she was charged a no show fee,Solved,Normal,email
+QS-4343,2026-09-24 09:52:01,Charlotte Vance,That was my Saturday girl. Refunding.,Client says she was charged a no show fee,Solved,Normal,email
+QS-4346,2026-09-24 16:27:19,Hannah Brierley,Another two missed. My assistant now rings everyone the night before. That is an hour of wages a day.,"Reminders, September",Open,High,email
+QS-4346,2026-09-25 11:15:49,Priya Raman,Can you send me the two names? I want to see them myself.,"Reminders, September",Open,High,email
+QS-4346,2026-09-25 16:06:55,Hannah Brierley,Mrs Ade and Colin Ferris.,"Reminders, September",Open,High,email
+QS-4346,2026-09-25 20:20:31,Priya Raman,"Both queued, both handed over, neither delivered. I'm taking it back to the supplier with these.","Reminders, September",Open,High,email
+QS-4347,2026-09-28 15:18:34,Martin Koller,"Sorry, another one asking to be removed. Same process?",Second erasure request,Solved,Normal,email
+QS-4347,2026-09-29 11:13:01,Priya Raman,"Yes, send name and last four digits. I'll do it today.",Second erasure request,Solved,Normal,email
+QS-4347,2026-09-29 16:11:11,Martin Koller,Sent.,Second erasure request,Solved,Normal,email
+QS-4347,2026-09-29 18:50:39,Priya Raman,"Done, confirmation attached.",Second erasure request,Solved,Normal,email
+QS-4348,2026-09-29 12:25:17,Freya Nilsson,I've had sync off since the dentist business in March. Is it safe to turn on yet? Honest answer please.,Sync question before reconnecting,Open,Normal,email
+QS-4348,2026-09-29 14:10:11,Theo Lindqvist,The deleting fault was fixed in April. Duplicates still happen for some shops.,Sync question before reconnecting,Open,Normal,email
+QS-4348,2026-09-29 17:36:53,Freya Nilsson,Then I'll leave it off.,Sync question before reconnecting,Open,Normal,email
+QS-4349,2026-09-30 14:19:22,Stella Marsh,where do i get a report of takings per month,Year end report,Solved,Low,chat
+QS-4349,2026-09-30 14:22:26,Marta Kowalczyk,"Reports > Takings, group by month. There's an export button top right.",Year end report,Solved,Low,chat
+QS-4349,2026-09-30 14:32:00,Stella Marsh,found it,Year end report,Solved,Low,chat
+QS-4350,2026-10-01 18:29:04,Glenn Osei,if i go pro is texting unlimited,Is texting unlimited,Solved,Low,chat
+QS-4350,2026-10-01 18:40:43,Aisha Bello,"Yes, texts are unlimited on all plans.",Is texting unlimited,Solved,Low,chat
+QS-4350,2026-10-01 18:50:31,Glenn Osei,my billing page says 100,Is texting unlimited,Solved,Low,chat
+QS-4350,2026-10-01 19:00:24,Aisha Bello,"Apologies, my mistake. Starter has 100, Pro has 500.",Is texting unlimited,Solved,Low,chat
+QS-4350,2026-10-01 19:08:51,Glenn Osei,right,Is texting unlimited,Solved,Low,chat
+QS-4351,2026-10-02 19:03:17,Jenny Albescu,"Can I add a tick box ""happy for photos on social media"" at booking?",Add a model release note,Solved,Low,web form
+QS-4351,2026-10-02 21:59:42,Theo Lindqvist,Online booking > Questions > add a yes/no question. The answer shows on the booking.,Add a model release note,Solved,Low,web form
+QS-4351,2026-10-03 10:49:51,Jenny Albescu,Added.,Add a model release note,Solved,Low,web form
+QS-4354,2026-10-05 15:49:11,Sunil Mehta,Client refuses to pay the no show fee because she got no reminder. My policy says they'll get one. Now I look like the liar.,No show fee for reminder failure,Open,High,email
+QS-4354,2026-10-05 17:37:00,Marta Kowalczyk,"That's a horrible position to be put in, sorry. I can send you the send record showing what happened.",No show fee for reminder failure,Open,High,email
+QS-4354,2026-10-06 09:25:02,Sunil Mehta,And what did happen,No show fee for reminder failure,Open,High,email
+QS-4354,2026-10-06 12:43:23,Marta Kowalczyk,It was marked failed at the supplier and not retried.,No show fee for reminder failure,Open,High,email
+QS-4354,2026-10-06 16:08:14,Sunil Mehta,Then I can't charge her. Lovely.,No show fee for reminder failure,Open,High,email
+QS-4357,2026-10-06 12:04:12,Harriet Cole,Can a client book cut and colour as one go?,Booking two services at once,Solved,Low,email
+QS-4357,2026-10-06 16:56:44,Dan Okafor,"Yes, they can add a second service before picking a time, and it finds a slot long enough for both.",Booking two services at once,Solved,Low,email
+QS-4357,2026-10-07 10:17:12,Harriet Cole,Didn't know that. Good.,Booking two services at once,Solved,Low,email
+QS-4358,2026-10-07 11:42:26,Elena Popa,"I sold a voucher as a service like you suggest and need to refund it, can't find where.",Refund a voucher,Closed,Low,web form
+QS-4358,2026-10-07 18:40:55,Connor Walsh,Same as any refund. Closing.,Refund a voucher,Closed,Low,web form
+QS-4358,2026-10-07 20:39:39,Elena Popa,There's no appointment to open so there's no refund button.,Refund a voucher,Closed,Low,web form
+QS-4358,2026-10-08 11:47:22,Aisha Bello,"You're right Elena. Go to the client's profile, Payments tab, and the voucher sale is listed there with a Refund link.",Refund a voucher,Closed,Low,web form
+QS-4358,2026-10-08 17:49:23,Elena Popa,"found, thank you Aisha",Refund a voucher,Closed,Low,web form
+QS-4360,2026-10-08 19:01:43,Nina Kovac,can i save before and after pics,Photos on client record,Solved,Low,chat
+QS-4360,2026-10-08 19:12:02,Theo Lindqvist,"Yes on Pro, under the client's profile > Photos.",Photos on client record,Solved,Low,chat
+QS-4361,2026-10-08 15:22:18,Tariq Aziz,it came back. the doubles. since monday,Came back,Open,Normal,chat
+QS-4361,2026-10-08 15:25:42,Dan Okafor,Sorry Tariq. I'm adding it to the report and clearing this week now.,Came back,Open,Normal,chat
+QS-4363,2026-10-09 17:29:25,Rosa Delgado,"Reminders are mostly arriving now. Mostly. I had one Tuesday that arrived after the appointment. If it's your best you should say ""usually"" on the website.",Better but,Open,Normal,email
+QS-4363,2026-10-10 08:22:24,Priya Raman,"I've asked for the wording to be looked at, and I've traced Tuesday's: held by the night rule, released late.",Better but,Open,Normal,email
+QS-4364,2026-10-12 19:48:51,Rob Keane,how much for a second reader,New card reader price,Solved,Low,web form
+QS-4364,2026-10-12 21:55:45,Marta Kowalczyk,"£29 plus VAT, posted next working day. Order under Payments > Readers.",New card reader price,Solved,Low,web form
+QS-4364,2026-10-13 11:13:30,Rob Keane,ordered,New card reader price,Solved,Low,web form
+QS-4365,2026-10-13 13:27:40,Lorna Fielding,"Phone: elderly client has no email, wants a text confirmation.",Client can't find confirmation,Solved,Low,phone
+QS-4365,2026-10-13 13:30:51,Aisha Bello,"Switched ""send confirmation by SMS"" on. It uses one text per booking.",Client can't find confirmation,Solved,Low,phone
+QS-4365,2026-10-13 13:42:58,Lorna Fielding,Lovely.,Client can't find confirmation,Solved,Low,phone
+QS-4368,2026-10-14 10:21:22,Marco Bellini,six months. cancellations still not leaving google,google,Open,High,chat
+QS-4368,2026-10-14 10:30:42,Theo Lindqvist,"The fix is written and in testing, Marco.",google,Open,High,chat
+QS-4368,2026-10-14 10:38:27,Marco Bellini,heard that before,google,Open,High,chat
+QS-4370,2026-10-15 11:29:50,Peggy Lawton,Do you sell the stand the reader sits in?,Tablet stand,Solved,Low,email
+QS-4370,2026-10-15 11:58:44,Marta Kowalczyk,"We don't, sorry. Any stand for that size of reader fits.",Tablet stand,Solved,Low,email
+QS-4371,2026-10-19 07:41:16,Kev Mallory,"Phone: monday clients got nothing. Same as March, counter not reset.",reminders off again,Open,Urgent,phone
+QS-4371,2026-10-19 07:47:51,Dan Okafor,Checked. Counter is fine this time. The sends are failing at the new supplier and I'm escalating.,reminders off again,Open,Urgent,phone
+QS-4371,2026-10-19 07:55:07,Kev Mallory,third different reason this year,reminders off again,Open,Urgent,phone
+QS-4371,2026-10-19 08:03:41,Dan Okafor,I know.,reminders off again,Open,Urgent,phone
+QS-4374,2026-10-20 19:24:39,Aaron Pike,"lad leaving friday, how do i move his clients",Barber leaving,Solved,Low,chat
+QS-4374,2026-10-20 19:36:23,Aisha Bello,His calendar > Upcoming > Move all. Then Archive after Friday.,Barber leaving,Solved,Low,chat
+QS-4374,2026-10-20 19:46:25,Aaron Pike,easy,Barber leaving,Solved,Low,chat
+QS-4376,2026-10-21 14:25:16,Hassan Ali,Can you send me the notes file every month without me asking?,Monthly notes file,Solved,Normal,email
+QS-4376,2026-10-21 16:52:51,Dan Okafor,We can't schedule it yet. I can put a reminder in my own diary to send it on the 1st.,Monthly notes file,Solved,Normal,email
+QS-4376,2026-10-21 20:32:05,Hassan Ali,If you would.,Monthly notes file,Solved,Normal,email
+QS-4376,2026-10-22 08:51:11,Dan Okafor,Done.,Monthly notes file,Solved,Normal,email
+QS-4379,2026-10-22 09:22:49,Becca Stroud,I only want deposits from people who've not been before.,Deposit for new clients only,Solved,Low,web form
+QS-4379,2026-10-22 13:41:49,Theo Lindqvist,"On the deposit setting choose ""New clients only"".",Deposit for new clients only,Solved,Low,web form
+QS-4379,2026-10-22 19:50:18,Becca Stroud,perfect,Deposit for new clients only,Solved,Low,web form
+QS-4382,2026-10-23 14:29:44,Bea Santos,"The franchise system was awful, I'm coming back. Is my old account still there? No moaning from me about yours ever again.",Back again,Solved,Low,email
+QS-4382,2026-10-23 17:05:05,Priya Raman,"Welcome back! You closed in May so it was past 90 days, but your notes file and client CSV will import. Send them over.",Back again,Solved,Low,email
+QS-4382,2026-10-23 20:05:56,Bea Santos,Luckily I kept them.,Back again,Solved,Low,email
+QS-4383,2026-10-27 13:44:05,Oliver Finch,clocks went back and now i'm worried. are reminders going at the right time,Clocks went back,Solved,Normal,chat
+QS-4383,2026-10-27 13:57:57,Theo Lindqvist,"Yes, they follow shop local time. Yours for tomorrow are queued for the same hour as the bookings.",Clocks went back,Solved,Normal,chat
+QS-4383,2026-10-27 14:01:37,Oliver Finch,ok. google is still doubling the odd one mind,Clocks went back,Solved,Normal,chat
+QS-4383,2026-10-27 14:12:52,Theo Lindqvist,I've added today's to your report.,Clocks went back,Solved,Normal,chat
+QS-4384,2026-10-28 13:52:23,Dmitri Volkov,Another client stood up because no text. I'm not getting a second review like June's. Cancel at the end of the month unless you can show me it works.,review,Open,High,email
+QS-4384,2026-10-28 14:43:14,Priya Raman,"I can't show you that it never fails, because it still does sometimes. I can show you your failure rate for the last 30 days: 3 in 160.",review,Open,High,email
+QS-4384,2026-10-28 16:49:57,Dmitri Volkov,3 people is 3 hours of my life,review,Open,High,email
+QS-4385,2026-10-29 15:11:55,Tess Ormond,christmas is coming and everyone has two dogs. any news on booking them together,Christmas rush and two dogs,Pending,Normal,chat
+QS-4385,2026-10-29 15:26:05,Marta Kowalczyk,"No change yet Tess, sorry.",Christmas rush and two dogs,Pending,Normal,chat
+QS-4386,2026-11-02 10:55:12,Theresa Mbeki,Is there a discount if I pay yearly?,Annual discount,Solved,Low,web form
+QS-4386,2026-11-02 11:57:51,Aisha Bello,"Yes, two months free: £190 for Starter or £390 for Pro.",Annual discount,Solved,Low,web form
+QS-4386,2026-11-02 16:17:49,Theresa Mbeki,Switching.,Annual discount,Solved,Low,web form
+QS-4387,2026-11-03 15:20:06,Simone Baptiste,If one of the eight cancels does the place reopen?,Class cancellations,Solved,Low,email
+QS-4387,2026-11-03 20:44:47,Marta Kowalczyk,"Yes, straight away, and the waiting list is told if you have it on.",Class cancellations,Solved,Low,email
+QS-4387,2026-11-04 11:50:40,Simone Baptiste,Great.,Class cancellations,Solved,Low,email
+QS-4390,2026-11-04 10:44:28,Yusra Qureshi,October: two missed. Down from nine but not nothing.,Notebook update,Closed,Normal,email
+QS-4390,2026-11-04 12:29:52,Priya Raman,Thank you for carrying on with it. Both are in the supplier report.,Notebook update,Closed,Normal,email
+QS-4393,2026-11-05 19:54:31,Ahmed Sesay,Phone: remove the closure banner.,Refit finished,Solved,Low,phone
+QS-4393,2026-11-05 20:00:29,Aisha Bello,Removed.,Refit finished,Solved,Low,phone
+QS-4393,2026-11-05 20:09:37,Ahmed Sesay,Thanks.,Refit finished,Solved,Low,phone
+QS-4394,2026-11-09 08:56:42,Mei Ling Chua,I'm moving at the end of the year. The calendar copies were the reason. Please tell me how to get my client list and the notes before I go.,Cancelling,Open,High,email
+QS-4394,2026-11-09 11:40:22,Priya Raman,"I'm sorry we didn't fix it for you. Settings > Data > Export for the client list. I've already requested your notes file, you'll have it by Thursday.",Cancelling,Open,High,email
+QS-4394,2026-11-09 13:05:28,Mei Ling Chua,thank you for not making it difficult,Cancelling,Open,High,email
+QS-4396,2026-11-10 07:46:57,Dana Whitlock,any proper vouchers yet,Christmas vouchers,Solved,Low,chat
+QS-4396,2026-11-10 07:47:58,Theo Lindqvist,Still the service workaround I'm afraid.,Christmas vouchers,Solved,Low,chat
+QS-4396,2026-11-10 07:49:31,Dana Whitlock,boo ok,Christmas vouchers,Solved,Low,chat
+QS-4398,2026-11-11 12:16:43,Fiona Leckie,"Add Tilly, junior, Tue Thu Sat.",New junior,Solved,Low,web form
+QS-4398,2026-11-11 18:50:03,Marta Kowalczyk,Added with those days. Set which services she does when you have a minute.,New junior,Solved,Low,web form
+QS-4398,2026-11-12 08:26:21,Fiona Leckie,done thanks,New junior,Solved,Low,web form
+QS-4401,2026-11-12 09:28:15,Ingrid Solberg,No complaints this month. I kept waiting for a missed text and there wasn't one. I'll believe it properly in the new year.,One for the record,Closed,Low,email
+QS-4401,2026-11-12 12:20:05,Dan Okafor,Long may it last. Shout the moment it doesn't.,One for the record,Closed,Low,email
+QS-4402,2026-11-16 11:27:29,Pete Salter,till wont open when i take cash,till,Closed,Normal,chat
+QS-4402,2026-11-16 11:36:17,Connor Walsh,Check the cable. Solved.,till,Closed,Normal,chat
+QS-4402,2026-11-16 11:51:05,Pete Salter,cable is in. you havent solved anything,till,Closed,Normal,chat
+QS-4402,2026-11-16 11:54:25,Dan Okafor,"Pete, the drawer is triggered by the receipt printer. Is the printer on and with paper?",till,Closed,Normal,chat
+QS-4402,2026-11-16 12:04:28,Pete Salter,out of paper. opens now,till,Closed,Normal,chat
+QS-4403,2026-11-17 14:29:53,Kirsty Rae,Can one client be seen at both salons without two records?,Second salon question,Solved,Low,email
+QS-4403,2026-11-17 20:12:42,Priya Raman,"Yes, one client list across locations.",Second salon question,Solved,Low,email
+QS-4404,2026-11-18 08:53:32,Nadia Haddad,one client today no text. just logging it,still,Open,Normal,chat
+QS-4404,2026-11-18 08:57:36,Aisha Bello,"Logged, thank you Nadia. Sorry.",still,Open,Normal,chat
+QS-4405,2026-11-19 09:50:49,Sophie Lambert,I spoke too soon in July. Since last week my Google calendar has two of everything for Fridays.,Google thing,Open,Normal,email
+QS-4405,2026-11-19 11:18:05,Dan Okafor,Sorry Sophie. I'll clean them out today and add you to the report.,Google thing,Open,Normal,email
+QS-4406,2026-11-23 12:17:46,Jason Treloar,Are prices going up in January?,Price rise,Solved,Low,web form
+QS-4406,2026-11-23 17:10:44,Priya Raman,No change to Starter or Pro in 2027. If that ever changes you'd get 60 days notice.,Price rise,Solved,Low,web form
+QS-4406,2026-11-23 17:48:33,Jason Treloar,good,Price rise,Solved,Low,web form
+QS-4407,2026-11-24 16:20:31,Alan Whitby,"The September test link arrived in November. Times are now read correctly on the first page. The confirm step still says ""button"".",Test link,Open,Normal,email
+QS-4407,2026-11-24 17:49:42,Priya Raman,Thank you Alan. That step is next. I should have told you it slipped.,Test link,Open,Normal,email
+QS-4408,2026-11-25 08:15:50,Ruben Castillo,leaving sync off. just tell me when the busy block thing is dead,Sync stays off,Closed,Low,chat
+QS-4408,2026-11-25 08:27:46,Dan Okafor,I will.,Sync stays off,Closed,Low,chat
+QS-4410,2026-11-26 07:50:24,Priti Lal,Can I make a code for 20% off this weekend only?,Black Friday offer,Solved,Low,web form
+QS-4410,2026-11-26 12:51:19,Marta Kowalczyk,"Services > Discounts, set the end date to Sunday night.",Black Friday offer,Solved,Low,web form
+QS-4413,2026-11-30 18:18:17,Hugh Danvers,Phone: wants longer slots for December only.,December diary,Solved,Low,phone
+QS-4413,2026-11-30 18:23:53,Aisha Bello,Added seasonal durations for 1 to 24 December.,December diary,Solved,Low,phone
+QS-4413,2026-11-30 18:32:00,Hugh Danvers,Smashing.,December diary,Solved,Low,phone
+QS-4414,2026-12-01 19:04:44,Gareth Pugh,All I want for Christmas is a dark screen.,Christmas list,Closed,Low,email
+QS-4414,2026-12-02 08:04:13,Priya Raman,I've printed this and put it on the wall.,Christmas list,Closed,Low,email
+QS-4414,2026-12-02 12:55:32,Gareth Pugh,put it on the developers wall,Christmas list,Closed,Low,email
+QS-4415,2026-12-02 14:19:09,Femi Adebayo,Last three Monday reports show zero failures. I'm staying. The calendar is another matter.,monday report,Solved,Normal,email
+QS-4415,2026-12-02 15:46:41,Priya Raman,"Glad on the first. On the second, the fix for cancellations is due in December and duplicates after that.",monday report,Solved,Normal,email
+QS-4418,2026-12-03 16:55:30,Amara Nwosu,not closing after all!! please dont delete anything,Staying open,Solved,Low,chat
+QS-4418,2026-12-03 16:58:52,Aisha Bello,"Wonderful news. Your account was never set to close, nothing will be deleted.",Staying open,Solved,Low,chat
+QS-4418,2026-12-03 17:08:52,Amara Nwosu,phew,Staying open,Solved,Low,chat
+QS-4419,2026-12-07 11:51:13,Leanne Pook,its that time again. where was the export,Xmas card list again,Solved,Low,chat
+QS-4419,2026-12-07 12:02:52,Aisha Bello,Settings > Data > Export > Clients (CSV).,Xmas card list again,Solved,Low,chat
+QS-4419,2026-12-07 12:06:11,Leanne Pook,saving this chat this time,Xmas card list again,Solved,Low,chat
+QS-4422,2026-12-08 09:53:39,Yasmin Contreras,How do I actually charge the no show fee?,No show fee how,Solved,Low,web form
+QS-4422,2026-12-08 10:46:34,Theo Lindqvist,"Mark the booking ""No show"", then ""Charge fee"". It uses the card saved at booking.",No show fee how,Solved,Low,web form
+QS-4422,2026-12-08 15:29:23,Yasmin Contreras,Done.,No show fee how,Solved,Low,web form
+QS-4423,2026-12-09 08:35:06,Shona McAllister,please dont let the reminders fail on christmas week. last week two didnt go,christmas texts,Open,High,chat
+QS-4423,2026-12-09 08:41:13,Dan Okafor,"I can see both. I'm not able to guarantee it, so for your busiest days I'd send a manual message from the day sheet too.",christmas texts,Open,High,chat
+QS-4423,2026-12-09 08:55:46,Shona McAllister,so i do it myself then,christmas texts,Open,High,chat
+QS-4424,2026-12-10 07:14:21,Neil Haddow,"Just wanted to say Aisha was brilliant last week, I was in a right panic and nothing was actually wrong with your end.",Gift of thanks,Closed,Low,email
+QS-4424,2026-12-10 13:09:35,Aisha Bello,"That's very kind, Neil. Merry Christmas.",Gift of thanks,Closed,Low,email
+QS-4425,2026-12-11 10:52:01,Gareth Pugh,the christmas snow on your login page. on WHITE. who can see that,And another thing,Closed,Low,chat
+QS-4425,2026-12-11 11:02:34,Theo Lindqvist,"Nobody, apparently. It comes down on the 27th.",And another thing,Closed,Low,chat
+QS-4426,2026-12-14 10:18:32,Megan Thrower,Unit two is showing unit one's Christmas hours.,Location two hours,Solved,Low,web form
+QS-4426,2026-12-14 14:24:22,Marta Kowalczyk,"Fixed, each location now has its own closure list set.",Location two hours,Solved,Low,web form
+QS-4426,2026-12-14 20:37:15,Megan Thrower,Cheers.,Location two hours,Solved,Low,web form
+QS-4427,2026-12-15 16:08:32,Marco Bellini,Cancellations are now leaving Google. Took eight months but it works.,it works,Solved,Normal,email
+QS-4427,2026-12-16 10:02:06,Theo Lindqvist,"Thank you for sticking with it, and I'm sorry it took that long.",it works,Solved,Normal,email
+QS-4428,2026-12-16 13:17:40,Paolo Greco,can clients book 8 weeks ahead instead of 4,last thing before xmas,Solved,Low,chat
+QS-4428,2026-12-16 13:27:58,Aisha Bello,Online booking > How far ahead. Set it to 8.,last thing before xmas,Solved,Low,chat
+QS-4428,2026-12-16 13:34:06,Paolo Greco,done,last thing before xmas,Solved,Low,chat
+QS-4431,2026-12-17 10:49:10,Oliver Finch,Happy Christmas. My calendar has 60 duplicates.,duplicates,Open,High,email
+QS-4431,2026-12-17 11:16:30,Dan Okafor,"Happy Christmas, and sorry. Clearing them now. The duplicate fix is planned for January.",duplicates,Open,High,email
+QS-4432,2026-12-21 16:03:04,Harriet Cole,Someone wants to book and pay deposit for their mum. Possible?,Deposit on gift booking,Solved,Low,web form
+QS-4432,2026-12-21 19:39:23,Marta Kowalczyk,"Yes, book under the mum's name and send the son the payment link from the booking.",Deposit on gift booking,Solved,Low,web form
+QS-4432,2026-12-21 20:45:52,Harriet Cole,brilliant,Deposit on gift booking,Solved,Low,web form
+QS-4433,2026-12-22 07:06:19,Lucy Tran,busiest week and every text went. no moans,Thank you,Closed,Low,chat
+QS-4433,2026-12-22 07:17:10,Dan Okafor,Music to our ears. Have a good break.,Thank you,Closed,Low,chat
+QS-4434,2026-12-23 14:44:18,Nisha Patel,"Before wedding season, can you confirm the double charge thing from last January can't happen again? Not had it since.",January bride deposits,Solved,Low,email
+QS-4434,2026-12-23 19:31:27,Theo Lindqvist,The payment button now locks after one press. We've had no case since February.,January bride deposits,Solved,Low,email
+QS-4434,2026-12-24 09:13:09,Nisha Patel,Good. Merry Christmas.,January bride deposits,Solved,Low,email

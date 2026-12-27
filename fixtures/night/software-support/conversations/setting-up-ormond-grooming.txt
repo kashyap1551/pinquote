@@ -1,0 +1,134 @@
+From: Tess Ormond <tess@muddypaws.example.org>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Thu, 18 Jun 2026 10:02:23 +0100
+Subject: New account questions - Muddy Paws
+
+Hi! Just signed up for the trial for my dog grooming business. A few questions before I put it live:
+
+1. Can I set different lengths for different sizes of dog?
+2. Can one person book two dogs together?
+3. Can I stop bookings on Mondays?
+
+Tess x
+Muddy Paws Grooming
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Tess Ormond <tess@muddypaws.example.org>
+Date: Thu, 18 Jun 2026 11:30:45 +0100
+Subject: Re: New account questions - Muddy Paws
+
+Hi Tess, welcome!
+
+1. Yes. Make a service for each size, each with its own length and price.
+2. Not as such. They can book two services one after the other, or you can make a "two dogs" service with a longer slot.
+3. Yes, under Settings > Opening hours, untick Monday.
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+On Thu, 18 Jun 2026 at 10:02, Tess Ormond <tess@muddypaws.example.org> wrote:
+> Hi! Just signed up for the trial for my dog grooming business. A few questions before I put it live:
+>
+> 1. Can I set different lengths for different sizes of dog?
+> 2. Can one person book two dogs together?
+> 3. Can I stop bookings on Mondays?
+
+----------------------------------------
+
+From: Tess Ormond <tess@muddypaws.example.org>
+To: Marta Kowalczyk <marta@quillslot.example.com>
+Date: Thu, 18 Jun 2026 13:15:59 +0100
+Subject: Re: New account questions - Muddy Paws
+
+Thank you, that's quick! Can I put a photo of the dog on the record? Helps the Saturday girl.
+
+Tess x
+Muddy Paws Grooming
+
+On Thu, 18 Jun 2026 at 11:30, Marta Kowalczyk <marta@quillslot.example.com> wrote:
+> Hi Tess, welcome!
+>
+> 1. Yes. Make a service for each size, each with its own length and price.
+> 2. Not as such. They can book two services one after the other, or you can make a "two dogs" service with a longer slot.
+> 3. Yes, under Settings > Opening hours, untick Monday.
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Tess Ormond <tess@muddypaws.example.org>
+Date: Thu, 18 Jun 2026 14:00:45 +0100
+Subject: Re: New account questions - Muddy Paws
+
+On Pro yes, Photos tab on the client. On Starter you can write a description in the notes.
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+On Thu, 18 Jun 2026 at 13:15, Tess Ormond <tess@muddypaws.example.org> wrote:
+> Thank you, that's quick! Can I put a photo of the dog on the record? Helps the Saturday girl.
+
+----------------------------------------
+
+From: Tess Ormond <tess@muddypaws.example.org>
+To: Marta Kowalczyk <marta@quillslot.example.com>
+Date: Mon, 22 Jun 2026 19:45:15 +0100
+Subject: Re: New account questions - Muddy Paws
+
+Gone live. One snag already. People with two dogs book two slots and the system offers them separately, so I had a lady given 9.30 and 1.00. She lives 40 minutes away.
+
+Tess x
+Muddy Paws Grooming
+
+On Thu, 18 Jun 2026 at 14:00, Marta Kowalczyk <marta@quillslot.example.com> wrote:
+> On Pro yes, Photos tab on the client. On Starter you can write a description in the notes.
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Tess Ormond <tess@muddypaws.example.org>
+Date: Tue, 23 Jun 2026 09:10:26 +0100
+Subject: Re: New account questions - Muddy Paws
+
+I see. If she adds both services in one booking before choosing a time, it will find one long slot. The page doesn't make that obvious. There's an "Add another service" link under the first one.
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+On Mon, 22 Jun 2026 at 19:45, Tess Ormond <tess@muddypaws.example.org> wrote:
+> Gone live. One snag already. People with two dogs book two slots and the system offers them separately, so I had a lady given 9.30 and 1.00. She lives 40 minutes away.
+
+----------------------------------------
+
+From: Tess Ormond <tess@muddypaws.example.org>
+To: Marta Kowalczyk <marta@quillslot.example.com>
+Date: Tue, 23 Jun 2026 21:30:25 +0100
+Subject: Re: New account questions - Muddy Paws
+
+Found it, but it only works if the two dogs are different services. Two spaniels and it won't let me add "medium dog" twice.
+
+Tess x
+Muddy Paws Grooming
+
+On Tue, 23 Jun 2026 at 09:10, Marta Kowalczyk <marta@quillslot.example.com> wrote:
+> I see. If she adds both services in one booking before choosing a time, it will find one long slot. The page doesn't make that obvious. There's an "Add another service" link under the first one.
+
+----------------------------------------
+
+From: Marta Kowalczyk <marta@quillslot.example.com>
+To: Tess Ormond <tess@muddypaws.example.org>
+Date: Wed, 24 Jun 2026 09:40:22 +0100
+Subject: Re: New account questions - Muddy Paws
+
+You're right, I tried it. I've recorded it as a request. The workaround is a second copy of the service called "medium dog (second)". Not elegant.
+
+Kind regards,
+Marta Kowalczyk
+Customer Support, Quillslot
+
+On Tue, 23 Jun 2026 at 21:30, Tess Ormond <tess@muddypaws.example.org> wrote:
+> Found it, but it only works if the two dogs are different services. Two spaniels and it won't let me add "medium dog" twice.

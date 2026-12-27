@@ -1,0 +1,953 @@
+{
+ "name": "Harbour hotel, 38 rooms",
+ "description": "The Saltmarsh House is a 38-room hotel on the harbour with our own bar on the ground floor, open until midnight on Fridays and Saturdays. We sell rooms from £95 a night with breakfast, served until 10:00 on weekdays and 10:30 at weekends, mostly to holiday guests from Britain and abroad. We promise that guests can arrive at any hour: after 23:00 there is nobody at the desk, so the door code is sent to them on the day. We have no car park of our own; the public Quay Street car park is 350 m away at £12 for 24 hours, and guests may stop at the door for 20 minutes to unload. Dogs are welcome in ground and first floor rooms for £10 a night.",
+ "people": [
+  [
+   "Helena Brandt",
+   "service"
+  ],
+  [
+   "Yusuf Haddad",
+   "service"
+  ],
+  [
+   "Chloé Marchand",
+   "service"
+  ],
+  [
+   "Declan Pryce",
+   "service"
+  ],
+  [
+   "Ana Sofía Reyes",
+   "service"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "noise",
+   "title": "Rooms above the bar are too noisy to sleep in",
+   "fix": "offer",
+   "question": "Is the room quiet?",
+   "fact": "Rooms 2 to 8 are above the bar, which is open until midnight on Fridays and Saturdays. Rooms at the back are quiet."
+  },
+  {
+   "id": "late_arrival",
+   "title": "Late arrivals are locked out without a door code",
+   "fix": "promise",
+   "question": "How do I get in if I arrive late?",
+   "fact": "After 23:00 the door code is sent to the guest on the day."
+  },
+  {
+   "id": "parking",
+   "title": "Guests do not know there is no hotel car park",
+   "fix": "missing_answer",
+   "question": "Is there parking, and what does it cost?",
+   "fact": "No car park of our own. Quay Street public car park, 350 m, £12 for 24 hours; 20 minutes at the door to unload."
+  },
+  {
+   "id": "coffee",
+   "title": "Coffee capsules and flat pillows",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "hot_water",
+   "title": "No hot water in the east rooms",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "curt",
+   "title": "Short, dismissive replies to guests",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "dogs",
+   "title": "Unclear whether dogs are allowed",
+   "fix": "missing_answer",
+   "question": "Can I bring my dog?",
+   "fact": "Yes, in ground and first floor rooms, £10 a night."
+  },
+  {
+   "id": "breakfast",
+   "title": "Unclear when weekend breakfast ends",
+   "fix": "missing_answer",
+   "question": "When does breakfast end at weekends?",
+   "fact": "10:30 at weekends."
+  },
+  {
+   "id": "beds",
+   "title": "Beds too hard or too soft",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "lift",
+   "title": "Lift out of order without warning",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "allergy",
+   "title": "Allergen not marked on a dessert",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "double_charge",
+   "title": "Deposit charged twice",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "cot",
+   "title": "Cot asked for and not in the room",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "bikes",
+   "title": "Nowhere to lock a bicycle",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "file": "reviews-2026.csv",
+   "quote": "No hot water in the morning, the shower ran cold after a minute.",
+   "problem": "hot_water",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "The water in room 17 was lukewarm both mornings.",
+   "problem": "hot_water",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Friday night the bar music came straight up through the floor until after midnight.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Hot water took ten minutes to arrive on the east side",
+   "problem": "hot_water",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Two decaffeinated capsules do not constitute hospitality.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Website says parking available. It is a council car park up the road",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "The deposit was taken twice from my card.",
+   "problem": "double_charge",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Same capsules, same flat pillows.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "The door was locked and the code had never been sent.",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "We cannot be responsible for flight delays.",
+   "problem": "curt",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "It was out of order on my second day and I was carried down by two waiters.",
+   "problem": "lift",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "We could follow every word of the quiz night and then every song.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Bed like a board. Otherwise grand.",
+   "problem": "beds",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "No hotel parking, which nobody mentions.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "How much is the public one overnight?",
+   "problem": "parking",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "if you are above the bar on a Saturday, bring earplugs",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "We drove three hours and then had to search for parking with a sleeping baby.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Please say on the booking that there is no car park.",
+   "problem": "parking",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "The pudding was listed without any allergen mark and had hazelnut in it.",
+   "problem": "allergy",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Dark, locked, no code.",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "الغرفة فوق البار ولم نستطع النوم حتى بعد منتصف الليل",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "We asked for a cot when booking and again the week before.",
+   "problem": "cot",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Mattress far too soft for me, I sank.",
+   "problem": "beds",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Bis nach Mitternacht Bass und Gelächter, an Schlaf war nicht zu denken.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Die Zimmer über der Bar sind am Wochenende laut, und das hätten wir Ihnen vorher sagen müssen.",
+   "problem": "noise",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "There is nowhere to lock it",
+   "problem": "bikes",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Parking is the weak point: there is none.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "What does the public car park cost for two nights, and why is that not on your page?",
+   "problem": "parking",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Música hasta la una el sábado y los cristales temblando.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "were told breakfast had finished, although the card in the room says 10.30",
+   "problem": "breakfast",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Breakfast finishes at 10:00. Guests are advised to check the times.",
+   "problem": "curt",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "answered everything as if it were a nuisance",
+   "problem": "curt",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "I award a further two stars and reserve my position on the pillows.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Front rooms, on Saturday, not for anyone who likes to sleep.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-2026.csv",
+   "quote": "Do check your door code has actually been sent if you are on a late train.",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "on both nights the music went on until well past midnight",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "I would not have booked that room had I known.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "We should say that when you book and at present we don't.",
+   "problem": "noise",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "I have refunded the second night.",
+   "problem": "noise",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "Might I suggest putting a line on your booking page?",
+   "problem": "noise",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "Earplugs I can do this week.",
+   "problem": "noise",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "I did notice the booking page still says nothing about the bar.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "noise-room-4-lindgren.txt",
+   "quote": "It is still on my list.",
+   "problem": "noise",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "bruit-chambre-6-lefevre.txt",
+   "quote": "La musique du bar montait par le plancher jusqu'à une heure du matin",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "bruit-chambre-6-lefevre.txt",
+   "quote": "Je demande un geste pour cette nuit.",
+   "problem": "noise",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "bruit-chambre-6-lefevre.txt",
+   "quote": "Nous vous remboursons la moitié de la nuit sur la carte utilisée pour la réservation.",
+   "problem": "noise",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "bruit-chambre-6-lefevre.txt",
+   "quote": "Si vous savez que ces chambres sont bruyantes, pourquoi les vendre sans prévenir ?",
+   "problem": "noise",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "bruit-chambre-6-lefevre.txt",
+   "quote": "J'en parlerai à notre directrice.",
+   "problem": "noise",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "Haben Sie einen eigenen Parkplatz, und was kostet er pro Nacht?",
+   "problem": "parking",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "Parken ist in der Nähe möglich.",
+   "problem": "parking",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "Gehört der Parkplatz zum Hotel? Und was kostet er?",
+   "problem": "parking",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "Der öffentliche Parkplatz Quay Street ist 350 Meter entfernt und kostet 12 Pfund für 24 Stunden.",
+   "problem": "parking",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "Und schreiben Sie das doch auf Ihre Seite.",
+   "problem": "parking",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "Ich helfe Ihnen bei der Ankunft mit dem Gepäck.",
+   "problem": "parking",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "parkplatz-hoffmann.txt",
+   "quote": "die Suche nach dem Parkplatz am ersten Abend hat uns eine halbe Stunde gekostet",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "The front door was locked, the desk was dark and nobody answered the bell.",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "I stood in the rain for twenty five minutes",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "Late arrival information is on our website.",
+   "problem": "curt",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "I was not sent a code. That is the point of my email.",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "It may be in your junk folder. Nothing further we can do about last night.",
+   "problem": "curt",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "I checked: no code was sent to you.",
+   "problem": "late_arrival",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "late-arrival-okonjo.txt",
+   "quote": "From Monday the code goes out with the booking confirmation as well.",
+   "problem": "late_arrival",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "The machine in this room takes small plastic capsules, of which there are two, both decaffeinated.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "I'm sending up a box of the proper ones now with a pot from the kitchen.",
+   "problem": "coffee",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "Furthermore there are four pillows, all of them flat.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "A hotel of your pretensions should offer a cafetière.",
+   "problem": "coffee",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "I count also that nothing has been done about the cafetière.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "I've put a note on your booking so it's there before you next time.",
+   "problem": "coffee",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "The pillows, however, have deteriorated.",
+   "problem": "coffee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "Kindly confirm: cafetière, firm pillows, room 14, and no decaffeinated anything.",
+   "problem": "coffee",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "coffee-and-pillows-ashcombe-vale.txt",
+   "quote": "All four confirmed, Mr Ashcombe-Vale.",
+   "problem": "coffee",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reserva-ortega-agosto.txt",
+   "quote": "¿Hay aparcamiento en el hotel? ¿Cuánto cuesta?",
+   "problem": "parking",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reserva-ortega-agosto.txt",
+   "quote": "No tenemos aparcamiento propio.",
+   "problem": "parking",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reserva-ortega-agosto.txt",
+   "quote": "En la web ponía que había aparcamiento, por eso preguntaba.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reserva-ortega-agosto.txt",
+   "quote": "las dos noches del fin de semana los niños no pudieron dormir hasta la una",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reserva-ortega-agosto.txt",
+   "quote": "Se lo comento a la directora.",
+   "problem": "noise",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reserva-ortega-agosto.txt",
+   "quote": "Con niños deberían ofrecer una habitación de atrás.",
+   "problem": "noise",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "وصول-متأخر-الخطيب.txt",
+   "quote": "هل يوجد موظف في الاستقبال في هذا الوقت؟ وكيف أدخل الفندق؟",
+   "problem": "late_arrival",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "وصول-متأخر-الخطيب.txt",
+   "quote": "سنرسل لك رمز الباب يوم وصولك، ومفتاحك سيكون في صندوق بجانب المكتب",
+   "problem": "late_arrival",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "وصول-متأخر-الخطيب.txt",
+   "quote": "لم يصلني أي رمز. وقفت أمام الباب المغلق أكثر من نصف ساعة",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "وصول-متأخر-الخطيب.txt",
+   "quote": "الرمز لم يُرسل وهذا خطؤنا. خصمنا ليلة الخميس من الفاتورة.",
+   "problem": "late_arrival",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "وصول-متأخر-الخطيب.txt",
+   "quote": "أرجو أن يُرسل الرمز مع تأكيد الحجز من البداية.",
+   "problem": "late_arrival",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "Can I bring my dog (small, elderly, sleeps all day)?",
+   "problem": "dogs",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "my train gets in at 11.20 pm on the 16th, is that all right?",
+   "problem": "late_arrival",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "No dogs. Late arrivals are fine.",
+   "problem": "curt",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "A friend stayed with her whippet in the summer. Has something changed?",
+   "problem": "dogs",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "Dogs are welcome in ground and first floor rooms, £10 a night.",
+   "problem": "dogs",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "For your train, the door code will come on the 16th.",
+   "problem": "late_arrival",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "dog-and-late-train-adeyemi.txt",
+   "quote": "Just so you know, the code never arrived.",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "family-weekend-van-der-berg.txt",
+   "quote": "Is there a lift, and are the rooms quiet?",
+   "problem": "noise",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "family-weekend-van-der-berg.txt",
+   "quote": "The front rooms over the bar are lively at weekends",
+   "problem": "noise",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "family-weekend-van-der-berg.txt",
+   "quote": "they said the noise on Saturday was absurd. One of them slept in the car.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "family-weekend-van-der-berg.txt",
+   "quote": "your website says there is parking. With five cars we found there is none.",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "family-weekend-van-der-berg.txt",
+   "quote": "I will have it changed to say so with the price.",
+   "problem": "parking",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "到着した夜のこと.eml",
+   "quote": "玄関は施錠されていて、暗証番号はどこにも届いていませんでした。",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "到着した夜のこと.eml",
+   "quote": "寒い中、四十分ほど外で待つことになり、とても心細い思いをしました。",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "到着した夜のこと.eml",
+   "quote": "ただ、次回伺うときのために教えていただきたいのですが、暗証番号はいつ送られるのでしょうか。",
+   "problem": "late_arrival",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Unsere Nacht in Zimmer 5.eml",
+   "quote": "In beiden Nächten lief die Musik in der Bar bis halb zwei, und unser Bett stand genau darüber.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Unsere Nacht in Zimmer 5.eml",
+   "quote": "den versprochenen Türcode habe ich nie bekommen",
+   "problem": "late_arrival",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Unsere Nacht in Zimmer 5.eml",
+   "quote": "bitte sagen Sie künftigen Gästen vorher, dass diese Zimmer laut sind",
+   "problem": "noise",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Reçu parking - séjour de juin.eml",
+   "quote": "En réalité l'hôtel n'a pas de parking, et nous l'avons découvert en arrivant",
+   "problem": "parking",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Reçu parking - séjour de juin.eml",
+   "quote": "pourriez-vous écrire clairement sur la confirmation combien coûte le stationnement ?",
+   "problem": "parking",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Reçu parking - séjour de juin.eml",
+   "quote": "Est-il possible de rembourser au moins l'amende ?",
+   "problem": "parking",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  }
+ ]
+}

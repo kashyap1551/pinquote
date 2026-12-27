@@ -1,0 +1,102 @@
+From: Anneke de Vries <anneke@devriesphysio.example.com>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Fri, 22 May 2026 08:40:56 +0100
+Subject: Appointments appearing one hour later in Google
+
+Good morning,
+
+Appointments that I edit in Quillslot show one hour later in my Google calendar. Ones I don't edit are correct. I nearly missed the school run because of it.
+
+Met vriendelijke groet / kind regards
+Anneke de Vries
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Anneke de Vries <anneke@devriesphysio.example.com>
+Date: Fri, 22 May 2026 11:05:12 +0100
+Subject: Re: Appointments appearing one hour later in Google
+
+Hi Anneke, thank you. Could you check which time zone your Google calendar is set to, and send me one example?
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+----------------------------------------
+
+From: Anneke de Vries <anneke@devriesphysio.example.com>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Fri, 22 May 2026 11:40:55 +0100
+Subject: Re: Appointments appearing one hour later in Google
+
+It is set to London. Example: J.B., Friday, 11:00 in yours, 12:00 in Google.
+
+Met vriendelijke groet / kind regards
+Anneke de Vries
+
+On Fri, 22 May 2026 at 11:05, Dan Okafor <dan@quillslot.example.com> wrote:
+> Hi Anneke, thank you. Could you check which time zone your Google calendar is set to, and send me one example?
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Anneke de Vries <anneke@devriesphysio.example.com>
+Date: Tue, 26 May 2026 10:00:23 +0100
+Subject: Re: Appointments appearing one hour later in Google
+
+I've passed it to the developers with your example.
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+----------------------------------------
+
+From: Anneke de Vries <anneke@devriesphysio.example.com>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Wed, 16 Sep 2026 13:15:43 +0100
+Subject: Re: Appointments appearing one hour later in Google
+
+This is still happening, four months later. I subtract an hour in my head. My husband does not, and last week he booked the plumber into what he thought was my free afternoon.
+
+Met vriendelijke groet / kind regards
+Anneke de Vries
+
+On Tue, 26 May 2026 at 10:00, Dan Okafor <dan@quillslot.example.com> wrote:
+> I've passed it to the developers with your example.
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Anneke de Vries <anneke@devriesphysio.example.com>
+Date: Thu, 17 Sep 2026 09:30:17 +0100
+Subject: Re: Appointments appearing one hour later in Google
+
+Anneke, I'm picking this up from Dan. I can't find that anybody has worked on your example, and that's on me. I've raised it again as high.
+
+Until it's fixed, switching off the sync would stop the wrong times appearing, and nothing is deleted if you do.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Wed, 16 Sep 2026 at 13:15, Anneke de Vries <anneke@devriesphysio.example.com> wrote:
+> This is still happening, four months later. I subtract an hour in my head. My husband does not, and last week he booked the plumber into what he thought was my free afternoon.
+
+----------------------------------------
+
+From: Anneke de Vries <anneke@devriesphysio.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Thu, 17 Sep 2026 12:00:27 +0100
+Subject: Re: Appointments appearing one hour later in Google
+
+I'll leave it on. A wrong time is better than no time. But please actually tell me when it is done.
+
+Met vriendelijke groet / kind regards
+Anneke de Vries
+
+On Thu, 17 Sep 2026 at 09:30, Priya Raman <priya@quillslot.example.com> wrote:
+> Anneke, I'm picking this up from Dan. I can't find that anybody has worked on your example, and that's on me. I've raised it again as high.
+>
+> Until it's fixed, switching off the sync would stop the wrong times appearing, and nothing is deleted if you do.

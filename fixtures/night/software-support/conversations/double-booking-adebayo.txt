@@ -1,0 +1,126 @@
+From: Femi Adebayo <femi@femisbarbers.example.net>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Mon, 08 Jun 2026 18:20:57 +0100
+Subject: Double bookings and no shows - Femi's Barbers
+
+Dan, following the phone call. Writing it down so there is a record.
+
+Today at 5pm two men arrived for the same barber. One booked online. The other was in Kofi's Google calendar from last week. Your screen never showed it. This is the second time.
+
+Sent from my phone
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Femi Adebayo <femi@femisbarbers.example.net>
+Date: Tue, 09 Jun 2026 09:45:49 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+Femi, thanks. Kofi's Google connection had expired on 2 June. When that happens you should see a red banner and you didn't. I've reconnected him and filed the banner as a fault.
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+On Mon, 08 Jun 2026 at 18:20, Femi Adebayo <femi@femisbarbers.example.net> wrote:
+> Dan, following the phone call. Writing it down so there is a record.
+>
+> Today at 5pm two men arrived for the same barber. One booked online. The other was in Kofi's Google calendar from last week. Your screen never showed it. This is the second time.
+
+----------------------------------------
+
+From: Femi Adebayo <femi@femisbarbers.example.net>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Tue, 09 Jun 2026 10:10:28 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+So it stops working and tells nobody. How do I know tomorrow that it is working?
+
+Sent from my phone
+
+On Tue, 09 Jun 2026 at 09:45, Dan Okafor <dan@quillslot.example.com> wrote:
+> Femi, thanks. Kofi's Google connection had expired on 2 June. When that happens you should see a red banner and you didn't. I've reconnected him and filed the banner as a fault.
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Femi Adebayo <femi@femisbarbers.example.net>
+Date: Tue, 09 Jun 2026 14:33:13 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+Settings > Integrations shows "Last synced" with a time. If it's more than an hour old, reconnect. It isn't a good answer that you have to check it.
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+On Tue, 09 Jun 2026 at 10:10, Femi Adebayo <femi@femisbarbers.example.net> wrote:
+> So it stops working and tells nobody. How do I know tomorrow that it is working?
+
+----------------------------------------
+
+From: Femi Adebayo <femi@femisbarbers.example.net>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Sun, 02 Aug 2026 17:05:58 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+It happened again Friday. And Saturday two clients did not come and both say no text. I am spending my evenings doing what I pay the software to do.
+
+Sent from my phone
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Femi Adebayo <femi@femisbarbers.example.net>
+Date: Mon, 03 Aug 2026 11:00:17 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+Femi, Priya is going to ring you tomorrow at 2. From my side: the two Saturday texts show as sent to the supplier and not delivered. The Friday double booking is the same expired connection, and the banner fix hasn't shipped.
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+On Sun, 02 Aug 2026 at 17:05, Femi Adebayo <femi@femisbarbers.example.net> wrote:
+> It happened again Friday. And Saturday two clients did not come and both say no text. I am spending my evenings doing what I pay the software to do.
+
+----------------------------------------
+
+From: Femi Adebayo <femi@femisbarbers.example.net>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Sun, 13 Sep 2026 20:40:20 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+Two more no texts. If this is not sorted by October I will move. Three of us on your system, that's £39 a month you lose, and I will tell the other barbers on the street why.
+
+Sent from my phone
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Femi Adebayo <femi@femisbarbers.example.net>
+Date: Mon, 14 Sep 2026 09:15:33 +0100
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+Understood. The fault that was dropping messages is fixed as of this morning. You'll get your send report from Priya every Monday so you don't have to take our word for it.
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+On Sun, 13 Sep 2026 at 20:40, Femi Adebayo <femi@femisbarbers.example.net> wrote:
+> Two more no texts. If this is not sorted by October I will move. Three of us on your system, that's £39 a month you lose, and I will tell the other barbers on the street why.
+
+----------------------------------------
+
+From: Femi Adebayo <femi@femisbarbers.example.net>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Mon, 30 Nov 2026 19:00:59 +0000
+Subject: Re: Double bookings and no shows - Femi's Barbers
+
+For the record, the Monday reports have been clean three weeks. Calendar still not right but texts are fine.
+
+Sent from my phone
+
+On Mon, 14 Sep 2026 at 09:15, Dan Okafor <dan@quillslot.example.com> wrote:
+> Understood. The fault that was dropping messages is fixed as of this morning. You'll get your send report from Priya every Monday so you don't have to take our word for it.

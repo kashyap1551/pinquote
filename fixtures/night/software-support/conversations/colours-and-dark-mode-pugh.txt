@@ -1,0 +1,212 @@
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Mon, 23 Feb 2026 21:14:21 +0000
+Subject: The white screen. Again.
+
+Dear people,
+
+I have written twice on the chat and once by ticket. I will now write properly. The calendar is white. Blinding white. I stand under strip lights ten hours a day and then look at your white screen and by three o'clock I have a headache.
+
+Every program on my phone has a dark setting. Why doesn't yours?
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Gareth Pugh <gareth@pughsbarbers.example.com>
+Date: Tue, 24 Feb 2026 09:30:09 +0000
+Subject: Re: The white screen. Again.
+
+Morning Gareth,
+
+It's a fair ask and you aren't wrong about the glare. We don't have a dark theme and it isn't built yet. In the meantime most tablets have a "reduce white point" setting which takes the edge off.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Mon, 23 Feb 2026 at 21:14, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> Dear people,
+>
+> I have written twice on the chat and once by ticket. I will now write properly. The calendar is white. Blinding white. I stand under strip lights ten hours a day and then look at your white screen and by three o'clock I have a headache.
+>
+> Every program on my phone has a dark setting. Why doesn't yours?
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Tue, 24 Feb 2026 12:02:29 +0000
+Subject: Re: The white screen. Again.
+
+I don't want to reduce my white point. I want a black background.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+On Tue, 24 Feb 2026 at 09:30, Priya Raman <priya@quillslot.example.com> wrote:
+> Morning Gareth,
+>
+> It's a fair ask and you aren't wrong about the glare. We don't have a dark theme and it isn't built yet. In the meantime most tablets have a "reduce white point" setting which takes the edge off.
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Mon, 02 Mar 2026 20:55:39 +0000
+Subject: Re: The white screen. Again.
+
+Also the orange. Confirmed bookings are orange on white with white writing inside them. Who signed this off?
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+On Tue, 24 Feb 2026 at 12:02, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> I don't want to reduce my white point. I want a black background.
+
+----------------------------------------
+
+From: Dan Okafor <dan@quillslot.example.com>
+To: Gareth Pugh <gareth@pughsbarbers.example.com>
+Date: Tue, 03 Mar 2026 09:12:06 +0000
+Subject: Re: The white screen. Again.
+
+Hi Gareth, you can change the booking colours under Settings > Calendar > Colours. Navy with white writing reads well. I've set yours to that, say if you want it back.
+
+Dan
+--
+Dan Okafor | Quillslot support
+
+On Mon, 02 Mar 2026 at 20:55, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> Also the orange. Confirmed bookings are orange on white with white writing inside them. Who signed this off?
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Tue, 03 Mar 2026 13:40:30 +0000
+Subject: Re: The white screen. Again.
+
+Navy is better. The rest is still white.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+On Tue, 03 Mar 2026 at 09:12, Dan Okafor <dan@quillslot.example.com> wrote:
+> Hi Gareth, you can change the booking colours under Settings > Calendar > Colours. Navy with white writing reads well. I've set yours to that, say if you want it back.
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Dan Okafor <dan@quillslot.example.com>
+Date: Thu, 28 May 2026 22:03:07 +0100
+Subject: Re: The white screen. Again.
+
+It is nearly June and the sun comes straight through my window onto the tablet. White on white on white. The little flag might as well not be there.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+On Tue, 03 Mar 2026 at 13:40, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> Navy is better. The rest is still white.
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Gareth Pugh <gareth@pughsbarbers.example.com>
+Date: Fri, 29 May 2026 08:50:44 +0100
+Subject: Re: The white screen. Again.
+
+Noted, Gareth. I've added the flag contrast as a bug in its own right, because that one isn't a matter of taste.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Thu, 28 May 2026 at 22:03, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> It is nearly June and the sun comes straight through my window onto the tablet. White on white on white. The little flag might as well not be there.
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Wed, 08 Jul 2026 19:30:42 +0100
+Subject: Re: The white screen. Again.
+
+Your newsletter says exciting new features. Exciting for who.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+On Fri, 29 May 2026 at 08:50, Priya Raman <priya@quillslot.example.com> wrote:
+> Noted, Gareth. I've added the flag contrast as a bug in its own right, because that one isn't a matter of taste.
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Fri, 04 Sep 2026 18:11:33 +0100
+Subject: Re: The white screen. Again.
+
+Eight months. I could have painted every screen in the shop black by now.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Gareth Pugh <gareth@pughsbarbers.example.com>
+Date: Mon, 07 Sep 2026 09:00:01 +0100
+Subject: Re: The white screen. Again.
+
+You could. I'd advise against it, the card reader would suffer. It is still not scheduled and I'm not going to pretend otherwise. You are, I should say, the only shop that has asked more than once.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Mon, 07 Sep 2026 12:20:10 +0100
+Subject: Re: The white screen. Again.
+
+Then they are all suffering in silence.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+----------------------------------------
+
+From: Gareth Pugh <gareth@pughsbarbers.example.com>
+To: Priya Raman <priya@quillslot.example.com>
+Date: Tue, 01 Dec 2026 08:15:13 +0000
+Subject: Re: The white screen. Again.
+
+Merry December. All I want for Christmas is a dark screen. Everything else you do is fine, the bookings work, my lads like it, the texts go. Just the white.
+
+G. Pugh
+Pugh's Barbers - walk ins welcome
+
+On Mon, 07 Sep 2026 at 12:20, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> Then they are all suffering in silence.
+
+----------------------------------------
+
+From: Priya Raman <priya@quillslot.example.com>
+To: Gareth Pugh <gareth@pughsbarbers.example.com>
+Date: Tue, 01 Dec 2026 10:05:15 +0000
+Subject: Re: The white screen. Again.
+
+It's gone on the wall above my desk. Merry Christmas to you and the lads.
+
+Priya Raman
+Head of Support, Quillslot
+Mon-Fri 8.30 to 5.30
+
+On Tue, 01 Dec 2026 at 08:15, Gareth Pugh <gareth@pughsbarbers.example.com> wrote:
+> Merry December. All I want for Christmas is a dark screen. Everything else you do is fine, the bookings work, my lads like it, the texts go. Just the white.

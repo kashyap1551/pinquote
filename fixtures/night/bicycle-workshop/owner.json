@@ -1,0 +1,341 @@
+{
+ "name": "Hollow Lane Cycles, 3 people",
+ "description": "I run a small bicycle repair workshop: me, one mechanic and a Saturday helper. We service and repair everyday bikes, kids' bikes and tandems for people who live nearby, and e-bikes apart from the motor and battery. A service is £55 and a gear tune £30 plus parts. We give a price and a day at drop-off, and we promise to ask before doing anything that costs more. Most people book by WhatsApp on my phone. Why do people not come back?",
+ "people": [
+  [
+   "Marnie Rusk",
+   "service"
+  ],
+  [
+   "Deniz Aydin",
+   "service"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "late",
+   "title": "Bikes not ready on the promised day, with no word sent",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "price",
+   "title": "The bill is higher than the price given and nobody asked first",
+   "fix": "promise",
+   "question": "Will you ask me before doing extra work?",
+   "fact": "Yes. We promise to ask before doing anything that costs more."
+  },
+  {
+   "id": "replies",
+   "title": "Booking and price messages are left unanswered",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "ebike",
+   "title": "Whether e-bikes are serviced",
+   "fix": "missing_answer",
+   "question": "Do you service e-bikes?",
+   "fact": "Yes, everything apart from the motor and battery."
+  },
+  {
+   "id": "scratch",
+   "title": "A frame was scratched during a repair",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "card",
+   "title": "Card reader broken, cash only (replaced in April)",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "file": "WhatsApp Chat with Tom Ashby.txt",
+   "quote": "just walked down and its still on the hook with no wheel on??",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Tom Ashby.txt",
+   "quote": "I wouldnt mind but nobody told me. I left work early to get here before you shut",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Tom Ashby.txt",
+   "quote": "So sorry Tom, we got snowed under. Should be tomorrow lunchtime",
+   "problem": "late",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Tom Ashby.txt",
+   "quote": "not to worry, its been 5 days. halfords can do it today",
+   "problem": "replies",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat - Sunita Bhatt.zip",
+   "quote": "I've now got to get the bus all weekend and Monday and it's two buses",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat - Sunita Bhatt.zip",
+   "quote": "Sorry meant to message, waiting on a spoke. Monday!",
+   "problem": "late",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat - Sunita Bhatt.zip",
+   "quote": "I'm really sorry. Monday first thing promise",
+   "problem": "late",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat - Sunita Bhatt.zip",
+   "quote": "That's twice you've given me a day and it's not been done.",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Ade Balogun.txt",
+   "quote": "Gear tune is 30 plus any cables. Call it 45 tops",
+   "problem": "price",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Ade Balogun.txt",
+   "quote": "Cassette was worn out so Deniz swapped it, and the chain. It needed doing",
+   "problem": "price",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Ade Balogun.txt",
+   "quote": "Maybe it did but you should've asked me first.",
+   "problem": "price",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Ade Balogun.txt",
+   "quote": "We can't really take it back off now",
+   "problem": "price",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Fran Whitlock.txt",
+   "quote": "Do you service e-bikes? Mine's making a clunking noise when I pedal",
+   "problem": "ebike",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Fran Whitlock.txt",
+   "quote": "I've messaged a couple of times and heard nothing.",
+   "problem": "replies",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Fran Whitlock.txt",
+   "quote": "Don't worry, I've taken it to the place by the station.",
+   "problem": "replies",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Fran Whitlock.txt",
+   "quote": "We do do e bikes just not the motor or battery",
+   "problem": "ebike",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with +44 7700 900418.txt",
+   "quote": "nevermind got it done somewhere else. might want to check your messages",
+   "problem": "replies",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with +44 7700 900418.txt",
+   "quote": "hi how much to true a front wheel",
+   "problem": "replies",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Hattie Crewe.txt",
+   "quote": "was a bit shocked it was £74 though",
+   "problem": "price",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Hattie Crewe.txt",
+   "quote": "fair enough but I'd have liked a message first.",
+   "problem": "price",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Hattie Crewe.txt",
+   "quote": "New cables inner and outer, yours were rusty",
+   "problem": "price",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Tandem Dawn & Col.txt",
+   "quote": "The ride is SUNDAY. Why are we only hearing this now, standing outside the shop?",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Tandem Dawn & Col.txt",
+   "quote": "hi its Deniz, sorry not finished, rear hub needed a bearing and it hasnt come",
+   "problem": "late",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Tandem Dawn & Col.txt",
+   "quote": "Dawn I'm so sorry, I should have rung on Wednesday when we knew.",
+   "problem": "late",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Ruairi.txt",
+   "quote": "Ha. Probably pads, maybe rotors. Say 60 worst case",
+   "problem": "price",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Ruairi.txt",
+   "quote": "Rotors were fine so it came in under, only charged you for the pads.",
+   "problem": "price",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Jamal Idris.txt",
+   "quote": "Cash only today sorry, card machine's died",
+   "problem": "card",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Jamal Idris.txt",
+   "quote": "had to walk all the way to the cashpoint by the co-op in the rain",
+   "problem": "card",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Jamal Idris.txt",
+   "quote": "New card reader's in btw, no more wet walks",
+   "problem": "card",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat - Bea Lindqvist.zip",
+   "quote": "Probably a cable, about forty quid. Drop it in",
+   "problem": "price",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat - Bea Lindqvist.zip",
+   "quote": "It's an eight year old's bike, I honestly might not have bothered at that price.",
+   "problem": "price",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat - Bea Lindqvist.zip",
+   "quote": "also could you send a text when things are ready",
+   "problem": "late",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Lottie Marsh.txt",
+   "quote": "there's a long scratch down the top tube that wasn't there before",
+   "problem": "scratch",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Lottie Marsh.txt",
+   "quote": "It's my mum's old bike so I'm a bit upset about it tbh",
+   "problem": "scratch",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Lottie Marsh.txt",
+   "quote": "I've ordered touch up paint in the right red and there's a free service for you in spring",
+   "problem": "scratch",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+From: Oliver Penn <o.penn@example.com>
+To: info@larchmont.example.com
+Date: 1 July 2026 09:00
+Subject: Keys and meter reading
+
+Morning, I move in on Friday. What time can I collect the keys? Also do you need me to send the meter readings or do you take them?
+
+----------------------------------------
+
+From: Scott Rigby <scott.rigby@larchmont.example.com>
+To: Oliver Penn <o.penn@example.com>
+Date: 1 July 2026 09:34
+Subject: RE: Keys and meter reading
+
+Hi Oliver, keys from 11am Friday at the office. We take the readings at check in and send you a copy.
+
+----------------------------------------
+
+From: Oliver Penn <o.penn@example.com>
+To: Scott Rigby <scott.rigby@larchmont.example.com>
+Date: 1 July 2026 09:36
+Subject: RE: RE: Keys and meter reading
+
+Great, see you Friday.

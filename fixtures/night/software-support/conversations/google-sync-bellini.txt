@@ -1,0 +1,144 @@
+From: Marco Bellini <marco@bellinitattoo.example.net>
+To: Quillslot Support <support@quillslot.example.com>
+Date: Tue, 14 Apr 2026 19:22:50 +0100
+Subject: Cancelled clients still showing in Google
+
+Hello,
+
+My business partner does not use your app. She looks at our shared Google calendar, which your sync fills. When a client cancels on your booking page, the slot becomes free with you but the appointment stays in Google. So she thinks I am busy and she sends people away.
+
+Yesterday this cost us two walk-ins. Please look.
+
+Marco
+Bellini Tattoo
+
+----------------------------------------
+
+From: Theo Lindqvist <theo@quillslot.example.com>
+To: Marco Bellini <marco@bellinitattoo.example.net>
+Date: Wed, 15 Apr 2026 09:10:03 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+Hi Marco,
+
+Thanks, that's a very clear description. I've tested it on a copy of your account and I see the same: cancellations made by the client are not passed to Google, cancellations made by you are.
+
+I've logged it with the developers. Until it's fixed, the Cancellations list on your dashboard shows anything freed in the last 7 days.
+
+Best,
+Theo
+
+On Tue, 14 Apr 2026 at 19:22, Marco Bellini <marco@bellinitattoo.example.net> wrote:
+> Hello,
+>
+> My business partner does not use your app. She looks at our shared Google calendar, which your sync fills. When a client cancels on your booking page, the slot becomes free with you but the appointment stays in Google. So she thinks I am busy and she sends people away.
+>
+> Yesterday this cost us two walk-ins. Please look.
+
+----------------------------------------
+
+From: Marco Bellini <marco@bellinitattoo.example.net>
+To: Theo Lindqvist <theo@quillslot.example.com>
+Date: Wed, 15 Apr 2026 09:48:25 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+She will not check a dashboard. That is the whole reason for the calendar. When will it be fixed?
+
+Marco
+Bellini Tattoo
+
+On Wed, 15 Apr 2026 at 09:10, Theo Lindqvist <theo@quillslot.example.com> wrote:
+> Hi Marco,
+>
+> Thanks, that's a very clear description. I've tested it on a copy of your account and I see the same: cancellations made by the client are not passed to Google, cancellations made by you are.
+>
+> I've logged it with the developers. Until it's fixed, the Cancellations list on your dashboard shows anything freed in the last 7 days.
+
+----------------------------------------
+
+From: Theo Lindqvist <theo@quillslot.example.com>
+To: Marco Bellini <marco@bellinitattoo.example.net>
+Date: Wed, 15 Apr 2026 12:30:38 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+I don't have a date to give you. I know that's not what you want to hear.
+
+Best,
+Theo
+
+On Wed, 15 Apr 2026 at 09:48, Marco Bellini <marco@bellinitattoo.example.net> wrote:
+> She will not check a dashboard. That is the whole reason for the calendar. When will it be fixed?
+
+----------------------------------------
+
+From: Marco Bellini <marco@bellinitattoo.example.net>
+To: Theo Lindqvist <theo@quillslot.example.com>
+Date: Thu, 09 Jul 2026 18:04:46 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+Theo, it is three months. Saturday she turned away a man who wanted a full back piece consultation. He has gone to another studio. Is anybody working on this?
+
+Marco
+Bellini Tattoo
+
+On Wed, 15 Apr 2026 at 12:30, Theo Lindqvist <theo@quillslot.example.com> wrote:
+> I don't have a date to give you. I know that's not what you want to hear.
+
+----------------------------------------
+
+From: Theo Lindqvist <theo@quillslot.example.com>
+To: Marco Bellini <marco@bellinitattoo.example.net>
+Date: Fri, 10 Jul 2026 10:15:51 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+Marco, it is on the list for this quarter. I've added what happened on Saturday to it, with the value of the work.
+
+Best,
+Theo
+
+On Thu, 09 Jul 2026 at 18:04, Marco Bellini <marco@bellinitattoo.example.net> wrote:
+> Theo, it is three months. Saturday she turned away a man who wanted a full back piece consultation. He has gone to another studio. Is anybody working on this?
+
+----------------------------------------
+
+From: Marco Bellini <marco@bellinitattoo.example.net>
+To: Theo Lindqvist <theo@quillslot.example.com>
+Date: Wed, 14 Oct 2026 20:31:52 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+Six months now. I am paying £39 a month for a sync that only syncs half.
+
+Marco
+Bellini Tattoo
+
+On Fri, 10 Jul 2026 at 10:15, Theo Lindqvist <theo@quillslot.example.com> wrote:
+> Marco, it is on the list for this quarter. I've added what happened on Saturday to it, with the value of the work.
+
+----------------------------------------
+
+From: Theo Lindqvist <theo@quillslot.example.com>
+To: Marco Bellini <marco@bellinitattoo.example.net>
+Date: Thu, 15 Oct 2026 09:02:54 +0100
+Subject: Re: Cancelled clients still showing in Google
+
+The fix is written and being tested. I expect it in your account by the end of November, and I will message you the day it goes live.
+
+I've also credited you three months. That should have been offered to you long before today.
+
+Best,
+Theo
+
+On Wed, 14 Oct 2026 at 20:31, Marco Bellini <marco@bellinitattoo.example.net> wrote:
+> Six months now. I am paying £39 a month for a sync that only syncs half.
+
+----------------------------------------
+
+From: Marco Bellini <marco@bellinitattoo.example.net>
+To: Theo Lindqvist <theo@quillslot.example.com>
+Date: Tue, 15 Dec 2026 21:12:25 +0000
+Subject: Re: Cancelled clients still showing in Google
+
+It is December and not November, but I tested tonight: I cancelled as a client and it left Google in one minute. Finally.
+
+Marco
+Bellini Tattoo
