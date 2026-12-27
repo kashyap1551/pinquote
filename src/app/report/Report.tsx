@@ -6,7 +6,7 @@ import { markOf, newSince, type FixMark } from "../../lib/business/followup";
 import { inOrder, type Problem } from "../../lib/business/report";
 import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
-import { modelOf, twoQuotes, type Model, type Study } from "../../live/business";
+import { modelOf, numbered, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
 import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, withOneNotes, coverOf } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
@@ -182,8 +182,11 @@ export function useNotes(owner: Owner) {
 }
 
 export function Report({ study, owner, heading, note, load, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; children?: ReactNode }) {
-  const model = useMemo(() => modelOf(study), [study]);
-  const own = useMemo(() => () => Promise.resolve(Object.fromEntries(study.conversations.map((c) => [c.id, c.lines]))), [study]);
+  // Off until ticked: the report, its download and its page to print show customers by number instead of by name.
+  const [hidden, setHidden] = useState(false);
+  const seen = useMemo(() => (hidden ? numbered(study) : study), [study, hidden]);
+  const model = useMemo(() => modelOf(seen), [seen]);
+  const own = useMemo(() => () => Promise.resolve(Object.fromEntries(seen.conversations.map((c) => [c.id, c.lines]))), [seen]);
   const address = useAddress();
   const { notes, unreadable } = useNotes(owner);
   const [saved, setSaved] = useState(true);
@@ -226,6 +229,14 @@ export function Report({ study, owner, heading, note, load, made = false, childr
         </div>
       )}
       <p className="text-ink-2">{note}</p>
+      {owner === "own" && !flat && (
+        <label className="flex items-start gap-3 print:hidden">
+          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--accent)" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+          <span>
+            {REPORT.hideNames} <span className="k-meta">{REPORT.hideNamesHint}</span>
+          </span>
+        </label>
+      )}
       {/* A long table: said at the top too, so that nobody takes the part for the whole. */}
       {(study.outside?.over ?? 0) > 0 && <p className="k-problem">{REPORT.onlyPart(study.conversations.length, study.conversations.length + study.outside!.over)}</p>}
       {study.failed > 0 && <p className="k-problem">{REPORT.notRead(study.failed)}</p>}

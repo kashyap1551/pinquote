@@ -536,6 +536,7 @@ export const REPORT = {
   report: "Problems",
   // The sentence at the top.
   first: (title: string, customers: string) => `The most important thing: ${title}. It came up with ${customers}.`,
+  tied: (title: string, customers: string) => `Among the biggest things: ${title}. It came up with ${customers}.`,
   noneTitle: "Nothing here costs you customers again and again.",
   none: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, no problem came up with two or more customers.`,
   onePersonTitle: "No problem here belongs to the whole business.",
@@ -567,6 +568,9 @@ export const REPORT = {
   with: (customer: string) => `with ${customer}`,
   // PQ-70: a customer who is only a phone number or an address in the file.
   unnamed: (n: number) => `Customer ${n} without a name`,
+  numbered: (n: number) => `Customer ${n}`,
+  hideNames: "Hide customers’ names",
+  hideNamesHint: "For showing the report to your team. Names inside the words stay as written.",
   allQuotes: (n: number) => `All ${n} quotes`,
   open: "Show in the conversation",
   conversation: (customer: string) => `Conversation with ${customer}`,

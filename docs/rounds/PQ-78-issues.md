@@ -115,3 +115,25 @@ Eight invented people: the six, a dog groomer and a driving school. The walks ra
 | 62 | 3 | driving school | An instructor whom customers name is recognisable, shown as a business problem | a complaint about treatment, or a review, now counts for the person it names. A call with another of ours on the line does not |
 | 65 | 3 | hotel, property manager | A saved email's subject was counted as the customer | repaired: the sender is the customer |\n| 63 | 2 | sales, hotel | In the headline face the figure 1 looks like a letter l | open: the face is the approved look; the owner decides |
 | 64 | 2 | all | Other 2s: ties in the order not said, a repaired problem has no "last heard", quotes in other languages have no translation, one employee guessable where one person is in a role, "1 file could not be used" does not say which | open |
+
+## Third look (PQ-83): fresh helpers on the code with 49 to 65 repaired
+
+The builder had lowered four severities without a fresh judge. Two new helpers judged the pictures again. Their marks stand here as they gave them.
+
+| How bad | Who | What | Now |
+|---|---|---|---|
+| 4 | all four with own files | Your own files need an access code | open: the owner's choice, it keeps paid reading in hand |
+| 4 | bicycle | "No problem here belongs to the whole business", and every answer in the closed line | open: the owner's rule 15. One person answers everything, so nothing may be shown as the business's. The lowering to 2 was wrong |
+| 3 | bicycle | The closed line has no quotes, links or fix | open: the same rule |
+| 3 | head of support | 60 of 210 are read | open: the limit of one report. The threads that the table pushed out are now kept (repaired) |
+| 3 | property manager | The privacy page opens as the demo's page | open in part: the consent's link now lands on the report's part. The page's order is held by older tests |
+| 3 | property manager | Bank, health and money go as written, and no line can be edited | open: editing lines was not built |
+| 3 | sales manager | Customers' names let a team guess who answered | repaired: a switch, "Hide customers' names", off until ticked. Not judged again |
+| 3 | product manager | "The most important thing" over a three-way tie | repaired: "Among the biggest things". Not judged again |
+| 3 | driving school | "Gareth Pollinger" and "GazP" are two customers | open: code cannot know a nickname |
+| 3 | driving school | The phone problem practically names one instructor, and says "2 of your 3 people" | repaired: the walk's own data now puts it in the private line. Checked by the builder by running the counting, not by a fresh helper |
+
+So the bar "0 problems of severity 3 or 4" is **not met**.
+
+Part 6 (saved emails) was begun when the only 3 or 4 of the first walk that was not repaired was the saved email itself. Those repairs had not yet been walked again, and number 5 (the bicycle) turned out not to be repaired.
+

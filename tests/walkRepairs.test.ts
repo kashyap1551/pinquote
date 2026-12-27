@@ -5,8 +5,8 @@ import type { Member } from "@/lib/business/team";
 import { handleRead } from "@/lib/business/handler";
 import { tableTalks } from "@/lib/transcript/table";
 import { addFiles } from "@/live/files";
-import { alsoOurs, asItIs, canReadAsIs, choose, fullName, isFirm, modelOf, needsOf, NO_WORK, readBody, seenWith, studyOf, type Work } from "@/live/business";
-import { coverOf } from "@/live/reportText";
+import { alsoOurs, asItIs, canReadAsIs, choose, fullName, isFirm, numbered, modelOf, needsOf, NO_WORK, readBody, seenWith, studyOf, type Work } from "@/live/business";
+import { coverOf, headline } from "@/live/reportText";
 import { CODE_HEADER } from "@/lib/live/limits";
 
 // What the walks of PQ-78 found, held by a test (PQ-81). Every name is invented.
@@ -79,6 +79,15 @@ describe("what the list leaves out", () => {
     expect([entries.length, leftOut, entries[0].file, entries.at(-1)!.file]).toEqual([60, 10, "tickets.csv, T10", "tickets.csv, T69"]);
     const study = studyOf({ ...NO_WORK, entries, leftOut, unused: 2, people: team, read: Object.fromEntries(entries.map((e) => [e.key, { moments: [], dropped: 0 }])) });
     expect(coverOf(modelOf(study))).toEqual(["The conversations are from 11 January 2026 to 11 March 2026.", "10 conversations did not fit in one report and are not counted. Of a long table the newest are kept.", "2 files or rows could not be used and are not counted."]);
+  });
+});
+
+describe("a long table beside single files", () => {
+  it("leaves them their places, whichever is listed first", async () => {
+    const rows = Array.from({ length: 70 }, (_, i) => `T${i},2026-01-01 10:00,Guest ${i},It broke\nT${i},2026-01-01 10:05,Ana Silva,Sorry`);
+    const threads = ["refund.txt", "reminders.txt", "setting-up.txt"].map((name, i) => file(name, `Dana: Question ${i}?\nAna Silva: Answer ${i}.\nDana: Thanks ${i}.`));
+    const { entries, leftOut } = await addFiles([], [file("a.csv", `ticket,time,author,message\n${rows.join("\n")}`), ...threads], team);
+    expect([entries.length, leftOut, entries.filter((entry) => entry.file.endsWith(".txt")).length]).toEqual([60, 13, 3]);
   });
 });
 
@@ -206,5 +215,26 @@ describe("one of ours whom customers name", () => {
     expect(await of("reviews.csv", "Date,Name,Rating,Text\n2026-01-02,Dana Kay,2,A phone call in my lesson. That was Craig.\n2026-01-03,Mo Lind,5,Fine.", "A phone call in my lesson.", "L1")).toEqual(["Craig Dunmore"]);
     expect(await of("2026-03-02 call Jo Hart.txt", call("He was texting on the hill."), "He was texting on the hill.", "L4")).toEqual(["Craig Dunmore"]);
     expect(await of("2026-03-02 call Jo Hart.txt", call("The price went up twice."), "The price went up twice.", "L4")).toEqual([undefined]);
+    // Two of ours named: "he" is the one said last before the complaint.
+    const two = call("He was texting on the hill.").replace("I have lessons with Craig.", "I have lessons with Craig.").replace("Ana Silva: Yes.", "Ana Silva: Yes.") + "Jo Hart: Can I swap to Ana?\n";
+    expect(await of("2026-03-02 call Jo Hart.txt", two, "He was texting on the hill.", "L4")).toEqual(["Craig Dunmore"]);
+  });
+});
+
+describe("customers' names hidden", () => {
+  it("are numbers, one for each customer, and the counts stay", () => {
+    const conversations = ["Dana Kay", "Mo Lind", "dana kay"].map((customer, i) => ({ id: `c${i}`, type: "service" as const, date: "", result: "" as const, customer, person: "", lines: [{ id: "L1", speaker: customer, role: "customer" as const, text: "Late." }] }));
+    const study = { team, conversations, moments: [], groups: [], dropped: 0, failed: 0 };
+    const shown = numbered(study).conversations;
+    expect(shown.map((c) => [c.customer, c.lines[0].speaker])).toEqual([["Customer 1", "Customer 1"], ["Customer 2", "Customer 2"], ["Customer 1", "Customer 1"]]);
+    expect(study.conversations[0].customer).toBe("Dana Kay");
+  });
+});
+
+describe("a tie at the top", () => {
+  it("names no one problem as the most important", () => {
+    const problem = (title: string, customers: number) => ({ title, customers: Array(customers).fill("x"), lostCustomers: 0 });
+    const model = (top: unknown[]) => ({ top, report: { onePerson: [] } }) as never;
+    expect([headline(model([problem("Late", 3), problem("Price", 3)])), headline(model([problem("Late", 4), problem("Price", 3)]))].map((line) => line.split(":")[0])).toEqual(["Among the biggest things", "The most important thing"]);
   });
 });

@@ -411,7 +411,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
           <p className="k-meta">{WORK.consentNote}</p>
           <p className="k-meta">{WORK.consentRest}</p>
           <p>
-            <a href="/privacy" target="_blank" rel="noopener" className="ds-link">
+            <a href="/privacy#report" target="_blank" rel="noopener" className="ds-link">
               {LIVE.privacyLink}
             </a>
           </p>

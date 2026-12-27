@@ -408,6 +408,10 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 380 | This is a mail you sent, so the customer's words are not in it. Add the mail they sent. | Your report, a row of the list, fault | PQ-83 |
 | 381 | Only {n} of your {all} conversations are in this report: the newest of a long table. | Your report, at the top | PQ-83 |
 | 382 | Everything else in a line goes as written, also bank, health or money details. | Your report, above the button that reads | PQ-83 |
+| 383 | Customer {n} | Your report, under the first line | PQ-83 |
+| 384 | Hide customers’ names | Your report, under the first line | PQ-83 |
+| 385 | For showing the report to your team. Names inside the words stay as written. | Your report, under the first line | PQ-83 |
+| 386 | Among the biggest things: {problem}. It came up with {customers}. | The report’s headline, when two problems weigh the same | PQ-83 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

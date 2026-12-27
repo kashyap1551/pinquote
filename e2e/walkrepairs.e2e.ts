@@ -45,6 +45,30 @@ test("a saved email is read, names what was attached, and the steps to get one a
   await accessible(page);
 });
 
+test("customers' names can be hidden on one's own report, and are shown until then", async ({ page }) => {
+  await page.route("**/api/business/read", (route) => {
+    const { conversation } = route.request().postDataJSON() as { conversation: { lines: { text: string }[] } };
+    return route.fulfill({ json: { dropped: 0, moments: [{ kind: "problem", who: "customer", quote: conversation.lines[0].text, lines: ["L1"], summary: "Late.", severity: "high" }] } });
+  });
+  await page.route("**/api/business/group", (route) => {
+    const { moments } = route.request().postDataJSON() as { moments: { id: string }[] };
+    return route.fulfill({ json: { groups: [{ title: "Bikes are late", fix: "offer", momentIds: moments.map((m) => m.id), question: "", fact: "" }] } });
+  });
+  await page.goto("/report");
+  await page.getByLabel(WORK.description).fill("We repair bicycles.\n\nOur team: Ana Silva (service)");
+  const chat = (who: string, day: string) => upload(`WhatsApp Chat with ${who}.txt`, `[${day}, 10:00] ${who}: My bike is late, ${who.length} days.\n[${day}, 10:05] Ana Silva: Sorry.\n[${day}, 10:09] ${who}: Again.`);
+  await page.getByLabel(WORK.add(60)).setInputFiles([chat("Dana Kay", "2026-03-02"), chat("Mo Lindqvist", "2026-04-09")]);
+  await page.getByLabel(WORK.consent).check();
+  await page.getByLabel("Access code").first().fill("invented-code-0123456789");
+  await page.locator('section[aria-labelledby="read"] button.k-btn').click();
+  const report = page.locator("[data-report]");
+  await expect(report.getByText("Dana Kay").first()).toBeVisible();
+  await page.getByLabel(REPORT.hideNames).check();
+  await expect(report.getByText("Dana Kay")).toHaveCount(0);
+  await expect(report.getByText(REPORT.numbered(1)).first()).toBeVisible();
+  await accessible(page);
+});
+
 test("the headers are on every page", async ({ request }) => {
   const headers = (await request.get("/report")).headers();
   expect([headers["x-frame-options"], headers["x-content-type-options"], headers["x-powered-by"]]).toEqual(["DENY", "nosniff", undefined]);

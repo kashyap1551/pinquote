@@ -105,7 +105,7 @@ type IsRead = (key: string) => boolean;
 export function place(entries: readonly Entry[], found: readonly Found[], isRead: IsRead = () => false): { entries: Entry[]; leftOut: number } {
   let list = [...entries];
   let leftOut = 0;
-  for (const { file, bad, drafts } of found) {
+  for (const [at, { file, bad, drafts }] of found.entries()) {
     // The parts of a divided chat are one; the conversations of a table are not.
     const talks: Draft[][] = bad ? [] : drafts.length > 1 && drafts[1].file === drafts[0].file ? [drafts] : drafts.map((draft) => [draft]);
     if (bad) {
@@ -117,7 +117,9 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
     const numbers = new Set(talks.length > MAX_COMPARED ? list.map((entry) => ticketOf(entry.file)).filter(Boolean) : []);
     // More than the list holds: the newest are kept, in the table's own order. shortcut: by the last day of each; without days, the first ones.
     const lastDay = (parts: Draft[]) => parts.flatMap((part) => part.turns.map((turn) => dateIn(turn.start ?? ""))).sort().at(-1) ?? "";
-    const space = Math.max(0, MAX_FILES - list.length);
+    // A long table takes only the room that the files after it leave: a single thread is not pushed out by its thousandth row.
+    const others = found.slice(at + 1).filter((one) => one.drafts.length === 1 || (one.drafts.length > 1 && one.drafts[1].file === one.drafts[0].file)).length;
+    const space = Math.max(0, MAX_FILES - list.length - others);
     const newest = talks.length > 1 && talks.length > space ? new Set(talks.map((parts, i) => ({ i, day: lastDay(parts) })).sort((a, b) => b.day.localeCompare(a.day) || a.i - b.i).slice(0, space).map(({ i }) => i)) : null;
     for (const [n, parts] of talks.entries()) {
       // One that did not make it in is left out, unless it is one that is there and may have grown.

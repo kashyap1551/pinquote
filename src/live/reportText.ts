@@ -46,7 +46,9 @@ export function coverOf({ study }: Model): string[] {
 
 export const headline = (model: Model): string => {
   const [first] = model.top;
-  return first ? REPORT.first(first.title, REPORT.customers(first.customers.length, first.lostCustomers)) : model.report.onePerson.length > 0 ? REPORT.onePersonTitle : REPORT.noneTitle;
+  // With the next one weighing as much, no one of them is "the" most important.
+  const weight = (problem?: Problem) => (problem ? problem.customers.length + problem.lostCustomers : 0);
+  return first ? (weight(model.top[1]) === weight(first) ? REPORT.tied : REPORT.first)(first.title, REPORT.customers(first.customers.length, first.lostCustomers)) : model.report.onePerson.length > 0 ? REPORT.onePersonTitle : REPORT.noneTitle;
 };
 
 /** The sentence under it when there is no main problem. */

@@ -6,7 +6,7 @@ The speed numbers are Google's limits for "good". What stands here is one comput
 
 | What | Bar | Before | After |
 |---|---|---|---|
-| Problems that are big or stop a person (3 and 4) after the second walk | 0 | not walked yet | **Not met: 2 open**, both the owner's choice: your own files need an access code (56), and quotes show the customer's name (60). The last repairs were judged from pictures by the builder, not by a fresh helper |
+| Problems that are big or stop a person (3 and 4) after the second walk | 0 | not walked yet | **Not met.** Fresh helpers on the last walk but one still found two 4s (access code, the bicycle's closed line) and several 3s. Three were repaired after that and not judged again; the list is at the end of `docs/rounds/PQ-78-issues.md` |
 | Accessibility scan (axe), every state, light and dark, phone and computer | 0 findings | 0 findings in 152 scans of 38 states. States that need a finished report of one's own, a run in progress or a fault are not among them | 0 findings in 152 scans of 38 states. The browser tests scan further states of one's own report, also with 0 |
 | Keyboard: every stop shows a focus ring and nothing covers it | all yes | 0 of 1,221 stops without (computer) | 0 of 1,226 stops without (computer) |
 | Text at 200% | yes | Browser zoom at 200%: nothing sticks out. **Browser text size at 200%: most text stays as small as before** (38 of 38 states), because type is set in pixels | Not met, as before: browser zoom is fine, **browser text size leaves most text as small** (38 of 38 states). Type in pixels was not changed tonight |

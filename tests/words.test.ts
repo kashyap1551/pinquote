@@ -19,6 +19,7 @@ import approvedWords from "./fixtures/approved-words.json";
 const SAMPLES: Record<string, unknown[][]> = {
   "WORK.allAsTheyAre": [["{n}"]],
   "REPORT.onlyPart": [["{n}", "{all}"]],
+  "REPORT.numbered": [["{n}"]],
   "WORK.attached": [["{names}"]],
   "REPORT.period": [["{date}", "{date}"]],
   "REPORT.over": [[1], ["{n}"]],
@@ -77,6 +78,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "REPORT.leftOut": [[1], ["{n}"]],
   "REPORT.notRead": [[1], ["{n}"]],
   "REPORT.first": [["{problem}", "{customers}"]],
+  "REPORT.tied": [["{problem}", "{customers}"]],
   "REPORT.none": [[1], ["{n}"]],
   "REPORT.customers": [[1, 0], [1, 1], ["{n}", 0], ["{n}", "{n}"], ["{n}", "{lost}"]],
   "REPORT.salesCalls": [[1, 1], ["{n}", "{n}"]],

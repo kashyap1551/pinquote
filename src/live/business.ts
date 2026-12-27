@@ -201,15 +201,16 @@ const personIn = <T extends { person?: string }>(one: T, description: string, te
  * a form is read whole. With one of ours on the line, a name said in passing moves nothing: only a complaint about how they were treated, or
  * words that say "he" or "she", are moved.
  */
-function namedIn<T extends { who: string; kind: string; quote: string; person?: string }>(moment: T, lines: readonly Line[], team: readonly Member[]): T {
+function namedIn<T extends { who: string; kind: string; quote: string; lines: readonly string[]; person?: string }>(moment: T, lines: readonly Line[], team: readonly Member[]): T {
   if (moment.who !== "customer") return moment;
   const speaking = new Set(lines.flatMap((line) => memberOf(line.speaker, team)?.member.name ?? []));
   const treated = moment.kind === "poor_handling" || /\b(he|she|him|her|his|hers)\b/i.test(moment.quote);
   if (speaking.size > 0 && !treated) return moment;
   const named = (text: string) => team.filter((member) => !speaking.has(member.name) && hideTeam(text, [member]) !== text);
-  const quoted = named(moment.quote);
-  const found = quoted.length > 0 ? quoted : named(lines.filter((line) => line.role === "customer").map((line) => line.text).join("\n"));
-  return found.length === 1 ? { ...moment, person: found[0].name } : moment;
+  // The quote's own line first, then what the customer said before it: "he" is the one named last.
+  const before = lines.slice(0, lines.findIndex((line) => line.id === moment.lines.at(-1)) + 1).filter((line) => line.role === "customer");
+  const found = [moment.quote, ...before.map((line) => line.text).reverse()].map(named).find((names) => names.length > 0);
+  return found?.length === 1 ? { ...moment, person: found[0].name } : moment;
 }
 
 /** "G. Pollinger" is Gareth Pollinger, when no other customer could be. */
@@ -221,6 +222,16 @@ export function fullName(name: string, all: readonly string[]): string {
     return first.replace(/\.$/, "").length > 1 && fold(rest.join(" ")) === fold(last) && fold(first)[0] === fold(initial);
   });
   return new Set(found.map(customerKey)).size === 1 ? found[0] : name;
+}
+
+/** The same report with its customers as "Customer 1", "Customer 2", for showing it to the team. The words inside the conversations stay. */
+export function numbered(study: Study): Study {
+  const keys = [...new Set(study.conversations.map((c) => customerKey(c.customer)))];
+  const conversations = study.conversations.map((c) => {
+    const name = REPORT.numbered(keys.indexOf(customerKey(c.customer)) + 1);
+    return { ...c, customer: name, lines: c.lines.map((line) => (line.role === "customer" ? { ...line, speaker: name } : line)) };
+  });
+  return { ...study, conversations };
 }
 
 // What goes to the server. The names of the team, the customer's name, the date and the file's name stay here.
