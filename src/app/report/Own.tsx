@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Work } from "../../live/business";
+import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
 import { notesStore, type Notes } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
@@ -27,6 +27,9 @@ import { Team } from "./Team";
 
 /** PQ-64: whether visitors may try it without a code, fixed when the site is built (next.config.ts). */
 const FREE = process.env.PINQUOTE_FREE === "on";
+
+/** A row the person takes out because it cannot be used. One that is there twice is not lost. shortcut: added again after a repair, it is still counted as left out. */
+const unusable = (entry: Entry) => ![null, "twice", "same"].includes(needsOf(entry));
 
 export function Own() {
   const text = useSyncExternalStore(workStore.subscribe, workStore.read, () => null);
@@ -197,7 +200,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
     change((now) => {
       const placed = place(now.entries, found, wasRead(now));
       leftOut = placed.leftOut;
-      return withEntries(now, () => placed.entries);
+      const next = withEntries(now, () => placed.entries);
+      return leftOut > 0 ? { ...next, leftOut: (now.leftOut ?? 0) + leftOut } : next;
     });
     setNote(leftOut > 0 ? WORK.leftOut(leftOut, MAX_FILES) : "");
   }
@@ -333,7 +337,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                 </button>
               )}
               {bad > 1 && (
-                <button type="button" className="ds-link" onClick={() => change((now) => withEntries(now, (list) => list.filter((entry) => !entry.bad)))}>
+                <button type="button" className="ds-link" onClick={() => change((now) => ({ ...withEntries(now, (list) => list.filter((entry) => !entry.bad)), unused: (now.unused ?? 0) + now.entries.filter((entry) => entry.bad && unusable(entry)).length }))}>
                   {WORK.removeBad}
                 </button>
               )}
@@ -377,7 +381,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                   setAgreed(false);
                   change((now) => withEntries(now, (list) => list.map((other) => (other.key === next.key ? next : other))));
                 }}
-                remove={() => change((now) => withEntries(now, (list) => removeOne(list, entry.key)))}
+                remove={() => change((now) => ({ ...withEntries(now, (list) => removeOne(list, entry.key)), unused: (now.unused ?? 0) + (unusable(entry) ? 1 : 0) }))}
               />
             ))}
           </ul>
@@ -444,7 +448,9 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
       )}
       {!running && work.failed.length > 0 && (
         <div className="k-card space-y-3">
-          <p>{WORK.failed(work.failed.length)}</p>
+          <p role="alert">
+            {WORK.failed(work.failed.length)} {WORK.failedNext}
+          </p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="k-btn2" disabled={needs.length > 0} onClick={() => start()}>
               {WORK.retry}

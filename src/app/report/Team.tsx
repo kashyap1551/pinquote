@@ -33,9 +33,9 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
       <ul data-people className="mt-2 space-y-2">
         {rows.map(({ name, role }, i) => (
           // The lines have no names of their own to be known by: their place is their key.
-          <li key={i} className="flex items-center gap-2">
+          <li key={i} className="flex flex-wrap items-center gap-2">
             <input
-              className="k-input mt-0! h-11 min-w-0 flex-1"
+              className="k-input mt-0! h-11 min-w-0 flex-1 max-sm:basis-full"
               aria-label={WORK.personName(i + 1)}
               placeholder={i === 0 ? WORK.personExample : undefined}
               value={name}

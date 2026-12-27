@@ -351,6 +351,12 @@
     font-weight: 600;
     white-space: nowrap;
   }
+  @media (max-width: 40rem) {
+    .k-btn,
+    .k-btn2 {
+      height: 44px;
+    }
+  }
   .k-btn {
     background: linear-gradient(135deg, var(--button-from), var(--button-to));
     color: var(--on-gradient);

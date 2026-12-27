@@ -24,6 +24,8 @@ export type Draft = {
   called?: { from: string; to: string };
   /** A table that does not say which messages belong together. */
   several?: boolean;
+  /** One side may be all there is: a review, or a message nobody answered, that the person chose to have read. */
+  alone?: boolean;
   /** In the order they first speak. */
   speakers: string[];
   type: ConversationType;
@@ -239,6 +241,8 @@ function fromName(file: string): { type: ConversationType | null; result: SalesR
   name = name.replace(/^(?:(?:weekly|monthly|first|second|intro|discovery|sales|support|service|follow-?up|short|quick|video|phone|zoom|teams)\s+)*(?:call|meeting|chat|demo|check-in) with (?=\p{L})/iu, "").replace(/^ticket review\s+/i, "");
   // Only a type word at the start or the end is about the file: "Harbour Room Service" keeps its name when "sales" stands in front.
   name = name.replace(type === "service" ? SERVICE_WORDS : SALES_WORDS, " ").replace(/^[\s\-–,.]+|[\s\-–,.]+$/g, "").replace(/\s+/g, " ");
+  // "Bramble and Oat 12 May" and "Hollin Candle Co intro": the day and the kind of call are no part of a name.
+  name = name.replace(/(?<![\p{L}\p{N}])(\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\p{L}*|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\p{L}* \d{1,2})$/iu, "").replace(/\s+(intro|follow-?up)$/i, "").trim();
   return { type, result, customer: NOT_A_CUSTOMER.test(name) || !/\p{L}{2}/u.test(name) ? "" : name };
 }
 
@@ -325,12 +329,17 @@ export function readDrafts(fileName: string, text: string, team: readonly Member
   const file = repairName(fileName).normalize("NFC");
   // One program wrote the whole table: a day above 12 in one conversation says how it is written in all.
   const order = orderIn(talks.flatMap((talk) => talk.turns));
-  return talks.map(({ name, turns: read, unsure }) => {
+  return talks.map(({ name, turns: read, unsure, review }) => {
     const turns = read.map((turn) => ({ ...turn, start: dateIn(turn.start!) || SHORT_DAY.test(turn.start!) || !dateInWords(turn.start!) ? turn.start : `${dateInWords(turn.start!)} ${turn.start}` }));
     // Some programs save the newest message first.
     const [first, last] = [turns[0], turns[turns.length - 1]];
     const newestFirst = (order ? [order] : (["day", "month"] as const)).every((o) => momentOf(last.start!, o) < momentOf(first.start!, o));
     const draft = draftOf(name ? `${file}, ${name}` : file, { type: null, result: "", customer: "" }, "text", newestFirst ? turns.reverse() : turns, turns.length, "", team, order);
+    if (review) {
+      const theirs = draft.turns[0].speaker;
+      const person = (review.reply && memberOf(review.reply, team)?.member.name) || "";
+      return { ...draft, alone: true, type: "service" as const, guessed: false, ours: review.reply ? [review.reply] : [], person, oursBy: "chosen" as const, check: [], customer: bare(theirs), called: undefined };
+    }
     // Nothing says which messages belong together: with more than one customer in it, these may be several conversations.
     return (!name || unsure) && othersIn(draft) > 1 ? { ...draft, several: true } : draft;
   });
@@ -358,7 +367,7 @@ function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format
   const customer = subject && (called === plain(subject) || (called.length >= 15 && plain(subject).startsWith(called))) ? "" : name.customer;
   // "won" or "lost" in the name is said of a sales call, whoever had it.
   const guessed = name.type === null && !name.result;
-  const theirs = customerOnly(customer, team) || (side.ours.length > 0 ? customerOf(speakers, side.ours) : "");
+  const theirs = customerFrom(customerOnly(customer, team), speakers, side.ours, team, format === "email" || (format === "text" && !!turns[0]?.start && isTimeOfDay(turns[0].start)));
   const type = name.type ?? (name.result && format !== "email" ? "sales" : guessType({ format, turns, person: side.person }, team));
   return {
     file,
@@ -374,6 +383,26 @@ function draftOf(file: string, name: ReturnType<typeof fromName>, format: Format
     ...(customer && theirs !== customer ? { called: { from: customer, to: theirs } } : {}),
     ...side,
   };
+}
+
+/**
+ * The customer's name, from the file's name or from who speaks. A file's name with a name of one of ours in it would bring that name into the
+ * report, so it is not used. In an email or a chat with one customer, a file called after that person, after a subject or in a program's way
+ * ("late-arrival-okonjo") gives way to the speaker's own name: else one person counts as two.
+ */
+function customerFrom(named: string, speakers: readonly string[], ours: readonly string[], team: readonly Member[], written: boolean): string {
+  const spoken = ours.length > 0 ? customerOf(speakers, ours) : "";
+  const file = named && mayBeOurs(named, team) ? "" : named;
+  const others = speakers.filter((speaker) => !ours.includes(speaker));
+  if (!file) return spoken;
+  if (!written || !spoken || ours.length === 0 || others.length !== 1) return file;
+  const words = customerKey(file).split(" ").filter((word) => word.length > 1);
+  const who = customerKey(bare(others[0])).replace(/ /g, "");
+  const same = words.length > 0 && words.every((word) => who.includes(word));
+  // "late-arrival-okonjo", and a sentence such as "Damp in Flat 4": a company's name has no small words but these.
+  const slug = /^[\p{Ll}\p{N}]+([-_][\p{Ll}\p{N}]+)+$/u.test(file);
+  const sentence = file.split(/\s+/).some((word) => /^\p{Ll}/u.test(word) && !/^(and|of|the|de|du|da|del|la|le|und|y|et|von|van)$/.test(word));
+  return same || slug || sentence ? spoken : file;
 }
 
 const LABEL_WORD = `(?:${["our", "side", "speaker", "sprecher", "participant", "agent", "host", "user", "person", "unknown", "sales", "sales(?:man|woman|person)", "service", "support", "representative", "rep", "manager", "we", "us", "me", "you", "team", "interviewer", "customer"].join("|")})`;
@@ -401,10 +430,11 @@ export const linesOf = (draft: Pick<Draft, "turns" | "ours">): Line[] =>
 /** Why this conversation cannot be used yet, or null. */
 export function problemOf(draft: Draft): Problem | null {
   if (draft.speakers.length === 0) return "no_speakers";
-  if (draft.speakers.length === 1) return "one_speaker";
+  if (draft.speakers.length === 1 && !draft.alone) return "one_speaker";
   const lines = linesOf(draft);
   // The server counts a line with its side in place of the name: the longer of the two must fit.
   if (lines.length > MAX_LINES || Math.max(sizeOf(lines), sizeOf(lines.map((line) => ({ ...line, speaker: line.role })))) > MAX_CHARACTERS) return "too_long";
+  if (draft.alone) return draft.ours.length === draft.speakers.length ? "no_customer" : null;
   if (draft.ours.length === 0) return "no_side";
   if (draft.ours.length === draft.speakers.length) return "no_customer";
   if (isShortForm(draft)) return draft.messages < MIN_MESSAGES ? "short_chat" : null;

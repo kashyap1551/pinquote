@@ -18,7 +18,7 @@ export type Entry = { key: string; file: string; draft: Draft | null; bad: "empt
 export type Read = { moments: Moment[]; dropped: number };
 
 /** Everything the person has done so far, kept in this browser. */
-export type Work = { description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null; /** What was read or grouped before a change, with what it was made from. When that is there again, as after a name is typed to its end or a change is undone, it counts again: it was paid for. */ kept?: Kept };
+export type Work = { /** Conversations that did not fit in the list, and rows removed because they could not be used: the report says so. */ leftOut?: number; unused?: number; description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null; /** What was read or grouped before a change, with what it was made from. When that is there again, as after a name is typed to its end or a change is undone, it counts again: it was paid for. */ kept?: Kept };
 
 type Kept = { read: Record<string, { of: string; read: Read }>; groups: { groups: Group[]; /** What each conversation in it was. */ of: Record<string, string>; /** Those that waited then: the report was made without them. */ without: string[] } | null };
 
@@ -166,7 +166,7 @@ export const choose = (entry: Entry, ours: readonly string[], team: readonly Mem
 
 export function readBody(work: Work, piece: Piece): string {
   const { id, type, result } = conversationIn(piece);
-  return JSON.stringify({ business: businessFor(work), conversation: { id, type, result, lines: linesOf(piece.draft!).map(({ role, text }) => ({ role, text })) } });
+  return JSON.stringify({ business: businessFor(work), conversation: { id, type, result, ...(piece.draft!.alone ? { alone: true } : {}), lines: linesOf(piece.draft!).map(({ role, text }) => ({ role, text })) } });
 }
 
 /** Our people: the team's list, and whom the person chose by hand without being in it. A label such as "Speaker 1" is no name. */
@@ -251,6 +251,7 @@ const draftSchema: z.ZodType<Draft> = z.object({
   check: z.array(z.string()),
   called: z.object({ from: z.string(), to: z.string() }).optional(),
   several: z.boolean().optional(),
+  alone: z.boolean().optional(),
 });
 const readSchema = z.object({ moments: z.array(momentSchema), dropped: z.number() });
 const groupSchema = z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() });
@@ -260,6 +261,8 @@ const workSchema = z.object({
   entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip", "mail"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional(), same: z.string().optional(), grown: z.array(z.object({ id: z.number(), at: z.number().nullable(), added: z.number(), apart: z.boolean() })).optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
   read: z.record(z.string(), readSchema),
   failed: z.array(z.string()),
+  leftOut: z.number().int().nonnegative().optional(),
+  unused: z.number().int().nonnegative().optional(),
   groups: z.array(groupSchema).nullable(),
   kept: z.object({ read: z.record(z.string(), z.object({ of: z.string(), read: readSchema })), groups: z.object({ groups: z.array(groupSchema), of: z.record(z.string(), z.string()), without: z.array(z.string()) }).nullable() }).optional(),
 });
@@ -283,7 +286,7 @@ export function parseWork(text: string | null): Work | null {
 // What the page shows.
 
 /** A finished reading: the visitor's own, or the example's. `lines` may come later (the example's do). */
-export type Study = { team: Member[]; conversations: Conversation[]; moments: Moment[]; groups: Group[]; dropped: number; /** Conversations that could not be read. */ failed: number; /** Those of which only the newest messages could not be read. */ partly?: number };
+export type Study = { team: Member[]; conversations: Conversation[]; moments: Moment[]; groups: Group[]; dropped: number; /** Conversations that could not be read. */ failed: number; /** Those of which only the newest messages could not be read. */ partly?: number; /** What is not in the report at all. */ outside?: { over: number; unusable: number } };
 
 /**
  * A study as a report may show it: no name of one of our people in a quote, a summary, a title or a line. Our own speakers have a label in
@@ -351,7 +354,8 @@ export function studyOf(work: Work): Study {
   const moments = conversations.flatMap((c, i) => trueMoments(reads[i].flatMap((read) => read.moments), c, known).map((m) => ({ ...m, person: undefined, ...speakerOf(m, c.lines, team) })));
   const groups = trueGroups(work.groups ?? [], known, businessFor(work));
   const dropped = reads.flat().reduce((sum, read) => sum + read.dropped + read.moments.length, 0) - moments.length;
-  return hideNames({ team: teamIn(work), conversations, moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
+  const unusable = work.entries.filter((entry) => !isUsable(entry) && needsOf(entry) !== "twice" && needsOf(entry) !== "same").length + (work.unused ?? 0);
+  return hideNames({ outside: { over: work.leftOut ?? 0, unusable }, team: teamIn(work), conversations, moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
 }
 
 /** The most main problems the report shows. */
@@ -367,7 +371,8 @@ export function modelOf(study: Study): Model {
 export const seenWith = (model: Model, problem: Problem) =>
   (["sales", "service"] as const).flatMap((role) => {
     const people = peopleOf(problem, model.study.conversations, model.study.team, role);
-    return people ? [{ role, ...people }] : [];
+    // "1 of 5" points at one person (rule 14).
+    return people && people.seen > 1 ? [{ role, ...people }] : [];
   });
 
 const WEIGHT = { high: 3, medium: 2, low: 1 } as const;

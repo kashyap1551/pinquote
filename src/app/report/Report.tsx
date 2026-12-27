@@ -1,5 +1,6 @@
 "use client";
 
+import { dayOfLine } from "../../lib/business/conversation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { markOf, newSince, type FixMark } from "../../lib/business/followup";
 import { inOrder, type Problem } from "../../lib/business/report";
@@ -7,7 +8,7 @@ import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
 import { modelOf, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
-import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, withOneNotes } from "../../live/reportText";
+import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, withOneNotes, coverOf } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Drawer } from "../demo/Drawer";
 import { QuoteText } from "../QuoteText";
@@ -157,6 +158,7 @@ function Conversation({ on, id, marked, quote, load }: { on: On; id: string; mar
               <p className="k-meta">
                 {marked.includes(line.id) && <span className="sr-only">{DEMO.quoted} </span>}
                 {line.role === "customer" ? line.speaker : REPORT.who[type]}
+                {model.byId.get(id)!.days && `, ${dayOfLine(model.byId.get(id)!, line.id)}`}
               </p>
               <p dir="auto">{line.text}</p>
               {moment && line.id === last && (
@@ -245,10 +247,18 @@ export function Report({ study, owner, heading, note, load, made = false, childr
               {headline(model)}
             </p>
             {model.top.length === 0 && <p className="mt-2">{noProblem(model)}</p>}
+            {study.conversations.length < 10 && <p className="mt-2">{REPORT.firstLook(study.conversations.length)}</p>}
           </section>
 
           <div className="space-y-4">{quotesOf(model.top, "h2")}</div>
           {lostNote(model) && <p className="k-meta">{REPORT.lostNote}</p>}
+          {/* Under the problems, so that the first one stays on a phone's first screen. */}
+          {model.top.length > 1 && <p className="k-meta">{REPORT.order}</p>}
+          {coverOf(model).map((line) => (
+            <p key={line} data-cover className="k-meta">
+              {line}
+            </p>
+          ))}
           {model.more.length > 0 && (
             <Closed title={REPORT.more(model.more.length)} flat={flat}>
               {quotesOf(model.more, "h3")}

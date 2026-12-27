@@ -67,8 +67,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 39 | In 1 conversation, no problem came up with two or more customers. | The menu | PQ-60 |
 | 40 | In {n} conversations, no problem came up with two or more customers. | The menu | PQ-60 |
 | 41 | 1 customer, lost | The report pages | PQ-60 |
-| 42 | Fix in the offer | The report pages | PQ-60 |
-| 43 | Fix in what we promise | The report pages | PQ-60 |
+| 42 | Fix what we sell or how it works | The report pages | PQ-60 |
+| 43 | Fix what we promise, or keep it | The report pages | PQ-60 |
 | 44 | Fix by agreeing on an answer | The report pages | PQ-60 |
 | 45 | Fix in how we handle people | The report pages | PQ-60 |
 | 46 | Came up in 1 lost sales call and 1 won sales call. | The report, the example and yours, and its download | PQ-60 |
@@ -76,7 +76,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 48 | Too few calls to say anything about won and lost. | The report, the example and yours, and its download | PQ-69 |
 | 49 | Seen with {n} of 1 salesperson. | The report, the example and yours, and its download | PQ-60 |
 | 50 | Seen with {n} of {all} salespeople. | The report, the example and yours, and its download | PQ-60 |
-| 51 | Seen with {n} of {all} in customer service. | The report, the example and yours, and its download | PQ-60 |
+| 51 | Seen with {n} of your {all} people in customer service. | The report, the example and yours, and its download | PQ-60 |
 | 52 | Our salesperson | The report, the example and yours, and its download | PQ-60 |
 | 53 | Our customer service | The report, the example and yours, and its download | PQ-60 |
 | 54 | with {customer} | The home page | PQ-60 |
@@ -220,8 +220,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 192 | 1 quote was left out: code could not confirm it. | The report, the example and yours, and its download | PQ-69 |
 | 193 | {n} quotes were left out: code could not confirm them. | The report, the example and yours, and its download | PQ-69 |
 | 194 | No problem here belongs to the whole business. | The report, the example and yours, and its download | PQ-60 |
-| 195 | In 1 conversation, what came up again was seen only, or almost only, with one of your people. It is in the last line. | The menu | PQ-66 |
-| 196 | In {n} conversations, what came up again was seen only, or almost only, with one of your people. It is in the last line. | The menu | PQ-66 |
+| 195 | In 1 conversation, what came up again was seen only, or almost only, with one of your people, so it is not shown as a problem of the business. To read it, open the last line below. | The menu | PQ-66 |
+| 196 | In {n} conversations, what came up again was seen only, or almost only, with one of your people, so it is not shown as a problem of the business. To read it, open the last line below. | The menu | PQ-66 |
 | 197 | There is no question here that the whole team should answer differently. | The answer guide | PQ-60 |
 | 198 | We cannot say: a conversation with this problem has no date. | “We fixed this” in the report | PQ-60 |
 | 199 | 1 conversation has no date and is not counted here. | The report pages | PQ-60 |
@@ -323,7 +323,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 295 | A help desk program | “Where do I find my conversations?” on your report | PQ-67 |
 | 296 | A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages. | “Where do I find my conversations?” on your report | PQ-67 |
 | 297 | Who talks to your customers? | The team’s list on your report | PQ-67 |
-| 298 | One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report. | The team’s list on your report | PQ-67 |
+| 298 | One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report you download or print. A copy you save holds it. | The team’s list on your report | PQ-67 |
 | 299 | Name of person {n} | The team’s list on your report | PQ-67 |
 | 300 | Ana Ruiz | The team’s list on your report | PQ-67 |
 | 301 | Where person {n} works | The team’s list on your report | PQ-67 |
@@ -373,6 +373,21 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 345 | This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation. | “Your report”, a row of the list, fault | PQ-76 |
 | 346 | This is an email as a mail program saves it, and it can’t be read yet. “Where do I find my conversations?” says how to add emails as text. | “Your report”, a row of the list, fault | PQ-76 |
 | 347 | It is one conversation | “Your report”, a row of the list, button | PQ-76 |
+| 348 | The AI judged which answers were clear and true. These counts take every sales call where it was asked, also where it did no harm. | The report pages | PQ-81 |
+| 349 | The conversations are from {date} to {date}. | The report pages | PQ-81 |
+| 350 | 1 conversation did not fit in one report and is not counted. Of a long table the newest are kept. | Your report | PQ-81 |
+| 351 | {n} conversations did not fit in one report and are not counted. Of a long table the newest are kept. | Your report | PQ-81 |
+| 352 | 1 file or row could not be used and is not counted. | Your report | PQ-81 |
+| 353 | {n} files or rows could not be used and are not counted. | Your report | PQ-81 |
+| 354 | Sales calls without a result, in neither won nor lost: {n}. | Your report | PQ-81 |
+| 355 | From 1 conversation only: a first look, not proof. | The report pages | PQ-81 |
+| 356 | From {n} conversations only: a first look, not proof. | The report pages | PQ-81 |
+| 357 | Problems are in this order: by how many customers raised them, a lost customer counting twice. | The report pages | PQ-81 |
+| 358 | Read it as it is | Your report, the file list | PQ-81 |
+| 359 | For a short exchange, or a message that nobody answered. | Your report, the file list | PQ-81 |
+| 360 | Try again. If it fails again, make the report without them. | Your report | PQ-81 |
+| 361 | No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation. | The privacy page | PQ-81 |
+| 362 | Making a report on your business? Read that part | The privacy page | PQ-81 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

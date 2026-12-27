@@ -17,7 +17,7 @@ function answeredLines({ answered }: Problem): string[] {
   if (!answered) return [];
   const { clear, unclear } = answered;
   const few = Math.min(clear.won + clear.lost, unclear.won + unclear.lost) < MIN_SALES_CALLS;
-  return [REPORT.answered(clear, unclear), ...(few ? [REPORT.fewCalls] : [])];
+  return [REPORT.answered(clear, unclear), ...(few ? [REPORT.fewCalls] : []), REPORT.answeredWho];
 }
 
 /** What a problem says about itself under its title. "Came up in", never "was the reason for". */
@@ -26,6 +26,21 @@ export function factsOf(model: Model, problem: Problem): string[] {
     ...answeredLines(problem),
     ...(problem.answered || problem.salesCalls === 0 || (!problem.tooFewCalls && problem.lostCalls + problem.wonCalls === 0) ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
     ...seenWith(model, problem).map(({ role, seen, of }) => REPORT.seenWith[role](seen, of)),
+  ];
+}
+
+const inWords = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** What the report covers and what it leaves out, so that nobody takes a part for all of it. */
+export function coverOf({ study }: Model): string[] {
+  const days = study.conversations.flatMap((c) => c.days ?? [c.date]).filter(Boolean).sort();
+  const open = study.conversations.filter((c) => c.type === "sales" && c.result === "").length;
+  const decided = study.conversations.some((c) => c.type === "sales" && (c.result === "won" || c.result === "lost"));
+  return [
+    ...(days.length > 0 && days[0] !== days.at(-1) ? [REPORT.period(inWords(days[0]), inWords(days.at(-1)!))] : []),
+    ...(study.outside?.over ? [REPORT.over(study.outside.over)] : []),
+    ...(study.outside?.unusable ? [REPORT.unusable(study.outside.unusable)] : []),
+    ...(open > 0 && decided ? [REPORT.noResult(open)] : []),
   ];
 }
 

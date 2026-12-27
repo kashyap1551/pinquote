@@ -17,6 +17,11 @@ import approvedWords from "./fixtures/approved-words.json";
 
 /** What each sentence with a blank in it is called with, to write it out. A new one without an entry fails the first test. */
 const SAMPLES: Record<string, unknown[][]> = {
+  "REPORT.period": [["{date}", "{date}"]],
+  "REPORT.over": [[1], ["{n}"]],
+  "REPORT.unusable": [[1], ["{n}"]],
+  "REPORT.noResult": [["{n}"]],
+  "REPORT.firstLook": [[1], ["{n}"]],
   "DEMO.note": [["{n}"]],
   "DEMO.counting": [["{n}", 1], ["{n}", "{all}"]],
   "DEMO.scoreLine": [[3, 2, 1]],

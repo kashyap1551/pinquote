@@ -349,12 +349,18 @@ export const SAMPLE = {
   added: "This is the invented sample, not one of your calls. Clear it before you send your own.",
 } as const;
 
+/** The title of the privacy page's part on the report. */
+const REPORT_PART = "If you make a report on your business";
+
 export const PRIVACY = {
   pageTitle: "Pinquote: privacy",
   heading: "Privacy",
   // The short version at the head of the page (PQ-41, issue 7 of the walk): each line restates a section below, and says no more than it does. DRAFT.
   inShortTitle: "In short",
   inShortNote: "The sections below give the details, and the providers' own words.",
+  // The report is what most readers come for, and its part stands low on the page (PQ-81).
+  reportPart: REPORT_PART,
+  reportWay: "Making a report on your business? Read that part",
   inShort: [
     "Your calls, results and notes are kept in this browser. The site has no accounts and no database.",
     "Before a call’s lines are sent, your browser removes email addresses and phone numbers. It can miss some, and names and other details are sent as written. A recording’s sound is sent as it is.",
@@ -377,6 +383,8 @@ export const PRIVACY = {
       title: "Emails and phone numbers are removed first",
       text: [
         "Before a call’s lines are sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
+        // PQ-81.
+        "No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation.",
         "A recording is different: its sound is sent as it is, before any of this can happen.",
       ],
     },
@@ -430,7 +438,7 @@ export const PRIVACY = {
       links: { documentation: "Anthropic's API documentation on data retention", centre: "Anthropic's privacy centre on how long it keeps data" },
     },
     {
-      title: "If you make a report on your business",
+      title: REPORT_PART,
       text: [
         "When you start the reading, your browser sends one conversation at a time to this site's server: its lines, whether it is a sales call or customer service, and whether the sale was won or lost. Your description of the business goes with it, without the lines that list your team. The server sends this to Anthropic, to an AI model, Claude Haiku 5.5. A last request sends one-sentence summaries of what was found.",
         "The names of your team, the customer's name, the date and the file's name stay in this browser. Names inside the conversations are sent as written.",
@@ -508,8 +516,8 @@ export const PROBLEM = {
 
 /** Where a fix belongs, in the words of the report. */
 const fixes = {
-  offer: "Fix in the offer",
-  promise: "Fix in what we promise",
+  offer: "Fix what we sell or how it works",
+  promise: "Fix what we promise, or keep it",
   missing_answer: "Fix by agreeing on an answer",
   conversation: "Fix in how we handle people",
 } as const;
@@ -531,7 +539,7 @@ export const REPORT = {
   noneTitle: "Nothing here costs you customers again and again.",
   none: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, no problem came up with two or more customers.`,
   onePersonTitle: "No problem here belongs to the whole business.",
-  onePersonOnly: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, what came up again was seen only, or almost only, with one of your people. It is in the last line.`,
+  onePersonOnly: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, what came up again was seen only, or almost only, with one of your people, so it is not shown as a problem of the business. To read it, open the last line below.`,
   // PQ-69: in a small company one person may do it all.
   withOne: {
     sales: "One person had all the sales calls here. So we can't tell if a problem comes from them or from your business. Add a colleague's sales calls, if you can.",
@@ -545,7 +553,15 @@ export const REPORT = {
   answered: (clear: { won: number; lost: number }, unclear: { won: number; lost: number }) => `With a clear, true answer: ${clear.won} won, ${clear.lost} lost. Without one: ${unclear.won} won, ${unclear.lost} lost.`,
   lostNote: "“Lost” does not say why: a customer may have left for another reason too.",
   fewCalls: "Few calls: a hint, not proof.",
-  seenWith: { sales: (seen: number, of: number) => `Seen with ${seen} of ${plural(of, "salesperson", "salespeople")}.`, service: (seen: number, of: number) => `Seen with ${seen} of ${of} in customer service.` },
+  seenWith: { sales: (seen: number, of: number) => `Seen with ${seen} of ${plural(of, "salesperson", "salespeople")}.`, service: (seen: number, of: number) => `Seen with ${seen} of your ${of} people in customer service.` },
+  // PQ-81.
+  answeredWho: "The AI judged which answers were clear and true. These counts take every sales call where it was asked, also where it did no harm.",
+  period: (from: string, to: string) => `The conversations are from ${from} to ${to}.`,
+  over: (n: number) => `${n === 1 ? "1 conversation did not fit in one report and is" : `${n} conversations did not fit in one report and are`} not counted. Of a long table the newest are kept.`,
+  unusable: (n: number) => (n === 1 ? "1 file or row could not be used and is not counted." : `${n} files or rows could not be used and are not counted.`),
+  noResult: (n: number) => `Sales calls without a result, in neither won nor lost: ${n}.`,
+  firstLook: (n: number) => `From ${plural(n, "conversation", "conversations")} only: a first look, not proof.`,
+  order: "Problems are in this order: by how many customers raised them, a lost customer counting twice.",
   // Whose words a quote is.
   who: { customer: "Customer", sales: "Our salesperson", service: "Our customer service" },
   with: (customer: string) => `with ${customer}`,
@@ -659,7 +675,7 @@ export const WORK = {
   // PQ-67. An invented business.
   descriptionExample: "Example: “We rent coffee machines to offices in Leeds. A machine costs £40 a month, for at least one year. We deliver within five working days. Repairs are free, and we come within two days.”",
   people: "Who talks to your customers?",
-  peopleHint: "One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report.",
+  peopleHint: "One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report you download or print. A copy you save holds it.",
   personName: (n: number) => `Name of person ${n}`,
   personExample: "Ana Ruiz",
   personRole: (n: number) => `Where person ${n} works`,
@@ -744,6 +760,10 @@ export const WORK = {
   grouping: "All read. Putting the problems together. This can take a minute or two.",
   stop: "Stop",
   stopped: "Stopped. What is read is kept, and you can go on later.",
+  // PQ-81.
+  asItIs: "Read it as it is",
+  asItIsHint: "For a short exchange, or a message that nobody answered.",
+  failedNext: "Try again. If it fails again, make the report without them.",
   failed: (conversations: number) => (conversations === 1 ? "1 conversation could not be read." : `${conversations} conversations could not be read.`),
   retry: "Try them again",
   without: "Make the report without them",

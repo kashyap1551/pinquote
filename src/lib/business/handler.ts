@@ -29,7 +29,9 @@ const readSchema = z.object({
     id: z.string().regex(/^c\d{1,15}(-\d{1,6})?$/),
     type,
     result: z.enum(["won", "lost", "open", ""]),
-    lines: z.array(z.object({ role: z.enum(["customer", "interviewer"]), text: z.string().max(MAX_CHARACTERS) })).min(2).max(MAX_LINES),
+    // A review, or a message nobody answered: one side is all there is.
+    alone: z.boolean().optional(),
+    lines: z.array(z.object({ role: z.enum(["customer", "interviewer"]), text: z.string().max(MAX_CHARACTERS) })).min(1).max(MAX_LINES),
   }),
 });
 
@@ -100,7 +102,8 @@ export async function handleRead(request: Request, deps: BusinessDeps = {}): Pro
   const business = redactText(body.data.business).text;
   // A line stays one line, so that no line of a prompt can be made up inside another. The browser has removed addresses and numbers already.
   const lines = conversation.lines.map(({ role, text }, i): Line => ({ id: `L${i + 1}`, speaker: role, role, text: clean(text) }));
-  if (sizeOf(lines) > MAX_CHARACTERS || new Set(lines.map((line) => line.role)).size < 2) return refuse(400, "conversation");
+  const oneSided = lines.length < 2 || new Set(lines.map((line) => line.role)).size < 2;
+  if (sizeOf(lines) > MAX_CHARACTERS || (oneSided && !conversation.alone)) return refuse(400, "conversation");
   const known = { ...conversation, date: "", customer: "", person: "", lines };
   // Only what stands in the lines comes back. The browser checks it once more, and hides the names of our people.
   return withChat(request, deps, open, "moments", worstTryUsd("moments", MOMENTS_SYSTEM, momentsUser(business, known)), async (chat) => {

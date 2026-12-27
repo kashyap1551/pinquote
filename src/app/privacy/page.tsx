@@ -39,9 +39,14 @@ export default function PrivacyPage() {
             ))}
           </ul>
           <p className="k-meta mt-3">{words.inShortNote}</p>
+          <p className="mt-2">
+            <a className="ds-link inline-block py-2" href="#report">
+              {words.reportWay}
+            </a>
+          </p>
         </section>
         {words.sections.map((section) => (
-          <section key={section.title} className="k-card">
+          <section key={section.title} id={section.title === words.reportPart ? "report" : undefined} className="k-card">
             <h2 className="k-h">{section.title}</h2>
             {section.text.map((paragraph) => (
               <p key={paragraph} className="mt-2 text-[15px] leading-[23px] text-ink-2">

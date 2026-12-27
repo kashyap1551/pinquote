@@ -1,4 +1,4 @@
-import { chooseDays, chooseOurs, daysToAsk, decodeText, joinChat, MAX_FILES, messagesIn, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { chooseDays, chooseOurs, daysToAsk, decodeText, dateIn, joinChat, MAX_FILES, messagesIn, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
 import type { Member } from "../lib/business/team";
@@ -96,7 +96,16 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
     // One program wrote the table: its conversations are different ones, however alike they begin.
     const there = new Set(talks.length > 1 ? list.map((entry) => entry.key) : []);
     const numbers = new Set(talks.length > MAX_COMPARED ? list.map((entry) => ticketOf(entry.file)).filter(Boolean) : []);
+    // More than the list holds: the newest are kept, in the table's own order. shortcut: by the last day of each; without days, the first ones.
+    const lastDay = (parts: Draft[]) => parts.flatMap((part) => part.turns.map((turn) => dateIn(turn.start ?? ""))).sort().at(-1) ?? "";
+    const space = Math.max(0, MAX_FILES - list.length);
+    const newest = talks.length > 1 && talks.length > space ? new Set(talks.map((parts, i) => ({ i, day: lastDay(parts) })).sort((a, b) => b.day.localeCompare(a.day) || a.i - b.i).slice(0, space).map(({ i }) => i)) : null;
     for (const [n, parts] of talks.entries()) {
+      // One that did not make it in is left out, unless it is one that is there and may have grown.
+      if (newest && !newest.has(n) && !numbers.has(ticketOf(parts[0].file)) && (n >= MAX_COMPARED || !list.some((entry) => entry.file === parts[0].file))) {
+        leftOut++;
+        continue;
+      }
       // Later in the table only what has the number of one that is there: it may have grown.
       if (n >= MAX_COMPARED && !numbers.has(ticketOf(parts[0].file))) {
         leftOut++;
