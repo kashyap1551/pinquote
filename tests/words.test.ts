@@ -17,6 +17,7 @@ import approvedWords from "./fixtures/approved-words.json";
 
 /** What each sentence with a blank in it is called with, to write it out. A new one without an entry fails the first test. */
 const SAMPLES: Record<string, unknown[][]> = {
+  "WORK.attached": [["{names}"]],
   "REPORT.period": [["{date}", "{date}"]],
   "REPORT.over": [[1], ["{n}"]],
   "REPORT.unusable": [[1], ["{n}"]],
@@ -157,6 +158,10 @@ const bytesOf437 = /const CP437 = "(.*)";/.exec(readFileSync("src/lib/business/c
 /** What else looks like words in the site's code. Add to it only what a visitor never reads, or a piece of a sentence already listed above. */
 const NOT_A_SENTENCE = new Set([
   "use client",
+  // The header names a saved email is put together with for the reader (PQ-82).
+  "From:",
+  "Date:",
+  "Subject:",
   "Content-Type",
   "Cache-Control",
   "live outcome=failed kind=",

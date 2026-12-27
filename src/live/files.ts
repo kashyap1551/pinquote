@@ -1,7 +1,8 @@
 import { chooseDays, chooseOurs, daysToAsk, decodeText, dateIn, joinChat, MAX_FILES, messagesIn, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
-import type { Member } from "../lib/business/team";
+import { bare, memberOf, type Member } from "../lib/business/team";
+import { readEml } from "../lib/transcript/eml";
 import type { Turn } from "../lib/transcript/parse";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 import { isZip, textsIn } from "./zip";
@@ -14,6 +15,15 @@ import { piecesOf, type Entry } from "./business";
 export const MAX_BYTES = MAX_CHARACTERS * 8;
 /** Of a chat or a table, which can hold many conversations, this much is read. */
 const MAX_FILE_BYTES = 4_000_000;
+/** A saved email can carry photos; only its words are kept. */
+const MAX_MAIL_BYTES = 20_000_000;
+const limitOf = (name: string) => (/\.eml$/i.test(name) ? MAX_MAIL_BYTES : MAX_FILE_BYTES);
+/** One saved email is a conversation of its own, though only its sender speaks in it. */
+function asMail(draft: Draft, attached: string[], team: readonly Member[]): Draft {
+  const [only, more] = draft.speakers;
+  const alone = !!only && !more && !memberOf(only, team);
+  return { ...draft, ...(alone ? { alone, customer: draft.customer || bare(only) } : {}), ...(attached.length > 0 ? { attached: attached.slice(0, 20).map((name) => name.slice(0, 100)) } : {}) };
+}
 /** So many conversations of one table are looked at. The list is full long before. */
 const MAX_COMPARED = 2_000;
 /** "tickets.csv, 5521" is number 5521. */
@@ -56,16 +66,19 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
   for (const file of (await Promise.all(files.map(unpacked))).flat()) {
     const bad = (why: Entry["bad"]) => found.push({ file: file.name, bad: why, drafts: [] });
     try {
-      const held = file.damaged || file.size > MAX_FILE_BYTES ? null : await file.arrayBuffer();
+      const held = file.damaged || file.size > limitOf(file.name) ? null : await file.arrayBuffer();
       const bytes = held && new Uint8Array(held);
-      const read = file.damaged ? "zip" : !bytes || bytes.length > MAX_FILE_BYTES ? "too_big" : decodeText(bytes);
+      const read = file.damaged ? "zip" : !bytes || bytes.length > limitOf(file.name) ? "too_big" : decodeText(bytes);
       if (typeof read === "string") {
         bad(read);
         continue;
       }
-      // As a mail program saves it, with the letters packed: its words can't be read.
-      if (/\.eml$/i.test(file.name) && /^(received|delivered-to|mime-version|content-transfer-encoding|return-path|message-id):/im.test(read.text.slice(0, 20_000))) {
-        bad("mail");
+      // As a mail program saves it (PQ-82). A thread that was copied into a file by hand has no such headers and goes the usual way.
+      if (/\.eml$/i.test(file.name) && /^(received|delivered-to|mime-version|content-transfer-encoding|content-type|return-path|message-id):/im.test(read.text.slice(0, 20_000))) {
+        const mail = readEml(bytes!);
+        const drafts = mail && readDrafts(file.name, mail.text, team);
+        if (!drafts || drafts.length === 0) bad("mail");
+        else found.push({ file: file.name, bad: null, drafts: drafts.map((draft) => asMail(draft, mail.attached, team)) });
         continue;
       }
       const drafts = readDrafts(file.name, read.text, team);

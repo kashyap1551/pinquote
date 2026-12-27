@@ -26,6 +26,8 @@ export type Draft = {
   several?: boolean;
   /** One side may be all there is: a review, or a message nobody answered, that the person chose to have read. */
   alone?: boolean;
+  /** What was attached to a saved email and is not read. */
+  attached?: string[];
   /** In the order they first speak. */
   speakers: string[];
   type: ConversationType;

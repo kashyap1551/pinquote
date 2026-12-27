@@ -130,7 +130,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 102 | Your team, with the names in your description: {names}. This list stays in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 103 | No names yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 105 | Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a WhatsApp chat (.txt or .zip) or a table of messages (.csv). A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-69 |
+| 105 | Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a saved email (.eml), a WhatsApp chat (.txt or .zip) or a table of messages (.csv). A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-69 |
 | 106 | 1 conversation was left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 107 | {n} conversations were left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 108 | {n} of 1 conversation ready. | The report pages | PQ-60 |
@@ -318,76 +318,91 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 290 | Choose “File”, then “Download”, then plain text (.txt). | “Where do I find my conversations?” on your report | PQ-67 |
 | 291 | There is a transcript only if somebody started it in the meeting. | “Where do I find my conversations?” on your report | PQ-67 |
 | 292 | https://support.google.com/meet/answer/12849897?hl=en | “Where do I find my conversations?” on your report | PQ-67 |
-| 293 | Email | “Where do I find my conversations?” on your report | PQ-67 |
-| 294 | We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”. | “Where do I find my conversations?” on your report | PQ-67 |
-| 295 | A help desk program | “Where do I find my conversations?” on your report | PQ-67 |
-| 296 | A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages. | “Where do I find my conversations?” on your report | PQ-67 |
-| 297 | Who talks to your customers? | The team’s list on your report | PQ-67 |
-| 298 | One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report you download or print. A copy you save holds it. | The team’s list on your report | PQ-67 |
-| 299 | Name of person {n} | The team’s list on your report | PQ-67 |
-| 300 | Ana Ruiz | The team’s list on your report | PQ-67 |
-| 301 | Where person {n} works | The team’s list on your report | PQ-67 |
-| 302 | Sales | The team’s list on your report | PQ-67 |
-| 303 | Add a person | The team’s list on your report | PQ-67 |
-| 304 | Remove person: {name} | The team’s list on your report | PQ-67 |
-| 305 | This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt). | A table that cannot be read | PQ-67 |
-| 306 | A day in this conversation can be read in two ways. Choose the right one. | A chat in the list of conversations | PQ-67 |
-| 307 | “{written}” is {day} | A chat in the list of conversations | PQ-67 |
-| 308 | This chat goes from {day} to {day}. Its date in the report is {day}. | A chat in the list of conversations | PQ-67 |
-| 309 | This chat goes from {day} to {day}. It has no date in the report. | A chat in the list of conversations | PQ-67 |
-| 310 | Part {n} of {n} of this chat. It was divided where nobody wrote for 14 days or more. | A chat in the list of conversations | PQ-67 |
-| 311 | Make it one conversation again | A chat in the list of conversations | PQ-67 |
-| 312 | This .zip file could not be opened. Open it on your computer, and add the text file that is in it. | A .zip that cannot be opened | PQ-67 |
-| 313 | One person had all the sales calls here. So we can't tell if a problem comes from them or from your business. Add a colleague's sales calls, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
-| 314 | One person did all the customer service here. So we can't tell if a problem comes from them or from your business. Add a colleague's conversations, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
-| 315 | 1 sales call has no result yet. Did you win or lose it? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
-| 316 | {n} sales calls have no result yet. Which did you win or lose? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
-| 317 | Customer {n} without a name | The report and its download, for a customer who is only a phone number or an email address in the file | PQ-70 |
-| 318 | This may be a conversation that is in the list already. | A row that asks, in the list of conversations | PQ-72 |
-| 319 | Is it the one from “{file}”? Nothing in it is new. | A row that asks, in the list of conversations | PQ-72 |
-| 320 | Is it the one from “{file}”? Then 1 message in it is new. | A row that asks, in the list of conversations | PQ-72 |
-| 321 | Is it the one from “{file}”? Then {n} messages in it are new. | A row that asks, in the list of conversations | PQ-72 |
-| 322 | Yes, the same | A row that asks, button, in the list of conversations | PQ-72 |
-| 323 | No, another conversation | A row that asks, and a chat that grew, button, in the list of conversations | PQ-72 |
-| 324 | This chat was already here. 1 new message was added. | A chat that grew, in the list of conversations | PQ-72 |
-| 325 | This chat was already here. {n} new messages were added. | A chat that grew, in the list of conversations | PQ-72 |
-| 326 | Only the new messages will be read. What was read before stays. | A chat that grew, when it was read before, in the list of conversations | PQ-72 |
-| 327 | The newest messages of 1 conversation could not be read and are not in this report. | The report, at the top | PQ-72 |
-| 328 | The newest messages of {n} conversations could not be read and are not in this report. | The report, at the top | PQ-72 |
-| 329 | Take your report with you | “Your report”, at the end, heading | PQ-73 |
-| 330 | Your report is only in this browser. Save a copy to open it on another device, or to keep it if this browser is cleared. Nothing is sent anywhere. | “Your report”, at the end | PQ-73 |
-| 331 | The file holds your customers’ words and names, and the names of your team. Whoever has the file can read them. | “Your report”, at the end | PQ-73 |
-| 332 | Save a copy | “Your report”, at the end, button | PQ-73 |
-| 333 | Open a copy | “Your report”, at the end, file field | PQ-73 |
-| 334 | Open this copy? It takes the place of the description, conversations, report and marks that are in this browser now. | “Your report”, at the end, question before it replaces | PQ-73 |
-| 335 | The copy is open: 1 conversation. | “Your report”, at the end | PQ-73 |
-| 336 | The copy is open: {n} conversations. | “Your report”, at the end | PQ-73 |
-| 337 | This file is too large to be a copy of a report. | “Your report”, at the end, fault | PQ-73 |
-| 338 | This file is not a copy of a report. Choose the file that “Save a copy” made. Its name is “pinquote-copy.json”, unless you changed it. | “Your report”, at the end, fault | PQ-73 |
-| 339 | This copy was made by a newer version of Pinquote. Reload this page and try again. | “Your report”, at the end, fault | PQ-73 |
-| 340 | This copy is damaged or was changed, so it can’t be opened. What is in this browser stays as it is. | “Your report”, at the end, fault | PQ-73 |
-| 341 | This browser could not read the file. Choose it again. | “Your report”, at the end, fault | PQ-73 |
-| 342 | This browser can’t keep this copy: there is no room for it, or saving is switched off. What was here before is still here. | “Your report”, at the end, fault | PQ-73 |
-| 343 | Your marks and notes could not be read, so they are not in the copy. | “Your report”, at the end, fault | PQ-73 |
-| 344 | “Save a copy” makes a file on your own device with all of it, names included. It is sent nowhere. “Delete everything” can’t delete that file: delete it yourself. | Privacy page, “If you make a report on your business” | PQ-73 |
-| 345 | This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation. | “Your report”, a row of the list, fault | PQ-76 |
-| 346 | This is an email as a mail program saves it, and it can’t be read yet. “Where do I find my conversations?” says how to add emails as text. | “Your report”, a row of the list, fault | PQ-76 |
-| 347 | It is one conversation | “Your report”, a row of the list, button | PQ-76 |
-| 348 | The AI judged which answers were clear and true. These counts take every sales call where it was asked, also where it did no harm. | The report pages | PQ-81 |
-| 349 | The conversations are from {date} to {date}. | The report pages | PQ-81 |
-| 350 | 1 conversation did not fit in one report and is not counted. Of a long table the newest are kept. | Your report | PQ-81 |
-| 351 | {n} conversations did not fit in one report and are not counted. Of a long table the newest are kept. | Your report | PQ-81 |
-| 352 | 1 file or row could not be used and is not counted. | Your report | PQ-81 |
-| 353 | {n} files or rows could not be used and are not counted. | Your report | PQ-81 |
-| 354 | Sales calls without a result, in neither won nor lost: {n}. | Your report | PQ-81 |
-| 355 | From 1 conversation only: a first look, not proof. | The report pages | PQ-81 |
-| 356 | From {n} conversations only: a first look, not proof. | The report pages | PQ-81 |
-| 357 | Problems are in this order: by how many customers raised them, a lost customer counting twice. | The report pages | PQ-81 |
-| 358 | Read it as it is | Your report, the file list | PQ-81 |
-| 359 | For a short exchange, or a message that nobody answered. | Your report, the file list | PQ-81 |
-| 360 | Try again. If it fails again, make the report without them. | Your report | PQ-81 |
-| 361 | No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation. | The privacy page | PQ-81 |
-| 362 | Making a report on your business? Read that part | The privacy page | PQ-81 |
+| 293 | To add it as one conversation, copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”. | “Where do I find my conversations?” on your report | PQ-67 |
+| 294 | A help desk program | “Where do I find my conversations?” on your report | PQ-67 |
+| 295 | A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages. | “Where do I find my conversations?” on your report | PQ-67 |
+| 296 | Who talks to your customers? | The team’s list on your report | PQ-67 |
+| 297 | One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report you download or print. A copy you save holds it. | The team’s list on your report | PQ-67 |
+| 298 | Name of person {n} | The team’s list on your report | PQ-67 |
+| 299 | Ana Ruiz | The team’s list on your report | PQ-67 |
+| 300 | Where person {n} works | The team’s list on your report | PQ-67 |
+| 301 | Sales | The team’s list on your report | PQ-67 |
+| 302 | Add a person | The team’s list on your report | PQ-67 |
+| 303 | Remove person: {name} | The team’s list on your report | PQ-67 |
+| 304 | This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt). | A table that cannot be read | PQ-67 |
+| 305 | A day in this conversation can be read in two ways. Choose the right one. | A chat in the list of conversations | PQ-67 |
+| 306 | “{written}” is {day} | A chat in the list of conversations | PQ-67 |
+| 307 | This chat goes from {day} to {day}. Its date in the report is {day}. | A chat in the list of conversations | PQ-67 |
+| 308 | This chat goes from {day} to {day}. It has no date in the report. | A chat in the list of conversations | PQ-67 |
+| 309 | Part {n} of {n} of this chat. It was divided where nobody wrote for 14 days or more. | A chat in the list of conversations | PQ-67 |
+| 310 | Make it one conversation again | A chat in the list of conversations | PQ-67 |
+| 311 | This .zip file could not be opened. Open it on your computer, and add the text file that is in it. | A .zip that cannot be opened | PQ-67 |
+| 312 | One person had all the sales calls here. So we can't tell if a problem comes from them or from your business. Add a colleague's sales calls, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
+| 313 | One person did all the customer service here. So we can't tell if a problem comes from them or from your business. Add a colleague's conversations, if you can. | Your report, in the closed line about one person, and on “Your report” before reading | PQ-69 |
+| 314 | 1 sales call has no result yet. Did you win or lose it? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
+| 315 | {n} sales calls have no result yet. Which did you win or lose? The report needs this to compare won and lost calls. | “Your report”, under the number of conversations | PQ-69 |
+| 316 | Customer {n} without a name | The report and its download, for a customer who is only a phone number or an email address in the file | PQ-70 |
+| 317 | This may be a conversation that is in the list already. | A row that asks, in the list of conversations | PQ-72 |
+| 318 | Is it the one from “{file}”? Nothing in it is new. | A row that asks, in the list of conversations | PQ-72 |
+| 319 | Is it the one from “{file}”? Then 1 message in it is new. | A row that asks, in the list of conversations | PQ-72 |
+| 320 | Is it the one from “{file}”? Then {n} messages in it are new. | A row that asks, in the list of conversations | PQ-72 |
+| 321 | Yes, the same | A row that asks, button, in the list of conversations | PQ-72 |
+| 322 | No, another conversation | A row that asks, and a chat that grew, button, in the list of conversations | PQ-72 |
+| 323 | This chat was already here. 1 new message was added. | A chat that grew, in the list of conversations | PQ-72 |
+| 324 | This chat was already here. {n} new messages were added. | A chat that grew, in the list of conversations | PQ-72 |
+| 325 | Only the new messages will be read. What was read before stays. | A chat that grew, when it was read before, in the list of conversations | PQ-72 |
+| 326 | The newest messages of 1 conversation could not be read and are not in this report. | The report, at the top | PQ-72 |
+| 327 | The newest messages of {n} conversations could not be read and are not in this report. | The report, at the top | PQ-72 |
+| 328 | Take your report with you | “Your report”, at the end, heading | PQ-73 |
+| 329 | Your report is only in this browser. Save a copy to open it on another device, or to keep it if this browser is cleared. Nothing is sent anywhere. | “Your report”, at the end | PQ-73 |
+| 330 | The file holds your customers’ words and names, and the names of your team. Whoever has the file can read them. | “Your report”, at the end | PQ-73 |
+| 331 | Save a copy | “Your report”, at the end, button | PQ-73 |
+| 332 | Open a copy | “Your report”, at the end, file field | PQ-73 |
+| 333 | Open this copy? It takes the place of the description, conversations, report and marks that are in this browser now. | “Your report”, at the end, question before it replaces | PQ-73 |
+| 334 | The copy is open: 1 conversation. | “Your report”, at the end | PQ-73 |
+| 335 | The copy is open: {n} conversations. | “Your report”, at the end | PQ-73 |
+| 336 | This file is too large to be a copy of a report. | “Your report”, at the end, fault | PQ-73 |
+| 337 | This file is not a copy of a report. Choose the file that “Save a copy” made. Its name is “pinquote-copy.json”, unless you changed it. | “Your report”, at the end, fault | PQ-73 |
+| 338 | This copy was made by a newer version of Pinquote. Reload this page and try again. | “Your report”, at the end, fault | PQ-73 |
+| 339 | This copy is damaged or was changed, so it can’t be opened. What is in this browser stays as it is. | “Your report”, at the end, fault | PQ-73 |
+| 340 | This browser could not read the file. Choose it again. | “Your report”, at the end, fault | PQ-73 |
+| 341 | This browser can’t keep this copy: there is no room for it, or saving is switched off. What was here before is still here. | “Your report”, at the end, fault | PQ-73 |
+| 342 | Your marks and notes could not be read, so they are not in the copy. | “Your report”, at the end, fault | PQ-73 |
+| 343 | “Save a copy” makes a file on your own device with all of it, names included. It is sent nowhere. “Delete everything” can’t delete that file: delete it yourself. | Privacy page, “If you make a report on your business” | PQ-73 |
+| 344 | This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation. | “Your report”, a row of the list, fault | PQ-76 |
+| 345 | This saved email could not be read: it has no sender, no date or no plain text. Copy its words into a text file, as “Where do I find my conversations?” says. | “Your report”, a row of the list, fault | PQ-76 |
+| 346 | It is one conversation | “Your report”, a row of the list, button | PQ-76 |
+| 347 | The AI judged which answers were clear and true. These counts take every sales call where it was asked, also where it did no harm. | The report pages | PQ-81 |
+| 348 | The conversations are from {date} to {date}. | The report pages | PQ-81 |
+| 349 | 1 conversation did not fit in one report and is not counted. Of a long table the newest are kept. | Your report | PQ-81 |
+| 350 | {n} conversations did not fit in one report and are not counted. Of a long table the newest are kept. | Your report | PQ-81 |
+| 351 | 1 file or row could not be used and is not counted. | Your report | PQ-81 |
+| 352 | {n} files or rows could not be used and are not counted. | Your report | PQ-81 |
+| 353 | Sales calls without a result, in neither won nor lost: {n}. | Your report | PQ-81 |
+| 354 | From 1 conversation only: a first look, not proof. | The report pages | PQ-81 |
+| 355 | From {n} conversations only: a first look, not proof. | The report pages | PQ-81 |
+| 356 | Problems are in this order: by how many customers raised them, a lost customer counting twice. | The report pages | PQ-81 |
+| 357 | Read it as it is | Your report, the file list | PQ-81 |
+| 358 | For a short exchange, or a message that nobody answered. | Your report, the file list | PQ-81 |
+| 359 | Try again. If it fails again, make the report without them. | Your report | PQ-81 |
+| 360 | No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation. | The privacy page | PQ-81 |
+| 361 | Making a report on your business? Read that part | The privacy page | PQ-81 |
+| 362 | Gmail on a computer | Your report, where the files are | PQ-82 |
+| 363 | Open the email. | Your report, where the files are | PQ-82 |
+| 364 | Choose “More”, then “Download message”. | Your report, where the files are | PQ-82 |
+| 365 | You get one .eml file for each email. Add them here as they are. | Your report, where the files are | PQ-82 |
+| 366 | Outlook on the web | Your report, where the files are | PQ-82 |
+| 367 | Select the email. | Your report, where the files are | PQ-82 |
+| 368 | Choose “More actions”, then “Download”. | Your report, where the files are | PQ-82 |
+| 369 | Add the .eml file. A .msg file cannot be read: copy its words into a text file. | Your report, where the files are | PQ-82 |
+| 370 | Apple Mail on a Mac | Your report, where the files are | PQ-82 |
+| 371 | Choose “File”, then “Save As”. | Your report, where the files are | PQ-82 |
+| 372 | As the format, choose “Raw Message Source”. | Your report, where the files are | PQ-82 |
+| 373 | A whole email conversation | Your report, where the files are | PQ-82 |
+| 374 | Attached and not read: {names}. | Your report, where the files are | PQ-82 |
+| 375 | https://support.google.com/mail/answer/9261412 | Your report, where the files are | PQ-82 |
+| 376 | https://support.microsoft.com/en-US/Outlook/mail/save-an-outlook-message-as-a-eml-file-a-pdf-file-or-as-a-draft | Your report, where the files are | PQ-82 |
+| 377 | https://support.apple.com/guide/mail/save-emails-as-files-or-pdfs-mlhlp1044/16.0/mac/15.0 | Your report, where the files are | PQ-82 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

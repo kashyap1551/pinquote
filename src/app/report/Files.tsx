@@ -114,6 +114,7 @@ export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, 
         <div className="min-w-0">
           <p className="font-medium break-words text-ink">{entry.file}</p>
           <p className="k-meta">{said}</p>
+          {draft?.attached && <p data-attached className="k-meta break-words">{WORK.attached(draft.attached.join(", "))}</p>}
           {draft && draft.speakers.length > 1 && <p data-sides className="k-meta">{WORK.sides(draft.ours.join(", "), draft.speakers.filter((speaker) => !draft.ours.includes(speaker)).join(", "))}</p>}
           {span && <p data-span className="k-meta">{WORK.span(inWords(span.from), inWords(span.to), draft.date && inWords(draft.date))}</p>}
           {part && (

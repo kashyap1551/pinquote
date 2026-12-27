@@ -658,7 +658,11 @@ export const EXPORTS = {
     { name: "Zoom", steps: ["On the Zoom website, open “Recordings and Transcripts”, then “Cloud recordings”.", "Click the meeting.", "Take the file with the audio transcript (.vtt)."], note: "This needs a paid Zoom account that recorded the call in the cloud with a transcript.", page: "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0064927" },
     { name: "Microsoft Teams", steps: ["Open the chat of the meeting.", "Choose “Recap”, then “Transcript”.", "Click the arrow beside “Download” and choose .vtt."], note: "Normally only the person who set up the meeting can do this.", page: "https://support.microsoft.com/en-us/teams/meetings/start-stop-and-download-live-transcripts-in-microsoft-teams-meetings" },
     { name: "Google Meet", steps: ["Open the transcript in Google Drive. It is a Google document.", "Choose “File”, then “Download”, then plain text (.txt)."], note: "There is a transcript only if somebody started it in the meeting.", page: "https://support.google.com/meet/answer/12849897?hl=en" },
-    { name: "Email", steps: [], note: "We found no way to save a whole email conversation as text in Gmail. Copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”." },
+    // PQ-82. Each step stands on the maker's own help page, read on 27 December 2026.
+    { name: "Gmail on a computer", steps: ["Open the email.", "Choose “More”, then “Download message”."], note: "You get one .eml file for each email. Add them here as they are.", page: "https://support.google.com/mail/answer/9261412" },
+    { name: "Outlook on the web", steps: ["Select the email.", "Choose “More actions”, then “Download”."], note: "Add the .eml file. A .msg file cannot be read: copy its words into a text file.", page: "https://support.microsoft.com/en-US/Outlook/mail/save-an-outlook-message-as-a-eml-file-a-pdf-file-or-as-a-draft" },
+    { name: "Apple Mail on a Mac", steps: ["Select the email.", "Choose “File”, then “Save As”.", "As the format, choose “Raw Message Source”."], page: "https://support.apple.com/guide/mail/save-emails-as-files-or-pdfs-mlhlp1044/16.0/mac/15.0" },
+    { name: "A whole email conversation", steps: [], note: "To add it as one conversation, copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”." },
     { name: "A help desk program", steps: [], note: "A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages." },
   ],
 } as const;
@@ -686,7 +690,7 @@ export const WORK = {
   team: (names: string) => `Your team, with the names in your description: ${names}. This list stays in this browser.`,
   noTeam: "No names yet. Without them you choose your side in every conversation yourself.",
   add: (most: number) => `Add files: up to ${most} conversations`,
-  addHint: "Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a WhatsApp chat (.txt or .zip) or a table of messages (.csv). A date, a customer and “won” or “lost” in a file name are read too.",
+  addHint: "Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a saved email (.eml), a WhatsApp chat (.txt or .zip) or a table of messages (.csv). A date, a customer and “won” or “lost” in a file name are read too.",
   leftOut: (files: number, most: number) => `${plural(files, "conversation was", "conversations were")} left out: at most ${most} fit in one report.`,
   count: (ready: number, all: number) => `${ready} of ${plural(all, "conversation", "conversations")} ready.`,
   onlyOpen: "Show only those that need you",
@@ -728,7 +732,7 @@ export const WORK = {
     same: "This may be a conversation that is in the list already.",
     // PQ-76.
     several: "This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation.",
-    mail: "This is an email as a mail program saves it, and it can’t be read yet. “Where do I find my conversations?” says how to add emails as text.",
+    mail: "This saved email could not be read: it has no sender, no date or no plain text. Copy its words into a text file, as “Where do I find my conversations?” says.",
   },
   maybeSame: (file: string, added: number) => `Is it the one from “${file}”? ${added === 0 ? "Nothing in it is new." : added === 1 ? "Then 1 message in it is new." : `Then ${added} messages in it are new.`}`,
   isSame: "Yes, the same",
@@ -760,6 +764,8 @@ export const WORK = {
   grouping: "All read. Putting the problems together. This can take a minute or two.",
   stop: "Stop",
   stopped: "Stopped. What is read is kept, and you can go on later.",
+  // PQ-82.
+  attached: (names: string) => `Attached and not read: ${names}.`,
   // PQ-81.
   asItIs: "Read it as it is",
   asItIsHint: "For a short exchange, or a message that nobody answered.",

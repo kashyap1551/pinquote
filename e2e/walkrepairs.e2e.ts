@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PRIVACY, REPORT, WORK } from "../src/app/wording";
+import { EXPORTS, PRIVACY, REPORT, WORK } from "../src/app/wording";
 import { accessible } from "./helpers";
 
 // What the walks of PQ-78 found, seen in a browser (PQ-81). Every name is invented. Nothing is sent: no button that reads is pressed.
@@ -30,6 +30,19 @@ test("the example says what it covers, under the problems", async ({ page }) => 
   await page.goto("/example");
   await expect(page.getByText(REPORT.order)).toBeVisible();
   await expect(page.locator("[data-cover]").first()).toBeVisible();
+});
+
+test("a saved email is read, names what was attached, and the steps to get one are on the page", async ({ page }) => {
+  await page.goto("/report");
+  await page.getByLabel(WORK.description).fill("We repair bicycles.\n\nOur team: Ana Silva (service)");
+  const mail = 'MIME-Version: 1.0\nFrom: Dana Kay <dana@example.org>\nDate: Mon, 3 Aug 2026 09:12:00 +0100\nSubject: Brakes\nContent-Type: multipart/mixed; boundary=b\n\n--b\nContent-Type: text/plain; charset=utf-8\nContent-Transfer-Encoding: quoted-printable\n\nThe brakes still squeak =E2=80=93 second time.\n--b\nContent-Type: image/jpeg\nContent-Disposition: attachment; filename="brake.jpg"\n\nx\n--b--\n';
+  await page.getByLabel(WORK.add(60)).setInputFiles([upload("Brakes.eml", mail), upload("No date.eml", "MIME-Version: 1.0\nFrom: Dan <d@example.org>\nSubject: Oven\n\nCold.")]);
+  await expect(page.locator("[data-count]")).toHaveText(WORK.count(1, 2));
+  await expect(page.locator("[data-attached]")).toHaveText(WORK.attached("brake.jpg"));
+  await expect(page.getByText(WORK.problems.mail)).toBeVisible();
+  await page.locator("summary", { hasText: EXPORTS.title }).click();
+  for (const name of ["Gmail on a computer", "Outlook on the web", "Apple Mail on a Mac"]) await expect(page.locator("[data-exports]").getByText(name, { exact: true })).toBeVisible();
+  await accessible(page);
 });
 
 test("the headers are on every page", async ({ request }) => {

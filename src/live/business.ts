@@ -252,6 +252,7 @@ const draftSchema: z.ZodType<Draft> = z.object({
   called: z.object({ from: z.string(), to: z.string() }).optional(),
   several: z.boolean().optional(),
   alone: z.boolean().optional(),
+  attached: z.array(z.string()).optional(),
 });
 const readSchema = z.object({ moments: z.array(momentSchema), dropped: z.number() });
 const groupSchema = z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() });
