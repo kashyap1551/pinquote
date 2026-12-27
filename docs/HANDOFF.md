@@ -1,10 +1,11 @@
 # Handoff
 
-Refreshed 2026-12-26. Read `CLAUDE.md` first; "next" means the round skill.
+Refreshed 2026-12-27. Read `CLAUDE.md` first; "next" means the round skill.
 
 ## Branches
 - `origin/main` is `ba0621f` (the local `main` is older): pull requests up to #37. The live site https://pinquote.vercel.app deploys `main` only.
 - **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-76. No pull request is opened. Nothing of it is on the live site.
+- **`overnight-1227`**, pushed, made from `overnight-1225`: PQ-77 to PQ-84. This is the newest work. No pull request is opened.
 
 ## Done in the night of 25 December
 Pinquote is now for the owner or team lead of a small company. Each round has its report in `docs/rounds/`.
@@ -33,6 +34,13 @@ No paid call. The AI's instructions (hash 199999f37e88) and the models are uncha
 - PQ-76: a strict reading of the whole branch, files made to do harm (`tests/hostile.test.ts`), and the list for the day of the merge in `docs/DEPLOY.md`.
 
 The first version for product managers is still at `/demo` and `/add`. New there: recordings may be .mp4 or .mov and up to 800 MB.
+
+## Done in the night of 27 December
+No paid call. The AI's instructions (hash 199999f37e88) and the models are unchanged. No package installed.
+- PQ-77: the complete checks, and the scorecard with the numbers before (`docs/SCORECARD.md`).
+- PQ-78 and 79: six invented people walk through it (`e2e/night.shot.ts`, `fixtures/night/`), and 38 ways to break it (`e2e/night-break.shot.ts`). The list: `docs/rounds/PQ-78-issues.md`.
+- PQ-80: what people take for granted in three products of this kind (`docs/COMPARED.md`).
+- PQ-81: repairs. PQ-82: saved emails (.eml). PQ-83: the second walk, eight people, and its repairs. PQ-84: these documents.
 
 ## Waiting for the owner
 - The paid run of PQ-68: `PINQUOTE_NIGHT_USD=1 npm run eval -- --companies`. It should cost about $0.28 and stops before $0.95. Look first with `npm run eval -- --companies --dry`, which is free.

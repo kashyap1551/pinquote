@@ -7,8 +7,8 @@ Read on 27 December 2026 from the public help pages of three products that also 
 | What people take for granted | Where | Pinquote | Answer |
 |---|---|---|---|
 | Add calls, documents and tables in common formats | all three | Text, subtitles, WhatsApp, tables, zip; a recording can be turned into text | We have it |
-| Add a saved email | Dovetail imports documents; Zendesk works on tickets | A saved `.eml` is refused | We should have it (small) |
-| Say which period and how much the numbers cover | Zendesk QA dashboards always show a date filter | The report says how many conversations, not which dates, nor what was left out | We should have it (small) |
+| Add a saved email | Dovetail imports documents; Zendesk works on tickets | A saved `.eml` is read (PQ-82) | We have it |
+| Say which period and how much the numbers cover | Zendesk QA dashboards always show a date filter | Since PQ-81 the report says which months it covers and what was left out | We have it (small) |
 | Go from a number to the conversations behind it | all three | Every problem opens its quotes, every quote its conversation | We have it |
 | Correct who spoke, rename, merge two entries of one person | Gong, Dovetail | Sides, customer, date and type can be changed per conversation; two entries are one when the customer's name is the same | We have it, once the name is taken from the speaker and not from the file name (small) |
 | Change or black out text before it is used | Dovetail (manual redaction), Gong (numbers and private data) | Email addresses and phone numbers are removed; no line can be changed | Not our job tonight: a line editor is new ground. The sentence that promises it is corrected (small) |

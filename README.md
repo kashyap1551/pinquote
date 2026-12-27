@@ -6,7 +6,7 @@ Pinquote reads a small company's sales and customer service conversations. It sh
 
 [Live site](https://pinquote.vercel.app) · [The demo for product managers](https://pinquote.vercel.app/demo)
 
-Every conversation, company and customer shown here is invented. Still being built: this is an early version, and more features are on the way. The business report below is on the branch `overnight-1225` and not on the live site yet.
+Every conversation, company and customer shown here is invented. Still being built: this is an early version, and more features are on the way. The business report below is on the branch `overnight-1227` and not on the live site yet.
 
 ## What it does
 
@@ -38,7 +38,7 @@ Not tested with users yet. One invented company, 60 invented conversations, ten 
 
 ## How the report is made
 
-You add text files, subtitles, WhatsApp chats, emails copied into a text file, a table of messages or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
+You add text files, subtitles, WhatsApp chats, saved emails (.eml) or emails copied into a text file, a table of messages or of reviews, or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
 
 A main problem needs at least two customers. With fewer than five sales calls behind it, the report says that there are too few to conclude anything about won and lost.
 

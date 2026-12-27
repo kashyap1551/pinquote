@@ -18,7 +18,9 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **Whether a chat is there already** is told by its words, days and times. A chat saved in another time zone isn't noticed, and neither is text without days whose names changed. Then remove the older one.
 - **A chat that goes on after a fix** counts among the conversations before and after it, also when only a "thank you" came after.
 - **Of one table, the first 2,000 conversations are looked at, and of one .zip about 20 million characters of text.** A report takes 60 conversations.
-- **An email as a mail program saves it (.eml) can't be read.** The row says so. Emails copied into one text file can.
+- **A saved email (.eml) is one conversation.** An exchange of several saved mails is several conversations of the same customer. A mail that has only a web-page version, and Outlook's .msg, are not read. Whether you sent a mail yourself is guessed from the addresses in the files added together, and from the name.
+- **A person who is only talked about is not always found.** A review or a complaint that names one of your people counts for that person. In a call that another of yours took, it does only when the complaint is about how someone was treated, or says "he" or "she".
+- **One customer under two spellings** is joined only for an initial and a surname ("G. Pollinger" and "Gareth Pollinger"). A nickname stays a second customer until you correct the name on the file's row.
 - **A promise that one person makes can still count for the business** when other people take the complaints about it.
 - **The table that Zendesk saves cannot be used:** it holds no messages.
 - **A small team can hide a real problem.** When one person stands behind three quarters of a problem's conversations, the report treats it as that person's, also when the cause is the business.
