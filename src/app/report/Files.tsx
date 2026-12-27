@@ -10,6 +10,12 @@ import { OUR_RECORDING, REPORT, WORK } from "../wording";
 
 const PICK = "k-input h-11";
 
+/** "Left out: 2 internal notes, 1 automatic message.", or nothing when nothing was. */
+export function leftOutWords(left: { notes: number; auto: number; unknown: number; empty: number; noCustomer?: number }): string {
+  const parts = ([[left.notes, WORK.deskNotes], [left.auto, WORK.deskAuto], [left.unknown, WORK.deskUnknown], [left.empty, WORK.deskNothing], [left.noCustomer ?? 0, WORK.deskNoCustomer]] as const).flatMap(([n, words]) => (n > 0 ? [words(n)] : []));
+  return parts.length > 0 ? WORK.deskLeft(parts.join(", ")) : "";
+}
+
 /** "3 April 2026": a day that can be read in one way only. */
 const inWords = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -125,6 +131,7 @@ export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, 
           <p className="font-medium break-words text-ink">{entry.file}</p>
           <p className="k-meta">{said}</p>
           {draft?.attached && <p data-attached className="k-meta break-words">{WORK.attached(draft.attached.join(", "))}</p>}
+          {draft?.desk && leftOutWords(draft.desk.left) && <p data-left-out className="k-meta">{leftOutWords(draft.desk.left)}</p>}
           {draft && draft.speakers.length > 1 && <p data-sides className="k-meta">{WORK.sides(draft.ours.join(", "), draft.speakers.filter((speaker) => !draft.ours.includes(speaker)).join(", "))}</p>}
           {span && <p data-span className="k-meta">{WORK.span(inWords(span.from), inWords(span.to), draft.date && inWords(draft.date))}</p>}
           {part && (

@@ -1,6 +1,6 @@
 // The text files in a .zip (PQ-67): an iPhone always saves a WhatsApp chat as one. The browser's own decompression, no package.
 
-const TEXT = /(^|\/)(?!\.|__MACOSX)[^/]+\.(txt|vtt|srt|csv|tsv|eml|md)$/i;
+const TEXT = /(^|\/)(?!\.|__MACOSX)[^/]+\.(txt|vtt|srt|csv|tsv|eml|md|json|jsonl|ndjson)$/i;
 
 export const isZip = (bytes: Uint8Array): boolean => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4;
 

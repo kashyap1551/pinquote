@@ -1,0 +1,62 @@
+{
+ "conversations": [
+  {
+   "type": "conversation",
+   "id": "88001",
+   "created_at": 1772787600,
+   "source": {
+    "delivered_as": "customer_initiated",
+    "author": {
+     "type": "lead",
+     "id": "c1",
+     "name": "Tom Ashby",
+     "email": "tom@example.org"
+    },
+    "body": "<p>Does the floor lamp work with a smart plug? Nobody answers the phone.</p>"
+   },
+   "conversation_parts": {
+    "conversation_parts": [
+     {
+      "part_type": "comment",
+      "author": {
+       "type": "bot",
+       "id": "b1",
+       "name": "Operator"
+      },
+      "body": "<p>You will get a reply soon.</p>",
+      "created_at": 1772787605
+     },
+     {
+      "part_type": "note",
+      "author": {
+       "type": "admin",
+       "id": "a1",
+       "name": "Noor Haddad"
+      },
+      "body": "<p>INTERNAL-NOTE-I: we never tested smart plugs.</p>",
+      "created_at": 1772791200
+     },
+     {
+      "part_type": "assignment",
+      "author": {
+       "type": "admin",
+       "id": "a1"
+      },
+      "body": null,
+      "created_at": 1772791300
+     },
+     {
+      "part_type": "comment",
+      "author": {
+       "type": "admin",
+       "id": "a1",
+       "name": "Noor Haddad"
+      },
+      "body": "<p>Yes, it works with any plug.</p><p>Sent from my iPhone</p>",
+      "created_at": 1772877600
+     }
+    ]
+   }
+  }
+ ]
+}

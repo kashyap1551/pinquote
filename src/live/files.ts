@@ -1,4 +1,5 @@
-import { chooseDays, chooseOurs, daysToAsk, decodeText, dateIn, joinChat, MAX_FILES, messagesIn, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { chooseDays, chooseOurs, daysToAsk, decodeText, dateIn, DESK_FILE, joinChat, MAX_FILES, messagesIn, readAll, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { isReportCopy, type Totals } from "../lib/transcript/desk";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
 import { bare, memberOf, type Member } from "../lib/business/team";
@@ -15,9 +16,9 @@ import { piecesOf, type Entry, isFirm } from "./business";
 export const MAX_BYTES = MAX_CHARACTERS * 8;
 /** Of a chat or a table, which can hold many conversations, this much is read. */
 const MAX_FILE_BYTES = 4_000_000;
-/** A saved email can carry photos; only its words are kept. */
+/** A saved email can carry photos, and a help desk's file much beside its words; only the words are kept. */
 const MAX_MAIL_BYTES = 20_000_000;
-const limitOf = (name: string) => (/\.eml$/i.test(name) ? MAX_MAIL_BYTES : MAX_FILE_BYTES);
+const limitOf = (name: string) => (/\.eml$/i.test(name) || DESK_FILE.test(name) ? MAX_MAIL_BYTES : MAX_FILE_BYTES);
 /** One saved email is a conversation of its own, though only its sender speaks in it. */
 function asMail(draft: Draft, attached: string[], team: readonly Member[]): Draft {
   const [only, more] = draft.speakers;
@@ -27,7 +28,7 @@ function asMail(draft: Draft, attached: string[], team: readonly Member[]): Draf
 /** So many conversations of one table are looked at. The list is full long before. */
 const MAX_COMPARED = 2_000;
 /** "tickets.csv, 5521" is number 5521. */
-const ticketOf = (file: string): string => /\.[ct]sv, (.+)$/i.exec(file)?.[1] ?? "";
+const ticketOf = (file: string): string => /\.(?:[ct]sv|json|jsonl|ndjson), (.+)$/i.exec(file)?.[1] ?? "";
 /** All the text of one .zip: a small one can name the same large file a thousand times. */
 const MAX_UNPACKED = 20_000_000;
 /** Media in a chat's .zip can be large; only its text is unpacked. */
@@ -43,7 +44,7 @@ async function unpacked(file: File | Source): Promise<Source[]> {
   if (file.size > MAX_ZIP_BYTES) return damaged;
   try {
     const bytes = new Uint8Array((await file.arrayBuffer())!);
-    const texts = isZip(bytes) ? textsIn(bytes, MAX_FILE_BYTES) : [];
+    const texts = isZip(bytes) ? textsIn(bytes, MAX_MAIL_BYTES) : [];
     if (texts.length === 0) return damaged;
     let room = MAX_UNPACKED;
     const unpack = async (read: () => Promise<Uint8Array<ArrayBuffer>>) => {
@@ -59,12 +60,12 @@ async function unpacked(file: File | Source): Promise<Source[]> {
 }
 
 /** What was in the chosen files, before it has a place in the list. */
-export type Found = { file: string; bad: Entry["bad"]; drafts: Draft[]; mail?: Mail };
+export type Found = { file: string; bad: Entry["bad"]; drafts: Draft[]; mail?: Mail; /** Of a help desk's file: what was read and what was left out (PQ-86). */ totals?: Totals };
 
 export async function readFiles(files: readonly Source[], team: readonly Member[]): Promise<Found[]> {
   const found: Found[] = [];
   for (const file of (await Promise.all(files.map(unpacked))).flat()) {
-    const bad = (why: Entry["bad"]) => found.push({ file: file.name, bad: why, drafts: [] });
+    const bad = (why: Entry["bad"], totals?: Totals) => found.push({ file: file.name, bad: why, drafts: [], ...(totals ? { totals } : {}) });
     try {
       const held = file.damaged || file.size > limitOf(file.name) ? null : await file.arrayBuffer();
       const bytes = held && new Uint8Array(held);
@@ -81,10 +82,17 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
         else found.push({ file: file.name, bad: null, drafts: drafts.map((draft) => asMail(draft, mail.attached, team)), mail });
         continue;
       }
-      const drafts = readDrafts(file.name, read.text, team);
-      if (!drafts || drafts.length === 0) bad("table");
-      else if (drafts.length === 1 && bytes!.length > MAX_BYTES && !daysToAsk(drafts[0])) bad("too_big");
-      else found.push({ file: file.name, bad: null, drafts });
+      const json = DESK_FILE.test(file.name);
+      if (json && isReportCopy(read.text)) {
+        bad("copy");
+        continue;
+      }
+      const { drafts, totals } = readAll(file.name, read.text, team) ?? {};
+      if (!drafts) bad(json ? "desk" : "table");
+      else if (drafts.length === 0) bad(totals ? "desk_empty" : "table", totals);
+      // A help desk's file holds far more than its words: its length says nothing about one ticket.
+      else if (drafts.length === 1 && !json && bytes!.length > MAX_BYTES && !daysToAsk(drafts[0])) bad("too_big");
+      else found.push({ file: file.name, bad: null, drafts, ...(totals ? { totals } : {}) });
     } catch {
       bad("unreadable");
     }
@@ -156,6 +164,14 @@ type Old = { chat: Entry[]; draft: Draft; again: Again };
 const chatOf = (entries: readonly Entry[], entry: Entry): Entry[] => (entry.chat ? entries.filter((other) => other.chat === entry.chat && other.draft && !other.same) : [entry]);
 const wholeOf = (chat: readonly Entry[]): Draft => (chat.length > 1 ? joinChat(chat.map((entry) => entry.draft!)) : chat[0].draft!);
 
+/** The same ticket of a help desk, saved again with all that stood there before (PQ-86): one message is enough, as the ticket has a number. */
+function sameTicket(old: Draft, now: Draft): Again | null {
+  const number = ticketOf(now.file);
+  if (!old.desk || !now.desk || !number || ticketOf(old.file) !== number || old.turns.length > now.turns.length) return null;
+  if (!old.turns.every((turn, i) => turn.text === now.turns[i].text && turn.start === now.turns[i].start)) return null;
+  return { kind: "same", added: now.turns.length - old.turns.length, items: now.turns.map((turn, i) => ({ turn, old: i < old.turns.length ? i : null })), renamed: new Map(), days: null };
+}
+
 /** The conversation in the list that this one is, for sure or perhaps, or null. */
 function oldOf(entries: readonly Entry[], draft: Draft): Old | null {
   let ask: Old | null = null;
@@ -164,7 +180,7 @@ function oldOf(entries: readonly Entry[], draft: Draft): Old | null {
     const chat = entry.same ? [entry] : chatOf(entries, entry);
     if (chat[0] !== entry) continue;
     const old = wholeOf(chat);
-    const again = againOf(old, draft);
+    const again = sameTicket(old, draft) ?? againOf(old, draft);
     // One that is asked about itself can only be there twice.
     if (again?.kind === "same" && (!entry.same || again.added === 0)) return { chat, draft: old, again };
     if (again && !entry.same && !ask) ask = { chat, draft: old, again };
@@ -191,6 +207,7 @@ function grow(entries: readonly Entry[], { chat, again }: Old, now: Draft, isRea
   const longer = (draft: Draft, turns: Turn[]): Draft => ({
     ...draft,
     ...(another(draft, turns) ? { several: true } : {}),
+    ...(now.desk ? { desk: now.desk } : {}),
     turns,
     messages: messagesIn(draft.format, turns),
     speakers: [...new Set([...draft.speakers, ...turns.map((turn) => turn.speaker)])],

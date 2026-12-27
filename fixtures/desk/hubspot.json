@@ -1,0 +1,59 @@
+{
+ "results": [
+  {
+   "id": "2026-03-10T07:00:00.000Z",
+   "conversationsThreadId": "3300",
+   "type": "MESSAGE",
+   "direction": "INCOMING",
+   "senders": [
+    {
+     "actorId": "V-71",
+     "name": "Rosa Lindqvist"
+    }
+   ],
+   "text": "The invoice has the wrong company name. Our accounts will not pay it.",
+   "createdAt": "2026-03-10T07:00:00.000Z"
+  },
+  {
+   "id": "2026-03-10T07:00:01.000Z",
+   "conversationsThreadId": "3300",
+   "type": "WELCOME_MESSAGE",
+   "direction": "OUTGOING",
+   "senders": [
+    {
+     "actorId": "S-hub"
+    }
+   ],
+   "text": "Hi! How can we help?",
+   "createdAt": "2026-03-10T07:00:01.000Z"
+  },
+  {
+   "id": "2026-03-10T08:00:00.000Z",
+   "conversationsThreadId": "3300",
+   "type": "COMMENT",
+   "direction": "OUTGOING",
+   "senders": [
+    {
+     "actorId": "A-12",
+     "name": "Noor Haddad"
+    }
+   ],
+   "text": "INTERNAL-NOTE-H: they always pay late anyway.",
+   "createdAt": "2026-03-10T08:00:00.000Z"
+  },
+  {
+   "id": "2026-03-11T16:00:00.000Z",
+   "conversationsThreadId": "3300",
+   "type": "MESSAGE",
+   "direction": "OUTGOING",
+   "senders": [
+    {
+     "actorId": "A-12",
+     "name": "Noor Haddad"
+    }
+   ],
+   "text": "I will send a corrected invoice.",
+   "createdAt": "2026-03-11T16:00:00.000Z"
+  }
+ ]
+}

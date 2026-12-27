@@ -130,7 +130,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 102 | Your team, with the names in your description: {names}. This list stays in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 103 | No names yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 105 | Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a saved email (.eml), a WhatsApp chat (.txt or .zip) or a table of messages (.csv). A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-69 |
+| 105 | Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a saved email (.eml), a WhatsApp chat (.txt or .zip), a table of messages (.csv) or a help desk’s ticket file (.json). A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-86 |
 | 106 | 1 conversation was left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 107 | {n} conversations were left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 108 | {n} of 1 conversation ready. | The report pages | PQ-60 |
@@ -319,8 +319,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 291 | There is a transcript only if somebody started it in the meeting. | “Where do I find my conversations?” on your report | PQ-67 |
 | 292 | https://support.google.com/meet/answer/12849897?hl=en | “Where do I find my conversations?” on your report | PQ-67 |
 | 293 | To add it as one conversation, copy the emails into one text file (.txt), the oldest first. Above each write three lines: “From: the name”, “Date: 14 May 2026” and “Subject: the subject”. | “Where do I find my conversations?” on your report | PQ-67 |
-| 294 | A help desk program | “Where do I find my conversations?” on your report | PQ-67 |
-| 295 | A table (.csv) can be read when it has a time, who wrote and the message. The table that Zendesk saves holds no messages. | “Where do I find my conversations?” on your report | PQ-67 |
+| 294 | Another help desk program | “Where do I find my conversations?” on your report | PQ-86 |
+| 295 | A table (.csv) can be read with one row for each message: a time, who wrote and the message, and a ticket number if it holds several tickets. A column such as “Public” or “Private” keeps internal notes out. With one row for each ticket it needs a ticket number, the customer’s name and the description. | “Where do I find my conversations?” on your report | PQ-86 |
 | 296 | Who talks to your customers? | The team’s list on your report | PQ-67 |
 | 297 | One name on each line, as it stands in your conversations. It tells us which side is yours. This list stays in this browser and is not in the report you download or print. A copy you save holds it. | The team’s list on your report | PQ-67 |
 | 298 | Name of person {n} | The team’s list on your report | PQ-67 |
@@ -432,6 +432,56 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 404 | This is me, I’m the owner: {name} | Your report, the team list, for screen readers | PQ-85 |
 | 405 | Is this you, and is the business yours? | Your report, a team list with one name | PQ-85 |
 | 406 | What is seen only with you is shown to you openly, with its quotes. | Your report, the team list, once ticked | PQ-85 |
+| 407 | Zendesk | Your report, where the files are | PQ-86 |
+| 408 | In Admin Center, choose “Account” in the sidebar, then “Tools”, then “Reports”. | Your report, where the files are | PQ-86 |
+| 409 | Open the “Export” tab. | Your report, where the files are | PQ-86 |
+| 410 | Choose “JSON export”, pick the dates and your tickets, then “Export”. | Your report, where the files are | PQ-86 |
+| 411 | Zendesk emails you a link to a .zip file. Add it here as it is. | Your report, where the files are | PQ-86 |
+| 412 | Only an admin can do this, Zendesk Support has to switch it on first, and not every plan has it. A table saved from a view holds no messages. Zendesk does not publish every detail of this file, so check what the page says it read. | Your report, where the files are | PQ-86 |
+| 413 | https://support.zendesk.com/hc/en-us/articles/4408886165402 | Your report, where the files are | PQ-86 |
+| 414 | Freshdesk | Your report, where the files are | PQ-86 |
+| 415 | Open the “Tickets” tab and the view “All tickets”. | Your report, where the files are | PQ-86 |
+| 416 | Choose “Export” at the top right. | Your report, where the files are | PQ-86 |
+| 417 | Choose CSV. Tick the ticket ID, the requester’s name, the created time, the source and, under “Show multiline text fields”, “Description”. | Your report, where the files are | PQ-86 |
+| 418 | This table holds the first message of each ticket, not the answers. The XML file of the account export cannot be read. A file from Freshdesk’s API, as JSON, can. | Your report, where the files are | PQ-86 |
+| 419 | https://support.freshdesk.com/support/solutions/articles/225158 | Your report, where the files are | PQ-86 |
+| 420 | Intercom | Your report, where the files are | PQ-86 |
+| 421 | Open “Settings”, then “Data”, “Imports & exports” and “Export data”, and choose “New data export”. | Your report, where the files are | PQ-86 |
+| 422 | As the output format choose JSON, and as the destination your Amazon S3 or Google Cloud Storage. | Your report, where the files are | PQ-86 |
+| 423 | Download the files from there and add them here. | Your report, where the files are | PQ-86 |
+| 424 | This needs an administrator and a storage account. The text and PDF files of single conversations cannot be read as such: copy their words into a text file. | Your report, where the files are | PQ-86 |
+| 425 | https://intercom.com/help/en/articles/7029721-export-conversations-data-to-amazon-s3 | Your report, where the files are | PQ-86 |
+| 426 | HubSpot Service | Your report, where the files are | PQ-86 |
+| 427 | Open “CRM”, then “Tickets”, and the view with all your tickets. | Your report, where the files are | PQ-86 |
+| 428 | Open “View settings”, then under “Sharing” choose “Export”. | Your report, where the files are | PQ-86 |
+| 429 | Choose CSV and add the properties “Ticket description”, “Create date” and the contact’s name. | Your report, where the files are | PQ-86 |
+| 430 | This table holds the first message of each ticket, not the answers, and the column with the contact’s name must be headed “Customer”. HubSpot saves no file of whole conversations. A file from HubSpot’s API, as JSON, can be read. | Your report, where the files are | PQ-86 |
+| 431 | https://knowledge.hubspot.com/import-and-export/export-records | Your report, where the files are | PQ-86 |
+| 432 | Gorgias | Your report, where the files are | PQ-86 |
+| 433 | Choose “Analytics” in the menu at the top left and open a report. | Your report, where the files are | PQ-86 |
+| 434 | Click a number to see its tickets. | Your report, where the files are | PQ-86 |
+| 435 | Choose “Export”, then “Export with message content”. | Your report, where the files are | PQ-86 |
+| 436 | Only the owner, admins and leads can do this. It covers the last 30 days and no internal notes. Gorgias does not publish the headings of this table: if the page cannot read it, rename them to Date, Author, Message and Ticket. | Your report, where the files are | PQ-86 |
+| 437 | https://docs.gorgias.com/en-US/analyze-your-gorgias-metrics-with-the-drill-down-338008 | Your report, where the files are | PQ-86 |
+| 438 | {file}: 1 ticket with 1 message read. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 439 | {file}: {n} tickets with {n} messages read. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 440 | Left out: {what}. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 441 | 1 internal note | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 442 | {n} internal notes | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 443 | 1 automatic message | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 444 | {n} automatic messages | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 445 | 1 message where the file does not say clearly who wrote or whether it is public | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 446 | {n} messages where the file does not say clearly who wrote or whether it is public | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 447 | 1 empty message | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 448 | {n} empty messages | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 449 | 1 ticket without a word from a customer | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 450 | {n} tickets without a word from a customer | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 451 | Internal notes are never sent and never quoted. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 452 | No column in this table marks internal notes, so every message was read. Open a conversation to see what will be sent. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 453 | This table has one row for each ticket, so only the description was read, as the customer’s words. A ticket that your team typed in would be read the same way. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 454 | This .json file is not one Pinquote knows. It reads the ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, as said under “Where do I find my conversations?”. | Your report, on the row of a file that can't be read | PQ-86 |
+| 455 | No words from a customer were found in this file. What was left out is said above the list. | Your report, on the row of a file that can't be read | PQ-86 |
+| 456 | This is a saved copy of a report. Open it with “Open a copy” further down. | Your report, on the row of a file that can't be read | PQ-86 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

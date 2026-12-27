@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
+import type { Totals } from "../../lib/transcript/desk";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
 import { alikeOf, businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
@@ -19,7 +20,7 @@ import { Shell } from "../Shell";
 import { LIVE, OUR_RECORDING, REPORT, WORK } from "../wording";
 import { Copy } from "./Copy";
 import { Exports } from "./Exports";
-import { FileRow } from "./Files";
+import { FileRow, leftOutWords } from "./Files";
 import { Report } from "./Report";
 import { Team } from "./Team";
 
@@ -140,6 +141,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const [agreed, setAgreed] = useState(false);
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [note, setNote] = useState("");
+  // What the help desk's files added last held, and what was not taken (PQ-86).
+  const [desks, setDesks] = useState<{ file: string; totals: Totals }[]>([]);
   const [adding, setAdding] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
@@ -192,7 +195,9 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
     setAgreed(false);
     // Two choices at once would take the same places in the list.
     setAdding(true);
-    put(await readFiles(files, team).finally(() => setAdding(false)));
+    const found = await readFiles(files, team).finally(() => setAdding(false));
+    setDesks(found.flatMap(({ file, totals }) => (totals ? [{ file, totals }] : [])));
+    put(found);
   }
 
   /** Only what counts now: after a change of the description the whole chat is read again, and in one piece. */
@@ -312,7 +317,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
             <Exports />
             <label className="block font-medium">
               {WORK.add(MAX_FILES)}
-              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.zip,text/plain,text/csv,application/zip" className="k-input" aria-describedby="files-hint" disabled={adding} onChange={add} />
+              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.json,.jsonl,.ndjson,.zip,text/plain,text/csv,application/json,application/zip" className="k-input" aria-describedby="files-hint" disabled={adding} onChange={add} />
             </label>
             <p id="files-hint" className="k-meta">
               {WORK.addHint}
@@ -322,6 +327,17 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                 {note}
               </p>
             )}
+            <div role="status" data-desk className="space-y-2">
+              {desks.map(({ file, totals }) => (
+                <div key={file}>
+                  <p className="break-words">{WORK.deskRead(file, totals.tickets, totals.messages)}</p>
+                  {leftOutWords(totals.left) && <p>{leftOutWords(totals.left)}</p>}
+                  {totals.left.notes > 0 && <p className="k-meta">{WORK.deskNever}</p>}
+                  {totals.unmarked && <p className="k-meta">{WORK.deskUnmarked}</p>}
+                  {totals.perTicket && <p className="k-meta">{WORK.deskPerTicket}</p>}
+                </div>
+              ))}
+            </div>
             {work.entries.length > 0 && (
               <p role="status" data-count className="font-medium">
                 {WORK.count(usable.length, work.entries.length)}

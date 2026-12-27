@@ -1,7 +1,7 @@
 import type { Line } from "../lib/transcript/parse";
 import { z } from "zod";
 import { checkGroups, checkMoments, momentsSchema, speakerOf, standing } from "../lib/business/analyse";
-import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, type Conversation, type Draft } from "../lib/business/conversation";
+import { chooseOurs, conversationOf, daysToAsk, customerKey, deskPerson, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
@@ -14,7 +14,7 @@ import { CODE_HEADER } from "../lib/live/limits";
 // The business report in the browser (PQ-60). Pure code: what the person has added, what is sent, and what the page shows of the answers.
 
 /** A file as the page holds it. `bad`: why nothing could be read from it at all. */
-export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | "zip" | "mail" | "sent" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string; /** Read before the page asked for an unclear day: it stays without a date. */ undated?: boolean; /** It may be this one, which is in the list already: the person is asked (PQ-72). */ same?: string; /** Each time a newer file made it longer. `at`: how many turns stood there before, 0 when all of it is new, null when the new ones stand between the old. `apart`: what stood there had been read, so only the rest is sent. */ grown?: { id: number; at: number | null; added: number; apart: boolean }[] };
+export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | "zip" | "mail" | "sent" | "desk" | "desk_empty" | "copy" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string; /** Read before the page asked for an unclear day: it stays without a date. */ undated?: boolean; /** It may be this one, which is in the list already: the person is asked (PQ-72). */ same?: string; /** Each time a newer file made it longer. `at`: how many turns stood there before, 0 when all of it is new, null when the new ones stand between the old. `apart`: what stood there had been read, so only the rest is sent. */ grown?: { id: number; at: number | null; added: number; apart: boolean }[] };
 
 export type Read = { moments: Moment[]; dropped: number };
 
@@ -132,7 +132,9 @@ export function withBusiness(work: Work, changed: Partial<Pick<Work, "descriptio
   const same = names(team) === names(teamIn(work));
   // The kind of a conversation follows the team, but one that was read stays as it was read.
   const placed = (entry: Entry, draft: Draft): Draft => (work.read[entry.key] || work.kept?.read[entry.key] ? { ...draft, type: entry.draft!.type } : retype(draft, team));
-  const entries = work.entries.map((entry) => (!entry.draft ? entry : same || entry.draft.oursBy === "chosen" ? { ...entry, draft: placed(entry, entry.draft) } : { ...entry, checked: false, draft: placed(entry, rematch(entry.draft, team)) }));
+  // A help desk's file names who answered (PQ-86): written as the team's list writes it, unless the person chose somebody else.
+  const answered = (draft: Draft): Draft => (draft.desk && draft.person === deskPerson(draft.desk.agent, teamIn(work)) ? { ...draft, person: deskPerson(draft.desk.agent, team) } : draft);
+  const entries = work.entries.map((entry) => (!entry.draft ? entry : same || entry.draft.oursBy === "chosen" ? { ...entry, draft: placed(entry, answered(entry.draft)) } : { ...entry, checked: false, draft: placed(entry, rematch(entry.draft, team)) }));
   return after(work, { ...next, entries });
 }
 
@@ -339,13 +341,14 @@ const draftSchema: z.ZodType<Draft> = z.object({
   several: z.boolean().optional(),
   alone: z.boolean().optional(),
   attached: z.array(z.string()).optional(),
+  desk: z.object({ agent: z.string(), left: z.object({ notes: z.number(), auto: z.number(), unknown: z.number(), empty: z.number() }) }).optional(),
 });
 const readSchema = z.object({ moments: z.array(momentSchema), dropped: z.number() });
 const groupSchema = z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() });
 const workSchema = z.object({
   description: z.string(),
   people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]), owner: z.boolean().optional() })).optional(),
-  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip", "mail", "sent"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional(), same: z.string().optional(), grown: z.array(z.object({ id: z.number(), at: z.number().nullable(), added: z.number(), apart: z.boolean() })).optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
+  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip", "mail", "sent", "desk", "desk_empty", "copy"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional(), same: z.string().optional(), grown: z.array(z.object({ id: z.number(), at: z.number().nullable(), added: z.number(), apart: z.boolean() })).optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
   read: z.record(z.string(), readSchema),
   failed: z.array(z.string()),
   leftOut: z.number().int().nonnegative().optional(),

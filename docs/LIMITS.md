@@ -24,7 +24,12 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **A person who is only talked about is not always found.** A review or a complaint that names one of your people counts for that person. In a call that another of yours took, it does only when the complaint is about how someone was treated, or says "he" or "she".
 - **One customer under two spellings** is joined only for an initial and a surname ("G. Pollinger" and "Gareth Pollinger"). A nickname stays a second customer until you correct the name on the file's row.
 - **A promise that one person makes can still count for the business** when other people take the complaints about it.
-- **The table that Zendesk saves cannot be used:** it holds no messages.
+- **The table that a Zendesk view saves cannot be used:** it holds no messages. Its full JSON export can, when an admin and Zendesk Support switch it on.
+- **No help desk file from a real account has been read yet.** The readers follow the field names the makers publish, and the files in `fixtures/desk` are invented. Zendesk and Gorgias do not publish every name in their files: a real file may need a change.
+- **Zendesk's export may not name people.** Without names, a message of a second colleague is left out (the file does not say who wrote), and customers show as "Customer" with a code.
+- **A table that marks internal notes under a heading of its own is read whole.** Public, Private, Internal, Visibility and Type are known. The page says when it finds none; "Look and correct" shows every line that will be sent.
+- **With a table of one row for each ticket only the first message is read,** and it is taken as the customer's own words unless a source or channel column says phone, outbound or agent.
+- **A signature without a closing or a "--" line stays** in the message.
 - **A small team can hide a real problem.** When one person stands behind three quarters of a problem's conversations, the report treats it as that person's, also when the cause is the business.
 - **An owner with one employee sees no more than before.** Showing the owner's own points would say, by what stays closed, what is the employee's.
 - **The tick "I'm the owner" is believed.** Somebody who ticks it on another person's name sees that person's points, when two other people had enough conversations each.

@@ -1,6 +1,7 @@
 import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
 import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
-import { tableTalks } from "../transcript/table";
+import { deskTalks, type LeftOut, type Totals } from "../transcript/desk";
+import { readTable } from "../transcript/table";
 import { redactText } from "../transcript/redact";
 import { MAX_LINES } from "../live/limits";
 import { bare, customerOnly, fold, mayBeOurs, memberOf, type Member } from "./team";
@@ -26,6 +27,8 @@ export type Draft = {
   several?: boolean;
   /** One side may be all there is: a review, or a message nobody answered, that the person chose to have read. */
   alone?: boolean;
+  /** A ticket of a help desk (PQ-86): who of ours the file says answered first, and what of this ticket was not taken. */
+  desk?: { agent: string; left: Omit<LeftOut, "noCustomer"> };
   /** What was attached to a saved email and is not read. */
   attached?: string[];
   /** In the order they first speak. */
@@ -323,15 +326,47 @@ const othersIn = (draft: Pick<Draft, "speakers" | "ours">): number => draft.spea
 /** Whether the messages of a table may be of several customers, and the person has not said that they are one conversation. */
 export const maySeveral = (draft: Draft): boolean => draft.several === true && draft.ours.length > 0 && othersIn(draft) > 1;
 
-/** All conversations of a file: one, those a table holds, or the parts of a chat that goes over months. Null: a table without the columns it needs. */
-export function readDrafts(fileName: string, text: string, team: readonly Member[]): Draft[] | null {
-  if (!/\.(csv|tsv)$/i.test(fileName)) return splitChat(readDraft(fileName, text, team));
-  const talks = tableTalks(text);
-  if (!talks) return null;
+/** Who answered, as the team's list writes the name, so that what is counted with one person counts with that one. */
+export const deskPerson = (agent: string, team: readonly Member[]): string => memberOf(agent, team)?.member.name ?? agent;
+
+/** A ticket whose file says who is who: nothing about the sides is guessed, and one answer or none is all there needs to be. */
+const sidedBy = (draft: Draft, { ours, agent, customer }: { ours: string[]; agent: string; customer: string }, left: Omit<LeftOut, "noCustomer">, team: readonly Member[]): Draft => ({
+  ...draft,
+  alone: true,
+  type: "service",
+  guessed: false,
+  result: "",
+  ours,
+  person: deskPerson(agent, team),
+  oursBy: "chosen",
+  check: [],
+  customer,
+  called: undefined,
+  desk: { agent, left },
+});
+
+export const DESK_FILE = /\.(json|jsonl|ndjson)$/i;
+
+/** All conversations of a file: one, those a table or a help desk's file holds, or the parts of a chat that goes over months. Null: a table without the columns it needs, or a .json file that is not known. */
+export function readAll(fileName: string, text: string, team: readonly Member[]): { drafts: Draft[]; totals?: Totals } | null {
+  if (DESK_FILE.test(fileName)) {
+    const desk = deskTalks(text);
+    if (!desk) return null;
+    const file = repairName(fileName).normalize("NFC");
+    const drafts = desk.talks.map(({ name, turns, ours, agent, customer, left }) => {
+      const read: Draft = { file: `${file}, ${name}`, format: "text", turns, messages: turns.length, speakers: [...new Set(turns.map((turn) => turn.speaker))], type: "service", date: dateIn(turns[0].start ?? ""), result: "", customer, ours, person: "", oursBy: "chosen", check: [] };
+      return sidedBy(read, { ours, agent, customer }, left, team);
+    });
+    return { drafts, totals: desk.totals };
+  }
+  if (!/\.(csv|tsv)$/i.test(fileName)) return { drafts: splitChat(readDraft(fileName, text, team)) };
+  const table = readTable(text);
+  if (!table) return null;
+  const { talks, totals } = table;
   const file = repairName(fileName).normalize("NFC");
   // One program wrote the whole table: a day above 12 in one conversation says how it is written in all.
   const order = orderIn(talks.flatMap((talk) => talk.turns));
-  return talks.map(({ name, turns: read, unsure, review }) => {
+  const drafts = talks.map(({ name, turns: read, unsure, review, desk }) => {
     const turns = read.map((turn) => ({ ...turn, start: dateIn(turn.start!) || SHORT_DAY.test(turn.start!) || !dateInWords(turn.start!) ? turn.start : `${dateInWords(turn.start!)} ${turn.start}` }));
     // Some programs save the newest message first.
     const [first, last] = [turns[0], turns[turns.length - 1]];
@@ -342,10 +377,15 @@ export function readDrafts(fileName: string, text: string, team: readonly Member
       const person = (review.reply && memberOf(review.reply, team)?.member.name) || "";
       return { ...draft, alone: true, type: "service" as const, guessed: false, ours: review.reply ? [review.reply] : [], person, oursBy: "chosen" as const, check: [], customer: bare(theirs), called: undefined };
     }
+    if (desk?.ours) return sidedBy(draft, { ...desk, ours: desk.ours }, desk.left, team);
+    const counted = desk ? { ...draft, desk: { agent: "", left: desk.left } } : draft;
     // Nothing says which messages belong together: with more than one customer in it, these may be several conversations.
-    return (!name || unsure) && othersIn(draft) > 1 ? { ...draft, several: true } : draft;
+    return (!name || unsure) && othersIn(counted) > 1 ? { ...counted, several: true } : counted;
   });
+  return { drafts, ...(totals ? { totals } : {}) };
 }
+
+export const readDrafts = (fileName: string, text: string, team: readonly Member[]): Draft[] | null => readAll(fileName, text, team)?.drafts ?? null;
 
 /** A day and a time as text that sorts: "2026-03-12 14:05:00". */
 function momentOf(start: string, order: Written): string {
