@@ -35,6 +35,7 @@ export function Guide({ on }: { on: On }) {
         {GUIDE.heading}
       </h2>
       <p className="text-ink-2">{cards.length > 0 ? GUIDE.intro : GUIDE.none}</p>
+      {on.model.report.onePerson.length > 0 && <p data-held className="text-ink-2">{GUIDE.held}</p>}
       {cards.map((card) => (
         <article key={card.question + (card.asked[0] ?? card.said[0]).id} data-card className="k-card break-inside-avoid space-y-4">
           <h3 className="font-serif text-2xl leading-[29px] text-ink">{card.question}</h3>

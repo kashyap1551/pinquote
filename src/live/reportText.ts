@@ -69,9 +69,10 @@ export const lostNote = ({ report }: Model): boolean => [...report.main, ...repo
 export function sourceOf(model: Model, moment: Moment): string {
   const said = model.byId.get(moment.conversation)!;
   const { customer, type } = said;
+  const ticket = said.ticket ? REPORT.ticket(said.ticket) : "";
   // Of a chat over months, the day of these words.
   const date = dayOfLine(said, moment.lines[0] ?? "");
-  return moment.who === "customer" ? [REPORT.who.customer, customer, date].filter(Boolean).join(", ") : [`${model.yours.has(moment.id) ? REPORT.you : REPORT.who[type]} ${REPORT.with(customer)}`, date].filter(Boolean).join(", ");
+  return moment.who === "customer" ? [REPORT.who.customer, customer, ticket, date].filter(Boolean).join(", ") : [`${model.yours.has(moment.id) ? REPORT.you : REPORT.who[type]} ${REPORT.with(customer)}`, ticket, date].filter(Boolean).join(", ");
 }
 
 /** How the conversation of an answer ended, so that nobody takes a clear answer for one that won the call. */
@@ -104,6 +105,7 @@ function guideLines(model: Model, quote: (m: Moment) => string[], mark: (target:
   return [
     `## ${GUIDE.heading}`,
     "",
+    ...(model.report.onePerson.length > 0 ? [GUIDE.held, ""] : []),
     ...guideOf(model.report, model.byId).flatMap((card) => [
       `### ${plain(card.question)}`,
       "",
@@ -146,6 +148,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     `**${plain(headline(model))}**`,
     "",
     ...(lostNote(model) ? [REPORT.lostNote, ""] : []),
+    ...(model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") ? [REPORT.noLost, ""] : []),
     ...(model.top.length === 0 ? [noProblem(model), ""] : []),
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),

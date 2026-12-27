@@ -1,0 +1,113 @@
+{
+ "description": "The Lantern Yard is a small hotel with nine rooms above a restaurant in an old town. Rooms from £90 with breakfast. Guests who arrive after nine get the door code by message on the day. We have no car park.",
+ "people": [
+  [
+   "Hanne Lorne",
+   "service"
+  ],
+  [
+   "Tobi Akande",
+   "service"
+  ],
+  [
+   "Mireille Aubert",
+   "service"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "late",
+   "title": "Late guests are locked out without the door code",
+   "fix": "promise",
+   "question": "How do I get in when I arrive late?",
+   "fact": "Guests who arrive after nine get the door code by message on the day."
+  },
+  {
+   "id": "park",
+   "title": "Guests learn at the door that there is no car park",
+   "fix": "missing_answer",
+   "question": "Where can I park?",
+   "fact": "We have no car park."
+  },
+  {
+   "id": "noise",
+   "title": "The room over the kitchen is too loud",
+   "fix": "offer",
+   "question": "Is my room quiet at night?",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "quote": "We stood outside for half an hour, nobody had sent the door code.",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "quote": "It is nearly midnight and the door is locked. Where is the code?",
+   "problem": "late",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "quote": "Your site says nothing about parking, we drove round for an hour.",
+   "problem": "park",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "quote": "Is there really no car park? We found out at your door.",
+   "problem": "park",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "quote": "The room over the kitchen was too loud to sleep before one.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "quote": "The extractor fan below our window ran all night.",
+   "problem": "noise",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "quote": "There is none. Try the streets.",
+   "problem": "park",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "quote": "Parking is not our business, I am afraid.",
+   "problem": "park",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "quote": "No. You will have to look for something.",
+   "problem": "park",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "quote": "I have moved you to the garden room at no extra charge.",
+   "problem": "noise",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  }
+ ]
+}

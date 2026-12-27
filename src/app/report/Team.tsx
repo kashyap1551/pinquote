@@ -39,7 +39,8 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
       <ul data-people className="mt-2 space-y-2">
         {rows.map(({ name, role }, i) => (
           // The lines have no names of their own to be known by: their place is their key.
-          <li key={i} className="flex flex-wrap items-center gap-2">
+          // With more than one person each has a box, so that "This is me" is not taken for the next one's (PQ-87).
+          <li key={i} className={`flex flex-wrap items-center gap-2 ${rows.length > 1 ? "rounded-xl bg-sunken p-2" : ""}`}>
             <input
               className="k-input mt-0! h-11 min-w-0 flex-1 max-sm:basis-full"
               aria-label={WORK.personName(i + 1)}

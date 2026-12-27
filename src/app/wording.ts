@@ -586,7 +586,11 @@ export const REPORT = {
   onceNote: "Each came up with one customer only. It may be chance.",
   onePerson: "Seen only, or almost only, with one person. Talk to them in private.",
   // PQ-85, DRAFT. For the owner, who said so on the team list.
-  yours: "Seen in your own conversations, so this one is yours to change.",
+  yours: "Seen in your own conversations, so this one is yours to change. Those are the ones you answered first, or that nobody answered.",
+  // PQ-87, DRAFT.
+  ticket: (number: string) => `ticket ${number}`,
+  held: (n: number) => plural(n, "point", "points"),
+  noLost: "No conversation here is marked as a lost sale, so this report can’t say who stopped coming back.",
   you: "You",
   yourMistakes: "This copy shows your own mistakes.",
   ownerKept: "Your own points stay in this line too. If they were shown openly, what is left here would point at a colleague.",
@@ -632,6 +636,8 @@ export const GUIDE = {
   youSaid: "You said",
   yoursDiffer: "Your answers differ. Decide on one.",
   none: "There is no question here that the whole team should answer differently.",
+  // PQ-87, DRAFT.
+  held: "This guide leaves out what was seen only, or almost only, with one person.",
 } as const;
 
 // The follow-up (PQ-62). DRAFT.
@@ -713,7 +719,10 @@ export const WORK = {
   ownerAsk: "Is this you, and is the business yours?",
   ownerSaid: "What is seen only with you is shown to you openly, with its quotes.",
   // PQ-86, DRAFT. What was read from a help desk's file, and what was not.
-  deskRead: (file: string, tickets: number, messages: number) => `${file}: ${plural(tickets, "ticket", "tickets")} with ${plural(messages, "message", "messages")} read.`,
+  deskRead: (file: string, tickets: number, messages: number) => `${file}: ${plural(tickets, "ticket", "tickets")} with ${plural(messages, "message", "messages")} found.`,
+  // PQ-87, DRAFT.
+  deskNewest: (most: number) => `At most ${most} go into one report, the newest first.`,
+  deskUnnamed: "This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours.",
   deskLeft: (what: string) => `Left out: ${what}.`,
   deskNotes: (n: number) => plural(n, "internal note", "internal notes"),
   deskAuto: (n: number) => plural(n, "automatic message", "automatic messages"),

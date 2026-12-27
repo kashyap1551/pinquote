@@ -335,6 +335,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                   {totals.left.notes > 0 && <p className="k-meta">{WORK.deskNever}</p>}
                   {totals.unmarked && <p className="k-meta">{WORK.deskUnmarked}</p>}
                   {totals.perTicket && <p className="k-meta">{WORK.deskPerTicket}</p>}
+                  {totals.unnamed && <p className="k-meta">{WORK.deskUnnamed}</p>}
+                  {totals.tickets > MAX_FILES && <p className="font-medium">{WORK.deskNewest(MAX_FILES)}</p>}
                 </div>
               ))}
             </div>
@@ -446,6 +448,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
             </p>
           )}
           {open > 0 && usable.length > 0 && <p className="k-meta">{WORK.skips(open)}</p>}
+          {/* PQ-87: said where the button is, so that nobody takes the part for the whole. */}
+          {(work.leftOut ?? 0) > 0 && <p data-left-count className="font-medium">{WORK.leftOut(work.leftOut!, MAX_FILES)}</p>}
           {!running && (
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="k-btn" disabled={needs.length > 0} aria-describedby={needs.length > 0 ? "needs" : undefined} onClick={() => start()}>

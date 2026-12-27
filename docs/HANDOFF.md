@@ -1,11 +1,12 @@
 # Handoff
 
-Refreshed 2026-12-27. Read `CLAUDE.md` first; "next" means the round skill.
+Refreshed 2026-12-28. Read `CLAUDE.md` first; "next" means the round skill.
 
 ## Branches
 - `origin/main` is `ba0621f` (the local `main` is older): pull requests up to #37. The live site https://pinquote.vercel.app deploys `main` only.
 - **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-76. No pull request is opened. Nothing of it is on the live site.
-- **`overnight-1227`**, pushed, made from `overnight-1225`: PQ-77 to PQ-84. This is the newest work. No pull request is opened.
+- **`overnight-1227`**, pushed, made from `overnight-1225`: PQ-77 to PQ-84. No pull request is opened.
+- **`week-1228`**, pushed, made from `overnight-1227`: PQ-85 to PQ-87. This is the newest work. No pull request is opened.
 
 ## Done in the night of 25 December
 Pinquote is now for the owner or team lead of a small company. Each round has its report in `docs/rounds/`.
@@ -42,7 +43,14 @@ No paid call. The AI's instructions (hash 199999f37e88) and the models are uncha
 - PQ-80: what people take for granted in three products of this kind (`docs/COMPARED.md`).
 - PQ-81: repairs. PQ-82: saved emails (.eml). PQ-83: the second walk, eight people, and its repairs. PQ-84: these documents.
 
+## Done in the night of 27 to 28 December
+No paid call. The AI's instructions (hash 199999f37e88) and the models are unchanged. No package installed. Each round's bars and results are in `docs/rounds/`.
+- PQ-85: the owner of a shop can say so on the team list and read their own points (`canOpen` in `src/lib/business/report.ts`, `tests/owner.test.ts`). Rule 15 changed by the owner for this one case.
+- PQ-86: ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, and help-desk tables (`src/lib/transcript/desk.ts` and `table.ts`, `fixtures/desk/`). **No file from a real account has been read.**
+- PQ-87: three invented owners walk through it (`e2e/week.shot.ts`, `fixtures/week/`), judged from pictures by a helper, and the repairs.
+
 ## Waiting for the owner
+- A real help desk export to try PQ-86 on, or a trial account: `private/PROPOSALS-1228.md`.
 - The paid run of PQ-68: `PINQUOTE_NIGHT_USD=1 npm run eval -- --companies`. It should cost about $0.28 and stops before $0.95. Look first with `npm run eval -- --companies --dry`, which is free.
 - Rule 6 in `CLAUDE.md` asks for `PINQUOTE_LIVE_GO=yes` for every paid run. The night tests (PQ-59, 63, 68) ask for `PINQUOTE_NIGHT_USD` only, as the plans said. The owner decides which is right.
 - The 75% rule for one person (`CLAUDE.md`, rule 15) was decided by the reviewer and waits for the owner's look.

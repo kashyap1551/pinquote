@@ -14,7 +14,7 @@ export const NOTHING_LEFT: LeftOut = { notes: 0, auto: 0, unknown: 0, empty: 0, 
 export type DeskTalk = { name: string; turns: Turn[]; ours: string[]; agent: string; customer: string; left: Omit<LeftOut, "noCustomer"> };
 
 /** What a whole file held. `unmarked`: a table that has no column for internal notes. `perTicket`: a table of one row for each ticket. */
-export type Totals = { tools: Tool[]; tickets: number; messages: number; left: LeftOut; unmarked?: true; perTicket?: true };
+export type Totals = { tools: Tool[]; tickets: number; messages: number; left: LeftOut; unmarked?: true; perTicket?: true; /** Somebody who answered has no name in the file. */ unnamed?: true };
 
 export type Desk = { talks: DeskTalk[]; totals: Totals };
 
@@ -315,7 +315,8 @@ export function deskTalks(raw: string): Desk | null {
 
   const left = { ...NOTHING_LEFT };
   const talks = tickets.flatMap((ticket) => talkOf(ticket, left) ?? []);
-  return { talks: named(talks), totals: { tools: [...tools], tickets: talks.length, messages: talks.reduce((sum, talk) => sum + talk.turns.length, 0), left } };
+  const unnamed = talks.some((talk) => talk.agent.startsWith("desk:")) ? { unnamed: true as const } : {};
+  return { talks: named(talks), totals: { tools: [...tools], tickets: talks.length, messages: talks.reduce((sum, talk) => sum + talk.turns.length, 0), left, ...unnamed } };
 }
 
 /** Each ticket under a name of its own: two with one name would be taken for the parts of one chat. */

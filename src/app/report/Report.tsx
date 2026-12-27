@@ -108,7 +108,7 @@ function ProblemCard({ on, problem, level: Heading }: { on: On; problem: Problem
 }
 
 /** A part that is closed until it is asked for. On the page to print it is open, for nobody can press it on paper. */
-function Closed({ title, flat, children }: { title: string; flat: boolean; children: ReactNode }) {
+function Closed({ title, count, flat, children }: { title: string; /** How many it holds, where the title does not say. */ count?: string; flat: boolean; children: ReactNode }) {
   if (flat)
     return (
       <section className="space-y-3">
@@ -118,7 +118,10 @@ function Closed({ title, flat, children }: { title: string; flat: boolean; child
     );
   return (
     <details className="k-card">
-      <summary className="k-h -my-2 py-2">{title}</summary>
+      <summary className="k-h -my-2 py-2">
+        {title}
+        {count && <span className="k-meta"> {count}</span>}
+      </summary>
       <div className="mt-3 space-y-3">{children}</div>
     </details>
   );
@@ -145,10 +148,10 @@ function Conversation({ on, id, marked, quote, load }: { on: On; id: string; mar
   useEffect(() => {
     if (Array.isArray(lines)) document.querySelector("[data-line][data-marked=true]")?.scrollIntoView({ block: "center" });
   }, [lines]);
-  const { type, date, result } = model.byId.get(id)!;
+  const { type, date, result, ticket } = model.byId.get(id)!;
   return (
     <div className="px-4 py-4">
-      <p className="k-meta">{[REPORT.types[type], date || REPORT.noDate, ...(type === "sales" ? [REPORT.results[result]] : [])].join(", ")}</p>
+      <p className="k-meta">{[REPORT.types[type], ...(ticket ? [REPORT.ticket(ticket)] : []), date || REPORT.noDate, ...(type === "sales" ? [REPORT.results[result]] : [])].join(", ")}</p>
       {lines === null && <p role="status">{REPORT.loading}</p>}
       {lines === "failed" && <p role="alert">{REPORT.notLoaded}</p>}
       {Array.isArray(lines) && (
@@ -272,6 +275,7 @@ export function Report({ study, owner, heading, note, load, made = false, childr
           {lostNote(model) && <p className="k-meta">{REPORT.lostNote}</p>}
           {/* Under the problems, so that the first one stays on a phone's first screen. */}
           {model.top.length > 1 && <p className="k-meta">{REPORT.order}</p>}
+          {model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") && <p className="k-meta">{REPORT.noLost}</p>}
           {coverOf(model).map((line) => (
             <p key={line} data-cover className="k-meta">
               {line}
@@ -289,7 +293,7 @@ export function Report({ study, owner, heading, note, load, made = false, childr
             </Closed>
           )}
           {report.onePerson.length > 0 && (
-            <Closed title={REPORT.onePerson} flat={flat}>
+            <Closed title={REPORT.onePerson} count={REPORT.held(report.onePerson.length)} flat={flat}>
               <ul data-one-person className="list-disc space-y-1 pl-5">
                 {report.onePerson.map((problem) => (
                   <li key={problem.title}>
@@ -298,7 +302,6 @@ export function Report({ study, owner, heading, note, load, made = false, childr
                 ))}
               </ul>
               {report.ownerKept && <p data-owner-kept className="text-ink-2">{REPORT.ownerKept}</p>}
-              {owner === "own" && !flat && !study.team.some((member) => member.owner) && <p data-ask-owner className="text-ink-2">{REPORT.askOwner}</p>}
               {withOneNotes(model).map((note) => (
                 <p key={note} data-alone className="text-ink-2">
                   {note}
@@ -306,6 +309,8 @@ export function Report({ study, owner, heading, note, load, made = false, childr
               ))}
             </Closed>
           )}
+          {/* In sight without opening the line: it may be the reader's own (PQ-87). */}
+          {report.onePerson.length > 0 && owner === "own" && !flat && !study.team.some((member) => member.owner) && <p data-ask-owner className="k-meta">{REPORT.askOwner}</p>}
         </>
       )}
       {flat && <Guide on={on} />}

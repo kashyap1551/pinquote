@@ -421,7 +421,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 393 | Yes, the same customer | Your report, a file’s row | PQ-83 |
 | 394 | Privacy of your report | The privacy page for your report | PQ-83 |
 | 395 | Read the whole privacy page | The privacy page for your report | PQ-83 |
-| 396 | Seen in your own conversations, so this one is yours to change. | Your report, a problem of the owner’s own | PQ-85 |
+| 396 | Seen in your own conversations, so this one is yours to change. Those are the ones you answered first, or that nobody answered. | Your report, a problem of the owner’s own | PQ-87 |
 | 397 | You | Your report, under a quote of the owner’s own words | PQ-85 |
 | 398 | This copy shows your own mistakes. | Your report, beside download, print and save a copy | PQ-85 |
 | 399 | Your own points stay in this line too. If they were shown openly, what is left here would point at a colleague. | Your report, the closed line | PQ-85 |
@@ -463,8 +463,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 435 | Choose “Export”, then “Export with message content”. | Your report, where the files are | PQ-86 |
 | 436 | Only the owner, admins and leads can do this. It covers the last 30 days and no internal notes. Gorgias does not publish the headings of this table: if the page cannot read it, rename them to Date, Author, Message and Ticket. | Your report, where the files are | PQ-86 |
 | 437 | https://docs.gorgias.com/en-US/analyze-your-gorgias-metrics-with-the-drill-down-338008 | Your report, where the files are | PQ-86 |
-| 438 | {file}: 1 ticket with 1 message read. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
-| 439 | {file}: {n} tickets with {n} messages read. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
+| 438 | {file}: 1 ticket with 1 message found. | Your report, after adding a help desk’s file and on its rows | PQ-87 |
+| 439 | {file}: {n} tickets with {n} messages found. | Your report, after adding a help desk’s file and on its rows | PQ-87 |
 | 440 | Left out: {what}. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
 | 441 | 1 internal note | Your report, after adding a help desk’s file and on its rows | PQ-86 |
 | 442 | {n} internal notes | Your report, after adding a help desk’s file and on its rows | PQ-86 |
@@ -482,6 +482,13 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 454 | This .json file is not one Pinquote knows. It reads the ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, as said under “Where do I find my conversations?”. | Your report, on the row of a file that can't be read | PQ-86 |
 | 455 | No words from a customer were found in this file. What was left out is said above the list. | Your report, on the row of a file that can't be read | PQ-86 |
 | 456 | This is a saved copy of a report. Open it with “Open a copy” further down. | Your report, on the row of a file that can't be read | PQ-86 |
+| 457 | ticket {number} | Your report, under a quote from a help desk’s ticket | PQ-87 |
+| 458 | 1 point | Your report, on the closed last line | PQ-87 |
+| 459 | {n} points | Your report, on the closed last line | PQ-87 |
+| 460 | No conversation here is marked as a lost sale, so this report can’t say who stopped coming back. | Your report, under the problems | PQ-87 |
+| 461 | This guide leaves out what was seen only, or almost only, with one person. | Your report, the answer guide | PQ-87 |
+| 462 | At most {n} go into one report, the newest first. | Your report, after adding a help desk’s file | PQ-87 |
+| 463 | This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours. | Your report, after adding a help desk’s file | PQ-87 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 
@@ -501,3 +508,8 @@ Added to the README by PQ-54. The three sentences about the early version, the d
 ## README sentences waiting (PQ-65, DRAFT)
 
 - R6. Everything above "The first version, for product managers", that section's own sentences, and the new lines on the business report in "Your data" and "Status and limits".
+
+## README sentences waiting (PQ-85 to PQ-87, DRAFT)
+
+- R7. In "Status and limits": "No ticket file from a real help desk account has been read yet."
+- R8. The sentences PQ-85 and PQ-86 added in "What it does" and "How the report is made": the owner's own points, and a help desk's ticket file.

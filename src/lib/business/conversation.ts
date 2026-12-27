@@ -60,6 +60,8 @@ export type Conversation = {
   result: SalesResult;
   customer: string;
   person: string;
+  /** The number of a help desk's ticket (PQ-87), so that its quotes can be found there. */
+  ticket?: string;
   lines: Line[];
   /** The day of each line, for a chat or an email thread that goes over more than one (PQ-72). */
   days?: string[];
@@ -486,6 +488,8 @@ export function problemOf(draft: Draft): Problem | null {
   return countTurns({ format: draft.format, lines, speakers: draft.speakers, customer: null, warnings: [] }).length < MIN_TURNS ? "short_call" : null;
 }
 
+const ticketIn = (file: string): string => /, (?=[^,]*\d)([\w#-]{1,20})$/.exec(file)?.[1] ?? "";
+
 export const conversationOf = (draft: Draft, id: string): Conversation => ({
   id,
   type: draft.type,
@@ -494,6 +498,8 @@ export const conversationOf = (draft: Draft, id: string): Conversation => ({
   // A caller shown by a number, or a sender by an address, keeps neither.
   customer: redactText(draft.customer).text,
   person: draft.person,
+  // Only a number or a code: a file's name can hold somebody's name.
+  ...(draft.desk && ticketIn(draft.file) ? { ticket: ticketIn(draft.file) } : {}),
   lines: linesOf(draft),
   ...(daysOf(draft) ? { days: daysOf(draft)! } : {}),
 });

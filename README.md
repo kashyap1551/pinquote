@@ -104,7 +104,7 @@ Live mode on your own copy needs your own OpenRouter key, an Anthropic key for t
 
 ## Status and limits
 
-- **The business report has only met invented conversations,** and all the paid runs were made on one computer, not on the live site. In a test with 8 recordings read by computer voices, 95.5% of the words and 97.0% of the speakers were right. With two customers in one call only 74.8% of the speakers were right, so check them.
+- **The business report has only met invented conversations,** and all the paid runs were made on one computer, not on the live site. No ticket file from a real help desk account has been read yet. In a test with 8 recordings read by computer voices, 95.5% of the words and 97.0% of the speakers were right. With two customers in one call only 74.8% of the speakers were right, so check them.
 - **Two providers handle a recording in a report:** its sound goes to OpenRouter and Mistral, its text later to Anthropic.
 - Online at the live site, still being built. Live mode, for your own calls, is on behind the access code; the demo needs none (checked 2026-12-09).
 - The first version was tested on invented calls with one model. On 2026-12-08 it found 30 of 32 planted findings, and every kept quote was on its right line. Its top three themes still differ from my answer key's, and one browser test failed now and then in early runs; I have not shown why. Other programs on my computer used the same port for their own tests, which may be the cause: on a port of its own, three full runs in a row all passed (2026-12-16). The details are in [docs/EVALUATION.md](docs/EVALUATION.md).

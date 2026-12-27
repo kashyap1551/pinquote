@@ -32,6 +32,7 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **A signature without a closing or a "--" line stays** in the message.
 - **A small team can hide a real problem.** When one person stands behind three quarters of a problem's conversations, the report treats it as that person's, also when the cause is the business.
 - **An owner with one employee sees no more than before.** Showing the owner's own points would say, by what stays closed, what is the employee's.
+- **"Your own" conversations are the ones you answered first.** A colleague may have written later in one of them; what that colleague said is not shown with your points, but the customer's words from it are.
 - **The tick "I'm the owner" is believed.** Somebody who ticks it on another person's name sees that person's points, when two other people had enough conversations each.
 - **A colleague who is missing in your team list counts as a customer.** The row of each file shows who is on which side.
 - **A call with clock times but no seconds is taken for a chat,** so a shorter one is accepted.
