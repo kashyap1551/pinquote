@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { bare, type Member, memberOf } from "../../lib/business/team";
-import { daysToAsk, isLabel, linesOf, spanOf, type ConversationType, type Draft, type Order, type SalesResult, isShortForm } from "../../lib/business/conversation";
-import { choose, needsOf, type Entry } from "../../live/business";
+import { bare, type Member } from "../../lib/business/team";
+import { daysToAsk, isLabel, linesOf, spanOf, type ConversationType, type Draft, type Order, type SalesResult } from "../../lib/business/conversation";
+import { asItIs, canReadAsIs, choose, needsOf, type Entry } from "../../live/business";
 import { OUR_RECORDING, REPORT, WORK } from "../wording";
 
 // The list of conversations (PQ-58 item 5, PQ-60): each shows its type, date, customer, our side and result, and each can be corrected.
@@ -42,6 +42,7 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
       {draft.speakers.length > 1 && (
         <fieldset>
           <legend className="font-medium">{WORK.ours}</legend>
+          {needsOf(entry) === "no_side" && <p className="k-meta">{WORK.sameSide}</p>}
           <div className="mt-1 flex flex-wrap gap-x-5">
             {draft.speakers.map((speaker) => (
               <label key={speaker} className="flex min-h-10 items-center gap-2.5">
@@ -140,9 +141,9 @@ export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, 
         <span className={`k-pill ${needs ? "k-neu" : "k-up"}`}>{needs ? WORK.needsYou : WORK.ready}</span>
       </div>
       {needs && <p className="k-problem mt-3">{WORK.problems[needs]}</p>}
-      {draft && (needs === "short_chat" || needs === "one_speaker") && isShortForm(draft) && !draft.speakers.every((speaker) => memberOf(speaker, team)) && (
+      {draft && canReadAsIs(entry, team) && (
         <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" className="k-btn2" aria-label={`${WORK.asItIs}: ${entry.file}`} onClick={() => set({ ...entry, checked: true, draft: { ...draft, alone: true, customer: draft.customer || bare(draft.speakers.find((speaker) => !draft.ours.includes(speaker)) ?? "") } })}>
+          <button type="button" className="k-btn2" aria-label={`${WORK.asItIs}: ${entry.file}`} onClick={() => set(asItIs(entry))}>
             {WORK.asItIs}
           </button>
           <span className="k-meta">{WORK.asItIsHint}</span>

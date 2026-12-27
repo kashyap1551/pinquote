@@ -1,10 +1,10 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { FEEDBACK, GUIDE, HOME, REPORT, WORK } from "../src/app/wording";
+import { EXPORTS, FEEDBACK, GUIDE, HOME, REPORT, WORK } from "../src/app/wording";
 import { GROUP_PATH, READ_PATH } from "../src/lib/business/limits";
 
-// PQ-78: six people walk through the site, from the front page to what they came for, on a computer and on a phone. Every step leaves a
+// PQ-78: six people walk through the site (PQ-83: eight), from the front page to what they came for, on a computer and on a phone. Every step leaves a
 // picture of what the person sees in screenshots/night/<walk>/<person>/<size>/ (not in git), with what the browser said beside them:
 // its console, every request and what was sent. The AI's reading is written by hand (fixtures/night/*/owner.json): no AI is called.
 // Run: PINQUOTE_WALK=walk1 npx playwright test -c playwright.pictures.config.ts e2e/night.shot.ts
@@ -129,6 +129,12 @@ async function add(walk: Walk, files: string[], what = "files added") {
 async function settle(walk: Walk, owner: Owner) {
   const { page, look, note } = walk;
   const seen = new Set<string>();
+  const all = page.getByRole("button", { name: /^Read all \d+ short ones/ });
+  if ((await all.count()) > 0) {
+    await look("one button for the short ones", all);
+    note(`   pressed: ${await all.textContent()}`);
+    await all.click();
+  }
   for (let round = 0; round < 100; round++) {
     const row = page.locator('[data-file]:not([data-needs=""])').nth(round === 0 ? 0 : 0);
     const left = await page.locator('[data-file]:not([data-needs=""])').count();
@@ -144,11 +150,12 @@ async function settle(walk: Walk, owner: Owner) {
     else if (needs === "date") await row.locator("[data-days] button").first().click();
     else if (needs === "same") await row.getByRole("button", { name: WORK.notSame }).click();
     else if (needs === "customer") await row.getByLabel(WORK.customer).fill((await row.locator("p").first().textContent())!.replace(/\.[a-z]+$/i, "").slice(0, 60));
+    else if ((needs === "short_chat" || needs === "one_speaker" || needs === "short_call") && (await row.getByRole("button", { name: WORK.asItIs }).count()) > 0) await row.getByRole("button", { name: WORK.asItIs }).click();
     else if (needs === "no_side") {
       const boxes = row.getByRole("checkbox");
       const names = owner.people.flatMap(([name]) => [name, name.split(" ")[0]]);
       const labels = await row.locator("fieldset label").allTextContents();
-      const at = labels.findIndex((label) => names.some((name) => label.includes(name)));
+      const at = labels.findIndex((label) => names.some((name) => label.includes(name)) || owner.description.includes(label.trim()));
       if ((await boxes.count()) > 0) await boxes.nth(Math.max(0, at)).check();
     }
     const after = await page.locator(`[data-file="${before.split(" ")[0]}"]`).getAttribute("data-needs").catch(() => "gone");
@@ -287,3 +294,18 @@ walking("6-product-manager", async (walk) => {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await look("the end of the example");
 });
+
+for (const [person, business] of [["7-dog-groomer", "dog-groomer"], ["8-driving-school", "driving-school"]] as const) {
+  walking(person, async (walk) => {
+    const owner = ownerOf(business);
+    await madeUp(walk.page, owner);
+    await toOwnReport(walk);
+    await describe(walk, owner);
+    await walk.page.locator("summary", { hasText: EXPORTS.title }).click();
+    await walk.look("where do I find them", walk.page.locator("[data-exports]"));
+    await add(walk, filesOf(business));
+    await settle(walk, owner);
+    await read(walk);
+    await proof(walk);
+  });
+}

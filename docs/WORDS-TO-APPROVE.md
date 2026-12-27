@@ -383,7 +383,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 355 | From {n} conversations only: a first look, not proof. | The report pages | PQ-81 |
 | 356 | Problems are in this order: by how many customers raised them, a lost customer counting twice. | The report pages | PQ-81 |
 | 357 | Read it as it is | Your report, the file list | PQ-81 |
-| 358 | For a short exchange, or a message that nobody answered. | Your report, the file list | PQ-81 |
+| 358 | For a short exchange or call, or a message that nobody answered. | Your report, the file list | PQ-81 |
 | 359 | Try again. If it fails again, make the report without them. | Your report | PQ-81 |
 | 360 | No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation. | The privacy page | PQ-81 |
 | 361 | Making a report on your business? Read that part | The privacy page | PQ-81 |
@@ -403,6 +403,11 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 375 | https://support.google.com/mail/answer/9261412 | Your report, where the files are | PQ-82 |
 | 376 | https://support.microsoft.com/en-US/Outlook/mail/save-an-outlook-message-as-a-eml-file-a-pdf-file-or-as-a-draft | Your report, where the files are | PQ-82 |
 | 377 | https://support.apple.com/guide/mail/save-emails-as-files-or-pdfs-mlhlp1044/16.0/mac/15.0 | Your report, where the files are | PQ-82 |
+| 378 | Read all {n} short ones as they are | Your report, the file list | PQ-83 |
+| 379 | A name you tick here is ticked in your other conversations that have no side yet. | Your report, a row of the list | PQ-83 |
+| 380 | This is a mail you sent, so the customer's words are not in it. Add the mail they sent. | Your report, a row of the list, fault | PQ-83 |
+| 381 | Only {n} of your {all} conversations are in this report: the newest of a long table. | Your report, at the top | PQ-83 |
+| 382 | Everything else in a line goes as written, also bank, health or money details. | Your report, above the button that reads | PQ-83 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

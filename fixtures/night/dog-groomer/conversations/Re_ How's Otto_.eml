@@ -1,0 +1,66 @@
+Delivered-To: hello@puddlewick.example.com
+Received: by 2002:db8:a05:7300:e798 with SMTP id f61c76f63ea7;
+        Fri, 07 Aug 2026 07:58:16 +0100
+X-Received: by 2002:db8:a17:902:98f6 with SMTP id 76f63ea754fc.1786085892;
+        Fri, 07 Aug 2026 07:58:16 +0100
+Return-Path: <imogen.vale@example.org>
+Received: from mail.example.org (mail.example.org. [203.0.113.154])
+        by mx.example.com with ESMTPS id e798f61c76f63ea754fc19c9
+        for <hello@puddlewick.example.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Fri, 07 Aug 2026 07:58:16 +0100
+Received-SPF: pass (example.com: domain of imogen.vale@example.org designates 203.0.113.154 as permitted sender) client-ip=203.0.113.154;
+Authentication-Results: mx.example.com;
+       dkim=pass header.i=@example.org header.s=20230601 header.b=e798f61c;
+       spf=pass (example.com: domain of imogen.vale@example.org designates 203.0.113.154 as permitted sender) smtp.mailfrom=imogen.vale@example.org;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.org
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org; s=20230601;
+        t=1786085892; h=to:subject:message-id:date:from:mime-version:from:to;
+        bh=55j2HHb2PqdU/BnJiryog+pfrFUsJY07kvWOc/1nkvU=;
+        b=55j2HHb2PqdU/BnJiryog+pfrFUsJY07kvWOc/1nkvXnmPYcdvY+p1T8GcmKvKiD
+         Xyl23zfoXymz2FLCVcr1rjiKy6ickc9FeuNvZ8FviX5fKXbfN+hfKbPYUsJVyvWu==
+MIME-Version: 1.0
+From: Imogen Vale <imogen.vale@example.org>
+Date: Fri, 07 Aug 2026 07:58:12 +0100
+Message-ID: <CA83ea5fac552c258d3b92f58e73fd@mail.example.org>
+Subject: =?UTF-8?Q?Re=3A_How=27s_Otto=3F?=
+To: Puddlewick Dog Grooming <hello@puddlewick.example.com>
+In-Reply-To: <CAa59f4dbd46aea41da67023817e2d@mail.puddlewick.example.com>
+References: <CAa59f4dbd46aea41da67023817e2d@mail.puddlewick.example.com>
+Content-Type: multipart/alternative; boundary="00000000000019c98abca883ea5f"
+
+--00000000000019c98abca883ea5f
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: base64
+
+SGkgTWFyZ2VkLA0KDQpUaGFua3MgZm9yIGNoZWNraW5nLiBIZSB3YXMgc2NyYXRjaGluZyBub24t
+c3RvcCBvbiBUdWVzZGF5IG5pZ2h0IGFuZCBoaXMgdHVtbXkgd2VudCBwaW5rIOKAlCBJIHRoaW5r
+IGl0IHdhcyB0aGUgb2F0bWVhbCBzaGFtcG9vLiBJdCBzZXR0bGVkIGJ5IFRodXJzZGF5Lg0KDQpD
+b3VsZCB5b3UgdXNlIHRoZSBvbmUgSSBicmluZyBmcm9tIHRoZSB2ZXQgbmV4dCB0aW1lPw0KDQpJ
+bW9nZW4NCg0KT24gVGh1LCA2IEF1ZyAyMDI2IGF0IDE3OjA1LCBQdWRkbGV3aWNrIERvZyBHcm9v
+bWluZyA8aGVsbG9AcHVkZGxld2ljay5leGFtcGxlLmNvbT4gd3JvdGU6DQoNCj4gSGkgSW1vZ2Vu
+LA0KPg0KPiBIb3cgaXMgT3R0byBnZXR0aW5nIG9uIGFmdGVyIFR1ZXNkYXk/IFlvdSBzYWlkIGhl
+IGhhZCBzZW5zaXRpdmUgc2tpbiwNCj4gc28gSSBqdXN0IHdhbnRlZCB0byBjaGVjay4NCj4NCj4g
+TWFyZ2VkDQo=
+
+--00000000000019c98abca883ea5f
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: base64
+
+PGRpdiBkaXI9Imx0ciI+PGRpdj5IaSBNYXJnZWQsPC9kaXY+PGRpdj48YnI+PC9kaXY+PGRpdj5U
+aGFua3MgZm9yIGNoZWNraW5nLiBIZSB3YXMgc2NyYXRjaGluZyBub24tc3RvcCBvbiBUdWVzZGF5
+IG5pZ2h0IGFuZCBoaXMgdHVtbXkgd2VudCBwaW5rIOKAlCBJIHRoaW5rIGl0IHdhcyB0aGUgb2F0
+bWVhbCBzaGFtcG9vLiBJdCBzZXR0bGVkIGJ5IFRodXJzZGF5LjwvZGl2PjxkaXY+PGJyPjwvZGl2
+PjxkaXY+Q291bGQgeW91IHVzZSB0aGUgb25lIEkgYnJpbmcgZnJvbSB0aGUgdmV0IG5leHQgdGlt
+ZT88L2Rpdj48ZGl2Pjxicj48L2Rpdj48ZGl2Pkltb2dlbjwvZGl2PjwvZGl2Pjxicj48ZGl2IGNs
+YXNzPSJnbWFpbF9xdW90ZSBnbWFpbF9xdW90ZV9jb250YWluZXIiPjxkaXYgZGlyPSJsdHIiIGNs
+YXNzPSJnbWFpbF9hdHRyIj5PbiBUaHUsIDYgQXVnIDIwMjYgYXQgMTc6MDUsIFB1ZGRsZXdpY2sg
+RG9nIEdyb29taW5nICZsdDtoZWxsb0BwdWRkbGV3aWNrLmV4YW1wbGUuY29tJmd0OyB3cm90ZTo8
+YnI+PC9kaXY+PGJsb2NrcXVvdGUgY2xhc3M9ImdtYWlsX3F1b3RlIiBzdHlsZT0ibWFyZ2luOjBw
+eCAwcHggMHB4IDAuOGV4O2JvcmRlci1sZWZ0OjFweCBzb2xpZCByZ2IoMjA0LDIwNCwyMDQpO3Bh
+ZGRpbmctbGVmdDoxZXgiPg0KPGRpdiBkaXI9Imx0ciI+SGkgSW1vZ2VuLDxicj4NCjxicj4NCkhv
+dyBpcyBPdHRvIGdldHRpbmcgb24gYWZ0ZXIgVHVlc2RheT8gWW91IHNhaWQgaGUgaGFkIHNlbnNp
+dGl2ZSBza2luLDxicj4NCnNvIEkganVzdCB3YW50ZWQgdG8gY2hlY2suPGJyPg0KPGJyPg0KTWFy
+Z2VkPC9kaXY+DQo8L2Jsb2NrcXVvdGU+PC9kaXY+DQo=
+
+--00000000000019c98abca883ea5f--

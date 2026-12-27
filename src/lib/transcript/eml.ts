@@ -86,7 +86,24 @@ function ownWords(text: string): string {
   return (end < 0 ? rows : rows.slice(0, end)).filter((row) => !row.trimStart().startsWith(">")).join("\n").trim();
 }
 
-export type Mail = { /** The mail as a text file has it, ready for the reader of emails. */ text: string; attached: string[] };
+export type Mail = {
+  /** The mail as a text file has it, ready for the reader of emails. */
+  text: string;
+  attached: string[];
+  /** The addresses, to tell which mails of a batch the business sent itself. `mailbox`: where this one was delivered, when it says so. */
+  from: string;
+  to: string[];
+  mailbox: string;
+};
+
+const addresses = (value: string): string[] => (value.toLowerCase().match(/[^\s<>(),;:"']+@[^\s<>(),;:"']+/g) ?? []);
+
+/** The addresses of the business itself: where mail was delivered, and whoever two or more others write to. */
+export function ownAddresses(mails: readonly Mail[]): Set<string> {
+  const writers = new Map<string, Set<string>>();
+  for (const { from, to } of mails) for (const address of to) if (address !== from) writers.set(address, (writers.get(address) ?? new Set()).add(from));
+  return new Set([...mails.map((mail) => mail.mailbox).filter(Boolean), ...[...writers].filter(([, from]) => from.size > 1).map(([address]) => address)]);
+}
 
 export function readEml(bytes: Uint8Array): Mail | null {
   const mail = split(binary(bytes));
@@ -97,5 +114,5 @@ export function readEml(bytes: Uint8Array): Mail | null {
   walk(mail, 0, found);
   const body = ownWords(found.text ?? "");
   if (!body) return null;
-  return { text: `From: ${from}\nDate: ${date}\nSubject: ${header("subject")}\n\n${body}\n`, attached: found.attached };
+  return { text: `From: ${from}\nDate: ${date}\nSubject: ${header("subject")}\n\n${body}\n`, attached: found.attached, from: addresses(from)[0] ?? "", to: addresses(header("to")), mailbox: addresses(header("delivered-to"))[0] ?? "" };
 }

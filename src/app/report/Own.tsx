@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work } from "../../live/business";
+import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
 import { notesStore, type Notes } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
@@ -172,8 +172,9 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const over = Math.max(work.description.length, businessFor(work).length) - MAX_DESCRIPTION;
   const running = progress !== null;
   const noResult = usable.filter(({ draft }) => draft!.type === "sales" && !draft!.result).length;
-  const alone = withOneOnly(usable.map(({ draft }) => ({ type: draft!.type, person: draft!.person, ours: draft!.ours.length })));
+  const alone = withOneOnly(usable.map(({ draft }) => ({ type: draft!.type, person: isFirm(draft!.person, work.description, team) ? "" : draft!.person, ours: draft!.ours.length })));
   const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, transcribing && WORK.needs.recording, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
+  const short = work.entries.filter((entry) => canReadAsIs(entry, team)).length;
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
 
   function describe(changed: Partial<Pick<Work, "description" | "people">>) {
@@ -336,6 +337,18 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                   {WORK.onlyOpen}
                 </button>
               )}
+              {short > 1 && (
+                <button
+                  type="button"
+                  className="k-btn2"
+                  onClick={() => {
+                    setAgreed(false);
+                    change((now) => withEntries(now, (list) => list.map((entry) => (canReadAsIs(entry, teamIn(now)) ? asItIs(entry) : entry))));
+                  }}
+                >
+                  {WORK.allAsTheyAre(short)}
+                </button>
+              )}
               {bad > 1 && (
                 <button type="button" className="ds-link" onClick={() => change((now) => ({ ...withEntries(now, (list) => list.filter((entry) => !entry.bad)), unused: (now.unused ?? 0) + now.entries.filter((entry) => entry.bad && unusable(entry)).length }))}>
                   {WORK.removeBad}
@@ -379,7 +392,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                 }}
                 set={(next) => {
                   setAgreed(false);
-                  change((now) => withEntries(now, (list) => list.map((other) => (other.key === next.key ? next : other))));
+                  change((now) => withEntries(now, (list) => alsoOurs(list, next, teamIn(now))));
                 }}
                 remove={() => change((now) => ({ ...withEntries(now, (list) => removeOne(list, entry.key)), unused: (now.unused ?? 0) + (unusable(entry) ? 1 : 0) }))}
               />
@@ -396,6 +409,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
             <span>{WORK.consent}</span>
           </label>
           <p className="k-meta">{WORK.consentNote}</p>
+          <p className="k-meta">{WORK.consentRest}</p>
           <p>
             <a href="/privacy" target="_blank" rel="noopener" className="ds-link">
               {LIVE.privacyLink}

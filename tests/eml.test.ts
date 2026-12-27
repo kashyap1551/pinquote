@@ -51,4 +51,19 @@ describe("a saved email", () => {
     const found = ["hotel", "property-manager"].flatMap((who) => readdirSync(`fixtures/night/${who}/conversations`).filter((name) => name.endsWith(".eml")).map((name) => readEml(readFileSync(`fixtures/night/${who}/conversations/${name}`))));
     expect(found.map((one) => one !== null && one.text.length > 80)).toEqual(Array(6).fill(true));
   });
+
+  it("names the sender as the customer, whatever the file is called", async () => {
+    const names = ["Reçu parking.eml", "Lift still out - Ashdown House.eml", "Re_ Your test on Friday.eml", "AW_ Rückzahlung.eml", "Photo of the car.eml"];
+    const { entries } = await addFiles([], names.map((name, i) => new File([mail("MIME-Version: 1.0\n", `The car park was full, ${i}.`)], name)), team);
+    expect(entries.map((entry) => entry.draft!.customer)).toEqual(names.map(() => "Dana Kay"));
+  });
+
+  it("knows the business's own reply: it holds no customer's words", async () => {
+    const one = (from: string, to: string, name: string, extra = "") => new File([`${extra}MIME-Version: 1.0\nFrom: ${from}\nTo: ${to}\nDate: Mon, 3 Aug 2026 09:12:00 +0100\nSubject: Oven\n\nWords from ${name}.`], `${name}.eml`);
+    const shop = "Kettle & Oak <hello@kettle.example.com>";
+    const read = async (files: File[]) => (await addFiles([], files, team)).entries.map((entry) => entry.bad);
+    expect(await read([one("Dana <dana@example.org>", "hello@kettle.example.com", "a"), one("Mo <mo@example.org>", "hello@kettle.example.com", "b"), one("Front desk <hello@kettle.example.com>", "dana@example.org", "c")])).toEqual([null, null, "sent"]);
+    expect(await read([one("Dana <dana@example.org>", "info@kettle.example.com", "a", "Delivered-To: info@kettle.example.com\n"), one("Info <info@kettle.example.com>", "dana@example.org", "b")])).toEqual([null, "sent"]);
+    expect(await read([one(shop, "dana@example.org", "a"), one("Ana Silva <ana@kettle.example.com>", "mo@example.org", "b")])).toEqual(["sent", "sent"]);
+  });
 });

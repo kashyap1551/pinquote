@@ -579,6 +579,7 @@ export const REPORT = {
   once: (n: number) => `Mentioned once (${n})`,
   onceNote: "Each came up with one customer only. It may be chance.",
   onePerson: "Seen only, or almost only, with one person. Talk to them in private.",
+  onlyPart: (n: number, all: number) => `Only ${n} of your ${all} conversations are in this report: the newest of a long table.`,
   // "This is wrong", on a problem and on a quote.
   wrongProblem: "What is wrong with this problem?",
   wrongQuote: "What is wrong with this quote?",
@@ -733,6 +734,7 @@ export const WORK = {
     // PQ-76.
     several: "This table has messages of more than one customer, and no column that says which belong together, such as “Ticket”. Add that column and choose the file again, or say that it is one conversation.",
     mail: "This saved email could not be read: it has no sender, no date or no plain text. Copy its words into a text file, as “Where do I find my conversations?” says.",
+    sent: "This is a mail you sent, so the customer's words are not in it. Add the mail they sent.",
   },
   maybeSame: (file: string, added: number) => `Is it the one from “${file}”? ${added === 0 ? "Nothing in it is new." : added === 1 ? "Then 1 message in it is new." : `Then ${added} messages in it are new.`}`,
   isSame: "Yes, the same",
@@ -748,6 +750,7 @@ export const WORK = {
   noResult: (calls: number) => (calls === 1 ? "1 sales call has no result yet. Did you win or lose it? The report needs this to compare won and lost calls." : `${calls} sales calls have no result yet. Which did you win or lose? The report needs this to compare won and lost calls.`),
   consent: "I am allowed to share these conversations. I agree that my description, without the team’s names, and the lines of each conversation go to this site’s server and to Anthropic, to an AI model, Claude Haiku 5.5. The server keeps nothing. Anthropic may keep what is sent for up to 30 days, and longer in some cases.",
   consentNote: "Email addresses and phone numbers are removed first. Code can miss some, and names inside the lines are sent as written.",
+  consentRest: "Everything else in a line goes as written, also bank, health or money details.",
   start: (conversations: number) => `Read ${plural(conversations, "conversation", "conversations")}`,
   goOn: (conversations: number) => `Go on with ${plural(conversations, "conversation", "conversations")}`,
   finish: "Make the report",
@@ -768,7 +771,9 @@ export const WORK = {
   attached: (names: string) => `Attached and not read: ${names}.`,
   // PQ-81.
   asItIs: "Read it as it is",
-  asItIsHint: "For a short exchange, or a message that nobody answered.",
+  asItIsHint: "For a short exchange or call, or a message that nobody answered.",
+  allAsTheyAre: (n: number) => `Read all ${n} short ones as they are`,
+  sameSide: "A name you tick here is ticked in your other conversations that have no side yet.",
   failedNext: "Try again. If it fails again, make the report without them.",
   failed: (conversations: number) => (conversations === 1 ? "1 conversation could not be read." : `${conversations} conversations could not be read.`),
   retry: "Try them again",

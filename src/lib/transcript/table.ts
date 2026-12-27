@@ -33,6 +33,12 @@ const COLUMNS = {
 } as const;
 /** A column of stars or a rating: with no column that names a conversation, each row is a review of its own. */
 const RATING = /^(rating|stars|star rating|review score|review rating|bewertung|sterne|valoración|puntuación|estrellas)$/;
+/** What review sites call the date, the writer and the words. Looked at only beside a column of stars. */
+const REVIEW = {
+  time: /^(review date|date of review|posted|posted on|submitted|submitted on|published|published on|visit date|date of visit)$/,
+  author: /^(reviewer|reviewer name|review author|guest|guest name|customer|customer name|client|nickname|display name)$/,
+  message: /^(review|review text|review body|review comment|comments|feedback|your review|content of review)$/,
+} as const;
 const REPLY = /^(reply|response|owner reply|owner response|our reply|business reply|antwort|respuesta)$/;
 const REPLIER = /^(replied by|reply by|reply author|responded by)$/;
 const REPLIED = /^(reply date|replied at|response date)$/;
@@ -48,12 +54,13 @@ export function tableTalks(text: string): { name: string; turns: Turn[]; unsure?
     const values = rows.map((row) => (row[i] ?? "").trim()).filter(Boolean);
     return values.length > 1 && new Set(values).size <= values.length / 2;
   };
-  const [time, author, message] = [at("time"), at("author"), at("message")];
+  const column = (pattern: RegExp) => names.findIndex((name) => pattern.test(name));
+  const rated = column(RATING) >= 0;
+  const [time, author, message] = (["time", "author", "message"] as const).map((key) => (at(key) < 0 && rated ? column(REVIEW[key]) : at(key)));
   const talk = at("talk") >= 0 ? at("talk") : names.findIndex((name, i) => MAYBE_TALK.test(name) && shares(i));
   if (time < 0 || author < 0 || message < 0) return null;
-  const column = (pattern: RegExp) => names.findIndex((name) => pattern.test(name));
   const writers = new Set(rows.map((row) => (row[author] ?? "").trim()));
-  if (talk < 0 && column(RATING) >= 0 && rows.length > 1 && writers.size >= rows.length * 0.8) {
+  if (talk < 0 && rated && rows.length > 1 && writers.size >= rows.length * 0.8) {
     const [reply, by, when] = [column(REPLY), column(REPLIER), column(REPLIED)];
     return rows.flatMap((row, i) => {
       const cell = (at: number) => (at < 0 ? "" : (row[at] ?? "").replace(/\s+/g, " ").trim());

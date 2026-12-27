@@ -1,0 +1,86 @@
+Delivered-To: hello@puddlewick.example.com
+Received: by 2002:db8:a05:7300:a067 with SMTP id 0a0fd3b5c9ae;
+        Sat, 03 Oct 2026 09:37:45 +0100
+X-Received: by 2002:db8:a17:902:670a with SMTP id d3b5c9ae86b9.1791016661;
+        Sat, 03 Oct 2026 09:37:45 +0100
+Return-Path: <renee.calloway@example.net>
+Received: from mail.example.net (mail.example.net. [198.51.100.63])
+        by mx.example.com with ESMTPS id a0670a0fd3b5c9ae86b9186f
+        for <hello@puddlewick.example.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Sat, 03 Oct 2026 09:37:45 +0100
+Received-SPF: pass (example.com: domain of renee.calloway@example.net designates 198.51.100.63 as permitted sender) client-ip=198.51.100.63;
+Authentication-Results: mx.example.com;
+       dkim=pass header.i=@example.net header.s=20230601 header.b=a0670a0f;
+       spf=pass (example.com: domain of renee.calloway@example.net designates 198.51.100.63 as permitted sender) smtp.mailfrom=renee.calloway@example.net;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.net
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.net; s=20230601;
+        t=1791016661; h=to:subject:message-id:date:from:mime-version:from:to;
+        bh=oGcKD9O1ya6GuRhvrBVD487vShA+XU77nbOHh8OpwdE=;
+        b=oGcKD9O1ya6GuRhvrBVD487vShA+XU77nbOHh8OpwdGgZwoP07XJroa5GG+sFUPj
+         HRyaPHh4O9m/5NXjAaT+7D40Ucr2gZto6pxbPfCgdgodHJo8eHg72b/k1eMBpP7s==
+MIME-Version: 1.0
+From: =?UTF-8?B?UmVuw6llIENhbGxvd2F5?= <renee.calloway@example.net>
+Date: Sat, 03 Oct 2026 09:37:41 +0100
+Message-ID: <CAe3ceef4a103e5d4efb9db38787c3@mail.example.net>
+Subject: Re: Mabel on Friday
+To: Puddlewick Dog Grooming <hello@puddlewick.example.com>
+In-Reply-To: <CA66ec59b725e561bf1629c48a1578@mail.puddlewick.example.com>
+References: <CA66ec59b725e561bf1629c48a1578@mail.puddlewick.example.com>
+Content-Type: multipart/alternative; boundary="000000000000186fac1543e3ceef"
+
+--000000000000186fac1543e3ceef
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi Tash,
+
+Mabel looks very smart, thank you. I do have to raise the bill though.
+Your email said =C2=A346 and I was charged =C2=A370 at the counter.
+I was told the extra was for knots, but nobody rang me before doing it.
+If I'd known I would have said just clip her short.
+
+Can you tell me how the matting charge is worked out?
+
+Ren=C3=A9e
+
+On Mon, 28 Sept 2026 at 16:20, Puddlewick Dog Grooming <hello@puddlewick.ex=
+ample.com> wrote:
+
+> Hi Ren=C3=A9e,
+>
+> Just confirming Mabel's full groom on Friday 2 October at 10:00.
+> It's =C2=A346 for a cockapoo her size. Please bring her after a short wal=
+k.
+>
+> See you then,
+> Tash
+> Puddlewick Dog Grooming
+
+--000000000000186fac1543e3ceef
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr"><div>Hi Tash,</div><div><br></div><div>Mabel looks very sm=
+art, thank you. I do have to raise the bill though.</div><div>Your email sa=
+id =C2=A346 and I was charged =C2=A370 at the counter.</div><div>I was told=
+ the extra was for knots, but nobody rang me before doing it.</div><div>If =
+I'd known I would have said just clip her short.</div><div><br></div><div>C=
+an you tell me how the matting charge is worked out?</div><div><br></div><d=
+iv>Ren=C3=A9e</div></div><br><div class=3D"gmail_quote gmail_quote_containe=
+r"><div dir=3D"ltr" class=3D"gmail_attr">On Mon, 28 Sept 2026 at 16:20, Pud=
+dlewick Dog Grooming &lt;hello@puddlewick.example.com&gt; wrote:<br></div><=
+blockquote class=3D"gmail_quote" style=3D"margin:0px 0px 0px 0.8ex;border-l=
+eft:1px solid rgb(204,204,204);padding-left:1ex">
+<div dir=3D"ltr">Hi Ren=C3=A9e,<br>
+<br>
+Just confirming Mabel's full groom on Friday 2 October at 10:00.<br>
+It's =C2=A346 for a cockapoo her size. Please bring her after a short walk.=
+<br>
+<br>
+See you then,<br>
+Tash<br>
+Puddlewick Dog Grooming</div>
+</blockquote></div>
+
+--000000000000186fac1543e3ceef--

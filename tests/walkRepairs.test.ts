@@ -5,7 +5,7 @@ import type { Member } from "@/lib/business/team";
 import { handleRead } from "@/lib/business/handler";
 import { tableTalks } from "@/lib/transcript/table";
 import { addFiles } from "@/live/files";
-import { modelOf, needsOf, NO_WORK, readBody, seenWith, studyOf, type Work } from "@/live/business";
+import { alsoOurs, asItIs, canReadAsIs, choose, fullName, isFirm, modelOf, needsOf, NO_WORK, readBody, seenWith, studyOf, type Work } from "@/live/business";
 import { coverOf } from "@/live/reportText";
 import { CODE_HEADER } from "@/lib/live/limits";
 
@@ -121,5 +121,90 @@ describe("the headers", () => {
 describe("a table and its readers", () => {
   it("reads a ticket table as before", () => {
     expect(readDrafts("t.csv", "ticket,time,author,message\n1,2026-03-01 10:00,Dana,Broken\n1,2026-03-01 10:05,Ana Silva,Sorry\n1,2026-03-01 10:09,Dana,Still", team)!.map((d) => [d.customer, d.alone])).toEqual([["Dana", undefined]]);
+  });
+});
+
+// What the two new people of the second walk found (PQ-83).
+
+describe("a review site's column names", () => {
+  it("are understood beside a column of stars, in ten tables", () => {
+    const heads = [
+      "Review date,Reviewer name,Star rating,Review text,Business reply,Reply date",
+      "Date of review,Reviewer,Rating,Review,Response,Response date",
+      "Posted on,Customer name,Stars,Comments,Owner response",
+      "Submitted,Nickname,Rating,Feedback",
+      "Published on,Display name,Review score,Review body",
+      "Visit date,Guest name,Rating,Your review",
+      "Date,Client,Stars,Content of review",
+      "Submitted on,Review author,Star rating,Review comment",
+      "Date of visit,Guest,Review rating,Text,Our reply",
+      "Published,Author,Rating,Review text",
+    ];
+    const read = heads.map((head) => tableTalks(`${head}\n${[1, 2, 3].map((i) => `2026-03-0${i},Guest ${i},4,The soup was cold.`).join("\n")}`)?.map((talk) => [talk.turns[0].speaker, talk.turns[0].text, !!talk.review]));
+    expect(read).toEqual(heads.map(() => [1, 2, 3].map((i) => [`Guest ${i}`, "The soup was cold.", true])));
+  });
+
+  it("changes nothing for a table with no stars", () => {
+    expect(tableTalks("Review date,Reviewer name,Review text\n2026-03-01,Ana,Fine")).toBeNull();
+  });
+});
+
+describe("a name our side writes under", () => {
+  const chat = (who: string) => `[2026-03-02 10:00] ${who}: The door code failed.\n[2026-03-02 10:05] Puddlewick Dog Grooming: Sorry.\n[2026-03-02 10:09] ${who}: Again today.`;
+
+  it("is nobody's when it is a firm's: ten firms, ten people", () => {
+    const description = "Fernhollow is my stall at the market, me and Ana Silva.";
+    const firms = ["Puddlewick Dog Grooming", "Hollow Lane Cycles", "Bright Tooth Clinic", "Mayfield Motors Ltd", "Pip & Sons", "The Corner Shop", "Oak House Hotel", "North Road Garage", "Saltmarsh Reception", "Fernhollow"];
+    const people = ["Marnie Rusk", "Craig", "Grace Hall", "Will Cooper", "Rose Baker", "Hope Vance", "Tom Carr", "Joy Centeno", "Art Supple", "Ana Silva"];
+    expect([firms.filter((name) => !isFirm(name, description, team)), people.filter((name) => isFirm(name, description, team))]).toEqual([[], []]);
+  });
+
+  it("is ticked for every chat that has no side, once it is ticked in one, and counts as no one person", async () => {
+    const { entries } = await work([file("WhatsApp Chat with Dana Kay.txt", chat("Dana Kay")), file("WhatsApp Chat with Mo Lind.txt", chat("Mo Lind").replaceAll("2026-03-02", "2026-04-20").replace("The door code failed.", "Is the bill right?").replace("Again today.", "It has gone up."))]);
+    expect(entries.map(needsOf)).toEqual(["no_side", "no_side"]);
+    const ticked = alsoOurs(entries, choose(entries[0], ["Puddlewick Dog Grooming"], team), team);
+    expect(ticked.map((entry) => [needsOf(entry), entry.draft!.ours])).toEqual(ticked.map(() => [null, ["Puddlewick Dog Grooming"]]));
+    const study = studyOf({ ...NO_WORK, people: team, entries: ticked, read: Object.fromEntries(ticked.map((e) => [e.key, { moments: [], dropped: 0 }])) });
+    expect(study.conversations.map((c) => c.person)).toEqual(["", ""]);
+  });
+});
+
+describe("short calls and short tickets", () => {
+  it("can be read as they are", async () => {
+    const { entries } = await work([file("2026-03-02 call Dana Foods.txt", "Craig Dunmore: Hello.\nDana: The oven is late.\nCraig Dunmore: Sorry.\nDana: Third week.")]);
+    expect([needsOf(entries[0]), canReadAsIs(entries[0], team), needsOf(asItIs(entries[0]))]).toEqual(["short_call", true, null]);
+  });
+});
+
+describe("one customer under two spellings", () => {
+  it("is one, for ten initials and surnames, and stays two where it could be either", () => {
+    const full = ["Gareth Pollinger", "Tom Wierzbicki", "Aisha Rahman", "Hope Vance", "Zoë Hartnoll", "Kwame Mensah", "Siân O'Neill", "Mei Ling-Chen", "Jan Novak", "Ruth Adeyemi", "Sam Cole", "Sue Cole"];
+    const short = ["G. Pollinger", "T Wierzbicki", "A. Rahman", "H Vance", "Z. Hartnoll", "K Mensah", "S. O'Neill", "M. Ling-Chen", "J Novak", "R. Adeyemi"];
+    expect(short.map((name) => fullName(name, full))).toEqual(full.slice(0, 10));
+    expect(["S. Cole", "B. Rahman", "Mr Novak", "GazP", "Pollinger"].map((name) => fullName(name, full))).toEqual(["S. Cole", "B. Rahman", "Mr Novak", "GazP", "Pollinger"]);
+  });
+});
+
+describe("one of ours whom customers name", () => {
+  it("counts as the person it is about, so that the problem is not shown as the business's", async () => {
+    const review = (who: string, day: string) => `${day},${who},2,Craig kept looking at his phone.`;
+    const { entries } = await work([file("reviews.csv", `Date,Name,Rating,Text\n${review("Dana Kay", "2026-01-02")}\n${review("Mo Lind", "2026-02-03")}\n${review("Jo Hart", "2026-03-04")}`)]);
+    const read = Object.fromEntries(entries.map((e) => [e.key, { moments: [{ id: `${e.key}-1`, conversation: e.key, kind: "poor_handling" as const, who: "customer" as const, quote: "kept looking at his phone", lines: ["L1"], summary: "Phone.", severity: "high" as const }], dropped: 0 }]));
+    const study = studyOf({ ...NO_WORK, entries, people: team, read });
+    expect(study.moments.map((m) => m.person)).toEqual(["Craig Dunmore", "Craig Dunmore", "Craig Dunmore"]);
+  });
+
+  it("is found in the rest of a review, and behind \"he\" in a call with another of ours, but not behind a name said in passing", async () => {
+    const say = (id: string, kind: "problem", quote: string) => ({ id: `${id}-1`, conversation: id, kind, who: "customer" as const, quote, lines: [] as string[], summary: "Phone.", severity: "high" as const });
+    const of = async (name: string, text: string, quote: string, line: string) => {
+      const { entries } = await work([file(name, text)]);
+      const key = entries[0].key;
+      const read = { [key]: { moments: [{ ...say(key, "problem", quote), lines: [line] }], dropped: 0 } };
+      return studyOf({ ...NO_WORK, entries: entries.map((e) => (canReadAsIs(e, team) ? asItIs(e) : e)), people: team, read }).moments.map((m) => m.person);
+    };
+    const call = (said: string) => `Ana Silva: Hello.\nJo Hart: I have lessons with Craig.\nAna Silva: Yes.\nJo Hart: ${said}\n${"Ana Silva: Right.\nJo Hart: Yes.\n".repeat(4)}`;
+    expect(await of("reviews.csv", "Date,Name,Rating,Text\n2026-01-02,Dana Kay,2,A phone call in my lesson. That was Craig.\n2026-01-03,Mo Lind,5,Fine.", "A phone call in my lesson.", "L1")).toEqual(["Craig Dunmore"]);
+    expect(await of("2026-03-02 call Jo Hart.txt", call("He was texting on the hill."), "He was texting on the hill.", "L4")).toEqual(["Craig Dunmore"]);
+    expect(await of("2026-03-02 call Jo Hart.txt", call("The price went up twice."), "The price went up twice.", "L4")).toEqual([undefined]);
   });
 });

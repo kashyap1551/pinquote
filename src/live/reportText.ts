@@ -146,7 +146,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),
     ...(report.once.length > 0 ? [`## ${REPORT.once(report.once.length)}`, "", REPORT.onceNote, "", ...report.once.flatMap((p) => block(p, "###"))] : []),
-    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)}`]), "", ...withOneNotes(model).flatMap((note) => [note, ""])] : []),
+    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)} (${REPORT.customers(p.customers.length, p.lostCustomers)})`]), "", ...withOneNotes(model).flatMap((note) => [note, ""])] : []),
     ...guideLines(model, quote, mark),
     ...(notes.wrong.length > 0 ? [FEEDBACK.stays, ""] : []),
   ].join("\n");

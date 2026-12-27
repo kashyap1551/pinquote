@@ -6,17 +6,17 @@ The speed numbers are Google's limits for "good". What stands here is one comput
 
 | What | Bar | Before | After |
 |---|---|---|---|
-| Problems that are big or stop a person (3 and 4) after the second walk | 0 | not walked yet | |
-| Accessibility scan (axe), every state, light and dark, phone and computer | 0 findings | 0 findings in 152 scans of 38 states. States that need a finished report of one's own, a run in progress or a fault are not among them | |
-| Keyboard: every stop shows a focus ring and nothing covers it | all yes | 0 of 1,221 stops without (computer) | |
-| Text at 200% | yes | Browser zoom at 200%: nothing sticks out. **Browser text size at 200%: most text stays as small as before** (38 of 38 states), because type is set in pixels | |
-| Buttons at least 24 px; main buttons 44 px on a phone | all yes | 2 radio buttons' rows 20 px (demo, “This is wrong”). **61 main buttons are 42 px high on a phone** | |
-| Less motion when the person asks for it | yes | yes: 0 of 38 states still move | |
-| Widths 320, 390, 768, 1280 and 1920 | nothing sticks out, overlaps or leaves a large hole | 0 states stick out. Holes and overlaps are judged on the walks' pictures | |
-| Speed on a slow phone: largest content, layout jumps, slowest reaction to a press | ≤ 2.5 s, ≤ 0.1, ≤ 200 ms | `/` 1.92 s, 0.000, no reaction to measure · `/example` 1.55 s, 0.000, 56 ms · `/report` 1.53 s, 0.000, 176 ms · `/demo` 1.55 s, 0.000, 80 ms · `/add` 1.56 s, 0.000, 72 ms · `/privacy` 1.55 s, 0.000, 32 ms | |
-| Errors or warnings in the console | 0 | 0 while measuring 38 states | |
-| States with a clear sentence and a next step, each with a picture | all | not looked at yet | |
-| Security headers, limits, no key in the browser's files, strangers' text never as HTML | all yes, each tested | **No content policy, framing, sniffing or referrer header at all.** `x-powered-by: Next.js` is sent. Limits, the key scan and the text are tested already | |
-| Title and description of every page, shared picture, icon, useful 404 | all yes | Each page has its own title. **All seven have the same description.** Picture, icon and 404 page are there | |
-| The privacy page says what really leaves the device | the same | not watched yet | |
-| Statements on the site and in the README without a source | 0 | not counted yet | |
+| Problems that are big or stop a person (3 and 4) after the second walk | 0 | not walked yet | **Not met: 2 open**, both the owner's choice: your own files need an access code (56), and quotes show the customer's name (60). The last repairs were judged from pictures by the builder, not by a fresh helper |
+| Accessibility scan (axe), every state, light and dark, phone and computer | 0 findings | 0 findings in 152 scans of 38 states. States that need a finished report of one's own, a run in progress or a fault are not among them | 0 findings in 152 scans of 38 states. The browser tests scan further states of one's own report, also with 0 |
+| Keyboard: every stop shows a focus ring and nothing covers it | all yes | 0 of 1,221 stops without (computer) | 0 of 1,226 stops without (computer) |
+| Text at 200% | yes | Browser zoom at 200%: nothing sticks out. **Browser text size at 200%: most text stays as small as before** (38 of 38 states), because type is set in pixels | Not met, as before: browser zoom is fine, **browser text size leaves most text as small** (38 of 38 states). Type in pixels was not changed tonight |
+| Buttons at least 24 px; main buttons 44 px on a phone | all yes | 2 radio buttons' rows 20 px (demo, “This is wrong”). **61 main buttons are 42 px high on a phone** | 2 radio buttons' rows still 20 px (demo, “This is wrong”). **0 main buttons under 44 px on a phone** (61 before) |
+| Less motion when the person asks for it | yes | yes: 0 of 38 states still move | yes: 0 of 38 states still move |
+| Widths 320, 390, 768, 1280 and 1920 | nothing sticks out, overlaps or leaves a large hole | 0 states stick out. Holes and overlaps are judged on the walks' pictures | 0 states stick out |
+| Speed on a slow phone: largest content, layout jumps, slowest reaction to a press | ≤ 2.5 s, ≤ 0.1, ≤ 200 ms | `/` 1.92 s, 0.000, no reaction to measure · `/example` 1.55 s, 0.000, 56 ms · `/report` 1.53 s, 0.000, 176 ms · `/demo` 1.55 s, 0.000, 80 ms · `/add` 1.56 s, 0.000, 72 ms · `/privacy` 1.55 s, 0.000, 32 ms | `/` 1.92 s, 0.000, no reaction to measure · `/example` 1.55 s, 0.000, 56 ms · `/report` 1.54 s, 0.000, 160 ms · `/demo` 1.55 s, 0.000, 72 ms · `/add` 1.57 s, 0.000, 80 ms · `/privacy` 1.57 s, 0.000, 32 ms |
+| Errors or warnings in the console | 0 | 0 while measuring 38 states | 0 while measuring 38 states, and 0 on the 16 walks |
+| States with a clear sentence and a next step, each with a picture | all | not looked at yet | seen in the 38 ways to break it (PQ-79) and on the walks: each has a sentence and a next step. Not every one of the seven was photographed on every page |
+| Security headers, limits, no key in the browser's files, strangers' text never as HTML | all yes, each tested | **No content policy, framing, sniffing or referrer header at all.** `x-powered-by: Next.js` is sent. Limits, the key scan and the text are tested already | content policy, no framing, no sniffing, referrer and permissions headers are sent, each tested; `x-powered-by` is gone. The policy allows the page's own inline scripts |
+| Title and description of every page, shared picture, icon, useful 404 | all yes | Each page has its own title. **All seven have the same description.** Picture, icon and 404 page are there | Each page has its own title. **All seven still share one description.** Picture, icon and 404 page are there |
+| The privacy page says what really leaves the device | the same | not watched yet | yes on the 16 walks: only this site was called, only the two report requests were sent (answered by the script), with no email address, phone number or team list. Names inside the lines were sent, as the page says |
+| Statements on the site and in the README without a source | 0 | not counted yet | **Not counted one by one.** The sentences changed tonight were held to a test or a run |

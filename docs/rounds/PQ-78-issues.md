@@ -92,3 +92,26 @@ How bad: 4 stops the person, 3 big, 2 small, 1 cosmetic. The number is mine. Whe
 - Problem titles such as "Coffee capsules and flat pillows", the label picked for a problem and the words of a question come from the hand-written readings of the walks, not from the product.
 - The sales manager saw five salespeople, not four: the walk left the fifth name of the list on "Sales".
 - Three helpers distrust asking a person by email for an access code. That is the owner's choice to keep cost under control; it is in the list of decisions.
+
+## Second walk (PQ-83)
+
+Eight invented people: the six, a dog groomer and a driving school. The walks ran on the code of PQ-82 with the faults that the two new people showed in the scripted walk itself already repaired (49 to 54). Then two helpers that had not seen the code judged the pictures, four people each. A helper is an AI that plays a person, not a user.
+
+| No | How bad | Who | What | Now |
+|---|---|---|---|---|
+| 49 | 4 | dog groomer (builder) | The salon's WhatsApp name was counted as one person, so problems seen mostly in those chats could drop out of the report | repaired |
+| 50 | 3 | dog groomer (builder) | The salon's own sent email was counted as a customer | repaired |
+| 51 | 3 | dog groomer (builder) | The same side had to be ticked in every chat | repaired |
+| 52 | 3 | driving school (builder) | A review site's export was refused as a table | repaired |
+| 53 | 3 | driving school (builder) | Calls under 10 turns could not be used at all | repaired |
+| 54 | 2 | head of support (builder) | 19 short tickets, one button each | repaired |
+| 55 | 4 | bicycle | Every likely answer is in the closed one-person line, as bare lines | counts added; now judged 2 by the builder. Quotes are not shown there: the owner decides |
+| 56 | 3 | bicycle | Your own files need a code asked for by email | open: the owner's choice, to keep cost under control |
+| 57 | 3 | head of support | 150 of 210 left out, said only far down | repaired: said under the first line |
+| 58 | 3 | property manager | The privacy page is mostly about the demo | the way to the report's part is now a button at the top. The page's order is held by older tests; judged 2 by the builder |
+| 59 | 3 | property manager | Nothing at the consent says bank, health or money details go as written | repaired: one sentence |
+| 60 | 3 | sales manager | Quotes show the customer's name, so a team can guess who answered | open: the owner decides. No name of ours is shown |
+| 61 | 3 | driving school | One parent under two spellings counted as two or three customers | "G. Pollinger" is now Gareth Pollinger. "GazP" cannot be known by code: the name can be corrected on the file's row. Judged 2 |
+| 62 | 3 | driving school | An instructor whom customers name is recognisable, shown as a business problem | a complaint about treatment, or a review, now counts for the person it names. A call with another of ours on the line does not |
+| 65 | 3 | hotel, property manager | A saved email's subject was counted as the customer | repaired: the sender is the customer |\n| 63 | 2 | sales, hotel | In the headline face the figure 1 looks like a letter l | open: the face is the approved look; the owner decides |
+| 64 | 2 | all | Other 2s: ties in the order not said, a repaired problem has no "last heard", quotes in other languages have no translation, one employee guessable where one person is in a role, "1 file could not be used" does not say which | open |

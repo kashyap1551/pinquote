@@ -1,0 +1,58 @@
+Delivered-To: hello@puddlewick.example.com
+Received: by 2002:db8:a05:7300:4c0f with SMTP id 6d913adae188;
+        Sat, 21 Nov 2026 11:45:37 +0000
+X-Received: by 2002:db8:a17:902:0f6d with SMTP id 3adae18897c7.1795261533;
+        Sat, 21 Nov 2026 11:45:37 +0000
+Return-Path: <hollis.brandreth@example.net>
+Received: from mail.example.net (mail.example.net. [198.51.100.14])
+        by mx.example.com with ESMTPS id 4c0f6d913adae18897c7d4e4
+        for <hello@puddlewick.example.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Sat, 21 Nov 2026 11:45:37 +0000
+Received-SPF: pass (example.com: domain of hollis.brandreth@example.net designates 198.51.100.14 as permitted sender) client-ip=198.51.100.14;
+Authentication-Results: mx.example.com;
+       dkim=pass header.i=@example.net header.s=20230601 header.b=4c0f6d91;
+       spf=pass (example.com: domain of hollis.brandreth@example.net designates 198.51.100.14 as permitted sender) smtp.mailfrom=hollis.brandreth@example.net;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.net
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.net; s=20230601;
+        t=1795261533; h=to:subject:message-id:date:from:mime-version:from:to;
+        bh=TA9tkTra4YiXx9TkAwxP6D99et82RsxjRqSQbkTYd5E=;
+        b=TA9tkTra4YiXx9TkAwxP6D99et82RsxjRqSQbkTYd5FMD22ROtrhiJfH1OQDDE/o
+         GXeNROYJSmQ2zGRj/afX8470wDBOTXx5iB6toxnW8MQZd41E5glKZDbMZGP9p9fz==
+MIME-Version: 1.0
+From: Hollis Brandreth <hollis.brandreth@example.net>
+Date: Sat, 21 Nov 2026 11:45:33 +0000
+Message-ID: <CAe83f7d7adf3646cc6346a4906e44@mail.example.net>
+Subject: Formal complaint (Waffle)
+To: Puddlewick Dog Grooming <hello@puddlewick.example.com>
+Content-Type: multipart/alternative; boundary="000000000000d4e4030c4fe83f7d"
+
+--000000000000d4e4030c4fe83f7d
+Content-Type: text/plain; charset="UTF-8"
+
+To the management,
+
+I wish to lodge a formal complaint. Since his bath on Thursday, Waffle
+has become unbearable. He is so soft that nobody in this house will get
+any work done, and he smells so good that my partner has stolen him.
+He also refused to leave your shop, which was humiliating for me.
+
+This is completely unacceptable and I demand the same again in six weeks.
+
+Yours, in outrage and gratitude,
+Hollis Brandreth
+
+--000000000000d4e4030c4fe83f7d
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr"><div>To the management,</div><div><br></div><div>I wish to=
+ lodge a formal complaint. Since his bath on Thursday, Waffle</div><div>has=
+ become unbearable. He is so soft that nobody in this house will get</div><=
+div>any work done, and he smells so good that my partner has stolen him.</d=
+iv><div>He also refused to leave your shop, which was humiliating for me.</=
+div><div><br></div><div>This is completely unacceptable and I demand the sa=
+me again in six weeks.</div><div><br></div><div>Yours, in outrage and grati=
+tude,</div><div>Hollis Brandreth</div></div>
+
+--000000000000d4e4030c4fe83f7d--

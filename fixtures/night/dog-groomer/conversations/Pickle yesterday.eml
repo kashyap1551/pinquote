@@ -1,0 +1,68 @@
+Delivered-To: hello@puddlewick.example.com
+Received: by 2002:db8:a05:7300:9d01 with SMTP id 7e2681b7f317;
+        Wed, 16 Sep 2026 08:14:26 +0100
+X-Received: by 2002:db8:a17:902:017e with SMTP id 81b7f31725e1.1789542862;
+        Wed, 16 Sep 2026 08:14:26 +0100
+Return-Path: <zoe.hartnoll@example.org>
+Received: from mail.example.org (mail.example.org. [203.0.113.27])
+        by mx.example.com with ESMTPS id 9d017e2681b7f31725e1c0fb
+        for <hello@puddlewick.example.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Wed, 16 Sep 2026 08:14:26 +0100
+Received-SPF: pass (example.com: domain of zoe.hartnoll@example.org designates 203.0.113.27 as permitted sender) client-ip=203.0.113.27;
+Authentication-Results: mx.example.com;
+       dkim=pass header.i=@example.org header.s=20230601 header.b=9d017e26;
+       spf=pass (example.com: domain of zoe.hartnoll@example.org designates 203.0.113.27 as permitted sender) smtp.mailfrom=zoe.hartnoll@example.org;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=example.org
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=example.org; s=20230601;
+        t=1789542862; h=to:subject:message-id:date:from:mime-version:from:to;
+        bh=nQF+JoG38xcl4cD74mEuiQecIoBrAs96iUtQDdWiGcE=;
+        b=nQF+JoG38xcl4cD74mEuiQecIoBrAs96iUtQDdWiGcGdAX4mgbfzFyXhwPviYS6J
+         HJEqXdAFtJin/CC2CCLJcJjiFi6/DB5ScT97GGLnENkckSpd0AW0mKf8ILYIIslw==
+Content-Type: multipart/alternative; boundary=Apple-Mail-9D017E26-81B7-F317-25E1-C0FBE2612E89
+Content-Transfer-Encoding: 7bit
+From: =?utf-8?Q?Zo=C3=AB_Hartnoll?= <zoe.hartnoll@example.org>
+Mime-Version: 1.0 (1.0)
+Subject: Pickle yesterday
+Message-Id: <9D017E26-6B02-4ACF-9C7A-894B500DD5A2@example.org>
+Date: Wed, 16 Sep 2026 08:14:22 +0100
+To: Puddlewick Dog Grooming <hello@puddlewick.example.com>
+X-Mailer: iPhone Mail (22G86)
+
+--Apple-Mail-9D017E26-81B7-F317-25E1-C0FBE2612E89
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi,
+
+I'm writing about Pickle's appointment yesterday. You told me he would be r=
+eady at 1 o'clock and I booked my lunch break around it. I sat on the bench=
+ by the door for 45 minutes and nobody had texted me to say you were runnin=
+g late.
+
+I ended up late back to work, which I really can't do again. His coat looks=
+ lovely, so it's not the groom itself.
+
+Could you message me next time if it's going to overrun?
+
+Thanks,
+Zo=C3=AB
+
+Sent from my iPhone
+
+--Apple-Mail-9D017E26-81B7-F317-25E1-C0FBE2612E89
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><head><meta http-equiv=3D"content-type" content=3D"text/html; charset=
+=3Dutf-8"></head><body dir=3D"auto"><div>Hi,</div><div><br></div><div>I'm w=
+riting about Pickle's appointment yesterday. You told me he would be ready =
+at 1 o'clock and I booked my lunch break around it. I sat on the bench by t=
+he door for 45 minutes and nobody had texted me to say you were running lat=
+e.</div><div><br></div><div>I ended up late back to work, which I really ca=
+n't do again. His coat looks lovely, so it's not the groom itself.</div><di=
+v><br></div><div>Could you message me next time if it's going to overrun?</=
+div><div><br></div><div>Thanks,</div><div>Zo=C3=AB</div><div><br></div><div=
+>Sent from my iPhone</div></body></html>
+
+--Apple-Mail-9D017E26-81B7-F317-25E1-C0FBE2612E89--

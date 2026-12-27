@@ -2,12 +2,12 @@ import { chooseDays, chooseOurs, daysToAsk, decodeText, dateIn, joinChat, MAX_FI
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
 import { bare, memberOf, type Member } from "../lib/business/team";
-import { readEml } from "../lib/transcript/eml";
+import { ownAddresses, readEml, type Mail } from "../lib/transcript/eml";
 import type { Turn } from "../lib/transcript/parse";
 import { MAX_CHARACTERS } from "../lib/transcript/gate";
 import { isZip, textsIn } from "./zip";
 import { againOf, type Again } from "../lib/business/again";
-import { piecesOf, type Entry } from "./business";
+import { piecesOf, type Entry, isFirm } from "./business";
 
 // Files become entries (PQ-60). One that cannot be read says why and stops no other.
 
@@ -22,7 +22,7 @@ const limitOf = (name: string) => (/\.eml$/i.test(name) ? MAX_MAIL_BYTES : MAX_F
 function asMail(draft: Draft, attached: string[], team: readonly Member[]): Draft {
   const [only, more] = draft.speakers;
   const alone = !!only && !more && !memberOf(only, team);
-  return { ...draft, ...(alone ? { alone, customer: draft.customer || bare(only) } : {}), ...(attached.length > 0 ? { attached: attached.slice(0, 20).map((name) => name.slice(0, 100)) } : {}) };
+  return { ...draft, ...(alone ? { alone, customer: bare(only) } : {}), ...(attached.length > 0 ? { attached: attached.slice(0, 20).map((name) => name.slice(0, 100)) } : {}) };
 }
 /** So many conversations of one table are looked at. The list is full long before. */
 const MAX_COMPARED = 2_000;
@@ -59,7 +59,7 @@ async function unpacked(file: File | Source): Promise<Source[]> {
 }
 
 /** What was in the chosen files, before it has a place in the list. */
-export type Found = { file: string; bad: Entry["bad"]; drafts: Draft[] };
+export type Found = { file: string; bad: Entry["bad"]; drafts: Draft[]; mail?: Mail };
 
 export async function readFiles(files: readonly Source[], team: readonly Member[]): Promise<Found[]> {
   const found: Found[] = [];
@@ -78,7 +78,7 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
         const mail = readEml(bytes!);
         const drafts = mail && readDrafts(file.name, mail.text, team);
         if (!drafts || drafts.length === 0) bad("mail");
-        else found.push({ file: file.name, bad: null, drafts: drafts.map((draft) => asMail(draft, mail.attached, team)) });
+        else found.push({ file: file.name, bad: null, drafts: drafts.map((draft) => asMail(draft, mail.attached, team)), mail });
         continue;
       }
       const drafts = readDrafts(file.name, read.text, team);
@@ -89,7 +89,13 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
       bad("unreadable");
     }
   }
-  return found;
+  // A mail the business sent holds no customer's words: the reply is read without what it quotes.
+  const own = ownAddresses(found.flatMap(({ mail }) => mail ?? []));
+  return found.map(({ mail, ...one }) => {
+    const sender = one.drafts[0]?.speakers[0] ?? "";
+    const ours = !!mail && !!sender && (own.has(mail.from) || !!memberOf(sender, team) || isFirm(sender, "", team));
+    return ours ? { file: one.file, bad: "sent" as const, drafts: [] } : one;
+  });
 }
 
 /** Whether something was read under this key: what was read stays, and only what is new is sent. */

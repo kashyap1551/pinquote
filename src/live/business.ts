@@ -1,11 +1,12 @@
+import type { Line } from "../lib/transcript/parse";
 import { z } from "zod";
 import { checkGroups, checkMoments, momentsSchema, speakerOf, standing } from "../lib/business/analyse";
-import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, type Conversation, type Draft } from "../lib/business/conversation";
+import { chooseOurs, conversationOf, daysToAsk, customerKey, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
 import { EMAIL_REMOVED, PHONE_REMOVED, redactText } from "../lib/transcript/redact";
-import { bare, customerOnly, fold, hideTeam, moveTeam, teamOf, typedName, withoutTeam, type Member } from "../lib/business/team";
+import { bare, customerOnly, fold, hideTeam, moveTeam, teamOf, typedName, withoutTeam, memberOf, type Member } from "../lib/business/team";
 import { findQuote } from "../lib/evidence/verify";
 import { FIXES, MOMENT_KINDS, SIDE, type Group, type Moment } from "../lib/business/types";
 import { CODE_HEADER } from "../lib/live/limits";
@@ -13,7 +14,7 @@ import { CODE_HEADER } from "../lib/live/limits";
 // The business report in the browser (PQ-60). Pure code: what the person has added, what is sent, and what the page shows of the answers.
 
 /** A file as the page holds it. `bad`: why nothing could be read from it at all. */
-export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | "zip" | "mail" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string; /** Read before the page asked for an unclear day: it stays without a date. */ undated?: boolean; /** It may be this one, which is in the list already: the person is asked (PQ-72). */ same?: string; /** Each time a newer file made it longer. `at`: how many turns stood there before, 0 when all of it is new, null when the new ones stand between the old. `apart`: what stood there had been read, so only the rest is sent. */ grown?: { id: number; at: number | null; added: number; apart: boolean }[] };
+export type Entry = { key: string; file: string; draft: Draft | null; bad: "empty" | "not_text" | "too_big" | "unreadable" | "twice" | "table" | "zip" | "mail" | "sent" | null; /** The person has checked who is on our side. */ checked: boolean; /** The parts of one chat that was divided share this (PQ-67). */ chat?: string; /** Read before the page asked for an unclear day: it stays without a date. */ undated?: boolean; /** It may be this one, which is in the list already: the person is asked (PQ-72). */ same?: string; /** Each time a newer file made it longer. `at`: how many turns stood there before, 0 when all of it is new, null when the new ones stand between the old. `apart`: what stood there had been read, so only the rest is sent. */ grown?: { id: number; at: number | null; added: number; apart: boolean }[] };
 
 export type Read = { moments: Moment[]; dropped: number };
 
@@ -162,6 +163,66 @@ export const conversationIn = (piece: Piece): Conversation => conversationOf(pie
 
 export const choose = (entry: Entry, ours: readonly string[], team: readonly Member[]): Entry => ({ ...entry, checked: true, draft: chooseOurs(entry.draft!, ours, team) });
 
+/** A side ticked in one conversation is ticked in every other that has none yet and holds the same name: a business writes under one name everywhere. */
+export function alsoOurs(entries: readonly Entry[], next: Entry, team: readonly Member[]): Entry[] {
+  const before = entries.find((entry) => entry.key === next.key)?.draft?.ours ?? [];
+  const added = next.draft?.oursBy === "chosen" ? next.draft.ours.filter((name) => !before.includes(name)) : [];
+  return entries.map((entry) => {
+    if (entry.key === next.key) return next;
+    const same = entry.draft?.oursBy === "none" ? entry.draft.speakers.filter((speaker) => added.includes(speaker)) : [];
+    return same.length > 0 && same.length < entry.draft!.speakers.length ? choose(entry, same, team) : entry;
+  });
+}
+
+/** A short exchange, a short call or a message nobody answered can be read all the same, when the person says so. */
+export function canReadAsIs(entry: Entry, team: readonly Member[]): boolean {
+  const needs = needsOf(entry);
+  const short = needs === "short_call" || ((needs === "short_chat" || needs === "one_speaker") && isShortForm(entry.draft!));
+  return short && !entry.draft!.speakers.every((speaker) => memberOf(speaker, team));
+}
+
+export function asItIs(entry: Entry): Entry {
+  const draft = entry.draft!;
+  return { ...entry, checked: true, draft: { ...draft, alone: true, customer: draft.customer || bare(draft.speakers.find((speaker) => !draft.ours.includes(speaker)) ?? "") } };
+}
+
+/** Words that a firm's name has and a person's has not. */
+const FIRM = /(^|\s)(ltd|limited|llc|inc|gmbh|plc|company|shop|studio|salon|store|services?|support|team|reception|office|cycles|grooming|school|hotel|garage|clinic|centre|center|lettings|bakery|cafe)(\.?)($|\s)|&/;
+/** Many chat programs show the business under its own name. That is nobody's name: it counts for no single person (rule 15). */
+export function isFirm(name: string, description: string, team: readonly Member[]): boolean {
+  const said = fold(name).trim();
+  if (said.length < 3 || memberOf(name, team)) return false;
+  return (said.includes(" ") && FIRM.test(said)) || ` ${fold(description).replace(/[^\p{L}\p{N}]+/gu, " ")} `.includes(` ${said.replace(/[^\p{L}\p{N}]+/gu, " ")} `);
+}
+const personIn = <T extends { person?: string }>(one: T, description: string, team: readonly Member[]): T => (one.person && isFirm(one.person, description, team) ? { ...one, person: "" } : one);
+
+/**
+ * A customer may talk about one of ours who is not on the line: what they say then is about that person, for the one-person rule. A review or
+ * a form is read whole. With one of ours on the line, a name said in passing moves nothing: only a complaint about how they were treated, or
+ * words that say "he" or "she", are moved.
+ */
+function namedIn<T extends { who: string; kind: string; quote: string; person?: string }>(moment: T, lines: readonly Line[], team: readonly Member[]): T {
+  if (moment.who !== "customer") return moment;
+  const speaking = new Set(lines.flatMap((line) => memberOf(line.speaker, team)?.member.name ?? []));
+  const treated = moment.kind === "poor_handling" || /\b(he|she|him|her|his|hers)\b/i.test(moment.quote);
+  if (speaking.size > 0 && !treated) return moment;
+  const named = (text: string) => team.filter((member) => !speaking.has(member.name) && hideTeam(text, [member]) !== text);
+  const quoted = named(moment.quote);
+  const found = quoted.length > 0 ? quoted : named(lines.filter((line) => line.role === "customer").map((line) => line.text).join("\n"));
+  return found.length === 1 ? { ...moment, person: found[0].name } : moment;
+}
+
+/** "G. Pollinger" is Gareth Pollinger, when no other customer could be. */
+export function fullName(name: string, all: readonly string[]): string {
+  const [, initial, last] = /^(\p{L})\.?\s+(\p{L}[\p{L}'’-]+)$/u.exec(name.trim()) ?? [];
+  if (!initial) return name;
+  const found = all.filter((other) => {
+    const [first, ...rest] = other.trim().split(/\s+/);
+    return first.replace(/\.$/, "").length > 1 && fold(rest.join(" ")) === fold(last) && fold(first)[0] === fold(initial);
+  });
+  return new Set(found.map(customerKey)).size === 1 ? found[0] : name;
+}
+
 // What goes to the server. The names of the team, the customer's name, the date and the file's name stay here.
 
 export function readBody(work: Work, piece: Piece): string {
@@ -259,7 +320,7 @@ const groupSchema = z.object({ title: z.string(), fix: z.enum(FIXES), momentIds:
 const workSchema = z.object({
   description: z.string(),
   people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]) })).optional(),
-  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip", "mail"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional(), same: z.string().optional(), grown: z.array(z.object({ id: z.number(), at: z.number().nullable(), added: z.number(), apart: z.boolean() })).optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
+  entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip", "mail", "sent"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional(), same: z.string().optional(), grown: z.array(z.object({ id: z.number(), at: z.number().nullable(), added: z.number(), apart: z.boolean() })).optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
   read: z.record(z.string(), readSchema),
   failed: z.array(z.string()),
   leftOut: z.number().int().nonnegative().optional(),
@@ -352,11 +413,11 @@ export function studyOf(work: Work): Study {
   const team = teamIn(work);
   const reads = entries.map((entry) => readIn(work, entry));
   const known = new Set<string>();
-  const moments = conversations.flatMap((c, i) => trueMoments(reads[i].flatMap((read) => read.moments), c, known).map((m) => ({ ...m, person: undefined, ...speakerOf(m, c.lines, team) })));
+  const moments = conversations.flatMap((c, i) => trueMoments(reads[i].flatMap((read) => read.moments), c, known).map((m) => namedIn(personIn({ ...m, person: undefined, ...speakerOf(m, c.lines, team) }, work.description, team), c.lines, team)));
   const groups = trueGroups(work.groups ?? [], known, businessFor(work));
   const dropped = reads.flat().reduce((sum, read) => sum + read.dropped + read.moments.length, 0) - moments.length;
   const unusable = work.entries.filter((entry) => !isUsable(entry) && needsOf(entry) !== "twice" && needsOf(entry) !== "same").length + (work.unused ?? 0);
-  return hideNames({ outside: { over: work.leftOut ?? 0, unusable }, team: teamIn(work), conversations, moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
+  return hideNames({ outside: { over: work.leftOut ?? 0, unusable }, team: teamIn(work), conversations: conversations.map((c) => ({ ...personIn(c, work.description, team), customer: fullName(c.customer, conversations.map((one) => one.customer)) })), moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
 }
 
 /** The most main problems the report shows. */

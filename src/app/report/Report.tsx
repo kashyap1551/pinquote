@@ -226,6 +226,8 @@ export function Report({ study, owner, heading, note, load, made = false, childr
         </div>
       )}
       <p className="text-ink-2">{note}</p>
+      {/* A long table: said at the top too, so that nobody takes the part for the whole. */}
+      {(study.outside?.over ?? 0) > 0 && <p className="k-problem">{REPORT.onlyPart(study.conversations.length, study.conversations.length + study.outside!.over)}</p>}
       {study.failed > 0 && <p className="k-problem">{REPORT.notRead(study.failed)}</p>}
       {(study.partly ?? 0) > 0 && <p className="k-problem">{REPORT.partNotRead(study.partly!)}</p>}
 
@@ -274,7 +276,9 @@ export function Report({ study, owner, heading, note, load, made = false, childr
             <Closed title={REPORT.onePerson} flat={flat}>
               <ul data-one-person className="list-disc space-y-1 pl-5">
                 {report.onePerson.map((problem) => (
-                  <li key={problem.title}>{problem.title}</li>
+                  <li key={problem.title}>
+                    {problem.title} <span className="k-meta">{REPORT.customers(problem.customers.length, problem.lostCustomers)}</span>
+                  </li>
                 ))}
               </ul>
               {withOneNotes(model).map((note) => (

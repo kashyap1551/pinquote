@@ -1,0 +1,321 @@
+{
+ "name": "Dog grooming salon, owner and 2 staff",
+ "description": "Puddlewick Dog Grooming is my salon: me and two groomers, Tash and Rhys. We do baths, full grooms, puppy first visits and nails, by appointment only, Tuesday to Saturday. A full groom starts at £46 and goes up with size and coat. If a coat is matted we charge £8 for each extra 15 minutes and we are meant to ring the owner before we start. We give people a pick-up time when they drop off. Customers reach us by email and on the salon WhatsApp. I've had a few grumbles lately and I can't tell what is a pattern. What should I fix first?",
+ "people": [
+  [
+   "Marged Ellery",
+   "service"
+  ],
+  [
+   "Tash Okonedo",
+   "service"
+  ],
+  [
+   "Rhys Caddick",
+   "service"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "pickup_wait",
+   "title": "Dogs are not ready at the time given, and nobody says so",
+   "fix": "promise",
+   "question": "What time will my dog be ready?",
+   "fact": "We give a pick-up time at drop-off and message the owner if we are more than 15 minutes behind."
+  },
+  {
+   "id": "matting_charge",
+   "title": "Extra charge for matted coats comes as a surprise",
+   "fix": "missing_answer",
+   "question": "How much extra is it if my dog's coat is matted?",
+   "fact": "£8 for each extra 15 minutes, and we ring before we start."
+  },
+  {
+   "id": "nails",
+   "title": "Nails cut too short",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "cash_only",
+   "title": "Card payments not taken",
+   "fix": "offer",
+   "question": "Can I pay by card?",
+   "fact": "Yes. The new card reader has been working since April 2026."
+  },
+  {
+   "id": "shampoo",
+   "title": "Skin irritation after shampoo",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "bandana",
+   "title": "Dog's belongings not sent home",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "file": "Pickle yesterday.eml",
+   "quote": "I sat on the bench by the door for 45 minutes and nobody had texted me to say you were running late.",
+   "problem": "pickup_wait",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Pickle yesterday.eml",
+   "quote": "Could you message me next time if it's going to overrun?",
+   "problem": "pickup_wait",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Re_ Pickle yesterday.eml",
+   "quote": "I'm so sorry about Tuesday. You're right, we should have told you.",
+   "problem": "pickup_wait",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Re_ Pickle yesterday.eml",
+   "quote": "From now on we'll message you as soon as we know we're more than",
+   "problem": "pickup_wait",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "Re_ Mabel on Friday.eml",
+   "quote": "Your email said £46 and I was charged £70 at the counter.",
+   "problem": "matting_charge",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Re_ Mabel on Friday.eml",
+   "quote": "I was told the extra was for knots, but nobody rang me before doing it.",
+   "problem": "matting_charge",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Re_ Mabel on Friday.eml",
+   "quote": "Can you tell me how the matting charge is worked out?",
+   "problem": "matting_charge",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Biscuit's paws.eml",
+   "quote": "two of his front nails had been cut right down and one was still bleeding onto the kitchen floor.",
+   "problem": "nails",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Biscuit's paws.eml",
+   "quote": "Please can whoever does him next just file them, or leave them alone?",
+   "problem": "nails",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Re_ How's Otto_.eml",
+   "quote": "He was scratching non-stop on Tuesday night and his tummy went pink",
+   "problem": "shampoo",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Re_ How's Otto_.eml",
+   "quote": "Could you use the one I bring from the vet next time?",
+   "problem": "shampoo",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Nell Sturgess.txt",
+   "quote": "just got to the till and realised you can't take cards?",
+   "problem": "cash_only",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Nell Sturgess.txt",
+   "quote": "The card reader packed up last month and we're cash or bank transfer only for now.",
+   "problem": "cash_only",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Nell Sturgess.txt",
+   "quote": "Might be worth telling people when they book",
+   "problem": "cash_only",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Nell Sturgess.txt",
+   "quote": "Juno's nails are very short after today, she's licking them a lot",
+   "problem": "nails",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Nell Sturgess.txt",
+   "quote": "I'm sorry, I'll ask him to take less off.",
+   "problem": "nails",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Amir Haleem.txt",
+   "quote": "I've got the school run at 1. You said 12.",
+   "problem": "pickup_wait",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Amir Haleem.txt",
+   "quote": "It's been one of those days, these things happen with dogs",
+   "problem": "pickup_wait",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Amir Haleem.txt",
+   "quote": "Please just give me a realistic time in future",
+   "problem": "pickup_wait",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Amir Haleem.txt",
+   "quote": "I'm sorry about today and how we answered you. Next groom is half price.",
+   "problem": "pickup_wait",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with +44 7700 900318.txt",
+   "quote": "How much extra would it be for the matting?",
+   "problem": "matting_charge",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with +44 7700 900318.txt",
+   "quote": "just checking you saw my question about the extra cost?",
+   "problem": "matting_charge",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Colette Mabey.txt",
+   "quote": "paid £18 more than you quoted on the phone",
+   "problem": "matting_charge",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Colette Mabey.txt",
+   "quote": "I'd have liked to know before, not at the till",
+   "problem": "matting_charge",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Colette Mabey.txt",
+   "quote": "It's on the sign by the door x",
+   "problem": "matting_charge",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Colette Mabey.txt",
+   "quote": "Please ring me next time before you add anything",
+   "problem": "matting_charge",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Fen Ashby.txt",
+   "quote": "Dot's got a bit of dried blood on her back paw, did something happen?",
+   "problem": "nails",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Fen Ashby.txt",
+   "quote": "I would rather have been told",
+   "problem": "nails",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "WhatsApp Chat with Jo Pellow.txt",
+   "quote": "Do you take card yet? Don't want to be caught out again",
+   "problem": "cash_only",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Jo Pellow.txt",
+   "quote": "I've been sat in the car since 2.20. A text would have been nice",
+   "problem": "pickup_wait",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "WhatsApp Chat with Jo Pellow.txt",
+   "quote": "his tartan bandana didn't come home, the one my mum made",
+   "problem": "bandana",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "WhatsApp Chat with Jo Pellow.txt",
+   "quote": "found it in the drying room. It's at the desk for you x",
+   "problem": "bandana",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  }
+ ]
+}

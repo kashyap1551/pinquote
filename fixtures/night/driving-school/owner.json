@@ -1,0 +1,421 @@
+{
+ "name": "Driving school, 2 instructors",
+ "description": "Quillmere Driving School is mine. I have two instructors, Dilys and Marcus, and Kayleigh answers the phone and does the diary. We teach in manual cars only. A lesson is £36 an hour or £340 for a block of ten. Using our car for the practical test is £95, which includes a one-hour warm-up lesson, and it is not part of a block. If we cancel a lesson the money stays on the pupil's account. We only advise booking a test when a pupil can drive safely without prompts. Our review score has slipped this year. What is actually going wrong, and what should I do first?",
+ "people": [
+  [
+   "Roisin Adebayo-Kerr",
+   "service"
+  ],
+  [
+   "Dilys Penry",
+   "service"
+  ],
+  [
+   "Marcus Thorne",
+   "service"
+  ],
+  [
+   "Kayleigh Moss",
+   "sales"
+  ]
+ ],
+ "results": {},
+ "problems": [
+  {
+   "id": "cancellations",
+   "title": "Lessons cancelled or moved at short notice",
+   "fix": "promise",
+   "question": "What happens if you cancel my lesson?",
+   "fact": "The money stays on your account."
+  },
+  {
+   "id": "test_fee",
+   "title": "The test day fee is not known until late",
+   "fix": "missing_answer",
+   "question": "How much is it to use your car for my test?",
+   "fact": "£95, including a one-hour warm-up lesson. It is not part of a block of ten."
+  },
+  {
+   "id": "test_readiness",
+   "title": "A parent disputes that a pupil is not ready for the test",
+   "fix": "conversation",
+   "question": "When can I book my test?",
+   "fact": "We advise booking a test when a pupil can drive safely without prompts."
+  },
+  {
+   "id": "phone_in_lesson",
+   "title": "Phone used during lessons",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "no_automatic",
+   "title": "No automatic car",
+   "fix": "offer",
+   "question": "Do you teach in automatic cars?",
+   "fact": "No, manual cars only."
+  },
+  {
+   "id": "payment_link",
+   "title": "Online payment link did not work",
+   "fix": "promise",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Lesson cancelled by text 40 minutes before it was due.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "We should have offered you another slot the same day.",
+   "problem": "cancellations",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Marcus kept checking his phone while I was driving.",
+   "problem": "phone_in_lesson",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Thanks for the feedback.",
+   "problem": "phone_in_lesson",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "I didn't know using their car for the test was £95 on top until the week before.",
+   "problem": "test_fee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "They refuse to put my daughter Freya in for her test.",
+   "problem": "test_readiness",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "we only advise booking a test when a pupil can drive safely without prompts.",
+   "problem": "test_readiness",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Third time this term my lesson has been moved the night before.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Sorry you feel that way. Our terms allow us to rearrange lessons.",
+   "problem": "cancellations",
+   "kind": "poor_handling",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "This school just wants you to keep paying.",
+   "problem": "test_readiness",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Instructor took a phone call in the middle of my lesson while I was on the dual carriageway.",
+   "problem": "phone_in_lesson",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "there's no automatic car and I had to go elsewhere for my brother.",
+   "problem": "no_automatic",
+   "kind": "need",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "they won't let her take the test.",
+   "problem": "test_readiness",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Waited at the window for half an hour, then got a message saying the lesson was off.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "That lesson is refunded and you should have had a call from us, not a message.",
+   "problem": "cancellations",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "I thought it was included in my block of ten.",
+   "problem": "test_fee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "the test day fee of £95 is separate from lesson blocks.",
+   "problem": "test_fee",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "My instructor was on his phone for a good few minutes at a time while I practised bay parking.",
+   "problem": "phone_in_lesson",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Two cancellations in a fortnight, one with an hour's notice.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "We've put in two extra slots before Christmas at no charge.",
+   "problem": "cancellations",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "The online payment link didn't work one evening",
+   "problem": "payment_link",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "reviews-export-2026.csv",
+   "quote": "Lesson got cancelled the same morning again though",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Jade Murrell 2026-10-14.txt",
+   "quote": "I've just had a text saying my four o'clock with Dilys is cancelled.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Call with Jade Murrell 2026-10-14.txt",
+   "quote": "I swapped a shift at work for that lesson.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Call with Jade Murrell 2026-10-14.txt",
+   "quote": "I'll try and get back to you.",
+   "problem": "cancellations",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Jade Murrell 2026-10-14.txt",
+   "quote": "Yes, I'll ring you before five.",
+   "problem": "cancellations",
+   "kind": "promise",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Jade Murrell 2026-10-14.txt",
+   "quote": "No, not when it's us that cancels. It stays on your account.",
+   "problem": "cancellations",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "Call with Daniel Hurst 2026-11-02.txt",
+   "quote": "My test's on the twentieth and I want to use your car. What does that cost?",
+   "problem": "test_fee",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Daniel Hurst 2026-11-02.txt",
+   "quote": "I'm not totally sure, I'd have to ask Roisin.",
+   "problem": "test_fee",
+   "kind": "weak_answer",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "Call with Daniel Hurst 2026-11-02.txt",
+   "quote": "It isn't on your website.",
+   "problem": "test_fee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Daniel Hurst 2026-11-02.txt",
+   "quote": "Does it include a lesson before, at least?",
+   "problem": "test_fee",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "low"
+  },
+  {
+   "file": "Call with Gareth Pollinger 2026-07-06.txt",
+   "quote": "I want Freya's test booked this week and I want to know why it hasn't been.",
+   "problem": "test_readiness",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Gareth Pollinger 2026-07-06.txt",
+   "quote": "You're spinning it out to sell more lessons.",
+   "problem": "test_readiness",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Gareth Pollinger 2026-07-06.txt",
+   "quote": "I can offer a second mock test with me, free, so you hear it from someone else.",
+   "problem": "test_readiness",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "Call with Gareth Pollinger 2026-07-06.txt",
+   "quote": "I'll email it to you this afternoon.",
+   "problem": "test_readiness",
+   "kind": "promise",
+   "who": "us",
+   "severity": "low"
+  },
+  {
+   "file": "Call with Yasmin Teale 2026-11-26.txt",
+   "quote": "On Monday he was texting while I was doing a hill start.",
+   "problem": "phone_in_lesson",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Call with Yasmin Teale 2026-11-26.txt",
+   "quote": "That isn't acceptable and I'll speak to him before your next lesson.",
+   "problem": "phone_in_lesson",
+   "kind": "promise",
+   "who": "us",
+   "severity": "high"
+  },
+  {
+   "file": "Call with Yasmin Teale 2026-11-26.txt",
+   "quote": "Could I maybe swap to Dilys?",
+   "problem": "phone_in_lesson",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Call with Yasmin Teale 2026-11-26.txt",
+   "quote": "I'll move you to Dilys from next week and Monday's lesson is free.",
+   "problem": "phone_in_lesson",
+   "kind": "good_answer",
+   "who": "us",
+   "severity": "medium"
+  },
+  {
+   "file": "Freya - test booking.eml",
+   "quote": "two days later I have nothing from you.",
+   "problem": "test_readiness",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Freya - test booking.eml",
+   "quote": "If you will not, I want the cost of her last ten lessons returned.",
+   "problem": "test_readiness",
+   "kind": "need",
+   "who": "customer",
+   "severity": "medium"
+  },
+  {
+   "file": "Re_ Your test on Friday.eml",
+   "quote": "I paid £340 for ten lessons and understood that covered my test day.",
+   "problem": "test_fee",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Re_ Your test on Friday.eml",
+   "quote": "my lesson last Tuesday was cancelled at 8 that morning, so I'm a lesson short going into it.",
+   "problem": "cancellations",
+   "kind": "problem",
+   "who": "customer",
+   "severity": "high"
+  },
+  {
+   "file": "Re_ Your test on Friday.eml",
+   "quote": "Can that one be made up before Friday?",
+   "problem": "cancellations",
+   "kind": "open_question",
+   "who": "customer",
+   "severity": "medium"
+  }
+ ]
+}
