@@ -489,6 +489,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 461 | This guide leaves out what was seen only, or almost only, with one person. | Your report, the answer guide | PQ-87 |
 | 462 | At most {n} go into one report, the newest first. | Your report, after adding a help desk’s file | PQ-87 |
 | 463 | This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours. | Your report, after adding a help desk’s file | PQ-87 |
+| 464 | 1 more conversation did not fit and will not be read. | Your report, above the button that reads | PQ-87 |
+| 465 | {n} more conversations did not fit and will not be read. | Your report, above the button that reads | PQ-87 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

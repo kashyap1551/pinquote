@@ -722,6 +722,7 @@ export const WORK = {
   deskRead: (file: string, tickets: number, messages: number) => `${file}: ${plural(tickets, "ticket", "tickets")} with ${plural(messages, "message", "messages")} found.`,
   // PQ-87, DRAFT.
   deskNewest: (most: number) => `At most ${most} go into one report, the newest first.`,
+  leftAtButton: (n: number) => (n === 1 ? "1 more conversation did not fit and will not be read." : `${n} more conversations did not fit and will not be read.`),
   deskUnnamed: "This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours.",
   deskLeft: (what: string) => `Left out: ${what}.`,
   deskNotes: (n: number) => plural(n, "internal note", "internal notes"),
