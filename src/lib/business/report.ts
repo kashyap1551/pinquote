@@ -32,6 +32,8 @@ export type Problem = {
   tooFewCalls: boolean;
   /** Only when it is about a question that the right answer settles (a true "no" repairs no missing offer), and calls with an ending stand on both sides: how those with a clear, true answer of ours ended, and those without. */
   answered: Answered | null;
+  /** Seen only, or almost only, with the owner, who said so: shown openly, from the owner's own conversations (PQ-85). */
+  yours?: true;
   /** How many of our people it was seen with, and never who. `of`: how many the team has, when the description says. */
   people: number;
   firstDate: string;
@@ -51,6 +53,8 @@ export type Report = {
   once: Problem[];
   /** Two customers or more, or three conversations or more with one, but only, or almost only, with one of our people. */
   onePerson: Problem[];
+  /** The owner said who they are, and their points still stand in the line at the end: shown openly, the rest would point at a colleague. */
+  ownerKept: boolean;
 };
 
 const SEVERITY = { high: 3, medium: 2, low: 1 } as const;
@@ -87,23 +91,43 @@ export function answeredOf(moments: readonly Pick<Moment, "kind" | "who" | "conv
  * weak line of a colleague makes no problem of the business. `people`: who each moment is about, in the same order, empty when unknown.
  * Someone unknown may be the same person, as long as the one who is known stands behind at least half of it. With nobody known this cannot be said.
  * What customers say the offer lacks is nobody's doing, whoever was on the call; as soon as our own words or our handling show it, it is.
+ * Gives that person, or null.
  */
-export function isOnePerson(fix: Fix, moments: readonly Pick<Moment, "kind" | "who" | "conversation">[], people: readonly string[]): boolean {
-  if (fix === "offer" && moments.every((m) => m.who === "customer" && m.kind !== "poor_handling")) return false;
-  const known = new Set(people.filter(Boolean));
+export function onePersonOf(fix: Fix, moments: readonly Pick<Moment, "kind" | "who" | "conversation">[], people: readonly string[]): string | null {
+  if (fix === "offer" && moments.every((m) => m.who === "customer" && m.kind !== "poor_handling")) return null;
+  const known = [...new Set(people.filter(Boolean))];
   const all = new Set(moments.map((m) => m.conversation)).size;
-  if (known.size === 1) return new Set(moments.filter((_, i) => people[i]).map((m) => m.conversation)).size * 2 >= all;
+  if (known.length === 1) return new Set(moments.filter((_, i) => people[i]).map((m) => m.conversation)).size * 2 >= all ? known[0] : null;
   // Two people who had the same conversations together are two.
-  return [...known].filter((person) => {
+  const behind = known.filter((person) => {
     const theirs = new Set(moments.filter((_, i) => people[i] === person).map((m) => m.conversation)).size;
     return theirs >= MIN_ONE_PERSON && theirs >= all * ONE_PERSON_SHARE;
-  }).length === 1;
+  });
+  return behind.length === 1 ? behind[0] : null;
+}
+
+export const isOnePerson = (...seen: Parameters<typeof onePersonOf>): boolean => onePersonOf(...seen) !== null;
+
+/**
+ * Whether the owner's own points may be shown openly (PQ-85). Then whatever stays closed is not the owner's, so it must not point at one
+ * colleague. It may when no colleague stands behind two conversations (less can't be a habit), or else, in each kind of conversation that a
+ * colleague had, when two colleagues had enough of them to be either: 3 each at least, and the second at least half as many as the first.
+ * Decided from who had how many conversations only, never from what the problems are, so that the answer itself tells nothing.
+ * shortcut: a closed problem with many more customers than the second colleague had still points at the first, as it does without an owner.
+ */
+function canOpen(behind: ReadonlyMap<string, readonly Conversation["type"][]>, owner: string): boolean {
+  const colleagues = [...behind].filter(([person, types]) => person !== owner && types.length >= MIN_CUSTOMERS).map(([, types]) => types);
+  return (["sales", "service"] as const).every((type) => {
+    const [first = 0, second = 0] = colleagues.map((types) => types.filter((t) => t === type).length).sort((a, b) => b - a);
+    return first === 0 || (second >= MIN_ONE_PERSON && second * 2 >= first);
+  });
 }
 
 /** Where the fix of a moment that is in no group belongs, by its kind. */
 const FIX_OF: Record<MomentKind, Fix> = { problem: "offer", need: "offer", open_question: "missing_answer", promise: "promise", weak_answer: "missing_answer", poor_handling: "conversation", good_answer: "missing_answer" };
 
-export function buildReport(conversations: readonly Conversation[], moments: readonly Moment[], groups: readonly Group[]): Report {
+/** `owner`: the name of the owner, when the person at this computer said who that is. */
+export function buildReport(conversations: readonly Conversation[], moments: readonly Moment[], groups: readonly Group[], owner = ""): Report {
   const ordered = [...conversations].sort(byDate);
   const place = new Map(ordered.map((c, i) => [c.id, i]));
   const byId = new Map(moments.map((m) => [m.id, m]));
@@ -144,30 +168,57 @@ export function buildReport(conversations: readonly Conversation[], moments: rea
   const grouped = new Set(groups.flatMap((g) => g.momentIds));
   // What the AI put in no group is not lost: it stands alone, and so among what was mentioned once.
   const loose = moments.filter((m) => m.kind !== "good_answer" && (m.who === "customer" || m.kind === "poor_handling") && !grouped.has(m.id)).map((m): Group => ({ title: m.summary, fix: FIX_OF[m.kind], momentIds: [m.id], question: "", fact: "" }));
-  const problems = [...groups, ...loose]
-    .map(problemOf)
-    // Our side's words alone are no problem: a customer must be hurt by it. Their own words show it, or, when they were handled poorly, that the call was lost.
-    .filter((p) => p.moments.some((m) => m.who === "customer" || (m.kind === "poor_handling" && ordered[place.get(m.conversation)!].result === "lost")));
+  // Our side's words alone are no problem: a customer must be hurt by it. Their own words show it, or, when they were handled poorly, that the call was lost.
+  const hurts = (p: Problem) => p.moments.some((m) => m.who === "customer" || (m.kind === "poor_handling" && ordered[place.get(m.conversation)!].result === "lost"));
+  const all = [...groups, ...loose].map((group) => ({ group, problem: problemOf(group) })).filter(({ problem }) => hurts(problem));
+
+  // PQ-85. Who stands behind how many conversations, of which kind.
+  const mine = fold(owner);
+  const behind = new Map<string, Conversation["type"][]>();
+  for (const c of ordered)
+    for (const person of new Set([fold(c.person), ...moments.filter((m) => m.conversation === c.id && m.person).map((m) => fold(m.person!))]))
+      if (person) behind.set(person, [...(behind.get(person) ?? []), c.type]);
+  const open = mine !== "" && canOpen(behind, mine);
+  const others = [...behind].some(([person, types]) => person !== mine && types.length >= MIN_CUSTOMERS);
+  // The owner's own conversations, and those that nobody of ours ever answered: nobody else can be read out of them.
+  const owns = (m: Moment) => {
+    const c = conversationOf.get(m.conversation)!;
+    return personOf(m, c) === mine || c.lines.every((line) => line.role === "customer");
+  };
+
+  // One customer again and again with the same person of ours is that person's too. In one or two conversations it may be chance.
+  const often = (p: Problem) => p.customers.length >= MIN_CUSTOMERS || p.conversations.length >= MIN_ONE_PERSON;
+  const problems = all.flatMap(({ group, problem }) => {
+    const person = often(problem) ? onePersonOf(problem.fix, problem.moments, peopleBehind(problem.moments)) : null;
+    if (person === null) return [{ ...problem, alone: false }];
+    if (!open) return [{ ...problem, alone: true }];
+    if (person === mine) {
+      const own = problemOf({ ...group, momentIds: group.momentIds.filter((id) => owns(byId.get(id)!)) });
+      return [hurts(own) ? { ...own, yours: true as const, alone: false } : { ...problem, alone: true }];
+    }
+    // With no colleague who could have a habit, a point of theirs would be named by the line it stands in: it is not listed.
+    return others ? [{ ...problem, alone: true }] : [];
+  });
 
   // Lost customers count twice, because they are gone. Then the severity, then the earliest.
   const weight = (p: Problem) => p.customers.length + p.lostCustomers;
   const severity = (p: Problem) => p.moments.reduce((sum, m) => sum + SEVERITY[m.severity], 0) / p.moments.length;
   problems.sort((a, b) => weight(b) - weight(a) || severity(b) - severity(a) || a.firstDate.localeCompare(b.firstDate) || a.title.localeCompare(b.title, "en"));
 
-  const alone = (p: Problem) => isOnePerson(p.fix, p.moments, peopleBehind(p.moments));
   const many = problems.filter((p) => p.customers.length >= MIN_CUSTOMERS);
-  // One customer again and again with the same person of ours is that person's too. In one or two conversations it may be chance.
-  const often = (p: Problem) => p.customers.length >= MIN_CUSTOMERS || p.conversations.length >= MIN_ONE_PERSON;
   const calls = ordered.filter((c) => c.type === "sales");
+  const listed = ({ alone, ...p }: Problem & { alone: boolean }): Problem => p;
+  const onePerson = problems.filter((p) => p.alone).map(listed);
   return {
     conversations: ordered.length,
     customers: new Set(ordered.map((c) => customerKey(c.customer))).size,
     salesCalls: calls.length,
     lostCalls: calls.filter((c) => c.result === "lost").length,
     wonCalls: calls.filter((c) => c.result === "won").length,
-    main: many.filter((p) => !alone(p)),
-    onePerson: problems.filter((p) => often(p) && alone(p)),
-    once: problems.filter((p) => p.customers.length < MIN_CUSTOMERS && !(often(p) && alone(p))),
+    main: many.filter((p) => !p.alone).map(listed),
+    onePerson,
+    once: problems.filter((p) => p.customers.length < MIN_CUSTOMERS && !p.alone).map(listed),
+    ownerKept: mine !== "" && !open && onePerson.length > 0,
   };
 }
 

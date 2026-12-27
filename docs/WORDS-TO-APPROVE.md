@@ -421,6 +421,17 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 393 | Yes, the same customer | Your report, a file’s row | PQ-83 |
 | 394 | Privacy of your report | The privacy page for your report | PQ-83 |
 | 395 | Read the whole privacy page | The privacy page for your report | PQ-83 |
+| 396 | Seen in your own conversations, so this one is yours to change. | Your report, a problem of the owner’s own | PQ-85 |
+| 397 | You | Your report, under a quote of the owner’s own words | PQ-85 |
+| 398 | This copy shows your own mistakes. | Your report, beside download, print and save a copy | PQ-85 |
+| 399 | Your own points stay in this line too. If they were shown openly, what is left here would point at a colleague. | Your report, the closed line | PQ-85 |
+| 400 | Are you this person, and the owner? Press “Change or add conversations” and say so on your team list, to read your own points here. | Your report, the closed line | PQ-85 |
+| 401 | You said | The answer guide, the owner’s own card | PQ-85 |
+| 402 | Your answers differ. Decide on one. | The answer guide, the owner’s own card | PQ-85 |
+| 403 | This is me, I’m the owner | Your report, the team list | PQ-85 |
+| 404 | This is me, I’m the owner: {name} | Your report, the team list, for screen readers | PQ-85 |
+| 405 | Is this you, and is the business yours? | Your report, a team list with one name | PQ-85 |
+| 406 | What is seen only with you is shown to you openly, with its quotes. | Your report, the team list, once ticked | PQ-85 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

@@ -585,6 +585,12 @@ export const REPORT = {
   once: (n: number) => `Mentioned once (${n})`,
   onceNote: "Each came up with one customer only. It may be chance.",
   onePerson: "Seen only, or almost only, with one person. Talk to them in private.",
+  // PQ-85, DRAFT. For the owner, who said so on the team list.
+  yours: "Seen in your own conversations, so this one is yours to change.",
+  you: "You",
+  yourMistakes: "This copy shows your own mistakes.",
+  ownerKept: "Your own points stay in this line too. If they were shown openly, what is left here would point at a colleague.",
+  askOwner: "Are you this person, and the owner? Press “Change or add conversations” and say so on your team list, to read your own points here.",
   onlyPart: (n: number, all: number) => `Only ${n} of your ${all} conversations are in this report: the newest of a long table.`,
   // "This is wrong", on a problem and on a quote.
   wrongProblem: "What is wrong with this problem?",
@@ -622,6 +628,9 @@ export const GUIDE = {
   nothing: "Nobody has a good answer yet. Decide it once and write it down.",
   notOffered: "The fix is in the offer. A better answer alone will not solve it.",
   different: "Our answers differ. Agree on one.",
+  // PQ-85, DRAFT.
+  youSaid: "You said",
+  yoursDiffer: "Your answers differ. Decide on one.",
   none: "There is no question here that the whole team should answer differently.",
 } as const;
 
@@ -692,6 +701,11 @@ export const WORK = {
   personRole: (n: number) => `Where person ${n} works`,
   roles: { sales: "Sales", service: "Customer service", "": "Something else" },
   addPerson: "Add a person",
+  // PQ-85, DRAFT.
+  owner: "This is me, I’m the owner",
+  ownerOf: (name: string) => `This is me, I’m the owner: ${name}`,
+  ownerAsk: "Is this you, and is the business yours?",
+  ownerSaid: "What is seen only with you is shown to you openly, with its quotes.",
   removePerson: (name: string) => `Remove person: ${name}`,
   descriptionLong: (over: number) => `The description is ${over} characters too long.`,
   team: (names: string) => `Your team, with the names in your description: ${names}. This list stays in this browser.`,

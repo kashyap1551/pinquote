@@ -23,6 +23,7 @@ function answeredLines({ answered }: Problem): string[] {
 /** What a problem says about itself under its title. "Came up in", never "was the reason for". */
 export function factsOf(model: Model, problem: Problem): string[] {
   return [
+    ...(problem.yours ? [REPORT.yours] : []),
     ...answeredLines(problem),
     ...(problem.answered || problem.salesCalls === 0 || (!problem.tooFewCalls && problem.lostCalls + problem.wonCalls === 0) ? [] : [problem.tooFewCalls ? REPORT.tooFew : REPORT.salesCalls(problem.lostCalls, problem.wonCalls)]),
     ...seenWith(model, problem).map(({ role, seen, of }) => REPORT.seenWith[role](seen, of)),
@@ -70,7 +71,7 @@ export function sourceOf(model: Model, moment: Moment): string {
   const { customer, type } = said;
   // Of a chat over months, the day of these words.
   const date = dayOfLine(said, moment.lines[0] ?? "");
-  return moment.who === "customer" ? [REPORT.who.customer, customer, date].filter(Boolean).join(", ") : [`${REPORT.who[type]} ${REPORT.with(customer)}`, date].filter(Boolean).join(", ");
+  return moment.who === "customer" ? [REPORT.who.customer, customer, date].filter(Boolean).join(", ") : [`${model.yours.has(moment.id) ? REPORT.you : REPORT.who[type]} ${REPORT.with(customer)}`, date].filter(Boolean).join(", ");
 }
 
 /** How the conversation of an answer ended, so that nobody takes a clear answer for one that won the call. */
@@ -107,7 +108,7 @@ function guideLines(model: Model, quote: (m: Moment) => string[], mark: (target:
       `### ${plain(card.question)}`,
       "",
       ...part(card.asks ? GUIDE.asked : GUIDE.told, card.asked),
-      ...part(GUIDE.said, card.said),
+      ...part(card.yours ? GUIDE.youSaid : GUIDE.said, card.said),
       ...(card.good.length > 0 ? [`${GUIDE.clear}:`, "", ...card.good.flatMap((m) => [`- ${endOf(model, m)}: ${quoted(model, m).slice(2)}`, ...mark(m.id)]), ""] : []),
       ...(card.good.length > 0 ? [] : card.fact ? [`${GUIDE.fromDescription}: “${plain(card.fact)}”`, ""] : [card.offer ? GUIDE.notOffered : GUIDE.nothing, ""]),
     ]),
@@ -140,6 +141,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     ...(study.dropped > 0 ? [REPORT.leftOut(study.dropped)] : []),
     ...(study.failed > 0 ? [REPORT.notRead(study.failed)] : []),
     ...(study.partly ? [REPORT.partNotRead(study.partly)] : []),
+    ...(model.yours.size > 0 ? [REPORT.yourMistakes] : []),
     "",
     `**${plain(headline(model))}**`,
     "",
@@ -148,7 +150,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),
     ...(report.once.length > 0 ? [`## ${REPORT.once(report.once.length)}`, "", REPORT.onceNote, "", ...report.once.flatMap((p) => block(p, "###"))] : []),
-    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)} (${REPORT.customers(p.customers.length, p.lostCustomers)})`]), "", ...withOneNotes(model).flatMap((note) => [note, ""])] : []),
+    ...(report.onePerson.length > 0 ? [`## ${REPORT.onePerson}`, "", ...report.onePerson.flatMap((p) => [`- ${plain(p.title)} (${REPORT.customers(p.customers.length, p.lostCustomers)})`]), "", ...(report.ownerKept ? [REPORT.ownerKept, ""] : []), ...withOneNotes(model).flatMap((note) => [note, ""])] : []),
     ...guideLines(model, quote, mark),
     ...(notes.wrong.length > 0 ? [FEEDBACK.stays, ""] : []),
   ].join("\n");

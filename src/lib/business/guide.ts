@@ -20,6 +20,8 @@ export type Card = {
   asks: boolean;
   /** The fix is in the offer: a better answer does not repair it. */
   offer: boolean;
+  /** The owner's own (PQ-85): the card says "you". */
+  yours: boolean;
 };
 
 const SAID = new Set(["weak_answer", "promise"]);
@@ -51,6 +53,7 @@ const cardOf = (problem: Problem, talks: Talks): Card => {
     differ: problem.good.some((g) => said.some((m) => m.conversation !== g.conversation)),
     asks: asked.length > 0 && asked.every(isQuestion),
     offer: problem.fix === "offer",
+    yours: problem.yours === true,
   };
 };
 

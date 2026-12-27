@@ -10,10 +10,16 @@ const NOBODY: Member = { name: "", role: "sales" };
 
 export function Team({ people, set }: { people: readonly Member[]; set: (people: Member[]) => void }) {
   const rows = people.length > 0 ? people : [NOBODY];
+  const named = rows.filter((row) => row.name.trim()).length;
   // The line that was just added takes the keyboard; after one is removed, the button to add does.
   const [fresh, setFresh] = useState(-1);
   const more = useRef<HTMLButtonElement>(null);
-  const change = (i: number, values: Partial<Member>) => set(rows.map((row, at) => (at === i ? { ...row, ...values } : row)));
+  // PQ-85: one owner at most, and a line whose name is taken out is nobody's.
+  const change = (i: number, values: Partial<Member>) =>
+    set(rows.map((row, at) => {
+      const next = at === i ? { ...row, ...values } : values.owner ? { ...row, owner: undefined } : row;
+      return next.name.trim() ? next : { ...next, owner: undefined };
+    }));
   const add = () => {
     setFresh(rows.length);
     set([...rows, { ...NOBODY, role: rows[rows.length - 1].role }]);
@@ -69,6 +75,16 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
               >
                 <span aria-hidden="true">✕</span>
               </button>
+            )}
+            {name.trim() && (
+              <div className="basis-full">
+                {named === 1 && !rows[i].owner && <p className="k-meta">{WORK.ownerAsk}</p>}
+                <label className="flex min-h-11 items-center gap-3">
+                  <input type="checkbox" className="size-4 shrink-0 accent-(--accent)" aria-label={WORK.ownerOf(name.trim())} checked={rows[i].owner === true} onChange={(e) => change(i, { owner: e.target.checked || undefined })} />
+                  <span className="k-meta">{WORK.owner}</span>
+                </label>
+                {rows[i].owner && <p data-owner-said className="k-meta">{WORK.ownerSaid}</p>}
+              </div>
             )}
           </li>
         ))}

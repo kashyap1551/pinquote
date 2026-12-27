@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { COPY_FILE, copyText, MAX_COPY_BYTES, openCopy } from "../../live/copy";
 import { NO_NOTES, notesStore, parseNotes, type Notes } from "../../live/notes";
-import type { Work } from "../../live/business";
+import { modelOf, studyOf, teamIn, type Work } from "../../live/business";
 import { saveFile } from "../saveFile";
 import { WORK_KEY } from "../../live/workStore";
-import { COPY, WORK } from "../wording";
+import { COPY, REPORT, WORK } from "../wording";
 
 // The report as one file, to take to another device (PQ-73). Made and read in the browser: no server sees it.
 
 /** `empty`: there is nothing here yet to save or to replace. */
 export function Copy({ work, empty, disabled = false, replace, saidOpen }: { work: Work; empty: boolean; disabled?: boolean; replace: (work: Work, notes: Notes) => boolean; saidOpen: number | null }) {
   const [problem, setProblem] = useState("");
+  // PQ-85: a copy that holds the owner's own points says so before it is saved.
+  const yours = useMemo(() => !empty && teamIn(work).some((member) => member.owner) && modelOf(studyOf(work)).yours.size > 0, [work, empty]);
 
   async function open(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -47,6 +49,7 @@ export function Copy({ work, empty, disabled = false, replace, saidOpen }: { wor
       <p>{COPY.about}</p>
       <p id="copy-warning" className="font-medium">
         {COPY.warning}
+        {yours && <span data-your-mistakes className="block">{REPORT.yourMistakes}</span>}
       </p>
       <div className="flex flex-wrap items-end gap-3">
         {!empty && (

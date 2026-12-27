@@ -2,7 +2,8 @@
 // first name only is marked, so that the page asks the person to check it, and no match means the person chooses.
 
 export type Role = "sales" | "service" | "";
-export type Member = { name: string; role: Role };
+/** `owner`: the person at this computer said that this is them and that the business is theirs (PQ-85). Code never sets it. */
+export type Member = { name: string; role: Role; owner?: boolean };
 
 /** Letters without case or accents, so that "Zoë" and "ZOE" are one name. */
 export const fold = (text: string): string =>

@@ -39,9 +39,9 @@ export function Guide({ on }: { on: On }) {
         <article key={card.question + (card.asked[0] ?? card.said[0]).id} data-card className="k-card break-inside-avoid space-y-4">
           <h3 className="font-serif text-2xl leading-[29px] text-ink">{card.question}</h3>
           {card.asked.length > 0 && <Part title={card.asks ? GUIDE.asked : GUIDE.told} moments={card.asked} on={on} />}
-          {card.differ && <p className="font-medium text-ink">{GUIDE.different}</p>}
+          {card.differ && <p className="font-medium text-ink">{card.yours ? GUIDE.yoursDiffer : GUIDE.different}</p>}
           <div className={card.said.length > 0 ? "grid gap-5 sm:grid-cols-2" : ""}>
-            {card.said.length > 0 && <Part title={GUIDE.said} moments={card.said.slice(0, 3)} on={on} />}
+            {card.said.length > 0 && <Part title={card.yours ? GUIDE.youSaid : GUIDE.said} moments={card.said.slice(0, 3)} on={on} />}
             {card.good.length > 0 ? (
               <Part title={GUIDE.clear} moments={card.good.slice(0, 2)} on={on} ends />
             ) : (

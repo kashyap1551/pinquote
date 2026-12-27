@@ -114,7 +114,7 @@ describe("one person", () => {
     const conversations = ["c1", "c2"].map((id) => ({ id, type: "sales" as const, date: "", result: "" as const, customer: id, person: "Priya Nair", lines: [] }));
     const moments = ["c1", "c2"].map((conversation) => ({ id: conversation, conversation, kind: "problem" as const, who: "customer" as const, quote: "late", lines: [], summary: "Late.", severity: "high" as const }));
     const problem = { fix: "promise" as const, moments: moments.map((m) => ({ ...m, who: "us" as const })) };
-    expect(seenWith({ study: { ...study, conversations }, report: undefined as never, top: [], more: [], byId: new Map() }, problem as never)).toEqual([]);
+    expect(seenWith({ study: { ...study, conversations }, report: undefined as never, top: [], more: [], byId: new Map(), yours: new Set() }, problem as never)).toEqual([]);
   });
 });
 

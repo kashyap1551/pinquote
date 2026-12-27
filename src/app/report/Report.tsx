@@ -228,6 +228,11 @@ export function Report({ study, owner, heading, note, load, made = false, childr
           </button>
         </div>
       )}
+      {flat && model.yours.size > 0 && (
+        <p data-your-mistakes className="font-semibold text-ink print:hidden">
+          {REPORT.yourMistakes}
+        </p>
+      )}
       <p className="text-ink-2">{note}</p>
       {owner === "own" && !flat && (
         <label className="flex items-start gap-3 print:hidden">
@@ -292,6 +297,8 @@ export function Report({ study, owner, heading, note, load, made = false, childr
                   </li>
                 ))}
               </ul>
+              {report.ownerKept && <p data-owner-kept className="text-ink-2">{REPORT.ownerKept}</p>}
+              {owner === "own" && !flat && !study.team.some((member) => member.owner) && <p data-ask-owner className="text-ink-2">{REPORT.askOwner}</p>}
               {withOneNotes(model).map((note) => (
                 <p key={note} data-alone className="text-ink-2">
                   {note}
@@ -314,12 +321,17 @@ export function Report({ study, owner, heading, note, load, made = false, childr
         </p>
       )}
 
+      {!flat && model.yours.size > 0 && (
+        <p data-your-mistakes id="your-mistakes" className="font-semibold text-ink">
+          {REPORT.yourMistakes}
+        </p>
+      )}
       {!flat && (
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="k-btn" onClick={() => saveFile(REPORT.file, "text/markdown", reportMarkdown(model, notes, heading, note))}>
+          <button type="button" className="k-btn" aria-describedby={model.yours.size > 0 ? "your-mistakes" : undefined} onClick={() => saveFile(REPORT.file, "text/markdown", reportMarkdown(model, notes, heading, note))}>
             {REPORT.download}
           </button>
-          <button type="button" className="k-btn2" onClick={() => view("print")}>
+          <button type="button" className="k-btn2" aria-describedby={model.yours.size > 0 ? "your-mistakes" : undefined} onClick={() => view("print")}>
             {REPORT.print}
           </button>
           {(notes.wrong.length > 0 || notes.fixed.length > 0 || unreadable) && (

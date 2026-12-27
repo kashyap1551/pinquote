@@ -155,7 +155,7 @@ export const waitingOf = (work: Work): Piece[] => work.entries.filter(isUsable).
 
 /** The team's list, and names that the description itself holds in the older form ("Our team: ..."). */
 export const teamIn = (work: Pick<Work, "description" | "people">): Member[] => {
-  const all = [...work.people.map(({ name, role }) => ({ name: typedName(name), role })).filter(({ name }) => name), ...teamOf(work.description)];
+  const all = [...work.people.map(({ name, role, owner }) => ({ name: typedName(name), role, ...(owner ? { owner } : {}) })).filter(({ name }) => name), ...teamOf(work.description)];
   return all.filter((member, i) => all.findIndex((other) => fold(other.name) === fold(member.name)) === i);
 };
 
@@ -344,7 +344,7 @@ const readSchema = z.object({ moments: z.array(momentSchema), dropped: z.number(
 const groupSchema = z.object({ title: z.string(), fix: z.enum(FIXES), momentIds: z.array(z.string()), question: z.string(), fact: z.string() });
 const workSchema = z.object({
   description: z.string(),
-  people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]) })).optional(),
+  people: z.array(z.object({ name: z.string(), role: z.enum(["sales", "service", ""]), owner: z.boolean().optional() })).optional(),
   entries: z.array(z.object({ key: z.string(), file: z.string(), draft: draftSchema.nullable(), bad: z.enum(["empty", "not_text", "too_big", "unreadable", "twice", "table", "zip", "mail", "sent"]).nullable(), checked: z.boolean(), chat: z.string().optional(), undated: z.boolean().optional(), same: z.string().optional(), grown: z.array(z.object({ id: z.number(), at: z.number().nullable(), added: z.number(), apart: z.boolean() })).optional() }).refine((entry) => entry.bad !== null || entry.draft !== null)),
   read: z.record(z.string(), readSchema),
   failed: z.array(z.string()),
@@ -448,11 +448,12 @@ export function studyOf(work: Work): Study {
 /** The most main problems the report shows. */
 export const MAX_MAIN = 5;
 
-export type Model = { study: Study; report: Report; /** The main problems shown, and those past the fifth. */ top: Problem[]; more: Problem[]; byId: Map<string, Conversation> };
+export type Model = { study: Study; report: Report; /** The main problems shown, and those past the fifth. */ top: Problem[]; more: Problem[]; byId: Map<string, Conversation>; /** The quotes under the owner's own points (PQ-85): where our side speaks in one, it is "you". */ yours: ReadonlySet<string> };
 
 export function modelOf(study: Study): Model {
-  const report = buildReport(study.conversations, study.moments, study.groups);
-  return { study, report, top: report.main.slice(0, MAX_MAIN), more: report.main.slice(MAX_MAIN), byId: new Map(study.conversations.map((c) => [c.id, c])) };
+  const report = buildReport(study.conversations, study.moments, study.groups, study.team.find((member) => member.owner)?.name);
+  const yours = new Set([...report.main, ...report.once].flatMap((p) => (p.yours ? [...p.moments, ...p.good].map((m) => m.id) : [])));
+  return { study, report, top: report.main.slice(0, MAX_MAIN), more: report.main.slice(MAX_MAIN), byId: new Map(study.conversations.map((c) => [c.id, c])), yours };
 }
 
 export const seenWith = (model: Model, problem: Problem) =>

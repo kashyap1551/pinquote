@@ -18,6 +18,7 @@ For the owner or team lead of a small company. The pages are `/example` (an inve
    - A firm's own chat name is nobody's. A complaint about how one of your people treated somebody counts for that person, also when another wrote the reply or nobody did.
    - A main problem needs at least two customers. The rest goes to "Mentioned once", or, when it came up in three conversations or more with the same person of yours, to the closed line below.
    - What was seen with only, or almost only, one of your people goes to a closed line, without a name. When one person had all the conversations of a kind, the page says that the two can't be told apart.
+   - If you tick "This is me, I'm the owner" on your team list, what was seen with you is shown openly instead, from your own conversations, in words that say "you", and a download or a copy warns that it shows your own mistakes. With colleagues this happens only when what stays closed could not be traced to one of them; else it stays closed and the page says why.
    - It says "came up in 4 lost sales calls", never "was the reason for". With fewer than five sales calls it says that there are too few. Where some calls got a clear, true answer and others didn't, it shows how both kinds ended, and never that the answer was the reason.
    - At most five main problems are shown first.
    - The report says which months it covers, what was left out and, under ten conversations, that it is a first look.

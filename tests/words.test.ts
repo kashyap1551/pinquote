@@ -23,6 +23,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "WORK.leaveOutLine": [["{n}"]],
   "WORK.putBackLine": [["{n}"]],
   "WORK.alike": [["{name}"]],
+  "WORK.ownerOf": [["{name}"]],
   "WORK.attached": [["{names}"]],
   "REPORT.period": [["{date}", "{date}"]],
   "REPORT.over": [[1], ["{n}"]],

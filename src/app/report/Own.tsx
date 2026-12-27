@@ -178,7 +178,9 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
 
   function describe(changed: Partial<Pick<Work, "description" | "people">>) {
-    setAgreed(false);
+    // Who the owner is is never sent (PQ-85): saying it does not take back the tick.
+    const sent = ({ description, people }: Pick<Work, "description" | "people">) => JSON.stringify([description, people.map(({ name, role }) => [name, role])]);
+    if (sent(work) !== sent({ ...work, ...changed })) setAgreed(false);
     change((now) => withBusiness(now, changed));
   }
 
