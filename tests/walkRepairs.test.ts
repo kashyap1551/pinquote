@@ -5,7 +5,7 @@ import type { Member } from "@/lib/business/team";
 import { handleRead } from "@/lib/business/handler";
 import { tableTalks } from "@/lib/transcript/table";
 import { addFiles } from "@/live/files";
-import { alsoOurs, asItIs, canReadAsIs, choose, fullName, isFirm, numbered, modelOf, needsOf, NO_WORK, readBody, seenWith, studyOf, type Work } from "@/live/business";
+import { alsoOurs, alikeOf, looksAlike, asItIs, canReadAsIs, choose, fullName, isFirm, numbered, modelOf, needsOf, NO_WORK, readBody, seenWith, studyOf, type Work } from "@/live/business";
 import { coverOf, headline } from "@/live/reportText";
 import { CODE_HEADER } from "@/lib/live/limits";
 
@@ -236,5 +236,32 @@ describe("a tie at the top", () => {
     const problem = (title: string, customers: number) => ({ title, customers: Array(customers).fill("x"), lostCustomers: 0 });
     const model = (top: unknown[]) => ({ top, report: { onePerson: [] } }) as never;
     expect([headline(model([problem("Late", 3), problem("Price", 3)])), headline(model([problem("Late", 4), problem("Price", 3)]))].map((line) => line.split(":")[0])).toEqual(["Among the biggest things", "The most important thing"]);
+  });
+});
+
+describe("a line left out", () => {
+  const say = (lines: string[]) => lines.map((line, i) => `[2026-03-02, 10:${String(i).padStart(2, "0")}] ${line}`).join("\n");
+  const first = ["Dana: My card is on file.", "Ana Silva: Noted.", "Dana: The heating is broken.", "Ana Silva: Since when?", "Dana: Since Monday.", "Ana Silva: I see.", "Dana: It is cold."];
+  const chat = (more: string[] = []) => file("WhatsApp Chat with Dana.txt", say([...first, ...more]));
+  it("is not sent, keeps its place, and stays left out when a newer file is added", async () => {
+    const [entry] = (await addFiles([], [chat()], team)).entries;
+    const left = { ...entry, draft: { ...entry.draft!, turns: entry.draft!.turns.map((turn, i) => (i === 0 ? { ...turn, left: true } : turn)) } };
+    const sent = (of: typeof left) => readBody({ ...NO_WORK, people: team, entries: [of] }, of);
+    expect([sent(left).includes("card"), sent(left).includes("[left out]"), sent(left).includes("heating")]).toEqual([false, true, true]);
+    const grown = (await addFiles([left], [chat(["Ana Silva: We will come.", "Dana: Good."])], team)).entries;
+    expect(grown.flatMap((one) => one.draft!.turns).map((turn) => turn.left ?? false)).toEqual([true, ...Array(8).fill(false)]);
+  });
+});
+
+describe("two names that may be one customer", () => {
+  it("are asked about, and only then", () => {
+    const yes = [["GazP", "Gareth Pollinger"], ["JoB", "Joanne Birch"], ["Mike T", "Michael Turner"], ["Sam K", "Samira Khan"], ["DevM", "Devon Marsh"], ["Kat.Rowe", "Kath R"], ["ben_o", "Benedict Okoro"]];
+    const no = [["Liz W", "Elizabeth Ward"], ["Jo Hart", "Jo Hill"], ["Priya S", "Paul Stone"], ["Chris", "Christine Moss"], ["Ian McKay", "Ian M"], ["Ana Silva", "Ana Souza"]];
+    expect(yes.filter(([a, b]) => !looksAlike(a, b))).toEqual([]);
+    expect(no.filter(([a, b]) => looksAlike(a, b))).toEqual([]);
+  });
+  it("only the short one's row asks", () => {
+    const entries = ["GazP", "Gareth Pollinger"].map((customer, i) => ({ key: `c${i}`, draft: { customer } })) as never[];
+    expect(entries.map((entry) => alikeOf(entries, entry))).toEqual(["Gareth Pollinger", undefined]);
   });
 });

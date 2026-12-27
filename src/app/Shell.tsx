@@ -25,8 +25,8 @@ const REPORT_WAYS = [
   { href: "/report", label: DEMO.nav.report, here: "report" },
 ] as const;
 
-export function Shell({ title, children, here }: { title: string; children: ReactNode; here?: "add" | "privacy" | "example" | "report" }) {
-  const ways = here === "example" || here === "report" ? REPORT_WAYS : WAYS;
+export function Shell({ title, children, here }: { title: string; children: ReactNode; here?: "add" | "privacy" | "example" | "report" | "reportPrivacy" }) {
+  const ways = here === "example" || here === "report" || here === "reportPrivacy" ? REPORT_WAYS : WAYS;
   return (
     <div className="app-ground print:bg-white">
       <div className="mx-auto max-w-3xl px-4 py-5 pb-16 sm:px-6">

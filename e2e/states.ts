@@ -182,6 +182,7 @@ export const STATES: State[] = [
     },
   },
   { name: "privacy", path: "/privacy" },
+  { name: "privacy of your report", path: "/report/privacy" },
   { name: "a page that is not there", path: "/no-such-page" },
 ];
 

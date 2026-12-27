@@ -353,6 +353,8 @@ export const SAMPLE = {
 const REPORT_PART = "If you make a report on your business";
 
 export const PRIVACY = {
+  reportPageTitle: "Privacy of your report",
+  wholePage: "Read the whole privacy page",
   pageTitle: "Pinquote: privacy",
   heading: "Privacy",
   // The short version at the head of the page (PQ-41, issue 7 of the walk): each line restates a section below, and says no more than it does. DRAFT.
@@ -384,7 +386,7 @@ export const PRIVACY = {
       text: [
         "Before a call’s lines are sent, code in your browser removes email addresses and phone numbers, and shows you exactly what will be sent. It looks for the usual written forms and can miss some, such as a short local number, a number written with “/”, or one spelled out in words. Names and other details are sent as written. Read the lines before you send them, and remove what you do not want to share.",
         // PQ-81.
-        "No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation.",
+        "To keep a line back, press “Leave out” beside it under “Look and correct”, or remove that conversation.",
         "A recording is different: its sound is sent as it is, before any of this can happen.",
       ],
     },
@@ -539,7 +541,7 @@ export const REPORT = {
   tied: (title: string, customers: string) => `Among the biggest things: ${title}. It came up with ${customers}.`,
   noneTitle: "Nothing here costs you customers again and again.",
   none: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, no problem came up with two or more customers.`,
-  onePersonTitle: "No problem here belongs to the whole business.",
+  onePersonTitle: "Things did come up again. They are in the last line below.",
   onePersonOnly: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, what came up again was seen only, or almost only, with one of your people, so it is not shown as a problem of the business. To read it, open the last line below.`,
   // PQ-69: in a small company one person may do it all.
   withOne: {
@@ -709,6 +711,13 @@ export const WORK = {
   sideRight: "Yes, this is right",
   oneTalk: "It is one conversation",
   open: "Look and correct",
+  leaveHint: "A line you leave out is not sent and is not in the report.",
+  leaveOut: "Leave out",
+  putBack: "Put back",
+  leaveOutLine: (n: number) => `Leave out line ${n}`,
+  putBackLine: (n: number) => `Put back line ${n}`,
+  alike: (name: string) => `Is this the same customer as ${name}?`,
+  useName: "Yes, the same customer",
   closeOne: "Close",
   sent: "Read what will be sent",
   remove: "Remove",

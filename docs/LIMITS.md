@@ -19,6 +19,8 @@ The full list behind the README's "Status and limits". Figures are from invented
 - **A chat that goes on after a fix** counts among the conversations before and after it, also when only a "thank you" came after.
 - **Of one table, the first 2,000 conversations are looked at, and of one .zip about 20 million characters of text.** A report takes 60 conversations.
 - **A saved email (.eml) is one conversation.** An exchange of several saved mails is several conversations of the same customer. A mail that has only a web-page version, and Outlook's .msg, are not read. Whether you sent a mail yourself is guessed from the addresses in the files added together, and from the name.
+- **A left-out line is left out by hand.** Nothing finds bank or health words for you.
+- **Two names for one customer are only asked about** when one holds the initial of the other's surname and the first names begin alike ("GazP", "Gareth Pollinger"). Other nicknames are not noticed.
 - **A person who is only talked about is not always found.** A review or a complaint that names one of your people counts for that person. In a call that another of yours took, it does only when the complaint is about how someone was treated, or says "he" or "she".
 - **One customer under two spellings** is joined only for an initial and a surname ("G. Pollinger" and "Gareth Pollinger"). A nickname stays a second customer until you correct the name on the file's row.
 - **A promise that one person makes can still count for the business** when other people take the complaints about it.

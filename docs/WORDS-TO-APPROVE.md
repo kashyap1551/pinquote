@@ -219,7 +219,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 191 | First heard on {date} | “We fixed this” in the report | PQ-66 |
 | 192 | 1 quote was left out: code could not confirm it. | The report, the example and yours, and its download | PQ-69 |
 | 193 | {n} quotes were left out: code could not confirm them. | The report, the example and yours, and its download | PQ-69 |
-| 194 | No problem here belongs to the whole business. | The report, the example and yours, and its download | PQ-60 |
+| 194 | Things did come up again. They are in the last line below. | The report’s headline, when everything is with one person | PQ-83 |
 | 195 | In 1 conversation, what came up again was seen only, or almost only, with one of your people, so it is not shown as a problem of the business. To read it, open the last line below. | The menu | PQ-66 |
 | 196 | In {n} conversations, what came up again was seen only, or almost only, with one of your people, so it is not shown as a problem of the business. To read it, open the last line below. | The menu | PQ-66 |
 | 197 | There is no question here that the whole team should answer differently. | The answer guide | PQ-60 |
@@ -385,7 +385,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 357 | Read it as it is | Your report, the file list | PQ-81 |
 | 358 | For a short exchange or call, or a message that nobody answered. | Your report, the file list | PQ-81 |
 | 359 | Try again. If it fails again, make the report without them. | Your report | PQ-81 |
-| 360 | No line can be changed here. To keep one back, take it out of your file and add the file again, or remove that conversation. | The privacy page | PQ-81 |
+| 360 | To keep a line back, press “Leave out” beside it under “Look and correct”, or remove that conversation. | The privacy page | PQ-81 |
 | 361 | Making a report on your business? Read that part | The privacy page | PQ-81 |
 | 362 | Gmail on a computer | Your report, where the files are | PQ-82 |
 | 363 | Open the email. | Your report, where the files are | PQ-82 |
@@ -412,6 +412,15 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 384 | Hide customers’ names | Your report, under the first line | PQ-83 |
 | 385 | For showing the report to your team. Names inside the words stay as written. | Your report, under the first line | PQ-83 |
 | 386 | Among the biggest things: {problem}. It came up with {customers}. | The report’s headline, when two problems weigh the same | PQ-83 |
+| 387 | A line you leave out is not sent and is not in the report. | Your report, what will be sent | PQ-83 |
+| 388 | Leave out | Your report, beside a line | PQ-83 |
+| 389 | Put back | Your report, beside a line | PQ-83 |
+| 390 | Leave out line {n} | Your report, for screen readers | PQ-83 |
+| 391 | Put back line {n} | Your report, for screen readers | PQ-83 |
+| 392 | Is this the same customer as {name}? | Your report, a file’s row | PQ-83 |
+| 393 | Yes, the same customer | Your report, a file’s row | PQ-83 |
+| 394 | Privacy of your report | The privacy page for your report | PQ-83 |
+| 395 | Read the whole privacy page | The privacy page for your report | PQ-83 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

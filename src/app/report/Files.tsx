@@ -84,12 +84,21 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
       )}
       <details onToggle={(e) => setSent(e.currentTarget.open)}>
         <summary className="ds-link">{WORK.sent}</summary>
+        {sent && <p className="k-meta">{WORK.leaveHint}</p>}
         {sent && (
           <ol tabIndex={0} aria-label={WORK.sent} className="max-h-80 space-y-1 overflow-y-auto rounded-lg bg-sunken p-3">
-            {linesOf(draft).map((line) => (
+            {linesOf(draft).map((line, i) => (
               <li key={line.id} dir="auto">
                 <span className="k-meta">{line.role === "customer" ? REPORT.who.customer : REPORT.who[draft.type]}: </span>
-                {line.text}
+                {line.text}{" "}
+                <button
+                  type="button"
+                  className="ds-link inline-block min-h-8 px-1"
+                  aria-label={draft.turns[i].left ? WORK.putBackLine(i + 1) : WORK.leaveOutLine(i + 1)}
+                  onClick={() => change({ turns: draft.turns.map((turn, j) => (j === i ? { ...turn, left: !turn.left || undefined } : turn)) })}
+                >
+                  {draft.turns[i].left ? WORK.putBack : WORK.leaveOut}
+                </button>
               </li>
             ))}
           </ol>
@@ -99,9 +108,9 @@ function Fields({ entry, team, set }: { entry: Entry; team: readonly Member[]; s
   );
 }
 
-type RowProps = { entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void; /** Which part of a divided chat it is. */ part: { n: number; of: number } | null; join: () => void; /** How much longer a newer file made it, and whether that can be taken back. */ grown: { added: number; undo: boolean } | null; /** What stood there before is read and counts. */ onlyNew: boolean; /** The conversation it may be. */ asked: { file: string; added: number } | null; same: (yes: boolean) => void; settle: (order: Order) => void };
+type RowProps = { /** A fuller name that this customer may stand for. */ alike?: string; entry: Entry; team: readonly Member[]; set: (entry: Entry) => void; remove: () => void; /** Which part of a divided chat it is. */ part: { n: number; of: number } | null; join: () => void; /** How much longer a newer file made it, and whether that can be taken back. */ grown: { added: number; undo: boolean } | null; /** What stood there before is read and counts. */ onlyNew: boolean; /** The conversation it may be. */ asked: { file: string; added: number } | null; same: (yes: boolean) => void; settle: (order: Order) => void };
 
-export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, asked, same, settle }: RowProps) {
+export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, asked, same, settle, alike }: RowProps) {
   const needs = needsOf(entry);
   const { draft } = entry;
   const said = draft ? [REPORT.types[draft.type], draft.date || REPORT.noDate, bare(draft.customer)].filter(Boolean).join(", ") : "";
@@ -147,6 +156,14 @@ export function FileRow({ entry, team, set, remove, part, join, grown, onlyNew, 
             {WORK.asItIs}
           </button>
           <span className="k-meta">{WORK.asItIsHint}</span>
+        </p>
+      )}
+      {draft && alike && (
+        <p data-alike className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {WORK.alike(alike)}
+          <button type="button" className="k-btn2" aria-label={`${WORK.useName}: ${entry.file}`} onClick={() => set({ ...entry, draft: { ...draft, customer: alike } })}>
+            {WORK.useName}
+          </button>
         </p>
       )}
       {asked && (

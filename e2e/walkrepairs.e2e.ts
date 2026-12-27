@@ -69,6 +69,29 @@ test("customers' names can be hidden on one's own report, and are shown until th
   await accessible(page);
 });
 
+test("a line can be left out before sending, a name that looks alike is asked about, and the consent's privacy page has no demo", async ({ page }) => {
+  await page.goto("/report");
+  await page.getByLabel(WORK.description).fill("We teach driving.\n\nOur team: Ana Silva (service)");
+  const chat = (who: string) => upload(`WhatsApp Chat with ${who}.txt`, `[2026-03-02, 10:00] ${who}: My card ends 4411.\n[2026-03-02, 10:05] Ana Silva: Noted.\n[2026-03-02, 10:09] ${who}: The lesson was late, ${who.length} times.`);
+  await page.getByLabel(WORK.add(60)).setInputFiles([chat("GazP"), chat("Gareth Pollinger")]);
+  const row = page.locator("[data-file]").filter({ hasText: "GazP.txt" });
+  await row.getByRole("button", { name: `${WORK.useName}: WhatsApp Chat with GazP.txt` }).click();
+  await expect(row).toContainText("Gareth Pollinger");
+  await expect(page.locator("[data-alike]")).toHaveCount(0);
+  // A chat this short is already open, for the person to read it as it is.
+  await row.getByText(WORK.sent).click();
+  await row.getByRole("button", { name: WORK.leaveOutLine(1), exact: true }).click();
+  const sent = row.getByRole("list", { name: WORK.sent });
+  await expect(sent).toContainText("[left out]");
+  await expect(sent).not.toContainText("4411");
+  await row.getByRole("button", { name: WORK.putBackLine(1), exact: true }).click();
+  await expect(sent).toContainText("4411");
+  await accessible(page);
+  await page.goto("/report/privacy");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(PRIVACY.reportPageTitle);
+  await expect(page.locator("main")).not.toContainText("Themes");
+});
+
 test("the headers are on every page", async ({ request }) => {
   const headers = (await request.get("/report")).headers();
   expect([headers["x-frame-options"], headers["x-content-type-options"], headers["x-powered-by"]]).toEqual(["DENY", "nosniff", undefined]);

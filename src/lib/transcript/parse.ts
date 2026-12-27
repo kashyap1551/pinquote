@@ -39,7 +39,7 @@ export class UnknownSpeakerError extends Error {
 /** DRAFT wording. */
 export const defaultCustomerWarning = (speaker: string) => `We took "${speaker}" to be the customer, because they did not speak first. Check this before reading the findings.`;
 
-export type Turn = { speaker: string; text: string; start?: string; end?: string };
+export type Turn = { speaker: string; text: string; start?: string; end?: string; /** The person left this line out: its words are not sent and not shown. */ left?: boolean };
 
 const TIME = /\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:[.,]\d{1,3})?(?:\s?[AaPp]\.?[Mm]\.?)?/.source;
 const DAY = /(?:\d{1,4}[-./]\d{1,2}[-./]\d{1,4},?\s+)?/.source;

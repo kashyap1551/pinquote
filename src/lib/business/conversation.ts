@@ -425,9 +425,12 @@ export function chooseOurs(draft: Draft, ours: readonly string[], team: readonly
   return retype({ ...draft, ours: chosen, person: person || known || label || "", customer: draft.customer || customerOf(draft.speakers, chosen), oursBy: chosen.length > 0 ? "chosen" : "none", check: [] }, team);
 }
 
+/** What stands in place of a line the person left out. Line numbers stay as they were. */
+export const LEFT_OUT = "[left out]";
+
 /** The numbered lines, without email addresses and phone numbers: nothing after this step sees one. */
 export const linesOf = (draft: Pick<Draft, "turns" | "ours">): Line[] =>
-  draft.turns.map((turn, i) => ({ id: `L${i + 1}`, speaker: redactText(turn.speaker).text, role: draft.ours.includes(turn.speaker) ? "interviewer" : "customer", text: redactText(turn.text).text }));
+  draft.turns.map((turn, i) => ({ id: `L${i + 1}`, speaker: redactText(turn.speaker).text, role: draft.ours.includes(turn.speaker) ? "interviewer" : "customer", text: turn.left ? LEFT_OUT : redactText(turn.text).text }));
 
 /** Why this conversation cannot be used yet, or null. */
 export function problemOf(draft: Draft): Problem | null {

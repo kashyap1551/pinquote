@@ -214,6 +214,20 @@ function namedIn<T extends { who: string; kind: string; quote: string; lines: re
 }
 
 /** "G. Pollinger" is Gareth Pollinger, when no other customer could be. */
+/** "GazP" and "Gareth Pollinger": one name has only the initial of the other's surname, and the first names begin alike. Only asked about, never merged by code. */
+export function looksAlike(a: string, b: string): boolean {
+  const words = (name: string) => name.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").split(/[\s._]+/u).filter(Boolean).map(fold);
+  const [x, y] = [words(a), words(b)];
+  if (x.length !== 2 || y.length !== 2) return false;
+  return (x[1].length === 1) !== (y[1].length === 1) && x[1][0] === y[1][0] && x[0] !== y[0] && x[0].slice(0, 2) === y[0].slice(0, 2);
+}
+
+/** The fuller name that this file's customer may stand for: asked on the short one's row only. */
+export function alikeOf(entries: readonly Entry[], entry: Entry): string | undefined {
+  const mine = entry.draft ? bare(entry.draft.customer) : "";
+  return entries.map((other) => (other.draft ? bare(other.draft.customer) : "")).find((name) => name.length > mine.length && looksAlike(mine, name));
+}
+
 export function fullName(name: string, all: readonly string[]): string {
   const [, initial, last] = /^(\p{L})\.?\s+(\p{L}[\p{L}'’-]+)$/u.exec(name.trim()) ?? [];
   if (!initial) return name;
@@ -309,7 +323,7 @@ const momentSchema: z.ZodType<Moment> = z.object({
 const draftSchema: z.ZodType<Draft> = z.object({
   file: z.string(),
   format: z.enum(["text", "vtt", "srt", "email"]),
-  turns: z.array(z.object({ speaker: z.string(), text: z.string(), start: z.string().optional() })),
+  turns: z.array(z.object({ speaker: z.string(), text: z.string(), start: z.string().optional(), left: z.boolean().optional() })),
   messages: z.number(),
   speakers: z.array(z.string()),
   guessed: z.boolean().optional(),

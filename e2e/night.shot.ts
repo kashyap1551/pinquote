@@ -244,6 +244,8 @@ walking("3-sales-manager", async (walk) => {
   await settle(walk, owner);
   await read(walk);
   await proof(walk);
+  await walk.page.getByLabel(REPORT.hideNames).check();
+  await walk.look("customers' names hidden");
   await walk.page.getByRole("button", { name: WORK.change }).click();
   await add(walk, filesOf("packaging-sales").filter((f) => !four.some((name) => f.endsWith(name))), "the other calls added");
   await settle(walk, owner);
@@ -270,6 +272,9 @@ walking("5-property-manager", async (walk) => {
   await walk.page.getByRole("navigation").getByRole("link", { name: "Privacy" }).first().click();
   await hydrated(walk.page);
   await whole(walk, "privacy", walk.look);
+  await walk.page.goto("/report/privacy");
+  await hydrated(walk.page);
+  await whole(walk, "the privacy link beside the consent", walk.look);
   await toOwnReport(walk);
   await describe(walk, owner);
   await add(walk, filesOf("property-manager"), "emails and chats added");

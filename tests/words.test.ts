@@ -20,6 +20,9 @@ const SAMPLES: Record<string, unknown[][]> = {
   "WORK.allAsTheyAre": [["{n}"]],
   "REPORT.onlyPart": [["{n}", "{all}"]],
   "REPORT.numbered": [["{n}"]],
+  "WORK.leaveOutLine": [["{n}"]],
+  "WORK.putBackLine": [["{n}"]],
+  "WORK.alike": [["{name}"]],
   "WORK.attached": [["{names}"]],
   "REPORT.period": [["{date}", "{date}"]],
   "REPORT.over": [[1], ["{n}"]],
@@ -167,6 +170,9 @@ const NOT_A_SENTENCE = new Set([
   "Date:",
   "Subject:",
   "Content-Type",
+  // Which page the shell stands on, and what takes a left-out line's place, beside "[email]" (PQ-83).
+  "reportPrivacy",
+  "[left out]",
   "Cache-Control",
   "live outcome=failed kind=",
   // Server log lines (PQ-16).

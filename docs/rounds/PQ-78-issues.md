@@ -137,3 +137,20 @@ So the bar "0 problems of severity 3 or 4" is **not met**.
 
 Part 6 (saved emails) was begun when the only 3 or 4 of the first walk that was not repaired was the saved email itself. Those repairs had not yet been walked again, and number 5 (the bicycle) turned out not to be repaired.
 
+## Fourth look (PQ-83): the open big ones repaired where the rules allow, then walked and judged again
+
+Built: a line can be left out before sending; the consent's link opens a privacy page for the report only; a question when two names look like one customer; a plainer headline when everything is with one person. Then the walk was run again and two new helpers judged its pictures.
+
+| How bad (theirs) | Who | What | Now |
+|---|---|---|---|
+| 3 | bicycle | The closed line holds bare titles, no customers' words | open: rule 15. Quotes there would point at the one person |
+| 3 | head of support | 150 of 210 are left out, nothing to choose | open: one report holds 60, which limits what a report costs |
+| 3 | property manager | The privacy page still said no line can be changed | repaired the same morning (the sentence). Not judged again |
+| 3 | driving school | "GazP" and "Gareth Pollinger" are two customers | open until answered: the row asks "Is this the same customer as Gareth Pollinger?". The walk did not answer it, and the helper did not mention the question |
+
+Not marked 3 or 4 by either helper this time: the privacy page opening as the demo's page (now 2), the lines with bank and health words, the bicycle's headline by itself, the tie, the customers' names. That no helper raised the access code this time does not close it: it still stops a person without a code.
+
+Open at the end, so **the bar "0 problems of severity 3 or 4" is not met**: the access code (4, money), the bicycle shop's closed line (rule 15), 60 of 210 (cost of a report), and the nickname until the question is answered.
+
+The 2s they found and that were not repaired: foreign quotes without translation; "11" reads as "ll" in the headline font; a few hand-written groupings that mix two things; the long list of ready files above "Read"; "turns" in a red box; "Too few calls" under service complaints; example customers' numbers that are hard to add up; a WhatsApp chat with one writer is told to write "Name: words".
+

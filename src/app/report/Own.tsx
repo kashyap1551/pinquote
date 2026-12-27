@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { MAX_FILES } from "../../lib/business/conversation";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
+import { alikeOf, businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
 import { notesStore, type Notes } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
@@ -373,6 +373,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
               <FileRow
                 key={entry.key}
                 entry={entry}
+                alike={alikeOf(work.entries, entry)}
                 team={team}
                 part={partOf(work.entries, entry)}
                 grown={lastGrowth(work.entries, entry)}
@@ -411,7 +412,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
           <p className="k-meta">{WORK.consentNote}</p>
           <p className="k-meta">{WORK.consentRest}</p>
           <p>
-            <a href="/privacy#report" target="_blank" rel="noopener" className="ds-link">
+            <a href="/report/privacy" target="_blank" rel="noopener" className="ds-link">
               {LIVE.privacyLink}
             </a>
           </p>
