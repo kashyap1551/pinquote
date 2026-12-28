@@ -480,7 +480,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 452 | No column in this table marks internal notes, so every message was read. Open a conversation to see what will be sent. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
 | 453 | This table has one row for each ticket, so only the description was read, as the customer’s words. A ticket that your team typed in would be read the same way. | Your report, after adding a help desk’s file and on its rows | PQ-86 |
 | 454 | This .json file is not one Pinquote knows. It reads the ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, as said under “Where do I find my conversations?”. | Your report, on the row of a file that can't be read | PQ-86 |
-| 455 | No words from a customer were found in this file. What was left out is said above the list. | Your report, on the row of a file that can't be read | PQ-86 |
+| 455 | No words from a customer were found in this file. What was left out is said above the list. If customers did write, save the tickets again with all their messages and add the new file. | Your report, on the row of a file that can't be read | PQ-91 |
 | 456 | This is a saved copy of a report. Open it with “Open a copy” further down. | Your report, on the row of a file that can't be read | PQ-86 |
 | 457 | ticket {number} | Your report, under a quote from a help desk’s ticket | PQ-87 |
 | 458 | 1 point | Your report, on the closed last line | PQ-87 |

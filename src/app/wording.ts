@@ -802,7 +802,7 @@ export const WORK = {
     // PQ-67.
     // PQ-86, DRAFT.
     desk: "This .json file is not one Pinquote knows. It reads the ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, as said under “Where do I find my conversations?”.",
-    desk_empty: "No words from a customer were found in this file. What was left out is said above the list.",
+    desk_empty: "No words from a customer were found in this file. What was left out is said above the list. If customers did write, save the tickets again with all their messages and add the new file.",
     // PQ-91, DRAFT.
     broken: "This file is damaged or was cut off, so nothing in it was read. Save it again and add the new file.",
     big_export: "This file is too large to read. Save a shorter time, such as one month, and add that file.",

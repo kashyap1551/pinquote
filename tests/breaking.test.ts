@@ -110,6 +110,21 @@ describe("a part that is missing, or stands somewhere else", () => {
     expect(readAll("t.csv", table, [])!.totals).toMatchObject({ unmarked: true });
   });
 
+  // A column, for a help desk's file: each of its fields in turn is gone.
+  it.each(NAMES)("%s: whichever field is missing, the note stays out and the page has something to say", async (tool) => {
+    const fields = new Set<string>();
+    JSON.stringify(TOOLS[tool](one()), (key, value) => (key && !/^\d+$/.test(key) && fields.add(key), value));
+    for (const field of fields) {
+      const text = JSON.stringify(TOOLS[tool](one()), (key, value) => (key === field ? undefined : value));
+      const { bad, drafts, totals } = await found(`${tool}.json`, text);
+      expect(JSON.stringify(drafts), field).not.toContain("INTERNAL");
+      // Nothing that is still in the file goes unread in silence: a sentence says it, or a count of what was left out.
+      const read = JSON.stringify(drafts);
+      const unread = WHOLE.some((words) => text.includes(words) && !read.includes(words));
+      if (unread) expect(bad !== null || Object.values(totals!.left).some((n) => n > 0), field).toBe(true);
+    }
+  });
+
   // The field that says who may see a message is gone from the note: the note is not taken.
   it.each([
     ["zendesk", "public"],
