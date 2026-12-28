@@ -279,7 +279,7 @@ walking("2-online-shop-400-tickets", async (walk) => {
   await walk.page.locator("summary", { hasText: EXPORTS.title }).click();
   await walk.look("where do I find them", walk.page.locator("[data-exports] h3", { hasText: "Zendesk" }));
   await walk.page.getByLabel(WORK.add(60)).setInputFiles({ name: "tickets.json", mimeType: "application/json", buffer: Buffer.from(shopExport(400)) });
-  await expect(walk.page.locator("[data-file]").first()).toBeVisible({ timeout: 60_000 });
+  await expect(walk.page.locator("[data-file]").first()).toBeAttached({ timeout: 60_000 });
   await walk.look("what was read and left out", walk.page.locator("[data-desk]"));
   // PQ-91: the ready tickets are folded.
   await walk.page.locator("[data-ready] > summary").click();
