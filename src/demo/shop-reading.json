@@ -1,0 +1,476 @@
+{
+ "about": "Fernleaf Lamps, its people, its customers and its tickets are invented. This reading stands in place of an AI's answers and was written by hand.",
+ "description": "Fernleaf Lamps sells glass table lamps by post across Europe. A lamp costs 40 to 180 euros. We send every order within two working days. We take returns for 30 days. Replacement glass shades are not sold on their own.",
+ "team": [
+  {
+   "name": "Noor Haddad",
+   "role": "service"
+  },
+  {
+   "name": "Tomas Berg",
+   "role": "service"
+  },
+  {
+   "name": "Priya Nair",
+   "role": "service"
+  }
+ ],
+ "problems": [
+  {
+   "id": "cracked",
+   "title": "Glass shades arrive broken",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "late",
+   "title": "Orders are not sent when we say they will be",
+   "fix": "promise",
+   "question": "When will my lamp be sent?",
+   "fact": "We send every order within two working days."
+  },
+  {
+   "id": "returns",
+   "title": "Customers get different answers about returns",
+   "fix": "missing_answer",
+   "question": "How do I return a lamp?",
+   "fact": "We take returns for 30 days."
+  },
+  {
+   "id": "spare",
+   "title": "No spare glass shade can be bought",
+   "fix": "offer",
+   "question": "Can I buy a new shade on its own?",
+   "fact": "Replacement glass shades are not sold on their own."
+  },
+  {
+   "id": "tracking",
+   "title": "A promised tracking link never comes",
+   "fix": "conversation",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "colour",
+   "title": "A shade in the wrong colour was sent",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  },
+  {
+   "id": "discount",
+   "title": "A discount code was refused",
+   "fix": "offer",
+   "question": "",
+   "fact": ""
+  }
+ ],
+ "moments": [
+  {
+   "ticket": "7101",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "The glass shade of my lamp arrived cracked.",
+   "problem": "cracked",
+   "severity": "high",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7102",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "I ordered nine days ago. Where is my lamp?",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7102",
+   "kind": "promise",
+   "who": "us",
+   "quote": "It will leave our shop today.",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7102",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "It is now Friday and nothing has left your shop.",
+   "problem": "late",
+   "severity": "high",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7103",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "I opened the box and the shade was in three pieces.",
+   "problem": "cracked",
+   "severity": "high",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7104",
+   "kind": "poor_handling",
+   "who": "us",
+   "quote": "I will send you the tracking number this afternoon.",
+   "problem": "tracking",
+   "severity": "medium",
+   "summary": "A promised tracking link never comes"
+  },
+  {
+   "ticket": "7104",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "You said you would send a tracking number. Nothing came.",
+   "problem": "tracking",
+   "severity": "medium",
+   "summary": "A promised tracking link never comes"
+  },
+  {
+   "ticket": "7105",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "How long do I have to send the lamp back?",
+   "problem": "returns",
+   "severity": "medium",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7105",
+   "kind": "weak_answer",
+   "who": "us",
+   "quote": "Returns are only possible within 14 days.",
+   "problem": "returns",
+   "severity": "high",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7105",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "Your website said thirty days when I ordered. This is not what I was sold.",
+   "problem": "returns",
+   "severity": "high",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7106",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "the shade has a long crack from the rim down",
+   "problem": "cracked",
+   "severity": "medium",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7107",
+   "kind": "need",
+   "who": "customer",
+   "quote": "Can I buy just a new shade?",
+   "problem": "spare",
+   "severity": "medium",
+   "summary": "No spare glass shade can be bought"
+  },
+  {
+   "ticket": "7108",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "Your page says two working days. It has been a week and the order still says waiting.",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7108",
+   "kind": "promise",
+   "who": "us",
+   "quote": "It goes out tomorrow morning at the latest.",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7108",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "It did not go out. I checked again this evening.",
+   "problem": "late",
+   "severity": "high",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7110",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "I threw the box away. Can I still return the lamp?",
+   "problem": "returns",
+   "severity": "medium",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7110",
+   "kind": "weak_answer",
+   "who": "us",
+   "quote": "No, without the original box we cannot take it back.",
+   "problem": "returns",
+   "severity": "high",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7111",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "I ordered the green shade and got the amber one.",
+   "problem": "colour",
+   "severity": "medium",
+   "summary": "A shade in the wrong colour was sent"
+  },
+  {
+   "ticket": "7112",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "again the glass is broken on arrival. I am not ordering a third one.",
+   "problem": "cracked",
+   "severity": "high",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7114",
+   "kind": "poor_handling",
+   "who": "us",
+   "quote": "I will email you the link later today.",
+   "problem": "tracking",
+   "severity": "medium",
+   "summary": "A promised tracking link never comes"
+  },
+  {
+   "ticket": "7114",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "I am still waiting for the link you promised on Monday.",
+   "problem": "tracking",
+   "severity": "medium",
+   "summary": "A promised tracking link never comes"
+  },
+  {
+   "ticket": "7115",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "Is my order on its way? I need it before the weekend.",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7115",
+   "kind": "promise",
+   "who": "us",
+   "quote": "Yes, it will be with you on Friday.",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7115",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "Friday came and went without a parcel.",
+   "problem": "late",
+   "severity": "high",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7116",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "Do I need the original box for a return?",
+   "problem": "returns",
+   "severity": "medium",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7116",
+   "kind": "weak_answer",
+   "who": "us",
+   "quote": "I think any strong box is fine, but I am not fully sure.",
+   "problem": "returns",
+   "severity": "medium",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7118",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "The parcel rattled when I picked it up, and yes, the shade is shattered.",
+   "problem": "cracked",
+   "severity": "high",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7119",
+   "kind": "need",
+   "who": "customer",
+   "quote": "I would pay for a spare shade, not for a whole new lamp.",
+   "problem": "spare",
+   "severity": "medium",
+   "summary": "No spare glass shade can be bought"
+  },
+  {
+   "ticket": "7121",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "I was told the lamp ships the same day. That was six days ago.",
+   "problem": "late",
+   "severity": "high",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7121",
+   "kind": "promise",
+   "who": "us",
+   "quote": "I will make sure it ships tomorrow.",
+   "problem": "late",
+   "severity": "medium",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7122",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "How long can I return it?",
+   "problem": "returns",
+   "severity": "low",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7122",
+   "kind": "good_answer",
+   "who": "us",
+   "quote": "You have 30 days from the day it arrives.",
+   "problem": "returns",
+   "severity": "low",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7123",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "The discount code from your newsletter is refused at the checkout.",
+   "problem": "discount",
+   "severity": "low",
+   "summary": "A discount code was refused"
+  },
+  {
+   "ticket": "7124",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "A corner of the glass shade is chipped off.",
+   "problem": "cracked",
+   "severity": "medium",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7125",
+   "kind": "need",
+   "who": "customer",
+   "quote": "Is there a spare glass for the Alder lamp?",
+   "problem": "spare",
+   "severity": "medium",
+   "summary": "No spare glass shade can be bought"
+  },
+  {
+   "ticket": "7126",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "I was promised a tracking link last week and have heard nothing since.",
+   "problem": "tracking",
+   "severity": "medium",
+   "summary": "A promised tracking link never comes"
+  },
+  {
+   "ticket": "7126",
+   "kind": "poor_handling",
+   "who": "us",
+   "quote": "Let me get back to you on that.",
+   "problem": "tracking",
+   "severity": "medium",
+   "summary": "A promised tracking link never comes"
+  },
+  {
+   "ticket": "7127",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "Twelve days and still not sent. Please cancel my order.",
+   "problem": "late",
+   "severity": "high",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7128",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "Do I have to pay the postage for a return?",
+   "problem": "returns",
+   "severity": "medium",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7128",
+   "kind": "weak_answer",
+   "who": "us",
+   "quote": "I am not certain, it depends, I would have to ask.",
+   "problem": "returns",
+   "severity": "medium",
+   "summary": "Customers get different answers about returns"
+  },
+  {
+   "ticket": "7130",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "The shade came cracked. Can you pack them better?",
+   "problem": "cracked",
+   "severity": "high",
+   "summary": "Glass shades arrive broken"
+  },
+  {
+   "ticket": "7131",
+   "kind": "open_question",
+   "who": "customer",
+   "quote": "When will my lamp be sent? I ordered it yesterday.",
+   "problem": "late",
+   "severity": "low",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7131",
+   "kind": "good_answer",
+   "who": "us",
+   "quote": "We send every order within two working days, so yours leaves us tomorrow.",
+   "problem": "late",
+   "severity": "low",
+   "summary": "Orders are not sent when we say they will be"
+  },
+  {
+   "ticket": "7133",
+   "kind": "need",
+   "who": "customer",
+   "quote": "I would have ordered two spare shades with the lamp if you sold them.",
+   "problem": "spare",
+   "severity": "low",
+   "summary": "No spare glass shade can be bought"
+  },
+  {
+   "ticket": "7134",
+   "kind": "problem",
+   "who": "customer",
+   "quote": "Broken glass all through the box. I cut my finger unpacking it.",
+   "problem": "cracked",
+   "severity": "high",
+   "summary": "Glass shades arrive broken"
+  }
+ ]
+}

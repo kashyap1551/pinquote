@@ -269,9 +269,12 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   return (
     <div className="space-y-5">
       <p className="text-ink-2">{WORK.intro}</p>
-      <p>
+      <p className="flex flex-wrap items-center gap-x-5">
         <Link href="/example" prefetch={false} className="ds-link">
           {WORK.example}
+        </Link>
+        <Link href="/example/shop" prefetch={false} className="ds-link">
+          {REPORT.shopExample}
         </Link>
       </p>
       {work.groups && (

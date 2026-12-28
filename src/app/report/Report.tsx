@@ -185,7 +185,7 @@ export function useNotes(owner: Owner) {
   return { notes: notes ?? NO_NOTES, unreadable: notes === null };
 }
 
-export function Report({ study, owner, heading, note, load, notOwner, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; /** Takes "This is me, I'm the owner" back (PQ-88). */ notOwner?: () => void; children?: ReactNode }) {
+export function Report({ study, owner, heading, note, load, notOwner, read, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; /** Takes "This is me, I'm the owner" back (PQ-88). */ notOwner?: () => void; /** What was read, under the note (PQ-89). */ read?: ReactNode; children?: ReactNode }) {
   // Off until ticked: the report, its download and its page to print show customers by number instead of by name.
   const [hidden, setHidden] = useState(false);
   const seen = useMemo(() => (hidden ? numbered(study) : study), [study, hidden]);
@@ -238,6 +238,7 @@ export function Report({ study, owner, heading, note, load, notOwner, made = fal
         </p>
       )}
       <p className="text-ink-2">{note}</p>
+      {read}
       {owner === "own" && !flat && (
         <label className="flex items-start gap-3 print:hidden">
           <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-(--accent)" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />

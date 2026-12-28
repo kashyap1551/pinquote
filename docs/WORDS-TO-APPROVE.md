@@ -495,6 +495,11 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 467 | To mark one, press “Change or add conversations”, then “Look and correct” on that conversation. Set its type to “Sales call” and its result to “Lost”. It is then read again. | Your report, under the problems, when no sale is marked as lost | PQ-88 |
 | 468 | I’m not the owner: close these points | Your report, beside the warning about your own mistakes | PQ-88 |
 | 469 | Only the owner should open this. Is this your own name? | Your report, the team list, after ticking “This is me” | PQ-88 |
+| 470 | See an example from a shop’s help desk tickets | The home page, “Your report” and the software company’s example: the link to the shop’s example | PQ-89 |
+| 471 | Pinquote: example report for an online shop | The browser tab of the shop’s example | PQ-89 |
+| 472 | What is costing Fernleaf Lamps customers | The shop’s example, the heading | PQ-89 |
+| 473 | Fernleaf Lamps is an invented shop. Its tickets are invented, and so are the AI’s answers: they were written by hand, and no AI read anything. Code did what it does with your own file: it read the tickets, checked every quote and counted. | The shop’s example, at the top | PQ-89 |
+| 474 | See the example of a software company | The shop’s example, under the report | PQ-89 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

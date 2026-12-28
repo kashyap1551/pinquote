@@ -617,6 +617,12 @@ export const REPORT = {
   printNow: "Print",
   back: "Back to the report",
   tryOwn: "Read your own conversations",
+  // PQ-89, DRAFT. The example of an online shop.
+  shopExample: "See an example from a shop’s help desk tickets",
+  shopPageTitle: "Pinquote: example report for an online shop",
+  shopHeading: "What is costing Fernleaf Lamps customers",
+  shopNote: "Fernleaf Lamps is an invented shop. Its tickets are invented, and so are the AI’s answers: they were written by hand, and no AI read anything. Code did what it does with your own file: it read the tickets, checked every quote and counted.",
+  otherExample: "See the example of a software company",
   oldDemo: "The demo for product managers",
 } as const;
 

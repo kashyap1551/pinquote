@@ -18,6 +18,9 @@ export function Example() {
         <Link href="/report" prefetch={false} className="k-btn2">
           {REPORT.tryOwn}
         </Link>
+        <Link href="/example/shop" prefetch={false} className="ds-link">
+          {REPORT.shopExample}
+        </Link>
       </Report>
     </Shell>
   );

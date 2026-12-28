@@ -155,6 +155,9 @@ export const STATES: State[] = [
       await modal(page);
     },
   },
+  { name: "the example of a shop", path: "/example/shop" },
+  { name: "the example of a shop, the answer guide", path: "/example/shop?view=guide" },
+  { name: "the example of a shop, the page to print", path: "/example/shop?view=print" },
   { name: "your report, empty", path: "/report" },
   { name: "your report, conversations added", path: "/report", ready: added },
   {

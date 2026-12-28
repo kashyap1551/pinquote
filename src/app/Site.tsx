@@ -49,6 +49,11 @@ export function Site({ model }: { model: Model }) {
                   {REPORT.tryOwn}
                 </Link>
               </div>
+              <p className="mt-3">
+                <Link href="/example/shop" prefetch={false} className="ds-link">
+                  {REPORT.shopExample}
+                </Link>
+              </p>
               <p data-code-note className="mt-4 max-w-[560px] text-[13px] leading-[20px] text-ink-2 max-sm:text-[11px] max-sm:leading-[16px]">
                 <CodeNote text={HOME.exampleNote} />
               </p>
