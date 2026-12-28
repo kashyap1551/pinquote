@@ -109,14 +109,18 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
 /** Whether something was read under this key: what was read stays, and only what is new is sent. */
 type IsRead = (key: string) => boolean;
 
-/** Gives what was found its place in the list. A chat that is there already grows, or the row asks (PQ-72). `gone`: the tickets of a help desk that did not fit, each as its number and last day (PQ-90). */
-export function place(entries: readonly Entry[], found: readonly Found[], isRead: IsRead = () => false): { entries: Entry[]; leftOut: number; gone: [string, string][] } {
+/** Gives what was found its place in the list. A chat that is there already grows, or the row asks (PQ-72). `gone`: the tickets of a help desk that did not fit, each as its number and last day (PQ-90). `spare`: the same tickets whole, without a key, for the person who would rather read the newer ones (PQ-92). */
+export function place(entries: readonly Entry[], found: readonly Found[], isRead: IsRead = () => false): { entries: Entry[]; leftOut: number; gone: [string, string][]; spare: Entry[] } {
   let list = [...entries];
   let leftOut = 0;
   const gone: [string, string][] = [];
+  const spare: Entry[] = [];
   const drop = (parts: readonly Draft[]) => {
-    const [{ desk, file }] = parts;
-    if (desk && ticketOf(file)) gone.push([ticketOf(file), lastDayOf(parts)]);
+    const [draft] = parts;
+    const { desk, file } = draft;
+    if (!desk || !ticketOf(file)) return;
+    gone.push([ticketOf(file), lastDayOf(parts)]);
+    spare.push({ key: "", file, draft, bad: null, checked: false });
   };
   for (const [at, { file, bad, drafts }] of found.entries()) {
     // The parts of a divided chat are one; the conversations of a table are not.
@@ -160,7 +164,7 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
       list.push(...next.slice(0, room));
     }
   }
-  return { entries: list, leftOut, gone };
+  return { entries: list, leftOut, gone, spare };
 }
 
 export const addFiles = async (entries: readonly Entry[], files: readonly Source[], team: readonly Member[], isRead?: IsRead) => place(entries, await readFiles(files, team), isRead);

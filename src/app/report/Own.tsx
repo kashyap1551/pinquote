@@ -5,13 +5,13 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Change
 import { MAX_FILES } from "../../lib/business/conversation";
 import type { Totals } from "../../lib/transcript/desk";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { alikeOf, businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, ticketsOf, waitingOf, withOneOnly, withBusiness, withEntries, withLeft, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
+import { alikeOf, businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, ticketsOf, waitingOf, withOneOnly, withBusiness, withEntries, withLeft, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm, isRead, newerOf, swapBack, swapTickets, type Swapped } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
 import { notesStore, type Notes } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
 import { teamOf } from "../../lib/business/team";
-import { ticketsLine } from "../../live/reportText";
+import { daysOf, ticketsLine } from "../../live/reportText";
 import type { Marked } from "../../lib/audio/units";
 import { SpeakerCheck, Upload } from "../add/Recording";
 import { CodeHelp } from "../Chrome";
@@ -149,6 +149,9 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const [note, setNote] = useState("");
   // What the help desk's files added last held, and what was not taken (PQ-86).
   const [desks, setDesks] = useState<{ file: string; totals: Totals }[]>([]);
+  // PQ-92: the tickets that did not fit, held while the page is open and never saved, and the last swap.
+  const [spare, setSpare] = useState<Entry[]>([]);
+  const [swapped, setSwapped] = useState<Swapped | null>(null);
   const [adding, setAdding] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [ended, setEnded] = useState<Ended | null>(null);
@@ -176,6 +179,19 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const usable = work.entries.filter(isUsable);
   const waiting = waitingOf(work);
   const tickets = useMemo(() => ticketsOf(work, work.entries.filter(isUsable)), [work]);
+  const offer = useMemo(() => newerOf(work.entries, spare), [work.entries, spare]);
+  // Once one of the newer ones is read, it was paid for: taking it back would throw that away.
+  const back = swapped && swapped.come.every((entry) => work.entries.some((other) => other.key === entry.key) && !isRead(work, entry)) ? swapped : null;
+  function swap() {
+    setAgreed(false);
+    if (offer) {
+      setSwapped({ ...offer, was: work });
+      change((now) => swapTickets(now, offer.gone, offer.come));
+    } else if (back) {
+      setSwapped(null);
+      change((now) => swapBack(now, back));
+    }
+  }
   const open = work.entries.length - usable.length;
   const bad = work.entries.filter((entry) => entry.bad).length;
   // A hidden name can be longer than the name: what is sent must fit too.
@@ -223,6 +239,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
     // Who the owner is is never sent (PQ-85): saying it does not take back the tick.
     const sent = ({ description, people }: Pick<Work, "description" | "people">) => JSON.stringify([description, people.map(({ name, role }) => [name, role])]);
     if (sent(work) !== sent({ ...work, ...changed })) setAgreed(false);
+    // Those that wait are matched with the team like those in the list (PQ-92).
+    if (spare.length > 0) setSpare(withBusiness({ ...work, entries: spare }, changed).entries);
     change((now) => withBusiness(now, changed));
   }
 
@@ -244,12 +262,18 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
 
   function put(found: Found[]) {
     let leftOut = 0;
+    let spared: Entry[] = [];
+    // Those of an export that was taken out of the list wait no longer.
+    const kept = work.entries.some((entry) => entry.draft?.desk) ? spare : [];
     change((now) => {
       const placed = place(now.entries, found, wasRead(now));
       leftOut = placed.leftOut;
+      spared = placed.spare;
       return withLeft(now, withEntries(now, () => placed.entries), placed);
     });
     setNote(leftOut > 0 ? WORK.leftOut(leftOut, MAX_FILES) : "");
+    setSpare([...kept, ...spared]);
+    setSwapped(null);
   }
 
   async function start(without = false) {
@@ -387,6 +411,30 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
               </p>
             )}
             {tickets && <p data-tickets className="font-medium">{ticketsLine(tickets)}</p>}
+            {/* PQ-92. One button that changes its word, so that the keyboard stays on it. */}
+            <div role="status" data-newer>
+              {(offer || back) && (
+                <div className="space-y-2">
+                  <p className="font-medium">{offer ? WORK.newerAsk : WORK.swapped(back!.come.length)}</p>
+                  {offer && (
+                    <>
+                      <p>{WORK.newerGo(offer.gone.length, daysOf(offer.gone))}</p>
+                      <p>{WORK.newerCome(offer.come.length, daysOf(offer.come))}</p>
+                    </>
+                  )}
+                  <div className="flex flex-wrap gap-3">
+                    <button type="button" className="k-btn2" onClick={swap}>
+                      {offer ? WORK.newerYes : WORK.swapBack}
+                    </button>
+                    {offer && (
+                      <button type="button" className="ds-link" onClick={() => setSpare([])}>
+                        {WORK.newerNo}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             {noResult > 0 && <p data-no-result>{WORK.noResult(noResult)}</p>}
             {alone.map((type) => (
               <p key={type} data-alone>

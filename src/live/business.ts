@@ -1,7 +1,7 @@
 import type { Line } from "../lib/transcript/parse";
 import { z } from "zod";
 import { checkGroups, checkMoments, momentsSchema, speakerOf, standing } from "../lib/business/analyse";
-import { chooseOurs, conversationOf, dateIn, daysToAsk, lastDayOf, ticketOf, customerKey, deskPerson, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, type Conversation, type Draft } from "../lib/business/conversation";
+import { chooseOurs, conversationOf, dateIn, daysToAsk, lastDayOf, ticketOf, customerKey, deskPerson, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, MAX_FILES, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
@@ -153,6 +153,42 @@ export function withLeft(before: Work, next: Work, { leftOut, gone }: { leftOut:
 
 /** The work with its files changed. */
 export const withEntries = (work: Work, change: (entries: Entry[]) => Entry[]): Work => after(work, { ...work, entries: change(work.entries) });
+
+const lastDay = (entry: Entry): string => lastDayOf([entry.draft!]);
+
+/**
+ * The tickets that did not fit and are newer than one in a full list, each for the oldest one it is newer than (PQ-92). `gone` would leave
+ * the list, `come` would take its places. A ticket without a day is not called older, and one that could not be read does not come.
+ */
+export function newerOf(entries: readonly Entry[], spare: readonly Entry[]): { gone: Entry[]; come: Entry[] } | null {
+  if (entries.length < MAX_FILES) return null;
+  const tickets = entries.filter((entry) => entry.draft?.desk);
+  const listed = new Set(tickets.map((entry) => ticketOf(entry.file)));
+  // Of one added twice, the later file's ticket counts.
+  const waiting = [...new Map(spare.filter((entry) => isUsable(entry) && !listed.has(ticketOf(entry.file))).map((entry) => [ticketOf(entry.file), entry])).values()].sort((a, b) => lastDay(b).localeCompare(lastDay(a)));
+  const oldest = tickets.filter((entry) => !entry.same && lastDay(entry)).sort((a, b) => lastDay(a).localeCompare(lastDay(b)));
+  let n = 0;
+  while (n < Math.min(oldest.length, waiting.length) && lastDay(waiting[n]) > lastDay(oldest[n])) n++;
+  if (n === 0) return null;
+  const next = Math.max(0, ...entries.map((entry) => Number(entry.key.slice(1)))) + 1;
+  return { gone: oldest.slice(0, n), come: waiting.slice(0, n).map((entry, i) => ({ ...entry, key: `c${next + i}` })) };
+}
+
+/** The list with one set of tickets in the places of another. */
+export function swapTickets(work: Work, gone: readonly Entry[], come: readonly Entry[]): Work {
+  const to = new Map(gone.map((entry, i) => [entry.key, come[i]]));
+  const next = withEntries(work, (list) => list.map((entry) => to.get(entry.key) ?? entry));
+  return withLeft(work, next, { leftOut: gone.length, gone: gone.map((entry) => [ticketOf(entry.file), lastDay(entry)] as const) });
+}
+
+/** A swap that can be taken back. `was`: the work before it, which holds what was paid for. */
+export type Swapped = { gone: Entry[]; come: Entry[]; was: Work };
+
+/** Taken back: the old tickets are in their places again, with what was read of them and the report made of it. */
+export function swapBack(work: Work, { gone, come, was }: Swapped): Work {
+  const paid = after(was, was).kept!;
+  return swapTickets({ ...work, kept: { read: { ...paid.read, ...work.kept?.read }, groups: work.kept?.groups ?? paid.groups } }, come, gone);
+}
 
 /** The kinds of conversations, two or more, that are all with one of our people: what comes up in them can't be told from that person's habit. */
 export function withOneOnly(conversations: readonly (Pick<Conversation, "type" | "person"> & { /** How many of our people speak in it. */ ours: number })[]): Conversation["type"][] {

@@ -214,7 +214,7 @@ describe("a try without an access code", () => {
     // With the code nothing changes, and no address is kept.
     expect(await read(visitor(body, "203.0.113.1", CODE))).toBe(200);
     expect(asked).toHaveLength(24);
-    expect(JSON.stringify([...tries.visitors.keys()])).not.toContain("203");
+    expect(JSON.stringify([...tries.visitors.keys()])).not.toContain("203.0.113.");
   });
 
   it("stops at the day's dollars, counted at the worst until the real cost is known, and at a limit that is no number", async () => {

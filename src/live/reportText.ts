@@ -1,11 +1,11 @@
 import { FEEDBACK, FOLLOWUP, GUIDE, REPORT } from "../app/wording";
 import { followUp, markOf, newSince } from "../lib/business/followup";
 import { guideOf } from "../lib/business/guide";
-import { dayOfLine } from "../lib/business/conversation";
+import { dateIn, dayOfLine } from "../lib/business/conversation";
 import { inOrder, MIN_SALES_CALLS, type Problem } from "../lib/business/report";
 import type { Moment } from "../lib/business/types";
 import { PART_JOIN } from "../lib/evidence/verify";
-import { seenWith, type Model, type Tickets, withOneOnly } from "./business";
+import { seenWith, type Entry, type Model, type Tickets, withOneOnly } from "./business";
 import type { Notes } from "./notes";
 
 // The sentences of the report that hold a number, and the report as Markdown. Made by code from what the page shows: no AI call.
@@ -40,6 +40,12 @@ function fromTo(from: string, to: string): string {
   const same = from.slice(0, 7) === to.slice(0, 7) ? 7 : from.slice(0, 4) === to.slice(0, 4) ? 4 : 0;
   // "3 December 2026" without its month and year, or without its year.
   return REPORT.fromTo(same === 7 ? start.split(" ")[0] : same === 4 ? start.split(" ").slice(0, 2).join(" ") : start, end);
+}
+
+/** The days that some tickets cover, as they end a sentence: the swap says which would go and which would come (PQ-92). */
+export function daysOf(entries: readonly Entry[]): string {
+  const days = entries.flatMap((entry) => entry.draft!.turns.map((turn) => dateIn(turn.start ?? ""))).filter(Boolean).sort();
+  return fromTo(days[0] ?? "", days.at(-1) ?? "");
 }
 
 /** Which of a help desk's tickets are read, in the same words before the reading and in the report (PQ-90). */

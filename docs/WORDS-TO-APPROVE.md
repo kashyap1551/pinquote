@@ -511,6 +511,16 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 483 | This file is damaged or was cut off, so nothing in it was read. Save it again and add the new file. | On a file that was cut off, or a table whose quotation marks don’t hold together | PQ-91 |
 | 484 | This file is too large to read. Save a shorter time, such as one month, and add that file. | On a table or help desk file that is too large | PQ-91 |
 | 485 | Show the {n} tickets that are ready | The list of files, over the help desk tickets that need nothing | PQ-91 |
+| 486 | Read the newer ones instead? | Your report, when a newer help desk file is added to a full list | PQ-92 |
+| 487 | Would go: 1 older ticket{days}. | Under that question, when one would go | PQ-92 |
+| 488 | Would go: {n} older tickets{days}. | Under that question | PQ-92 |
+| 489 | Would come: 1 newer ticket{days}. | Under that question, when one would come | PQ-92 |
+| 490 | Would come: {n} newer tickets{days}. | Under that question | PQ-92 |
+| 491 | Read the newer ones | The button that swaps | PQ-92 |
+| 492 | Keep these | The button that says no | PQ-92 |
+| 493 | 1 newer ticket is in and 1 older one is out. | After the swap, of one ticket | PQ-92 |
+| 494 | {n} newer tickets are in and {n} older ones are out. | After the swap | PQ-92 |
+| 495 | Take it back | The button that undoes the swap | PQ-92 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

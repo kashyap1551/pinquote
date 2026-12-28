@@ -48,3 +48,37 @@ test("a long export says which tickets are read, before the button and beside th
   expect(sent).toBe(60);
   await accessible(page);
 });
+
+// PQ-92: a newer file when the list is full.
+test("a newer file is offered in place of the oldest tickets, with one press, and back with one", async ({ page }) => {
+  const some = (n: number, day: (i: number) => string, first = 1) =>
+    Array.from({ length: n }, (_, at) => {
+      const i = at + first;
+      return JSON.stringify({ ticket: { id: i, requester_id: 1000 + i, comments: [{ author_id: 1000 + i, public: true, plain_body: `The lamp of order ${i} is broken.`, created_at: `${day(i)}T10:00:00Z` }] } });
+    }).join("\n");
+  const add = (name: string, text: string) => page.getByLabel(WORK.add(60)).setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(text) });
+  const line = page.locator("[data-tickets]").first();
+  const newer = page.locator("[data-newer]");
+
+  await page.goto("/report");
+  await add("march.json", some(60, (i) => `2026-03-${String(1 + Math.floor((i - 1) / 3)).padStart(2, "0")}`));
+  await expect(line).toHaveText("All 60 tickets are read, from 1 to 20 March 2026.");
+  await expect(newer).toBeEmpty();
+  await add("april.json", some(10, () => "2026-04-09", 61));
+  await expect(newer).toContainText(WORK.newerAsk);
+  await expect(newer).toContainText(WORK.newerGo(10, ", from 1 to 4 March 2026"));
+  await expect(newer).toContainText(WORK.newerCome(10, ", all of 9 April 2026"));
+  await accessible(page);
+
+  const button = newer.getByRole("button", { name: WORK.newerYes });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(line).toHaveText("The newest 60 of 70 tickets are read, from 4 March to 9 April 2026.");
+  await expect(newer).toContainText(WORK.swapped(10));
+  await expect(newer.getByRole("button", { name: WORK.swapBack })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(line).toHaveText("60 of 70 tickets are read, from 1 to 20 March 2026. Some tickets that did not fit are newer.");
+  await expect(newer).toContainText(WORK.newerAsk);
+  await newer.getByRole("button", { name: WORK.newerNo }).click();
+  await expect(newer).toBeEmpty();
+});

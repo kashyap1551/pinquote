@@ -763,6 +763,14 @@ export const WORK = {
   onlyOpen: "Show only those that need you",
   // PQ-91, DRAFT.
   readyTickets: (n: number) => `Show the ${n} tickets that are ready`,
+  // PQ-92, DRAFT. A newer file when the list is full.
+  newerAsk: "Read the newer ones instead?",
+  newerGo: (n: number, days: string) => `Would go: ${plural(n, "older ticket", "older tickets")}${days}.`,
+  newerCome: (n: number, days: string) => `Would come: ${plural(n, "newer ticket", "newer tickets")}${days}.`,
+  newerYes: "Read the newer ones",
+  newerNo: "Keep these",
+  swapped: (n: number) => (n === 1 ? "1 newer ticket is in and 1 older one is out." : `${n} newer tickets are in and ${n} older ones are out.`),
+  swapBack: "Take it back",
   ready: "Ready",
   needsYou: "Needs you",
   type: "Type",
