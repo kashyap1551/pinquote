@@ -8,7 +8,7 @@ There are two stages. **Stage 1** puts the site and the demo online with live mo
 
 Vercel's and OpenRouter's screens and limits could not be checked while this was written. If a screen differs from a step, follow the screen and tell the reviewer.
 
-## The day the business report goes live (branch `overnight-1225`)
+## The day the business report goes live (branch `week-1228`)
 
 About 20 minutes. Until step 3 nothing changes for visitors. Vercel's screens could not be looked at while this was written.
 
@@ -28,12 +28,12 @@ About 20 minutes. Until step 3 nothing changes for visitors. Vercel's screens co
 
 1. In Vercel, under **Deployments**, write down which deployment is live now. That is the one to go back to.
 2. At console.anthropic.com, check that the key has a monthly limit you can live with.
-3. On GitHub, merge the pull request of `overnight-1225`. Its checks must be green first. Vercel then puts `main` online by itself.
+3. The reviewer opens the pull request of `week-1228` on GitHub and merges it. Its checks must be green first. Vercel then puts `main` online by itself.
 4. Set `AI_DAILY_CALL_CAP` if you decided on another number, and redeploy.
 
 **Five things to click afterwards,** on a phone too:
 
-1. The home page, then **See the example report**. The first sentence names 5 customers.
+1. The home page, then **See the example report**. The first sentence names 5 customers. Then `/example/shop`.
 2. In the example: **Show in the conversation** on the first quote. The line is marked.
 3. `/demo`, then `/add`. Both addresses stand in your CV.
 4. `/report`: add three invented conversations from `fixtures/day0/`, type the code, and make the report. It costs less than one cent. This is the only step that uses AI.

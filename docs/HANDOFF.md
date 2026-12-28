@@ -6,7 +6,7 @@ Refreshed 2026-12-28. Read `CLAUDE.md` first; "next" means the round skill.
 - `origin/main` is `ba0621f` (the local `main` is older): pull requests up to #37. The live site https://pinquote.vercel.app deploys `main` only.
 - **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-76. No pull request is opened. Nothing of it is on the live site.
 - **`overnight-1227`**, pushed, made from `overnight-1225`: PQ-77 to PQ-84. No pull request is opened.
-- **`week-1228`**, pushed, made from `overnight-1227`: PQ-85 to PQ-91. This is the newest work. No pull request is opened.
+- **`week-1228`**, pushed, made from `overnight-1227`: PQ-85 to PQ-95. This is the newest work, and it holds the two branches above. No pull request is opened.
 
 ## Done in the night of 25 December
 Pinquote is now for the owner or team lead of a small company. Each round has its report in `docs/rounds/`.
@@ -56,16 +56,24 @@ No paid call. The AI's instructions (hash 199999f37e88) and the models are uncha
 - PQ-90: how many tickets were found, how many are read and which days they cover, before the button and beside the counts.
 - PQ-91: damaged and huge help desk files (`tests/breaking.test.ts`), and two more invented owners (`e2e/owners.shot.ts`).
 
+## Done on the evening of 28 December
+No paid call. The AI's instructions (hash 199999f37e88) and the models are unchanged. No package installed. The parts were chosen by the reviewer (an AI), not by the owner.
+- PQ-92: when the list of 60 tickets is full and a newer file comes in, the page offers the newer ones instead, and can take them back (`src/live/business.ts`).
+- PQ-93: the owner's ten minutes to try a real help desk export: `private/REAL-TRY.html` (Freshdesk). Not tried yet.
+- PQ-94: the smaller things left after PQ-91, and what two AI helpers, playing strangers, did not understand on `/example/shop`.
+- PQ-95: one page for the merge question: `private/LOOK-1229.html`.
+
 ## Waiting for the owner
-- A real help desk export to try PQ-86 on, or a trial account: `private/PROPOSALS-1228.md`.
+- Ten minutes with a real help desk trial account: `private/REAL-TRY.html`.
 - The paid run of PQ-68: `PINQUOTE_NIGHT_USD=1 npm run eval -- --companies`. It should cost about $0.28 and stops before $0.95. Look first with `npm run eval -- --companies --dry`, which is free.
 - Rule 6 in `CLAUDE.md` asks for `PINQUOTE_LIVE_GO=yes` for every paid run. The night tests (PQ-59, 63, 68) ask for `PINQUOTE_NIGHT_USD` only, as the plans said. The owner decides which is right.
 - The 75% rule for one person (`CLAUDE.md`, rule 15) was decided by the reviewer and waits for the owner's look.
 - Read the words marked DRAFT: `docs/WORDS-TO-APPROVE.md`, `private/PRD-2.md` and `private/PRIVACY-OPEN-TRY.md`.
-- Decide whether the branch is merged (`docs/DEPLOY.md`, "The day the business report goes live"). The live site then sends conversations to Anthropic for the business report, which is not zero data retention. The page says so.
+- Say yes or no to the merge: `private/LOOK-1229.html`. How: `docs/DEPLOY.md`, "The day the business report goes live". The live site then sends conversations to Anthropic for the business report, which is not zero data retention. The page says so.
 - Decide `AI_DAILY_CALL_CAP`. The 200 calls a day allow about 3 full reports.
 - `OPEN_TRY` stays off until the counts have a shared store (`docs/rounds/PQ-64-report.md`).
 - `SPEC_ZDR` stays off until the PQ-49 words are approved.
+- The newest proposals: `private/PROPOSALS-1229.md`.
 - Ask three owners: `private/PQ-74-user-test/`. The older test in `private/PQ-45-user-test/` is about the first version and has no results.
 
 ## Standing rules
