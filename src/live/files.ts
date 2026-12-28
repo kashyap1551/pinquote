@@ -1,4 +1,4 @@
-import { chooseDays, chooseOurs, daysToAsk, decodeText, DESK_FILE, joinChat, lastDayOf, MAX_FILES, messagesIn, ticketOf, readAll, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { chooseDays, chooseOurs, daysToAsk, decodeText, DESK_FILE, isBroken, joinChat, lastDayOf, MAX_FILES, messagesIn, ticketOf, readAll, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
 import { isReportCopy, type Totals } from "../lib/transcript/desk";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
@@ -67,7 +67,9 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
     try {
       const held = file.damaged || file.size > limitOf(file.name) ? null : await file.arrayBuffer();
       const bytes = held && new Uint8Array(held);
-      const read = file.damaged ? "zip" : !bytes || bytes.length > limitOf(file.name) ? "too_big" : decodeText(bytes);
+      // PQ-91: an export of a help desk cannot be split by hand into conversations; it can be made shorter.
+      const tooBig = DESK_FILE.test(file.name) || /\.(csv|tsv)$/i.test(file.name) ? "big_export" : "too_big";
+      const read = file.damaged ? "zip" : !bytes || bytes.length > limitOf(file.name) ? tooBig : decodeText(bytes);
       if (typeof read === "string") {
         bad(read);
         continue;
@@ -86,7 +88,7 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
         continue;
       }
       const { drafts, totals } = readAll(file.name, read.text, team) ?? {};
-      if (!drafts) bad(json ? "desk" : "table");
+      if (!drafts) bad(isBroken(file.name, read.text) ? "broken" : json ? "desk" : "table");
       else if (drafts.length === 0) bad(totals ? "desk_empty" : "table", totals);
       // A help desk's file holds far more than its words: its length says nothing about one ticket.
       else if (drafts.length === 1 && !json && bytes!.length > MAX_BYTES && !daysToAsk(drafts[0])) bad("too_big");
@@ -139,7 +141,8 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
         continue;
       }
       // Later in the table only what has the number of one that is there: it may have grown.
-      if (n >= MAX_COMPARED && !numbers.has(ticketOf(parts[0].file))) {
+      // The newest that the list takes are read wherever they stand (PQ-91): a long export is often saved oldest first.
+      if (n >= MAX_COMPARED && !newest?.has(n) && !numbers.has(ticketOf(parts[0].file))) {
         leftOut++;
         drop(parts);
         continue;

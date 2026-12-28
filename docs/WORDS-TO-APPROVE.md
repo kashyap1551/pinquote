@@ -508,6 +508,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 480 | Some tickets that did not fit are newer. | After that sentence, when newer tickets were left out | PQ-90 |
 | 481 | , from {day} to {day} | The days, at the end of that sentence | PQ-90 |
 | 482 | , all of {day} | The days, when all tickets are of one day | PQ-90 |
+| 483 | This file is damaged or was cut off, so nothing in it was read. Save it again from your help desk and add the new file. | On a file that was cut off, or a table whose quotation marks don’t hold together | PQ-91 |
+| 484 | This file is too large to read. Save a shorter time from your help desk, such as one month, and add that file. | On a table or help desk file that is too large | PQ-91 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

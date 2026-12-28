@@ -801,6 +801,9 @@ export const WORK = {
     // PQ-86, DRAFT.
     desk: "This .json file is not one Pinquote knows. It reads the ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, as said under “Where do I find my conversations?”.",
     desk_empty: "No words from a customer were found in this file. What was left out is said above the list.",
+    // PQ-91, DRAFT.
+    broken: "This file is damaged or was cut off, so nothing in it was read. Save it again from your help desk and add the new file.",
+    big_export: "This file is too large to read. Save a shorter time from your help desk, such as one month, and add that file.",
     copy: "This is a saved copy of a report. Open it with “Open a copy” further down.",
     table: "This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt).",
     date: "A day in this conversation can be read in two ways. Choose the right one.",

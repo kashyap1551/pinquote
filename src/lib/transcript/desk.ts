@@ -133,11 +133,24 @@ function talkOf({ name, customer, messages }: Ticket, total: LeftOut): DeskTalk 
   };
 }
 
+/** One ticket that stood twice: each message once, and of what was left out as many as the fuller one had. */
+function joined(first: Ticket, more: Ticket): Ticket {
+  const written = (message: Ticket["messages"][number]) => JSON.stringify(message);
+  const there = new Map<string, number>();
+  for (const message of first.messages) there.set(written(message), (there.get(written(message)) ?? 0) + 1);
+  const added = more.messages.filter((message) => {
+    const n = there.get(written(message)) ?? 0;
+    there.set(written(message), n - 1);
+    return n <= 0;
+  });
+  return { ...first, messages: [...first.messages, ...added] };
+}
+
 // Zendesk: the ticket comment as its API publishes it (body, html_body, plain_body, public, author_id, created_at, via, metadata.flags). The
 // account's own JSON export is one {"ticket": ...} per line; the maker does not publish what its comments are called, so any list of such
 // objects in the ticket is read, and nothing else.
 const isComment = (value: Data): boolean => "public" in value && "author_id" in value && ("plain_body" in value || "body" in value || "html_body" in value);
-const commentsIn = (ticket: Data): Data[] => list(Object.values(ticket).find((value) => Array.isArray(value) && value.length > 0 && value.every((one) => isData(one) && isComment(one))));
+const commentsIn = (ticket: Data): Data[] => list(Object.values(ticket).find((value) => Array.isArray(value) && value.length > 0 && value.every(isData) && value.some(isComment)));
 
 function zendesk(ticket: Data, comments: Data[], users: Map<string, Data>): Ticket {
   const requester = id(ticket.requester_id);
@@ -254,7 +267,7 @@ function gorgias(ticket: Data): Ticket {
 }
 
 /** The objects of a .json file, or of one with a JSON object on each line. Null: it is neither. */
-function objectsIn(raw: string): unknown[] | null {
+export function objectsIn(raw: string): unknown[] | null {
   const clean = raw.replace(/^\uFEFF/, "").trim();
   try {
     const whole: unknown = JSON.parse(clean);
@@ -278,9 +291,19 @@ export function deskTalks(raw: string): Desk | null {
   const tickets: Ticket[] = [];
   const tools = new Set<Tool>();
   const threads = new Map<string, Data[]>();
+  // A message of HubSpot that stands twice in the file is one (PQ-91).
+  const seen = new Set<string>();
+  const numbered = new Map<string, number>();
   const add = (tool: Tool, ticket: Ticket) => {
     tools.add(tool);
-    tickets.push(ticket);
+    // An export of two days, or two exports put together, can hold one ticket twice (PQ-91).
+    const key = ticket.name ? `${tool} ${ticket.name}` : "";
+    const at = numbered.get(key);
+    if (at !== undefined) tickets[at] = joined(tickets[at], ticket);
+    else {
+      if (key) numbered.set(key, tickets.length);
+      tickets.push(ticket);
+    }
   };
   // Zendesk's users stand beside the comments, or in an object of their own.
   const users = new Map<string, Data>();
@@ -300,6 +323,9 @@ export function deskTalks(raw: string): Desk | null {
     if (isData(value.conversation_parts)) return add("intercom", intercom(value));
     if (list(value.messages).some((m) => "from_agent" in m)) return add("gorgias", gorgias(value));
     if (value.conversationsThreadId !== undefined && value.direction !== undefined) {
+      const written = JSON.stringify(value);
+      if (seen.has(written)) return;
+      seen.add(written);
       const thread = id(value.conversationsThreadId);
       return void (threads.get(thread)?.push(value) ?? threads.set(thread, [value]));
     }

@@ -5,26 +5,61 @@ import type { Turn } from "./parse";
 // holds many. A table of a help desk can say which rows are internal notes or automatic messages, and who of the two wrote (PQ-86): such rows
 // are never taken, and neither is one that the column leaves unclear.
 
-/** The cells of a table. A cell in quotes may hold the mark between cells, quotes and line ends. */
-export function cellsOf(text: string): string[][] {
+/**
+ * The cells of a table. A cell in quotes may hold the mark between cells, quotes and line ends. `broken`: a quote is never closed, or is closed
+ * in the middle of a cell (PQ-91): then nobody can tell where a message ends, and a note could ride along in a customer's words.
+ */
+function scan(text: string): { rows: string[][]; broken: boolean } {
   const clean = text.replace(/^\uFEFF/, "");
   const head = clean.split(/\r?\n/, 1)[0];
   const mark = [",", ";", "\t"].map((m) => ({ m, n: head.split(m).length })).sort((a, b) => b.n - a.n)[0].m;
   const rows: string[][] = [[""]];
   let quoted = false;
+  let broken = false;
+  const endsCell = (at: number) => {
+    while (clean[at] === " " || (clean[at] === "\t" && mark !== "\t")) at++;
+    return at >= clean.length || clean[at] === mark || clean[at] === "\r" || clean[at] === "\n";
+  };
   for (let i = 0; i < clean.length; i++) {
     const char = clean[i];
     const row = rows[rows.length - 1];
     if (quoted) {
       if (char !== '"') row[row.length - 1] += char;
       else if (clean[i + 1] === '"') row[row.length - 1] += clean[i++];
-      else quoted = false;
+      else {
+        quoted = false;
+        broken ||= !endsCell(i + 1);
+      }
     } else if (char === '"' && row[row.length - 1] === "") quoted = true;
     else if (char === mark) row.push("");
     else if (char === "\n") rows.push([""]);
     else if (char !== "\r") row[row.length - 1] += char;
   }
-  return rows.filter((row) => row.some((cell) => cell.trim()));
+  return { rows: rows.filter((row) => row.some((cell) => cell.trim())), broken: broken || quoted };
+}
+
+export const cellsOf = (text: string): string[][] => scan(text).rows;
+
+const A_TIME = /^\s*"?(\d{1,4}[./-]\d{1,2}[./-]\d{1,4}|\d{10,13}\b)/;
+
+/**
+ * A stray quote can also close rightly, at the end of a later row, and take that row into a cell. It shows: a line inside the cell reads like a
+ * row, with as many marks as one and a time where the time stands. shortcut: a message that quotes rows of a table is refused too.
+ */
+function swallowed(rows: readonly string[][], head: string, columns: number, time: number): boolean {
+  const mark = [",", ";", "\t"].map((m) => ({ m, n: head.split(m).length })).sort((a, b) => b.n - a.n)[0].m;
+  return rows.some((row) => row.some((cell) => cell.includes("\n") && cell.split("\n").slice(1).some((line) => {
+    const parts = line.split(mark);
+    return parts.length >= columns && A_TIME.test(parts[time] ?? "");
+  })));
+}
+
+/** A table whose quotes don't hold together (PQ-91). */
+export function brokenTable(text: string): boolean {
+  const { rows: [head = [], ...rows], broken } = scan(text);
+  if (broken) return true;
+  const time = head.findIndex((name) => COLUMNS.time.test(name.trim().toLowerCase().replace(/[_\-\s#.:]+/g, " ").trim()));
+  return time >= 0 && head.length > 2 && swallowed(rows, text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0], head.length, time);
 }
 
 const COLUMNS = {
@@ -43,11 +78,19 @@ const AUTOMATIC = /^(auto|automated|automatic|is automated|is automatic|auto gen
 const ROLE = /^(author type|sender type|author role|sender role|role|from type|user type|direction|absendertyp)$/;
 const BY_US = /^(from agent|is agent|is from agent)$/;
 const BY_THEM = /^(incoming|is incoming)$/;
+// Under these names a column can only be a yes or a no: what it leaves unclear is not taken (PQ-91). "Internal note" can hold the note's words.
+const FLAG_ONLY = /^(private|is private|internal|is internal|intern|privat|privé|privado|interne|public|is public|öffentlich|publique|público)$/;
+/** Words that such a column may hold instead of a yes or a no. */
+const OPEN = /^(public|external|öffentlich|publique|público)$/;
+const CLOSED = /^(private|internal|intern|privat|privé|privado|interne)$/;
 const YES = /^(true|yes|y|1|x|ja|oui|sí|si|sim|wahr)$/;
 const NO = /^(false|no|n|0|nein|non|não|falsch)$/;
 const US = /^(agent|admin|staff|team|teammate|support|employee|operator|outgoing|outbound|mitarbeiter|agente)$/;
 const THEM = /^(customer|end user|enduser|contact|requester|visitor|client|user|lead|incoming|inbound|kunde|cliente)$/;
 const MACHINE = /^(system|bot|automation|automated|automatic|trigger|rule|auto)$/;
+// A column of kinds: what names one, and what in it is a message that was sent. Anything else in such a column is not taken (PQ-91).
+const KIND_WORD = /\b(reply|message|comment)\b|note|notiz|intern|private/;
+const SENT = /reply|response|message|mail|answer|chat|sms|whatsapp|call|comment|public|incoming|outgoing|inbound|outbound|description|ticket|question|antwort|nachricht|frage|réponse|respuesta|mensaje|bericht/;
 // A table of one row for each ticket: who opened it, and what they wrote.
 const DESCRIPTION = /^(description|ticket description|ticket body|beschreibung|descripción|descrizione|omschrijving|descrição)$/;
 const REQUESTER = /^(requester|requester name|requester email|customer|customer name|contact|contact name|kunde|solicitante|demandeur|richiedente|aanvrager)$/;
@@ -87,7 +130,10 @@ export const tableTalks = (text: string): TableTalk[] | null => readTable(text)?
  * not name the columns that are needed: a time, who wrote and the message, or for one row each ticket a ticket, a customer and a description.
  */
 export function readTable(text: string): { talks: TableTalk[]; totals?: Totals } | null {
-  const [head = [], ...rows] = cellsOf(text);
+  if (brokenTable(text)) return null;
+  const [head = [], ...written] = cellsOf(text);
+  // A row that stands twice, cell for cell, is one message that was saved twice (PQ-91).
+  const rows = [...new Map(written.map((row) => [JSON.stringify(row), row])).values()];
   const names = head.map((cell) => cell.trim().toLowerCase().replace(/[_\-\s#.:]+/g, " ").trim());
   const at = (column: keyof typeof COLUMNS) => names.findIndex((name) => COLUMNS[column].test(name));
   const shares = (i: number) => {
@@ -103,7 +149,9 @@ export function readTable(text: string): { talks: TableTalk[]; totals?: Totals }
   // A column that holds no yes and no at all, such as one with the words of the notes, marks nothing.
   const marks = (pattern: RegExp) => {
     const i = column(pattern);
-    return i >= 0 && rows.some((row) => YES.test(word(row[i] ?? "")) || NO.test(word(row[i] ?? ""))) ? i : -1;
+    const privacy = pattern === PUBLIC || pattern === PRIVATE;
+    const flags = (value: string) => YES.test(value) || NO.test(value) || (privacy && (OPEN.test(value) || CLOSED.test(value)));
+    return i >= 0 && ((privacy && FLAG_ONLY.test(names[i])) || rows.some((row) => flags(word(row[i] ?? "")))) ? i : -1;
   };
   const [isPublic, isPrivate, isAutomatic, byUs, byThem] = [PUBLIC, PRIVATE, AUTOMATIC, BY_US, BY_THEM].map(marks);
   const [visibility, kind, roles, requester] = [VISIBILITY, KIND, ROLE, REQUESTER].map(column);
@@ -111,14 +159,20 @@ export function readTable(text: string): { talks: TableTalk[]; totals?: Totals }
   const sided = role >= 0 || byUs >= 0 || byThem >= 0;
   // "COMMENT" beside "MESSAGE" is what one program calls an internal note.
   const kinds = new Set(kind < 0 ? [] : rows.map((row) => word(row[kind] ?? "")));
-  const marked = isPublic >= 0 || isPrivate >= 0 || visibility >= 0 || [...kinds].some((value) => /note|notiz|intern|private/.test(value)) || (kinds.has("comment") && kinds.has("message"));
+  const notesByKind = [...kinds].some((value) => /note|notiz|intern|private/.test(value)) || (kinds.has("comment") && kinds.has("message"));
+  const marked = isPublic >= 0 || isPrivate >= 0 || visibility >= 0 || notesByKind;
 
   const leftOut = (row: string[]): "notes" | "auto" | "unknown" | null => {
     const flag = (i: number) => word(row[i] ?? "");
-    if (isPublic >= 0 && !YES.test(flag(isPublic))) return NO.test(flag(isPublic)) ? "notes" : "unknown";
-    if (isPrivate >= 0 && !NO.test(flag(isPrivate))) return YES.test(flag(isPrivate)) ? "notes" : "unknown";
+    const [shown, hidden] = [isPublic >= 0 ? flag(isPublic) : "", isPrivate >= 0 ? flag(isPrivate) : ""];
+    if (isPublic >= 0 && !YES.test(shown) && !OPEN.test(shown)) return NO.test(shown) || CLOSED.test(shown) ? "notes" : "unknown";
+    if (isPrivate >= 0 && !NO.test(hidden) && !OPEN.test(hidden)) return YES.test(hidden) || CLOSED.test(hidden) ? "notes" : "unknown";
     if (visibility >= 0 && !/^(public|external|customer|öffentlich|publique|público)$/.test(flag(visibility))) return /intern|private|privat/.test(flag(visibility)) ? "notes" : "unknown";
     if (kind >= 0 && (/note|notiz|intern|private/.test(flag(kind)) || (kinds.has("message") && flag(kind) === "comment"))) return "notes";
+    // Where this column says what a row is, a row that leaves it empty or says something unknown could be a note.
+    if (kind >= 0 && [...kinds].some((value) => KIND_WORD.test(value)) && !SENT.test(flag(kind))) return "unknown";
+    // A mark too many moves every cell after it (PQ-91).
+    if ((marked || sided) && row.slice(head.length).some((cell) => cell.trim())) return "unknown";
     if ((kind >= 0 && MACHINE.test(flag(kind))) || (isAutomatic >= 0 && YES.test(flag(isAutomatic))) || (role >= 0 && MACHINE.test(flag(role)))) return "auto";
     return null;
   };

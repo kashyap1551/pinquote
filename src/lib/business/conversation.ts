@@ -1,7 +1,7 @@
 import { countTurns, MAX_CHARACTERS, MIN_TURNS, sizeOf } from "../transcript/gate";
 import { readTurns, type Format, type Line, type Turn } from "../transcript/parse";
-import { deskTalks, type LeftOut, type Totals } from "../transcript/desk";
-import { readTable } from "../transcript/table";
+import { objectsIn, deskTalks, type LeftOut, type Totals } from "../transcript/desk";
+import { brokenTable, readTable } from "../transcript/table";
 import { redactText } from "../transcript/redact";
 import { MAX_LINES } from "../live/limits";
 import { bare, customerOnly, fold, mayBeOurs, memberOf, type Member } from "./team";
@@ -350,6 +350,12 @@ const sidedBy = (draft: Draft, { ours, agent, customer }: { ours: string[]; agen
 });
 
 export const DESK_FILE = /\.(json|jsonl|ndjson)$/i;
+
+/** A help desk's file or a table that was cut off or damaged (PQ-91): it says so, and nothing in it is read. */
+export function isBroken(fileName: string, text: string): boolean {
+  if (DESK_FILE.test(fileName)) return /^\uFEFF?\s*[[{]/.test(text) && !objectsIn(text);
+  return /\.(csv|tsv)$/i.test(fileName) && brokenTable(text);
+}
 
 /** All conversations of a file: one, those a table or a help desk's file holds, or the parts of a chat that goes over months. Null: a table without the columns it needs, or a .json file that is not known. */
 export function readAll(fileName: string, text: string, team: readonly Member[]): { drafts: Draft[]; totals?: Totals } | null {
