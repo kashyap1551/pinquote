@@ -64,6 +64,8 @@ test("a newer file is offered in place of the oldest tickets, with one press, an
   await add("march.json", some(60, (i) => `2026-03-${String(1 + Math.floor((i - 1) / 3)).padStart(2, "0")}`));
   await expect(line).toHaveText("All 60 tickets are read, from 1 to 20 March 2026.");
   await expect(newer).toBeEmpty();
+  // PQ-94: the box still names what was chosen, and not "No file chosen".
+  expect(await page.getByLabel(WORK.add(60)).evaluate((input: HTMLInputElement) => [...input.files!].map((f) => f.name))).toEqual(["march.json"]);
   await add("april.json", some(10, () => "2026-04-09", 61));
   await expect(newer).toContainText(WORK.newerAsk);
   await expect(newer).toContainText(WORK.newerGo(10, ", from 1 to 4 March 2026"));

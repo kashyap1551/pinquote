@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { dayOfLine } from "../../lib/business/conversation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { markOf, newSince, type FixMark } from "../../lib/business/followup";
@@ -8,7 +9,7 @@ import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
 import { modelOf, numbered, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
-import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, ticketsLine, withOneNotes, coverOf } from "../../live/reportText";
+import { factsOf, headline, lostNote, noLost, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, ticketsLine, withOneNotes, coverOf } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Drawer } from "../demo/Drawer";
 import { QuoteText } from "../QuoteText";
@@ -76,8 +77,8 @@ function ProblemCard({ on, problem, level: Heading }: { on: On; problem: Problem
       <Heading className="font-serif text-2xl leading-[29px] text-ink">{problem.title}</Heading>
       <p className="mt-2 flex flex-wrap items-center gap-2">
         <span className="font-semibold text-ink">{REPORT.customers(problem.customers.length, problem.lostCustomers)}</span>
-        <span data-fix className="k-pill k-neu">
-          {REPORT.fixes[problem.fix]}
+        <span data-fix className="k-pill k-neu h-auto min-h-6 py-0.5 whitespace-normal">
+          {REPORT.toTry(REPORT.fixes[problem.fix])}
         </span>
         {since && problem.customers.length > 1 && (
           <span data-new className="k-pill k-neu">
@@ -185,7 +186,7 @@ export function useNotes(owner: Owner) {
   return { notes: notes ?? NO_NOTES, unreadable: notes === null };
 }
 
-export function Report({ study, owner, heading, note, load, notOwner, read, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; /** Takes "This is me, I'm the owner" back (PQ-88). */ notOwner?: () => void; /** What was read, under the note (PQ-89). */ read?: ReactNode; children?: ReactNode }) {
+export function Report({ study, owner, heading, note, intro = false, load, notOwner, read, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; /** Says above the note what Pinquote is and for whom (PQ-94). */ intro?: boolean; load?: () => Promise<Lines>; /** Takes "This is me, I'm the owner" back (PQ-88). */ notOwner?: () => void; /** What was read, under the note (PQ-89). */ read?: ReactNode; children?: ReactNode }) {
   // Off until ticked: the report, its download and its page to print show customers by number instead of by name.
   const [hidden, setHidden] = useState(false);
   const seen = useMemo(() => (hidden ? numbered(study) : study), [study, hidden]);
@@ -237,6 +238,16 @@ export function Report({ study, owner, heading, note, load, notOwner, read, made
           {REPORT.yourMistakes}
         </p>
       )}
+      {/* PQ-94: somebody who was sent the link to the shop's example learns first what this is and for whom, and where to start.
+          Not on the other example: there it pushes the first problem off a phone's first screen. */}
+      {intro && !flat && (
+        <p className="font-medium text-ink">
+          {REPORT.whatIsIt}{" "}
+          <Link href="/report" prefetch={false} className="ds-link">
+            {REPORT.startOwn}
+          </Link>
+        </p>
+      )}
       <p className="text-ink-2">{note}</p>
       {read}
       {owner === "own" && !flat && (
@@ -283,7 +294,7 @@ export function Report({ study, owner, heading, note, load, notOwner, read, made
           {lostNote(model) && <p className="k-meta">{REPORT.lostNote}</p>}
           {/* Under the problems, so that the first one stays on a phone's first screen. */}
           {model.top.length > 1 && <p className="k-meta">{REPORT.order}</p>}
-          {model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") && (
+          {noLost(model) && (
             <p data-no-lost className="k-meta">
               {REPORT.noLost} {owner === "own" && !flat && REPORT.markLost}
             </p>
@@ -360,7 +371,8 @@ export function Report({ study, owner, heading, note, load, notOwner, read, made
       )}
       {!flat && (
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="k-btn" aria-describedby={model.yours.size > 0 ? "your-mistakes" : undefined} onClick={() => saveFile(REPORT.file, "text/markdown", reportMarkdown(model, notes, heading, note))}>
+          {/* On an example the next step is one's own conversations, not saving an invented report (PQ-94). */}
+          <button type="button" className={owner === "example" ? "k-btn2" : "k-btn"} aria-describedby={model.yours.size > 0 ? "your-mistakes" : undefined} onClick={() => saveFile(REPORT.file, "text/markdown", reportMarkdown(model, notes, heading, note))}>
             {REPORT.download}
           </button>
           <button type="button" className="k-btn2" aria-describedby={model.yours.size > 0 ? "your-mistakes" : undefined} onClick={() => view("print")}>

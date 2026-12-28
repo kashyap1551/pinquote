@@ -17,7 +17,8 @@ function answeredLines({ answered }: Problem): string[] {
   if (!answered) return [];
   const { clear, unclear } = answered;
   const few = Math.min(clear.won + clear.lost, unclear.won + unclear.lost) < MIN_SALES_CALLS;
-  return [REPORT.answered(clear, unclear), ...(few ? [REPORT.fewCalls] : []), REPORT.answeredWho];
+  // How many calls the two counts are about: the line above counts customers, and the two need not be the same number (PQ-94).
+  return [REPORT.answered(clear, unclear), ...(few ? [REPORT.fewCalls] : []), REPORT.answeredCalls(clear.won + clear.lost + unclear.won + unclear.lost), REPORT.answeredWho];
 }
 
 /** What a problem says about itself under its title. "Came up in", never "was the reason for". */
@@ -69,11 +70,21 @@ export function coverOf({ study }: Model): string[] {
   ];
 }
 
+/** Customers, the lost ones counted twice: what the problems are ordered by. */
+const weight = (problem?: Problem): number => (problem ? problem.customers.length + problem.lostCustomers : 0);
+
+/** How many more weigh what the first one weighs (PQ-94). */
+export const alsoTied = ({ top: [first, ...rest], more = [] }: Model): number => (first ? [...rest, ...more].filter((problem) => weight(problem) === weight(first)).length : 0);
+
+/** Whether to say that no sale is marked as lost. Where every conversation is a help desk's ticket, none of them is a sale (PQ-94). */
+export const noLost = ({ study, top }: Model): boolean => top.length > 0 && !study.conversations.some((c) => c.result === "lost") && study.conversations.some((c) => !c.ticket);
+
 export const headline = (model: Model): string => {
   const [first] = model.top;
   // With the next one weighing as much, no one of them is "the" most important.
-  const weight = (problem?: Problem) => (problem ? problem.customers.length + problem.lostCustomers : 0);
-  return first ? (weight(model.top[1]) === weight(first) ? REPORT.tied : REPORT.first)(first.title, REPORT.customers(first.customers.length, first.lostCustomers)) : model.report.onePerson.length > 0 ? REPORT.onePersonTitle : REPORT.noneTitle;
+  if (!first) return model.report.onePerson.length > 0 ? REPORT.onePersonTitle : REPORT.noneTitle;
+  const customers = REPORT.customers(first.customers.length, first.lostCustomers);
+  return alsoTied(model) > 0 ? REPORT.tied(first.title, customers, alsoTied(model)) : REPORT.first(first.title, customers);
 };
 
 /** The sentence under it when there is no main problem. */
@@ -154,7 +165,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
   const block = (problem: Problem, level: string) => [
     `${level} ${plain(problem.title)}`,
     "",
-    `${REPORT.fixes[problem.fix]}. ${REPORT.customers(problem.customers.length, problem.lostCustomers)}.`,
+    `${REPORT.toTry(REPORT.fixes[problem.fix])}. ${REPORT.customers(problem.customers.length, problem.lostCustomers)}.`,
     ...factsOf(model, problem),
     ...followUpLines(model, problem, notes),
     ...mark(problemTarget(problem)).map((line) => line.trim()),
@@ -175,7 +186,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     "",
     ...(study.outside?.tickets ? [ticketsLine(study.outside.tickets), ""] : []),
     ...(lostNote(model) ? [REPORT.lostNote, ""] : []),
-    ...(model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") ? [REPORT.noLost, ""] : []),
+    ...(noLost(model) ? [REPORT.noLost, ""] : []),
     ...(model.top.length === 0 ? [noProblem(model), ""] : []),
     ...model.top.flatMap((p) => block(p, "##")),
     ...(model.more.length > 0 ? [`## ${REPORT.more(model.more.length)}`, "", ...model.more.flatMap((p) => block(p, "###"))] : []),

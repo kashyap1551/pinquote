@@ -247,8 +247,6 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   async function add(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const files = [...(input.files ?? [])].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-    // So that the same file can be chosen again.
-    input.value = "";
     setAgreed(false);
     // Two choices at once would take the same places in the list.
     setAdding(true);
@@ -267,7 +265,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
     const kept = work.entries.some((entry) => entry.draft?.desk) ? spare : [];
     change((now) => {
       const placed = place(now.entries, found, wasRead(now));
-      leftOut = placed.leftOut;
+      // Of the tickets that did not fit, the line that counts them speaks (PQ-94).
+      leftOut = placed.leftOut - placed.gone.length;
       spared = placed.spare;
       return withLeft(now, withEntries(now, () => placed.entries), placed);
     });
@@ -380,9 +379,10 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
               {WORK.steps.files}
             </h2>
             <Exports />
+            {/* Emptied on the press, not after adding: else the box says that no file was chosen (PQ-94). */}
             <label className="block font-medium">
               {WORK.add(MAX_FILES)}
-              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.json,.jsonl,.ndjson,.zip,text/plain,text/csv,application/json,application/zip" className="k-input" aria-describedby="files-hint" disabled={adding} onChange={add} />
+              <input type="file" multiple accept=".txt,.vtt,.srt,.eml,.md,.csv,.tsv,.json,.jsonl,.ndjson,.zip,text/plain,text/csv,application/json,application/zip" className="k-input" aria-describedby="files-hint" disabled={adding} onClick={(e) => (e.currentTarget.value = "")} onChange={add} />
             </label>
             <p id="files-hint" className="k-meta">
               {WORK.addHint}
@@ -401,7 +401,6 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                   {totals.unmarked && <p className="k-meta">{WORK.deskUnmarked}</p>}
                   {totals.perTicket && <p className="k-meta">{WORK.deskPerTicket}</p>}
                   {totals.unnamed && <p className="k-meta">{WORK.deskUnnamed}</p>}
-                  {totals.tickets > MAX_FILES && <p className="font-medium">{WORK.deskNewest(MAX_FILES)}</p>}
                 </div>
               ))}
             </div>

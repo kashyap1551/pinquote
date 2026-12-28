@@ -527,7 +527,7 @@ const fixes = {
 export const REPORT = {
   pageTitle: "Pinquote: example report",
   heading: "What is costing you customers",
-  exampleHeading: "What is costing Rotaplum customers",
+  exampleHeading: "What is costing Rotaplum its customers",
   exampleNote: (conversations: number) => `Rotaplum is an invented company, and its ${conversations} conversations are invented too. The result is a real one: an AI model read them, and code checked every quote and counted everything.`,
   ownNote: (conversations: number) => `From ${plural(conversations, "conversation", "conversations")}. An AI model read them. Code checked every quote and counted everything.`,
   leftOut: (moments: number) => (moments === 1 ? "1 quote was left out: code could not confirm it." : `${moments} quotes were left out: code could not confirm them.`),
@@ -538,7 +538,8 @@ export const REPORT = {
   report: "Problems",
   // The sentence at the top.
   first: (title: string, customers: string) => `The most important thing: ${title}. It came up with ${customers}.`,
-  tied: (title: string, customers: string) => `Among the biggest things: ${title}. It came up with ${customers}.`,
+  // PQ-94: how many more are as big is said, so that the one named does not stand there as the only one.
+  tied: (title: string, customers: string, more: number) => `Among the biggest things: ${title}. It came up with ${customers}. ${more === 1 ? "1 more is just as big." : `${more} more are just as big.`}`,
   noneTitle: "Nothing here costs you customers again and again.",
   none: (conversations: number) => `In ${plural(conversations, "conversation", "conversations")}, no problem came up with two or more customers.`,
   onePersonTitle: "Things did come up again. They are in the last line below.",
@@ -550,10 +551,14 @@ export const REPORT = {
   },
   customers: (customers: number, lost: number) => `${plural(customers, "customer", "customers")}${lost === 0 ? "" : customers === 1 ? ", lost" : lost === customers ? ", all of them lost" : `, ${lost} of them lost`}`,
   fixes,
+  // PQ-94, DRAFT. On a problem, so that the label does not read as sure advice.
+  toTry: (fix: string) => `To try: ${fix}`,
   salesCalls: (lost: number, won: number) => `Came up in ${plural(lost, "lost sales call", "lost sales calls")} and ${plural(won, "won sales call", "won sales calls")}.`,
   tooFew: "Too few calls to say anything about won and lost.",
   // PQ-66: what came together, never "because".
   answered: (clear: { won: number; lost: number }, unclear: { won: number; lost: number }) => `With a clear, true answer: ${clear.won} won, ${clear.lost} lost. Without one: ${unclear.won} won, ${unclear.lost} lost.`,
+  // PQ-94, DRAFT. Said after the two counts: the calls can be more than the customers named above them.
+  answeredCalls: (calls: number) => `It came up in ${plural(calls, "sales call that was", "sales calls that were")} won or lost.`,
   lostNote: "“Lost” does not say why: a customer may have left for another reason too.",
   fewCalls: "Few calls: a hint, not proof.",
   seenWith: { sales: (seen: number, of: number) => `Seen with ${seen} of ${plural(of, "salesperson", "salespeople")}.`, service: (seen: number, of: number) => `Seen with ${seen} of your ${of} people in customer service.` },
@@ -627,8 +632,12 @@ export const REPORT = {
   // PQ-89, DRAFT. The example of an online shop.
   shopExample: "See an example from a shop’s help desk tickets",
   shopPageTitle: "Pinquote: example report for an online shop",
-  shopHeading: "What is costing Fernleaf Lamps customers",
-  shopNote: "Fernleaf Lamps is an invented shop. Its tickets are invented, and so are the AI’s answers: they were written by hand, and no AI read anything. Code did what it does with your own file: it read the tickets, checked every quote and counted.",
+  shopHeading: "What is costing Fernleaf Lamps its customers",
+  shopNote: "Fernleaf Lamps and its tickets are invented, and so are the findings: they were written by hand, not by an AI. Every quote was checked against its ticket and every number counted, as for a real report.",
+  // PQ-94, DRAFT. At the top of an example, for somebody who has never heard of Pinquote.
+  whatIsIt: "Pinquote reads a small company’s calls and messages and lists what keeps costing it customers.",
+  startOwn: "Try it with your own",
+  shopRead: (tickets: number, messages: number) => `From the shop’s help desk: ${plural(tickets, "ticket", "tickets")} with ${plural(messages, "message", "messages")}.`,
   otherExample: "See the example of a software company",
   oldDemo: "The demo for product managers",
 } as const;
@@ -740,7 +749,6 @@ export const WORK = {
   // PQ-86, DRAFT. What was read from a help desk's file, and what was not.
   deskRead: (file: string, tickets: number, messages: number) => `${file}: ${plural(tickets, "ticket", "tickets")} with ${plural(messages, "message", "messages")} found.`,
   // PQ-87, DRAFT.
-  deskNewest: (most: number) => `At most ${most} go into one report, the newest first.`,
   leftAtButton: (n: number) => (n === 1 ? "1 more conversation did not fit and will not be read." : `${n} more conversations did not fit and will not be read.`),
   deskUnnamed: "This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours.",
   deskLeft: (what: string) => `Left out: ${what}.`,
@@ -757,7 +765,7 @@ export const WORK = {
   team: (names: string) => `Your team, with the names in your description: ${names}. This list stays in this browser.`,
   noTeam: "No names yet. Without them you choose your side in every conversation yourself.",
   add: (most: number) => `Add files: up to ${most} conversations`,
-  addHint: "Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a saved email (.eml), a WhatsApp chat (.txt or .zip), a table of messages (.csv) or a help desk’s ticket file (.json). A date, a customer and “won” or “lost” in a file name are read too.",
+  addHint: "Pick many at once. It can be plain text, the subtitle file of a call, a saved email, a WhatsApp chat, a table of messages or a help desk’s ticket file. A date, a customer and “won” or “lost” in a file name are read too.",
   leftOut: (files: number, most: number) => `${plural(files, "conversation was", "conversations were")} left out: at most ${most} fit in one report.`,
   count: (ready: number, all: number) => `${ready} of ${plural(all, "conversation", "conversations")} ready.`,
   onlyOpen: "Show only those that need you",

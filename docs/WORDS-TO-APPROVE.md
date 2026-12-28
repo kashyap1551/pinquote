@@ -54,7 +54,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 26 | The names of your team, the customer's name, the date and the file's name stay in this browser. Names inside the conversations are sent as written. | The privacy page | PQ-60 |
 | 27 | Pinquote: example report | The report, the example and yours, and its download | PQ-60 |
 | 28 | What is costing you customers | The report, the example and yours, and its download | PQ-60 |
-| 29 | What is costing Rotaplum customers | The report, the example and yours, and its download | PQ-60 |
+| 29 | What is costing Rotaplum its customers | The report, the example and yours, and its download | PQ-94 |
 | 30 | Rotaplum is an invented company, and its {n} conversations are invented too. The result is a real one: an AI model read them, and code checked every quote and counted everything. | The report, the example and yours, and its download | PQ-60 |
 | 31 | From 1 conversation. An AI model read them. Code checked every quote and counted everything. | The report, the example and yours, and its download | PQ-60 |
 | 32 | From {n} conversations. An AI model read them. Code checked every quote and counted everything. | The report, the example and yours, and its download | PQ-60 |
@@ -130,7 +130,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 102 | Your team, with the names in your description: {names}. This list stays in this browser. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 103 | No names yet. Without them you choose your side in every conversation yourself. | “Your report”: describing the business, adding and reading conversations | PQ-67 |
 | 104 | Add files: up to {n} conversations | “Your report”: describing the business, adding and reading conversations | PQ-60 |
-| 105 | Pick many at once. It can be text (.txt), subtitles (.vtt, .srt), a saved email (.eml), a WhatsApp chat (.txt or .zip), a table of messages (.csv) or a help desk’s ticket file (.json). A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-86 |
+| 105 | Pick many at once. It can be plain text, the subtitle file of a call, a saved email, a WhatsApp chat, a table of messages or a help desk’s ticket file. A date, a customer and “won” or “lost” in a file name are read too. | “Your report”: describing the business, adding and reading conversations | PQ-94 |
 | 106 | 1 conversation was left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 107 | {n} conversations were left out: at most {all} fit in one report. | The report pages | PQ-67 |
 | 108 | {n} of 1 conversation ready. | The report pages | PQ-60 |
@@ -411,7 +411,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 383 | Customer {n} | Your report, under the first line | PQ-83 |
 | 384 | Hide customers’ names | Your report, under the first line | PQ-83 |
 | 385 | For showing the report to your team. Names inside the words stay as written. | Your report, under the first line | PQ-83 |
-| 386 | Among the biggest things: {problem}. It came up with {customers}. | The report’s headline, when two problems weigh the same | PQ-83 |
+| 386 | Among the biggest things: {problem}. It came up with {customers}. 1 more is just as big. | The report’s headline, when two problems weigh the same | PQ-94 |
 | 387 | A line you leave out is not sent and is not in the report. | Your report, what will be sent | PQ-83 |
 | 388 | Leave out | Your report, beside a line | PQ-83 |
 | 389 | Put back | Your report, beside a line | PQ-83 |
@@ -487,7 +487,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 459 | {n} points | Your report, on the closed last line | PQ-87 |
 | 460 | No conversation here is marked as a lost sale, so this report can’t say who stopped coming back. | Your report, under the problems | PQ-87 |
 | 461 | This guide leaves out what was seen only, or almost only, with one person. | Your report, the answer guide | PQ-87 |
-| 462 | At most {n} go into one report, the newest first. | Your report, after adding a help desk’s file | PQ-87 |
+| 462 | It came up in {n} sales calls that were won or lost. | Under a problem that is about a question, after the two counts | PQ-94 |
 | 463 | This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours. | Your report, after adding a help desk’s file | PQ-87 |
 | 464 | 1 more conversation did not fit and will not be read. | Your report, above the button that reads | PQ-87 |
 | 465 | {n} more conversations did not fit and will not be read. | Your report, above the button that reads | PQ-87 |
@@ -497,8 +497,8 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 469 | Only the owner should open this. Is this your own name? | Your report, the team list, after ticking “This is me” | PQ-88 |
 | 470 | See an example from a shop’s help desk tickets | The home page, “Your report” and the software company’s example: the link to the shop’s example | PQ-89 |
 | 471 | Pinquote: example report for an online shop | The browser tab of the shop’s example | PQ-89 |
-| 472 | What is costing Fernleaf Lamps customers | The shop’s example, the heading | PQ-89 |
-| 473 | Fernleaf Lamps is an invented shop. Its tickets are invented, and so are the AI’s answers: they were written by hand, and no AI read anything. Code did what it does with your own file: it read the tickets, checked every quote and counted. | The shop’s example, at the top | PQ-89 |
+| 472 | What is costing Fernleaf Lamps its customers | The shop’s example, the heading | PQ-94 |
+| 473 | Fernleaf Lamps and its tickets are invented, and so are the findings: they were written by hand, not by an AI. Every quote was checked against its ticket and every number counted, as for a real report. | The shop’s example, at the top | PQ-94 |
 | 474 | See the example of a software company | The shop’s example, under the report | PQ-89 |
 | 475 | The 1 ticket is read. | Which tickets are read, before the button and in the report | PQ-90 |
 | 476 | All {n} tickets are read{days}. | Which tickets are read, before the button and in the report | PQ-90 |
@@ -521,6 +521,13 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 493 | 1 newer ticket is in and 1 older one is out. | After the swap, of one ticket | PQ-92 |
 | 494 | {n} newer tickets are in and {n} older ones are out. | After the swap | PQ-92 |
 | 495 | Take it back | The button that undoes the swap | PQ-92 |
+| 496 | To try: {fix} | The report, the label on a problem, and the download | PQ-94 |
+| 497 | Among the biggest things: {problem}. It came up with {customers}. {n} more are just as big. | The report’s headline, when more than two problems weigh the same | PQ-94 |
+| 498 | From the shop’s help desk: {n} tickets with {n} messages. | The same, with other numbers | PQ-94 |
+| 499 | It came up in 1 sales call that was won or lost. | Under a problem that is about a question, after the two counts | PQ-94 |
+| 500 | Pinquote reads a small company’s calls and messages and lists what keeps costing it customers. | The top of the shop’s example | PQ-94 |
+| 501 | Try it with your own | The link after that sentence | PQ-94 |
+| 502 | From the shop’s help desk: 36 tickets with 78 messages. | The shop’s example, under the note | PQ-94 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 
@@ -546,3 +553,7 @@ Added to the README by PQ-54. The three sentences about the early version, the d
 - R7. In "Status and limits": "No ticket file from a real help desk account has been read yet."
 - R8. The sentences PQ-85 and PQ-86 added in "What it does" and "How the report is made": the owner's own points, and a help desk's ticket file.
 - R9. The sentences PQ-89 to PQ-91 added: the shop's example, which tickets are read, and that a damaged file is not read.
+
+## README sentences waiting (PQ-92, DRAFT)
+
+- R10. In "How the report is made": "When a newer file comes after the list is full, the page offers to read the newer tickets instead, and can take that back."

@@ -6,7 +6,8 @@ import { PART_JOIN } from "@/lib/evidence/verify";
 import { ownText } from "@/lib/transcript/desk";
 import { modelOf } from "@/live/business";
 import { NO_NOTES } from "@/live/notes";
-import { reportMarkdown } from "@/live/reportText";
+import { alsoTied, headline, noLost, reportMarkdown } from "@/live/reportText";
+import { REPORT } from "@/app/wording";
 
 // PQ-89: the example of an online shop. The shop, its people, its customers and the AI's answers are invented.
 
@@ -62,5 +63,23 @@ describe("the example of an online shop", () => {
       ["No spare glass shade can be bought", 4],
     ]);
     expect(report.once).toHaveLength(2);
+  });
+});
+
+// PQ-94: what a stranger's walk and the two owners' walks said of this page and the other example.
+describe("what the report says beside the problems", () => {
+  const model = modelOf(shopReport(raw).study);
+
+  it("says nothing of lost sales where every conversation is a ticket, and still does for chats", () => {
+    expect(noLost(model)).toBe(false);
+    expect(noLost({ ...model, study: { ...model.study, conversations: model.study.conversations.map((c) => ({ ...c, ticket: undefined })) } })).toBe(true);
+    expect(reportMarkdown(model, NO_NOTES, "x", "x")).not.toContain(REPORT.noLost);
+  });
+
+  it("says how many more problems are as big as the first", () => {
+    const [first] = model.top;
+    const twins = { ...model, top: [first, { ...first }, { ...first }], more: [] };
+    expect([alsoTied(model), alsoTied(twins)]).toEqual([0, 2]);
+    expect(headline(twins)).toMatch(/^Among the biggest things: .+ 2 more are just as big\.$/);
   });
 });

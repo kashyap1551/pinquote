@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Shell title={REPORT.exampleHeading} here="example">
       <Report study={study} owner="example" heading={REPORT.exampleHeading} note={REPORT.exampleNote(study.conversations.length)} load={load}>
-        <Link href="/report" prefetch={false} className="k-btn2">
+        <Link href="/report" prefetch={false} className="k-btn">
           {REPORT.tryOwn}
         </Link>
         <Link href="/example/shop" prefetch={false} className="ds-link">
