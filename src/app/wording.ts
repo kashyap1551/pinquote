@@ -599,6 +599,13 @@ export const REPORT = {
   yourMistakes: "This copy shows your own mistakes.",
   ownerKept: "Your own points stay in this line too. If they were shown openly, what is left here would point at a colleague.",
   askOwner: "Are you this person, and the owner? Press “Change or add conversations” and say so on your team list, to read your own points here.",
+  // PQ-90, DRAFT. Which tickets of a help desk are read: said before anything is paid, and beside the counts.
+  ticketsAll: (n: number, days: string) => (n === 1 ? `The 1 ticket is read${days}.` : `All ${n} tickets are read${days}.`),
+  ticketsNewest: (read: number, found: number, days: string) => `The newest ${read} of ${found} tickets are read${days}.`,
+  ticketsSome: (read: number, found: number, days: string) => `${read} of ${found} tickets ${read === 1 ? "is" : "are"} read${days}.`,
+  ticketsNewer: "Some tickets that did not fit are newer.",
+  fromTo: (from: string, to: string) => `, from ${from} to ${to}`,
+  onDay: (day: string) => `, all of ${day}`,
   onlyPart: (n: number, all: number) => `Only ${n} of your ${all} conversations are in this report: the newest of a long table.`,
   // "This is wrong", on a problem and on a quote.
   wrongProblem: "What is wrong with this problem?",

@@ -8,7 +8,7 @@ import type { Moment } from "../../lib/business/types";
 import type { Line } from "../../lib/transcript/parse";
 import { modelOf, numbered, twoQuotes, type Model, type Study } from "../../live/business";
 import { changeNotes, NO_NOTES, notesStore, parseNotes, type Owner } from "../../live/notes";
-import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, withOneNotes, coverOf } from "../../live/reportText";
+import { factsOf, headline, lostNote, noProblem, piecesOf, problemTarget, reportMarkdown, sourceOf, ticketsLine, withOneNotes, coverOf } from "../../live/reportText";
 import { goTo, leave, useAddress } from "../demo/address";
 import { Drawer } from "../demo/Drawer";
 import { QuoteText } from "../QuoteText";
@@ -270,6 +270,12 @@ export function Report({ study, owner, heading, note, load, notOwner, read, made
               {headline(model)}
             </p>
             {model.top.length === 0 && <p className="mt-2">{noProblem(model)}</p>}
+            {/* Beside the counts, so that nobody takes them for the whole year (PQ-90). */}
+            {study.outside?.tickets && (
+              <p data-tickets className="mt-2">
+                {ticketsLine(study.outside.tickets)}
+              </p>
+            )}
             {study.conversations.length < 10 && <p className="mt-2">{REPORT.firstLook(study.conversations.length)}</p>}
           </section>
 

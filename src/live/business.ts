@@ -1,7 +1,7 @@
 import type { Line } from "../lib/transcript/parse";
 import { z } from "zod";
 import { checkGroups, checkMoments, momentsSchema, speakerOf, standing } from "../lib/business/analyse";
-import { chooseOurs, conversationOf, daysToAsk, customerKey, deskPerson, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, type Conversation, type Draft } from "../lib/business/conversation";
+import { chooseOurs, conversationOf, dateIn, daysToAsk, lastDayOf, ticketOf, customerKey, deskPerson, linesOf, maySeveral, messagesIn, nameIn, problemOf, rematch, retype, isShortForm, type Conversation, type Draft } from "../lib/business/conversation";
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
@@ -19,7 +19,7 @@ export type Entry = { key: string; file: string; draft: Draft | null; bad: "empt
 export type Read = { moments: Moment[]; dropped: number };
 
 /** Everything the person has done so far, kept in this browser. */
-export type Work = { /** Conversations that did not fit in the list, and rows removed because they could not be used: the report says so. */ leftOut?: number; unused?: number; description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null; /** What was read or grouped before a change, with what it was made from. When that is there again, as after a name is typed to its end or a change is undone, it counts again: it was paid for. */ kept?: Kept };
+export type Work = { /** Conversations that did not fit in the list, and rows removed because they could not be used: the report says so. */ leftOut?: number; unused?: number; /** The tickets of a help desk that did not fit, not counted in `leftOut`: number and last day (PQ-90). Each once, however often its file is added. */ left?: Record<string, string>; description: string; /** The team, as the person lists it: a name may still be empty. */ people: Member[]; entries: Entry[]; read: Record<string, Read>; failed: string[]; groups: Group[] | null; /** What was read or grouped before a change, with what it was made from. When that is there again, as after a name is typed to its end or a change is undone, it counts again: it was paid for. */ kept?: Kept };
 
 type Kept = { read: Record<string, { of: string; read: Read }>; groups: { groups: Group[]; /** What each conversation in it was. */ of: Record<string, string>; /** Those that waited then: the report was made without them. */ without: string[] } | null };
 
@@ -136,6 +136,19 @@ export function withBusiness(work: Work, changed: Partial<Pick<Work, "descriptio
   const answered = (draft: Draft): Draft => (draft.desk && draft.person === deskPerson(draft.desk.agent, teamIn(work)) ? { ...draft, person: deskPerson(draft.desk.agent, team) } : draft);
   const entries = work.entries.map((entry) => (!entry.draft ? entry : same || entry.draft.oursBy === "chosen" ? { ...entry, draft: placed(entry, answered(entry.draft)) } : { ...entry, checked: false, draft: placed(entry, rematch(entry.draft, team)) }));
   return after(work, { ...next, entries });
+}
+
+/**
+ * The work after files were given their places (PQ-90). A ticket that did not fit is remembered by its number, so that the same file added
+ * again counts it once; what is in the list now is not left. `leftOut`: all that did not fit, the tickets among it.
+ */
+export function withLeft(before: Work, next: Work, { leftOut, gone }: { leftOut: number; gone: readonly (readonly [string, string])[] }): Work {
+  const listed = new Set(next.entries.flatMap((entry) => (entry.draft?.desk ? [ticketOf(entry.file)] : [])));
+  // With no ticket in the list before, what was left of an export that was taken out says nothing.
+  const was = before.entries.some((entry) => entry.draft?.desk) ? before.left : undefined;
+  const left = Object.fromEntries(Object.entries({ ...was, ...Object.fromEntries(gone) }).filter(([ticket]) => !listed.has(ticket)));
+  const others = leftOut - gone.length;
+  return { ...next, left: Object.keys(left).length > 0 ? left : undefined, ...(others > 0 ? { leftOut: (before.leftOut ?? 0) + others } : {}) };
 }
 
 /** The work with its files changed. */
@@ -353,6 +366,7 @@ const workSchema = z.object({
   read: z.record(z.string(), readSchema),
   failed: z.array(z.string()),
   leftOut: z.number().int().nonnegative().optional(),
+  left: z.record(z.string(), z.string()).optional(),
   unused: z.number().int().nonnegative().optional(),
   groups: z.array(groupSchema).nullable(),
   kept: z.object({ read: z.record(z.string(), z.object({ of: z.string(), read: readSchema })), groups: z.object({ groups: z.array(groupSchema), of: z.record(z.string(), z.string()), without: z.array(z.string()) }).nullable() }).optional(),
@@ -377,7 +391,7 @@ export function parseWork(text: string | null): Work | null {
 // What the page shows.
 
 /** A finished reading: the visitor's own, or the example's. `lines` may come later (the example's do). */
-export type Study = { team: Member[]; conversations: Conversation[]; moments: Moment[]; groups: Group[]; dropped: number; /** Conversations that could not be read. */ failed: number; /** Those of which only the newest messages could not be read. */ partly?: number; /** What is not in the report at all. */ outside?: { over: number; unusable: number } };
+export type Study = { team: Member[]; conversations: Conversation[]; moments: Moment[]; groups: Group[]; dropped: number; /** Conversations that could not be read. */ failed: number; /** Those of which only the newest messages could not be read. */ partly?: number; /** What is not in the report at all, and which of a help desk's tickets are in it. */ outside?: { over: number; unusable: number; tickets?: Tickets } };
 
 /**
  * A study as a report may show it: no name of one of our people in a quote, a summary, a title or a line. Our own speakers have a label in
@@ -438,6 +452,22 @@ export function trueGroups(groups: readonly Group[], known: ReadonlySet<string>,
   });
 }
 
+/** Of a help desk's tickets: how many are read, of how many found, and the days they cover (PQ-90). `newest`: they are the newest of those found. `newer`: some that did not fit are newer than one in the list. */
+export type Tickets = { read: number; found: number; from: string; to: string; newest: boolean; newer: boolean };
+
+/** `entries`: those that are read, or will be. Null: none of them is a ticket. */
+export function ticketsOf(work: Work, entries: readonly Entry[]): Tickets | null {
+  const isTicket = (entry: Entry) => !!entry.draft?.desk;
+  const listed = work.entries.filter(isTicket);
+  const read = entries.filter(isTicket);
+  if (read.length === 0) return null;
+  const left = Object.values(work.left ?? {});
+  const days = read.flatMap((entry) => entry.draft!.turns.map((turn) => dateIn(turn.start ?? ""))).filter(Boolean).sort();
+  const oldest = listed.map((entry) => lastDayOf([entry.draft!])).filter(Boolean).sort()[0] ?? "";
+  const newer = !!oldest && left.some((day) => day > oldest);
+  return { read: read.length, found: listed.length + left.length, from: days[0] ?? "", to: days.at(-1) ?? "", newest: !newer && read.length === listed.length, newer };
+}
+
 export function studyOf(work: Work): Study {
   const without = work.entries.filter((entry) => piecesOf(entry).some((piece) => work.failed.includes(piece.key)));
   const entries = work.entries.filter((entry) => isUsable(entry) && isRead(work, entry));
@@ -452,7 +482,8 @@ export function studyOf(work: Work): Study {
   const groups = trueGroups(work.groups ?? [], known, businessFor(work));
   const dropped = reads.flat().reduce((sum, read) => sum + read.dropped + read.moments.length, 0) - moments.length;
   const unusable = work.entries.filter((entry) => !isUsable(entry) && needsOf(entry) !== "twice" && needsOf(entry) !== "same").length + (work.unused ?? 0);
-  return hideNames({ outside: { over: work.leftOut ?? 0, unusable }, team: teamIn(work), conversations: conversations.map((c) => ({ ...personIn(c, work.description, team), customer: fullName(c.customer, conversations.map((one) => one.customer)) })), moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
+  const tickets = ticketsOf(work, entries);
+  return hideNames({ outside: { over: work.leftOut ?? 0, unusable, ...(tickets ? { tickets } : {}) }, team: teamIn(work), conversations: conversations.map((c) => ({ ...personIn(c, work.description, team), customer: fullName(c.customer, conversations.map((one) => one.customer)) })), moments, groups, dropped, failed: without.filter((entry) => !isRead(work, entry)).length, partly: without.filter((entry) => isRead(work, entry)).length });
 }
 
 /** The most main problems the report shows. */

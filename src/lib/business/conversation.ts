@@ -490,6 +490,12 @@ export function problemOf(draft: Draft): Problem | null {
   return countTurns({ format: draft.format, lines, speakers: draft.speakers, customer: null, warnings: [] }).length < MIN_TURNS ? "short_call" : null;
 }
 
+/** "tickets.csv, 5521" is number 5521. */
+export const ticketOf = (file: string): string => /\.(?:[ct]sv|json|jsonl|ndjson), (.+)$/i.exec(file)?.[1] ?? "";
+
+/** The last day anything was written in a conversation, or "". */
+export const lastDayOf = (parts: readonly Pick<Draft, "turns">[]): string => parts.flatMap((part) => part.turns.map((turn) => dateIn(turn.start ?? ""))).sort().at(-1) ?? "";
+
 const ticketIn = (file: string): string => /, (?=[^,]*\d)([\w#-]{1,20})$/.exec(file)?.[1] ?? "";
 
 export const conversationOf = (draft: Draft, id: string): Conversation => ({

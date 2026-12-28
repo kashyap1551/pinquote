@@ -5,12 +5,13 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Change
 import { MAX_FILES } from "../../lib/business/conversation";
 import type { Totals } from "../../lib/transcript/desk";
 import { MAX_DESCRIPTION, TRY_CONVERSATIONS } from "../../lib/business/limits";
-import { alikeOf, businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, waitingOf, withOneOnly, withBusiness, withEntries, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
+import { alikeOf, businessFor, conversationsIn, isUsable, needsOf, NO_WORK, parseWork, studyOf, teamIn, ticketsOf, waitingOf, withOneOnly, withBusiness, withEntries, withLeft, type Entry, type Work, alsoOurs, asItIs, canReadAsIs, isFirm } from "../../live/business";
 import { joinParts, lastGrowth, maybeAdded, notTheSame, partOf, place, readFiles, readRecording, recordingText, removeOne, settleDays, theSame, type Found } from "../../live/files";
 import { notesStore, type Notes } from "../../live/notes";
 import { minutesLeft, runWork, type Ended, type Progress } from "../../live/run";
 import { changeWork, WORK_KEY, workStore } from "../../live/workStore";
 import { teamOf } from "../../lib/business/team";
+import { ticketsLine } from "../../live/reportText";
 import type { Marked } from "../../lib/audio/units";
 import { SpeakerCheck, Upload } from "../add/Recording";
 import { CodeHelp } from "../Chrome";
@@ -171,6 +172,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const inText = useMemo(() => teamOf(work.description).length > 0, [work.description]);
   const usable = work.entries.filter(isUsable);
   const waiting = waitingOf(work);
+  const tickets = useMemo(() => ticketsOf(work, work.entries.filter(isUsable)), [work]);
   const open = work.entries.length - usable.length;
   const bad = work.entries.filter((entry) => entry.bad).length;
   // A hidden name can be longer than the name: what is sent must fit too.
@@ -210,8 +212,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
     change((now) => {
       const placed = place(now.entries, found, wasRead(now));
       leftOut = placed.leftOut;
-      const next = withEntries(now, () => placed.entries);
-      return leftOut > 0 ? { ...next, leftOut: (now.leftOut ?? 0) + leftOut } : next;
+      return withLeft(now, withEntries(now, () => placed.entries), placed);
     });
     setNote(leftOut > 0 ? WORK.leftOut(leftOut, MAX_FILES) : "");
   }
@@ -350,6 +351,7 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
                 {WORK.count(usable.length, work.entries.length)}
               </p>
             )}
+            {tickets && <p data-tickets className="font-medium">{ticketsLine(tickets)}</p>}
             {noResult > 0 && <p data-no-result>{WORK.noResult(noResult)}</p>}
             {alone.map((type) => (
               <p key={type} data-alone>
@@ -455,6 +457,8 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
           {open > 0 && usable.length > 0 && <p className="k-meta">{WORK.skips(open)}</p>}
           {/* PQ-87: said where the button is, so that nobody takes the part for the whole. */}
           {(work.leftOut ?? 0) > 0 && <p data-left-count className="font-medium">{WORK.leftAtButton(work.leftOut!)}</p>}
+          {/* PQ-90: before anything costs money, which tickets will be read. */}
+          {tickets && <p data-tickets className="font-medium">{ticketsLine(tickets)}</p>}
           {!running && (
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" className="k-btn" disabled={needs.length > 0} aria-describedby={needs.length > 0 ? "needs" : undefined} onClick={() => start()}>

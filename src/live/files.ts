@@ -1,4 +1,4 @@
-import { chooseDays, chooseOurs, daysToAsk, decodeText, dateIn, DESK_FILE, joinChat, MAX_FILES, messagesIn, readAll, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
+import { chooseDays, chooseOurs, daysToAsk, decodeText, DESK_FILE, joinChat, lastDayOf, MAX_FILES, messagesIn, ticketOf, readAll, readDrafts, splitChat, type Draft, type Order } from "../lib/business/conversation";
 import { isReportCopy, type Totals } from "../lib/transcript/desk";
 import { OUR_RECORDING } from "../app/wording";
 import { transcriptText, type Marked } from "../lib/audio/units";
@@ -27,8 +27,6 @@ function asMail(draft: Draft, attached: string[], team: readonly Member[]): Draf
 }
 /** So many conversations of one table are looked at. The list is full long before. */
 const MAX_COMPARED = 2_000;
-/** "tickets.csv, 5521" is number 5521. */
-const ticketOf = (file: string): string => /\.(?:[ct]sv|json|jsonl|ndjson), (.+)$/i.exec(file)?.[1] ?? "";
 /** All the text of one .zip: a small one can name the same large file a thousand times. */
 const MAX_UNPACKED = 20_000_000;
 /** Media in a chat's .zip can be large; only its text is unpacked. */
@@ -109,10 +107,15 @@ export async function readFiles(files: readonly Source[], team: readonly Member[
 /** Whether something was read under this key: what was read stays, and only what is new is sent. */
 type IsRead = (key: string) => boolean;
 
-/** Gives what was found its place in the list. A chat that is there already grows, or the row asks (PQ-72). */
-export function place(entries: readonly Entry[], found: readonly Found[], isRead: IsRead = () => false): { entries: Entry[]; leftOut: number } {
+/** Gives what was found its place in the list. A chat that is there already grows, or the row asks (PQ-72). `gone`: the tickets of a help desk that did not fit, each as its number and last day (PQ-90). */
+export function place(entries: readonly Entry[], found: readonly Found[], isRead: IsRead = () => false): { entries: Entry[]; leftOut: number; gone: [string, string][] } {
   let list = [...entries];
   let leftOut = 0;
+  const gone: [string, string][] = [];
+  const drop = (parts: readonly Draft[]) => {
+    const [{ desk, file }] = parts;
+    if (desk && ticketOf(file)) gone.push([ticketOf(file), lastDayOf(parts)]);
+  };
   for (const [at, { file, bad, drafts }] of found.entries()) {
     // The parts of a divided chat are one; the conversations of a table are not.
     const talks: Draft[][] = bad ? [] : drafts.length > 1 && drafts[1].file === drafts[0].file ? [drafts] : drafts.map((draft) => [draft]);
@@ -124,20 +127,21 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
     const there = new Set(talks.length > 1 ? list.map((entry) => entry.key) : []);
     const numbers = new Set(talks.length > MAX_COMPARED ? list.map((entry) => ticketOf(entry.file)).filter(Boolean) : []);
     // More than the list holds: the newest are kept, in the table's own order. shortcut: by the last day of each; without days, the first ones.
-    const lastDay = (parts: Draft[]) => parts.flatMap((part) => part.turns.map((turn) => dateIn(turn.start ?? ""))).sort().at(-1) ?? "";
     // A long table takes only the room that the files after it leave: a single thread is not pushed out by its thousandth row.
     const others = found.slice(at + 1).filter((one) => one.drafts.length === 1 || (one.drafts.length > 1 && one.drafts[1].file === one.drafts[0].file)).length;
     const space = Math.max(0, MAX_FILES - list.length - others);
-    const newest = talks.length > 1 && talks.length > space ? new Set(talks.map((parts, i) => ({ i, day: lastDay(parts) })).sort((a, b) => b.day.localeCompare(a.day) || a.i - b.i).slice(0, space).map(({ i }) => i)) : null;
+    const newest = talks.length > 1 && talks.length > space ? new Set(talks.map((parts, i) => ({ i, day: lastDayOf(parts) })).sort((a, b) => b.day.localeCompare(a.day) || a.i - b.i).slice(0, space).map(({ i }) => i)) : null;
     for (const [n, parts] of talks.entries()) {
       // One that did not make it in is left out, unless it is one that is there and may have grown.
       if (newest && !newest.has(n) && !numbers.has(ticketOf(parts[0].file)) && (n >= MAX_COMPARED || !list.some((entry) => entry.file === parts[0].file))) {
         leftOut++;
+        drop(parts);
         continue;
       }
       // Later in the table only what has the number of one that is there: it may have grown.
       if (n >= MAX_COMPARED && !numbers.has(ticketOf(parts[0].file))) {
         leftOut++;
+        drop(parts);
         continue;
       }
       const whole = parts.length > 1 ? joinChat(parts) : parts[0];
@@ -149,10 +153,11 @@ export function place(entries: readonly Entry[], found: readonly Found[], isRead
       const next: Entry[] = !old ? entriesOf(parts, nextKey(list)) : [{ key: `c${nextKey(list)}`, file: whole.file, checked: false, ...(old.again.kind === "ask" ? { draft: whole, bad: null, same: old.chat[0].key } : { draft: null, bad: "twice" }) }];
       const room = Math.max(0, MAX_FILES - list.length);
       leftOut += Math.max(0, next.length - room);
+      for (const entry of next.slice(room)) if (entry.draft) drop([entry.draft]);
       list.push(...next.slice(0, room));
     }
   }
-  return { entries: list, leftOut };
+  return { entries: list, leftOut, gone };
 }
 
 export const addFiles = async (entries: readonly Entry[], files: readonly Source[], team: readonly Member[], isRead?: IsRead) => place(entries, await readFiles(files, team), isRead);

@@ -5,7 +5,7 @@ import { dayOfLine } from "../lib/business/conversation";
 import { inOrder, MIN_SALES_CALLS, type Problem } from "../lib/business/report";
 import type { Moment } from "../lib/business/types";
 import { PART_JOIN } from "../lib/evidence/verify";
-import { seenWith, type Model, withOneOnly } from "./business";
+import { seenWith, type Model, type Tickets, withOneOnly } from "./business";
 import type { Notes } from "./notes";
 
 // The sentences of the report that hold a number, and the report as Markdown. Made by code from what the page shows: no AI call.
@@ -32,13 +32,31 @@ export function factsOf(model: Model, problem: Problem): string[] {
 
 const inWords = (day: string) => new Date(day).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+/** "from 3 to 21 December 2026": the month and the year once, where both days have them. */
+function fromTo(from: string, to: string): string {
+  if (!from) return "";
+  if (from === to) return REPORT.onDay(inWords(from));
+  const [start, end] = [inWords(from), inWords(to)];
+  const same = from.slice(0, 7) === to.slice(0, 7) ? 7 : from.slice(0, 4) === to.slice(0, 4) ? 4 : 0;
+  // "3 December 2026" without its month and year, or without its year.
+  return REPORT.fromTo(same === 7 ? start.split(" ")[0] : same === 4 ? start.split(" ").slice(0, 2).join(" ") : start, end);
+}
+
+/** Which of a help desk's tickets are read, in the same words before the reading and in the report (PQ-90). */
+export function ticketsLine({ read, found, from, to, newest, newer }: Tickets): string {
+  const days = fromTo(from, to);
+  const line = read === found ? REPORT.ticketsAll(found, days) : (newest ? REPORT.ticketsNewest : REPORT.ticketsSome)(read, found, days);
+  return newer ? `${line} ${REPORT.ticketsNewer}` : line;
+}
+
 /** What the report covers and what it leaves out, so that nobody takes a part for all of it. */
 export function coverOf({ study }: Model): string[] {
   const days = study.conversations.flatMap((c) => c.days ?? [c.date]).filter(Boolean).sort();
   const open = study.conversations.filter((c) => c.type === "sales" && c.result === "").length;
   const decided = study.conversations.some((c) => c.type === "sales" && (c.result === "won" || c.result === "lost"));
   return [
-    ...(days.length > 0 && days[0] !== days.at(-1) ? [REPORT.period(inWords(days[0]), inWords(days.at(-1)!))] : []),
+    // Where all are tickets of a help desk, the line under the headline says the days.
+    ...(days.length > 0 && days[0] !== days.at(-1) && study.outside?.tickets?.read !== study.conversations.length ? [REPORT.period(inWords(days[0]), inWords(days.at(-1)!))] : []),
     ...(study.outside?.over ? [REPORT.over(study.outside.over)] : []),
     ...(study.outside?.unusable ? [REPORT.unusable(study.outside.unusable)] : []),
     ...(open > 0 && decided ? [REPORT.noResult(open)] : []),
@@ -149,6 +167,7 @@ export function reportMarkdown(model: Model, notes: Notes, heading: string, note
     "",
     `**${plain(headline(model))}**`,
     "",
+    ...(study.outside?.tickets ? [ticketsLine(study.outside.tickets), ""] : []),
     ...(lostNote(model) ? [REPORT.lostNote, ""] : []),
     ...(model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") ? [REPORT.noLost, ""] : []),
     ...(model.top.length === 0 ? [noProblem(model), ""] : []),

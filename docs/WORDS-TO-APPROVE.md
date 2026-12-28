@@ -500,6 +500,14 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 472 | What is costing Fernleaf Lamps customers | The shop’s example, the heading | PQ-89 |
 | 473 | Fernleaf Lamps is an invented shop. Its tickets are invented, and so are the AI’s answers: they were written by hand, and no AI read anything. Code did what it does with your own file: it read the tickets, checked every quote and counted. | The shop’s example, at the top | PQ-89 |
 | 474 | See the example of a software company | The shop’s example, under the report | PQ-89 |
+| 475 | The 1 ticket is read. | Which tickets are read, before the button and in the report | PQ-90 |
+| 476 | All {n} tickets are read{days}. | Which tickets are read, before the button and in the report | PQ-90 |
+| 477 | The newest {read} of {n} tickets are read{days}. | Which tickets are read, when more were found than fit | PQ-90 |
+| 478 | 1 of {n} tickets is read{days}. | Which tickets are read, when one of many could be read | PQ-90 |
+| 479 | {read} of {n} tickets are read{days}. | Which tickets are read, when they are not the newest | PQ-90 |
+| 480 | Some tickets that did not fit are newer. | After that sentence, when newer tickets were left out | PQ-90 |
+| 481 | , from {day} to {day} | The days, at the end of that sentence | PQ-90 |
+| 482 | , all of {day} | The days, when all tickets are of one day | PQ-90 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 

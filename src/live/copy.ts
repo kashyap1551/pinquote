@@ -29,6 +29,8 @@ const DATE = /^\d{4,6}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 // What a file may ask of the browser before its page stands still. Far above what 60 real conversations need.
 const MAX_CUT = 2_000_000;
 const MAX_SEARCHED = 10_000_000;
+/** So many tickets that did not fit are believed. */
+const MAX_LEFT = 100_000;
 
 const isCount = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1_000_000;
 
@@ -125,6 +127,10 @@ function checkedCopy(saidWork: unknown, saidNotes: unknown): { work: Work; notes
     people: work.people,
     entries,
     read,
+    // What did not fit stays said (PQ-90): without it a copy's report would look like the whole.
+    ...(work.leftOut && isCount(work.leftOut) ? { leftOut: work.leftOut } : {}),
+    ...(work.unused && isCount(work.unused) ? { unused: work.unused } : {}),
+    ...(work.left && Object.keys(work.left).length <= MAX_LEFT && Object.values(work.left).every((day) => day === "" || DATE.test(day)) ? { left: work.left } : {}),
     failed: [...new Set(work.failed)].filter((key) => owner.has(key) && !(key in read)),
     groups: work.groups && now.length > 0 ? trueGroups(work.groups, taken, businessFor({ ...work, entries })) : null,
     ...(work.kept ? { kept: { read: Object.fromEntries(older), groups: work.kept.groups } } : {}),
