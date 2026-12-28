@@ -70,9 +70,11 @@ export function sourceOf(model: Model, moment: Moment): string {
   const said = model.byId.get(moment.conversation)!;
   const { customer, type } = said;
   const ticket = said.ticket ? REPORT.ticket(said.ticket) : "";
+  // Only a chat without a name has one here (PQ-88).
+  const file = said.file ? REPORT.fromFile(said.file) : "";
   // Of a chat over months, the day of these words.
   const date = dayOfLine(said, moment.lines[0] ?? "");
-  return moment.who === "customer" ? [REPORT.who.customer, customer, ticket, date].filter(Boolean).join(", ") : [`${model.yours.has(moment.id) ? REPORT.you : REPORT.who[type]} ${REPORT.with(customer)}`, ticket, date].filter(Boolean).join(", ");
+  return moment.who === "customer" ? [REPORT.who.customer, customer, file, ticket, date].filter(Boolean).join(", ") : [`${model.yours.has(moment.id) ? REPORT.you : REPORT.who[type]} ${REPORT.with(customer)}`, file, ticket, date].filter(Boolean).join(", ");
 }
 
 /** How the conversation of an answer ended, so that nobody takes a clear answer for one that won the call. */

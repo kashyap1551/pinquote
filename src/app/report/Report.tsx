@@ -52,8 +52,9 @@ export function Quote({ on, moment }: { on: On; moment: Moment }) {
     <figure data-quote={moment.id} data-who={moment.who} className={`border-l-2 pl-3 ${moment.who === "customer" ? "border-accent" : "border-(--border-control)"}`}>
       <QuoteText parts={piecesOf(moment.quote).map((quote) => ({ quote, lines: moment.lines }))} className="text-[15px] leading-[23px] text-ink" />
       <figcaption className="k-meta mt-1 flex flex-wrap items-center gap-x-4">
+        {/* A file's name may be one long word. */}
         {/* A date stays on one line. */}
-        <span>{sourceOf(on.model, moment).split(/(\d{4}-\d{2}-\d{2})$/).map((part, i) => (i === 1 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}</span>
+        <span className="min-w-0 wrap-anywhere">{sourceOf(on.model, moment).split(/(\d{4}-\d{2}-\d{2})$/).map((part, i) => (i === 1 ? <span key={i} className="whitespace-nowrap">{part}</span> : part))}</span>
         {!on.flat && (
           <button type="button" className="ds-link" onClick={open}>
             {REPORT.open}
@@ -148,10 +149,10 @@ function Conversation({ on, id, marked, quote, load }: { on: On; id: string; mar
   useEffect(() => {
     if (Array.isArray(lines)) document.querySelector("[data-line][data-marked=true]")?.scrollIntoView({ block: "center" });
   }, [lines]);
-  const { type, date, result, ticket } = model.byId.get(id)!;
+  const { type, date, result, ticket, file } = model.byId.get(id)!;
   return (
     <div className="px-4 py-4">
-      <p className="k-meta">{[REPORT.types[type], ...(ticket ? [REPORT.ticket(ticket)] : []), date || REPORT.noDate, ...(type === "sales" ? [REPORT.results[result]] : [])].join(", ")}</p>
+      <p className="k-meta wrap-anywhere">{[REPORT.types[type], ...(file ? [REPORT.fromFile(file)] : []), ...(ticket ? [REPORT.ticket(ticket)] : []), date || REPORT.noDate, ...(type === "sales" ? [REPORT.results[result]] : [])].join(", ")}</p>
       {lines === null && <p role="status">{REPORT.loading}</p>}
       {lines === "failed" && <p role="alert">{REPORT.notLoaded}</p>}
       {Array.isArray(lines) && (
@@ -184,7 +185,7 @@ export function useNotes(owner: Owner) {
   return { notes: notes ?? NO_NOTES, unreadable: notes === null };
 }
 
-export function Report({ study, owner, heading, note, load, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; children?: ReactNode }) {
+export function Report({ study, owner, heading, note, load, notOwner, made = false, children }: { study: Study; /** It was finished just now: a screen reader is brought to it. */ made?: boolean; owner: Owner; heading: string; note: string; load?: () => Promise<Lines>; /** Takes "This is me, I'm the owner" back (PQ-88). */ notOwner?: () => void; children?: ReactNode }) {
   // Off until ticked: the report, its download and its page to print show customers by number instead of by name.
   const [hidden, setHidden] = useState(false);
   const seen = useMemo(() => (hidden ? numbered(study) : study), [study, hidden]);
@@ -275,7 +276,11 @@ export function Report({ study, owner, heading, note, load, made = false, childr
           {lostNote(model) && <p className="k-meta">{REPORT.lostNote}</p>}
           {/* Under the problems, so that the first one stays on a phone's first screen. */}
           {model.top.length > 1 && <p className="k-meta">{REPORT.order}</p>}
-          {model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") && <p className="k-meta">{REPORT.noLost}</p>}
+          {model.top.length > 0 && !study.conversations.some((c) => c.result === "lost") && (
+            <p data-no-lost className="k-meta">
+              {REPORT.noLost} {owner === "own" && !flat && REPORT.markLost}
+            </p>
+          )}
           {coverOf(model).map((line) => (
             <p key={line} data-cover className="k-meta">
               {line}
@@ -327,9 +332,24 @@ export function Report({ study, owner, heading, note, load, made = false, childr
       )}
 
       {!flat && model.yours.size > 0 && (
-        <p data-your-mistakes id="your-mistakes" className="font-semibold text-ink">
-          {REPORT.yourMistakes}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <p data-your-mistakes id="your-mistakes" className="font-semibold text-ink">
+            {REPORT.yourMistakes}
+          </p>
+          {notOwner && (
+            <button
+              type="button"
+              className="ds-link"
+              onClick={() => {
+                notOwner();
+                // The button goes with the points: the keyboard goes on at the top of the report.
+                top.current?.focus();
+              }}
+            >
+              {REPORT.notOwner}
+            </button>
+          )}
+        </div>
       )}
       {!flat && (
         <div className="flex flex-wrap items-center gap-3">

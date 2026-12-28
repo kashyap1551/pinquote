@@ -5,7 +5,7 @@ import { chooseOurs, conversationOf, daysToAsk, customerKey, deskPerson, linesOf
 import { GROUP_PATH, READ_PATH } from "../lib/business/limits";
 import { REPORT, WORK } from "../app/wording";
 import { buildReport, peopleOf, type Problem, type Report } from "../lib/business/report";
-import { EMAIL_REMOVED, PHONE_REMOVED, redactText } from "../lib/transcript/redact";
+import { EMAIL_REMOVED, fileShown, PHONE_REMOVED, redactText } from "../lib/transcript/redact";
 import { bare, customerOnly, fold, hideTeam, moveTeam, teamOf, typedName, withoutTeam, memberOf, type Member } from "../lib/business/team";
 import { findQuote } from "../lib/evidence/verify";
 import { FIXES, MOMENT_KINDS, SIDE, type Group, type Moment } from "../lib/business/types";
@@ -245,7 +245,8 @@ export function numbered(study: Study): Study {
   const keys = [...new Set(study.conversations.map((c) => customerKey(c.customer)))];
   const conversations = study.conversations.map((c) => {
     const name = REPORT.numbered(keys.indexOf(customerKey(c.customer)) + 1);
-    return { ...c, customer: name, lines: c.lines.map((line) => (line.role === "customer" ? { ...line, speaker: name } : line)) };
+    // A file's name can say who the customer is (PQ-88).
+    return { ...c, file: undefined, customer: name, lines: c.lines.map((line) => (line.role === "customer" ? { ...line, speaker: name } : line)) };
   });
   return { ...study, conversations };
 }
@@ -392,9 +393,15 @@ export function hideNames(study: Study): Study {
   const alike = all.filter((customer) => team.some((member) => fold(member.name) === fold(customer)));
   const free = all.map((_, i) => REPORT.unnamed(i + 1)).filter((name) => !all.includes(name));
   const customerOf = (customer: string) => (alike.includes(customer) ? free[alike.indexOf(customer)] : customerOnly(customer, team) || customer);
+  const unnamed = new Set(study.conversations.map((_, i) => REPORT.unnamed(i + 1)));
   return {
     ...study,
-    conversations: study.conversations.map((c) => ({ ...c, customer: customerOf(c.customer), lines: c.lines.map((line) => ({ ...line, speaker: line.role === "customer" ? line.speaker : "", text: hide(line.text, c.id) })) })),
+    conversations: study.conversations.map((c) => {
+      const customer = customerOf(c.customer);
+      // Only a chat without a name shows its file (PQ-88): the name of a file can hold more than the report may.
+      const file = c.file && unnamed.has(customer) ? hide(fileShown(c.file), c.id) : undefined;
+      return { ...c, customer, file, lines: c.lines.map((line) => ({ ...line, speaker: line.role === "customer" ? line.speaker : "", text: hide(line.text, c.id) })) };
+    }),
     moments: study.moments.map((m) => ({ ...m, quote: hide(m.quote, m.conversation), summary: hide(m.summary, m.conversation) })),
     groups: study.groups.map((g) => ({ ...g, title: hideTeam(g.title, team), question: hideTeam(g.question, team), fact: hideTeam(g.fact, team) })),
   };
@@ -436,7 +443,7 @@ export function studyOf(work: Work): Study {
   const entries = work.entries.filter((entry) => isUsable(entry) && isRead(work, entry));
   // A customer who is only a number or an address keeps neither, and is still one customer and not another.
   const unnamed = [...new Set(entries.map((entry) => entry.draft!.customer).filter(isNumberOnly).map(sameNumber))];
-  const conversations = entries.map((entry) => ({ ...conversationIn(entry), ...(isNumberOnly(entry.draft!.customer) ? { customer: REPORT.unnamed(unnamed.indexOf(sameNumber(entry.draft!.customer)) + 1) } : {}) }));
+  const conversations = entries.map((entry) => ({ ...conversationIn(entry), file: entry.draft!.file, ...(isNumberOnly(entry.draft!.customer) ? { customer: REPORT.unnamed(unnamed.indexOf(sameNumber(entry.draft!.customer)) + 1) } : {}) }));
   // Who of ours said it is worked out from the team as it is now: somebody may have been added since.
   const team = teamIn(work);
   const reads = entries.map((entry) => readIn(work, entry));

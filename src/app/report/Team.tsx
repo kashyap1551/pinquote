@@ -81,7 +81,7 @@ export function Team({ people, set }: { people: readonly Member[]; set: (people:
               <div className="basis-full">
                 {named === 1 && !rows[i].owner && <p className="k-meta">{WORK.ownerAsk}</p>}
                 <label className="flex min-h-11 items-center gap-3">
-                  <input type="checkbox" className="size-4 shrink-0 accent-(--accent)" aria-label={WORK.ownerOf(name.trim())} checked={rows[i].owner === true} onChange={(e) => change(i, { owner: e.target.checked || undefined })} />
+                  <input type="checkbox" className="size-4 shrink-0 accent-(--accent)" aria-label={WORK.ownerOf(name.trim())} checked={rows[i].owner === true} onChange={(e) => change(i, { owner: (e.target.checked && window.confirm(WORK.ownerConfirm)) || undefined })} />
                   <span className="k-meta">{WORK.owner}</span>
                 </label>
                 {rows[i].owner && <p data-owner-said className="k-meta">{WORK.ownerSaid}</p>}

@@ -17,7 +17,8 @@ import { COLLEAGUE, customerOnly, fold, teamOf } from "@/lib/business/team";
 import { CODE_HEADER } from "@/lib/live/limits";
 import type { Counter, Deps } from "@/lib/live/handler";
 import type { Line } from "@/lib/transcript/parse";
-import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, parseWork, readBody, studyOf, takeMoments, teamIn, twoQuotes, waitingOf, withBusiness, withEntries, type Study, type Work } from "@/live/business";
+import { fileShown } from "@/lib/transcript/redact";
+import { ask, businessFor, choose, modelOf, needsOf, NO_WORK, numbered, parseWork, readBody, studyOf, takeMoments, teamIn, twoQuotes, waitingOf, withBusiness, withEntries, type Study, type Work } from "@/live/business";
 import { addFiles, place, readRecording } from "@/live/files";
 import { markOf } from "@/lib/business/followup";
 import { NO_NOTES } from "@/live/notes";
@@ -610,5 +611,33 @@ describe("the server's log (docs/OPERATE.md)", () => {
     expect(named.logs).toEqual([]);
 
     for (const line of [good, bad, group, full, thrown].flatMap(({ logs }) => logs)) expect([SECRET.test(line), line.includes(CODE), line.includes("invented-key")]).toEqual([false, false, false]);
+  });
+});
+
+describe("a chat without a name (PQ-88)", () => {
+  it("shows its file beside the quote: the last three digits of a number, no address and no name of ours", async () => {
+    const chat = (n: number) => call("Ana Silva", "+44 7700 900123", `It took ten days, ana. ${n}`);
+    const { work } = await run(await workWith([file("WhatsApp Chat with +44 7700 900123.txt", chat(1)), file("WhatsApp Chat with Bo Li dana@example.com +447700900456.txt", call("Bo Li", "+44 7700 900456", "It took ten days, ana. 2")), file("2026-03-03 sales Kite Cafe lost.txt", call("Bo Li", "Kit"))]), server());
+    const study = studyOf(work);
+    const files = study.conversations.map((c) => c.file);
+    // A customer with a name shows no file.
+    expect(files).toHaveLength(3);
+    expect(files.filter(Boolean)).toHaveLength(2);
+    expect(files.join("\n")).toContain("WhatsApp Chat with …123.txt");
+    expect(files.join("\n")).toContain("…456.txt");
+    expect(files.join("\n")).not.toMatch(/7700|example\.com|\bBo\b|\bLi\b/);
+    const written = reportMarkdown(modelOf(study), NO_NOTES, "x", "x");
+    expect(written).toContain("from the file “WhatsApp Chat with …123.txt”");
+    expect(written).not.toMatch(/7700|example\.com/);
+    // With customers hidden, no file: its name can say who it is.
+    expect(numbered(study).conversations.map((c) => c.file).filter(Boolean)).toEqual([]);
+    expect(reportMarkdown(modelOf(numbered(study)), NO_NOTES, "x", "x")).not.toContain("from the file");
+    // Nothing of the file's name is sent.
+    expect(work.entries.map((entry) => (entry.draft ? readBody(work, entry) : "")).join()).not.toContain("WhatsApp Chat");
+  });
+
+  it("a date in a file's name is no phone number", () => {
+    expect(fileShown("call 2026-03-02.txt")).toBe("call 2026-03-02.txt");
+    expect(fileShown("WhatsApp Chat - +447700900418.zip")).toBe("WhatsApp Chat - …418.zip");
   });
 });

@@ -47,6 +47,9 @@ export function redactText(text: string): Redaction {
   return { text: cleaned, emails, phones };
 }
 
+/** A file's name as a report shows it (PQ-88): of a phone number the last three digits stay, so that the chat can be found, and no address. */
+export const fileShown = (name: string): string => redactText(name.replace(NUMBER_RUN, (run) => (isPhone(run) ? `…${run.replace(/\D/g, "").slice(-3)}` : run))).text;
+
 /** The same transcript with every address and number removed. A speaker shown by an address or a number is called "Speaker 1", "Speaker 2", ... */
 export function redactTranscript(transcript: Transcript): { transcript: Transcript; emails: number; phones: number } {
   let emails = 0;

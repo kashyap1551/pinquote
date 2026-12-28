@@ -110,7 +110,9 @@ export function Own() {
         </div>
       </Shell>
     );
-  if (work.groups && !address.has("edit") && !holding) return <Finished work={work} made={made} notSaved={notSaved} deleteButton={deleteButton} copy={<Copy work={work} empty={false} replace={replace} saidOpen={opened} />} />;
+  // PQ-88. Who the owner is changes only what is counted openly: nothing is read again.
+  const notOwner = () => change((now) => withBusiness(now, { people: now.people.map(({ name, role }) => ({ name, role })) }));
+  if (work.groups && !address.has("edit") && !holding) return <Finished work={work} made={made} notOwner={notOwner} notSaved={notSaved} deleteButton={deleteButton} copy={<Copy work={work} empty={false} replace={replace} saidOpen={opened} />} />;
   return (
     <Shell title={WORK.heading} here="report">
       <Form key={round} hold={setHolding} done={() => setMade(true)} work={work} change={change} code={code} setCode={setCode} notSaved={notSaved} deleteButton={work === NO_WORK ? null : deleteButton} copy={(busy) => <Copy work={work} empty={work === NO_WORK} disabled={busy} replace={replace} saidOpen={opened} />} />
@@ -118,13 +120,13 @@ export function Own() {
   );
 }
 
-function Finished({ work, made, notSaved, deleteButton, copy }: { work: Work; made: boolean; notSaved: React.ReactNode; deleteButton: React.ReactNode; copy: React.ReactNode }) {
+function Finished({ work, made, notOwner, notSaved, deleteButton, copy }: { work: Work; made: boolean; notOwner: () => void; notSaved: React.ReactNode; deleteButton: React.ReactNode; copy: React.ReactNode }) {
   const study = useMemo(() => studyOf(work), [work]);
   const flat = useAddress().get("view") === "print";
   return (
     <Shell title={REPORT.heading} here="report">
       {notSaved}
-      <Report study={study} made={made} owner="own" heading={REPORT.heading} note={REPORT.ownNote(study.conversations.length)}>
+      <Report study={study} made={made} notOwner={notOwner} owner="own" heading={REPORT.heading} note={REPORT.ownNote(study.conversations.length)}>
         <button type="button" className="k-btn2" onClick={() => goTo(new URLSearchParams({ edit: "1" }))}>
           {WORK.change}
         </button>

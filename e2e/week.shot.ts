@@ -64,6 +64,8 @@ function walking(person: string, run: (walk: Walk) => Promise<void>) {
       await page.screenshot({ path: `${name}.png`, animations: "disabled" });
       told.push(`${step}. ${what}`);
     };
+    // PQ-88: "Is this your own name?" Yes.
+    page.on("dialog", (dialog) => dialog.accept());
     await page.emulateMedia({ reducedMotion: "reduce" });
     try {
       await run({ page, look, note: (line) => told.push(line) });

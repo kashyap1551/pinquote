@@ -62,6 +62,8 @@ export type Conversation = {
   person: string;
   /** The number of a help desk's ticket (PQ-87), so that its quotes can be found there. */
   ticket?: string;
+  /** The file of a chat whose customer has no name (PQ-88), so that the owner can find the chat. Never sent. */
+  file?: string;
   lines: Line[];
   /** The day of each line, for a chat or an email thread that goes over more than one (PQ-72). */
   days?: string[];

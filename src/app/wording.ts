@@ -518,10 +518,10 @@ export const PROBLEM = {
 
 /** Where a fix belongs, in the words of the report. */
 const fixes = {
-  offer: "Fix what we sell or how it works",
-  promise: "Fix what we promise, or keep it",
-  missing_answer: "Fix by agreeing on an answer",
-  conversation: "Fix in how we handle people",
+  offer: "Change what we sell or how it works",
+  promise: "Promise only what we can keep",
+  missing_answer: "Agree on one answer and write it down",
+  conversation: "Listen, don’t push, and follow up",
 } as const;
 
 export const REPORT = {
@@ -591,6 +591,10 @@ export const REPORT = {
   ticket: (number: string) => `ticket ${number}`,
   held: (n: number) => plural(n, "point", "points"),
   noLost: "No conversation here is marked as a lost sale, so this report can’t say who stopped coming back.",
+  // PQ-88, DRAFT.
+  fromFile: (file: string) => `from the file “${file}”`,
+  markLost: "To mark one, press “Change or add conversations”, then “Look and correct” on that conversation. Set its type to “Sales call” and its result to “Lost”. It is then read again.",
+  notOwner: "I’m not the owner: close these points",
   you: "You",
   yourMistakes: "This copy shows your own mistakes.",
   ownerKept: "Your own points stay in this line too. If they were shown openly, what is left here would point at a colleague.",
@@ -717,6 +721,8 @@ export const WORK = {
   owner: "This is me, I’m the owner",
   ownerOf: (name: string) => `This is me, I’m the owner: ${name}`,
   ownerAsk: "Is this you, and is the business yours?",
+  // PQ-88, DRAFT.
+  ownerConfirm: "Only the owner should open this. Is this your own name?",
   ownerSaid: "What is seen only with you is shown to you openly, with its quotes.",
   // PQ-86, DRAFT. What was read from a help desk's file, and what was not.
   deskRead: (file: string, tickets: number, messages: number) => `${file}: ${plural(tickets, "ticket", "tickets")} with ${plural(messages, "message", "messages")} found.`,

@@ -45,7 +45,21 @@ test("a list with one name asks whether it is the owner, and then the report is 
   await accessible(page);
 
   await page.getByRole("button", { name: WORK.change }).click();
+  // PQ-88: the question first. Without a yes nothing is ticked.
+  const asked: string[] = [];
+  page.once("dialog", (dialog) => {
+    asked.push(dialog.message());
+    return dialog.dismiss();
+  });
+  await me.click();
+  await expect(me).not.toBeChecked();
+  await expect(page.locator("[data-owner-said]")).toHaveCount(0);
+  page.once("dialog", (dialog) => {
+    asked.push(dialog.message());
+    return dialog.accept();
+  });
   await me.check();
+  expect(asked).toEqual([WORK.ownerConfirm, WORK.ownerConfirm]);
   await expect(page.locator("[data-owner-said]")).toHaveText(WORK.ownerSaid);
   await accessible(page);
   await page.getByRole("button", { name: WORK.toReport }).click();
@@ -65,6 +79,17 @@ test("a list with one name asks whether it is the owner, and then the report is 
   await expect(page.locator("p[data-your-mistakes]")).toHaveText(REPORT.yourMistakes);
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("p[data-your-mistakes]")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+
+  // PQ-88: taken back where the points are, with nothing read again.
+  await page.getByRole("button", { name: REPORT.back }).click();
+  await page.getByRole("button", { name: REPORT.notOwner }).click();
+  await expect(report.locator("[data-problem]")).toHaveCount(0);
+  await expect(page.locator("[data-your-mistakes]")).toHaveCount(0);
+  await expect(report).not.toContainText(REPORT.yours);
+  await expect(report).toBeFocused();
+  await page.getByRole("button", { name: WORK.change }).click();
+  await expect(me).not.toBeChecked();
 });
 
 test("an owner with one colleague keeps the closed line, and the page says why", async ({ page }) => {
@@ -75,6 +100,7 @@ test("an owner with one colleague keeps the closed line, and the page says why",
   await page.getByRole("button", { name: WORK.addPerson }).click();
   await page.getByLabel(WORK.personName(2)).fill("Deniz Aydin");
   await expect(page.getByText(WORK.ownerAsk)).toHaveCount(0);
+  page.on("dialog", (dialog) => dialog.accept());
   await page.getByRole("checkbox", { name: WORK.ownerOf("Deniz Aydin") }).check();
   // One owner at most.
   await page.getByRole("checkbox", { name: WORK.ownerOf("Marnie Rusk") }).check();

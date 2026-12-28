@@ -67,10 +67,10 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 39 | In 1 conversation, no problem came up with two or more customers. | The menu | PQ-60 |
 | 40 | In {n} conversations, no problem came up with two or more customers. | The menu | PQ-60 |
 | 41 | 1 customer, lost | The report pages | PQ-60 |
-| 42 | Fix what we sell or how it works | The report pages | PQ-60 |
-| 43 | Fix what we promise, or keep it | The report pages | PQ-60 |
-| 44 | Fix by agreeing on an answer | The report pages | PQ-60 |
-| 45 | Fix in how we handle people | The report pages | PQ-60 |
+| 42 | Change what we sell or how it works | The report pages | PQ-88 |
+| 43 | Promise only what we can keep | The report pages | PQ-88 |
+| 44 | Agree on one answer and write it down | The report pages | PQ-88 |
+| 45 | Listen, don’t push, and follow up | The report pages | PQ-88 |
 | 46 | Came up in 1 lost sales call and 1 won sales call. | The report, the example and yours, and its download | PQ-60 |
 | 47 | Came up in {n} lost sales calls and {n} won sales calls. | The report, the example and yours, and its download | PQ-60 |
 | 48 | Too few calls to say anything about won and lost. | The report, the example and yours, and its download | PQ-69 |
@@ -491,6 +491,10 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 463 | This file does not name your people: their answers show as “Customer service”. The report still sees which answers are from the same person, but it cannot know which are yours. | Your report, after adding a help desk’s file | PQ-87 |
 | 464 | 1 more conversation did not fit and will not be read. | Your report, above the button that reads | PQ-87 |
 | 465 | {n} more conversations did not fit and will not be read. | Your report, above the button that reads | PQ-87 |
+| 466 | from the file “{file}” | Your report, under a quote of a chat without a name | PQ-88 |
+| 467 | To mark one, press “Change or add conversations”, then “Look and correct” on that conversation. Set its type to “Sales call” and its result to “Lost”. It is then read again. | Your report, under the problems, when no sale is marked as lost | PQ-88 |
+| 468 | I’m not the owner: close these points | Your report, beside the warning about your own mistakes | PQ-88 |
+| 469 | Only the owner should open this. Is this your own name? | Your report, the team list, after ticking “This is me” | PQ-88 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 
