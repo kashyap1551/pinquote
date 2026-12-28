@@ -32,6 +32,7 @@ const SAMPLES: Record<string, unknown[][]> = {
   "REPORT.ticketsSome": [[1, "{n}", "{days}"], ["{read}", "{n}", "{days}"]],
   "REPORT.fromTo": [["{day}", "{day}"]],
   "REPORT.onDay": [["{day}"]],
+  "WORK.readyTickets": [["{n}"]],
   "REPORT.held": [[1], ["{n}"]],
   "WORK.leftAtButton": [[1], ["{n}"]],
   "WORK.deskRead": [["{file}", 1, 1], ["{file}", "{n}", "{n}"]],

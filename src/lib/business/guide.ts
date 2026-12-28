@@ -60,8 +60,8 @@ const cardOf = (problem: Problem, talks: Talks): Card => {
 /**
  * What the business gets wrong first, then what came up once. What was seen with one of our people only has no card: that is for a talk in
  * private, not for a page the whole team reads. Where the offer itself is what is missing, a true "no" repairs nothing: such a problem has a
- * card only when our side said something wrong or unsure about it.
+ * card only when our side said something wrong or unsure about it. A problem the report says to agree on one answer for always has one (PQ-91).
  */
 export function guideOf(report: Pick<Report, "main" | "once">, talks: Talks): Card[] {
-  return [...report.main, ...report.once].filter((p) => saidIn(p).length > 0 || (p.fix !== "offer" && p.moments.some((m) => m.kind === "open_question"))).map((p) => cardOf(p, talks));
+  return [...report.main, ...report.once].filter((p) => saidIn(p).length > 0 || (p.fix !== "offer" && p.moments.some((m) => m.kind === "open_question")) || (p.fix === "missing_answer" && p.moments.some((m) => m.who === "customer"))).map((p) => cardOf(p, talks));
 }

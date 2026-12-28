@@ -33,6 +33,9 @@ const FREE = process.env.PINQUOTE_FREE === "on";
 /** A row the person takes out because it cannot be used. One that is there twice is not lost. shortcut: added again after a repair, it is still counted as left out. */
 const unusable = (entry: Entry) => ![null, "twice", "same"].includes(needsOf(entry));
 
+/** So many ready tickets stay in sight; more are folded (PQ-91). */
+const MAX_IN_SIGHT = 12;
+
 export function Own() {
   const text = useSyncExternalStore(workStore.subscribe, workStore.read, () => null);
   const work = useMemo(() => parseWork(text), [text]);
@@ -183,6 +186,38 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
   const needs = [(!businessFor(work) || over > 0) && WORK.needs.description, usable.length === 0 && WORK.needs.files, transcribing && WORK.needs.recording, !agreed && WORK.needs.tick, !code && !FREE && WORK.needs.code, !code && FREE && waiting.length > TRY_CONVERSATIONS && WORK.freeMost].filter(Boolean);
   const short = work.entries.filter((entry) => canReadAsIs(entry, team)).length;
   const shown = onlyOpen ? work.entries.filter((entry) => !isUsable(entry)) : work.entries;
+  // PQ-91: a help desk gives sixty rows that need nothing. They are folded into one line, so that reading stays within reach.
+  const settled = shown.filter((entry) => entry.draft?.desk && needsOf(entry) === null && !entry.grown);
+  const folded = settled.length > MAX_IN_SIGHT ? new Set(settled) : null;
+  const fileRow = (entry: Entry) => (
+    <FileRow
+      key={entry.key}
+      entry={entry}
+      alike={alikeOf(work.entries, entry)}
+      team={team}
+      part={partOf(work.entries, entry)}
+      grown={lastGrowth(work.entries, entry)}
+      onlyNew={entry.key in work.read}
+      asked={maybeAdded(work.entries, entry)}
+      same={(yes) => {
+        setAgreed(false);
+        change((now) => withEntries(now, (list) => (yes ? theSame(list, entry.key, wasRead(now)) : notTheSame(list, entry.key))));
+      }}
+      join={() => {
+        setAgreed(false);
+        change((now) => withEntries(now, (list) => joinParts(list, entry.chat!)));
+      }}
+      settle={(order) => {
+        setAgreed(false);
+        change((now) => withEntries(now, (list) => settleDays(list, entry.key, order)));
+      }}
+      set={(next) => {
+        setAgreed(false);
+        change((now) => withEntries(now, (list) => alsoOurs(list, next, teamIn(now))));
+      }}
+      remove={() => change((now) => ({ ...withEntries(now, (list) => removeOne(list, entry.key)), unused: (now.unused ?? 0) + (unusable(entry) ? 1 : 0) }))}
+    />
+  );
 
   function describe(changed: Partial<Pick<Work, "description" | "people">>) {
     // Who the owner is is never sent (PQ-85): saying it does not take back the tick.
@@ -396,36 +431,14 @@ function Form({ work, done, hold, change, code, setCode, notSaved, deleteButton,
           />
           <p role="status">{recordingNote}</p>
           <ul className="space-y-3">
-            {shown.map((entry) => (
-              <FileRow
-                key={entry.key}
-                entry={entry}
-                alike={alikeOf(work.entries, entry)}
-                team={team}
-                part={partOf(work.entries, entry)}
-                grown={lastGrowth(work.entries, entry)}
-                onlyNew={entry.key in work.read}
-                asked={maybeAdded(work.entries, entry)}
-                same={(yes) => {
-                  setAgreed(false);
-                  change((now) => withEntries(now, (list) => (yes ? theSame(list, entry.key, wasRead(now)) : notTheSame(list, entry.key))));
-                }}
-                join={() => {
-                  setAgreed(false);
-                  change((now) => withEntries(now, (list) => joinParts(list, entry.chat!)));
-                }}
-                settle={(order) => {
-                  setAgreed(false);
-                  change((now) => withEntries(now, (list) => settleDays(list, entry.key, order)));
-                }}
-                set={(next) => {
-                  setAgreed(false);
-                  change((now) => withEntries(now, (list) => alsoOurs(list, next, teamIn(now))));
-                }}
-                remove={() => change((now) => ({ ...withEntries(now, (list) => removeOne(list, entry.key)), unused: (now.unused ?? 0) + (unusable(entry) ? 1 : 0) }))}
-              />
-            ))}
+            {(folded ? shown.filter((entry) => !folded.has(entry)) : shown).map((entry) => fileRow(entry))}
           </ul>
+          {folded && (
+            <details data-ready>
+              <summary className="ds-link">{WORK.readyTickets(folded.size)}</summary>
+              <ul className="mt-3 space-y-3">{settled.map((entry) => fileRow(entry))}</ul>
+            </details>
+          )}
         </section>
 
         <section aria-labelledby="read" className="k-card space-y-3">

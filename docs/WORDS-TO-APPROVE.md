@@ -329,7 +329,7 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 301 | Sales | The team’s list on your report | PQ-67 |
 | 302 | Add a person | The team’s list on your report | PQ-67 |
 | 303 | Remove person: {name} | The team’s list on your report | PQ-67 |
-| 304 | This table cannot be read. Its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. Or save the conversation as plain text (.txt). | A table that cannot be read | PQ-67 |
+| 304 | This table cannot be read as messages. If it holds no words from customers, remove it. If it does, its first row must name the columns, with one for the time, one for who wrote and one for the message, such as “Date, Author, Message”. | A table that cannot be read | PQ-91 |
 | 305 | A day in this conversation can be read in two ways. Choose the right one. | A chat in the list of conversations | PQ-67 |
 | 306 | “{written}” is {day} | A chat in the list of conversations | PQ-67 |
 | 307 | This chat goes from {day} to {day}. Its date in the report is {day}. | A chat in the list of conversations | PQ-67 |
@@ -508,8 +508,9 @@ Before them, on 2026-12-09 (owner, approval sheet) the owner approved rows 1 to 
 | 480 | Some tickets that did not fit are newer. | After that sentence, when newer tickets were left out | PQ-90 |
 | 481 | , from {day} to {day} | The days, at the end of that sentence | PQ-90 |
 | 482 | , all of {day} | The days, when all tickets are of one day | PQ-90 |
-| 483 | This file is damaged or was cut off, so nothing in it was read. Save it again from your help desk and add the new file. | On a file that was cut off, or a table whose quotation marks don’t hold together | PQ-91 |
-| 484 | This file is too large to read. Save a shorter time from your help desk, such as one month, and add that file. | On a table or help desk file that is too large | PQ-91 |
+| 483 | This file is damaged or was cut off, so nothing in it was read. Save it again and add the new file. | On a file that was cut off, or a table whose quotation marks don’t hold together | PQ-91 |
+| 484 | This file is too large to read. Save a shorter time, such as one month, and add that file. | On a table or help desk file that is too large | PQ-91 |
+| 485 | Show the {n} tickets that are ready | The list of files, over the help desk tickets that need nothing | PQ-91 |
 
 ## README sentences waiting (PQ-49, DRAFT)
 
@@ -534,3 +535,4 @@ Added to the README by PQ-54. The three sentences about the early version, the d
 
 - R7. In "Status and limits": "No ticket file from a real help desk account has been read yet."
 - R8. The sentences PQ-85 and PQ-86 added in "What it does" and "How the report is made": the owner's own points, and a help desk's ticket file.
+- R9. The sentences PQ-89 to PQ-91 added: the shop's example, which tickets are read, and that a damaged file is not read.

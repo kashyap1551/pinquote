@@ -31,6 +31,12 @@ describe("the answer guide", () => {
     expect(guideOf({ main: [problem({ moments: [moment("1-1", "need")] })], once: [] }, byId)).toEqual([]);
   });
 
+  // PQ-91: the report says to agree on one answer, so the guide may not say that there is no question.
+  it("has a card for a problem to agree one answer on, though nobody asked and nobody of ours answered", () => {
+    const [card] = guideOf({ main: [problem({ fix: "missing_answer", moments: [moment("1-1", "problem")] })], once: [] }, byId);
+    expect(card).toMatchObject({ said: [], good: [], asked: [{ id: "1-1" }] });
+  });
+
   it("puts answers from won calls first, then open ones, customer service and lost calls", () => {
     const ended = new Map([["1", "sales", "lost"], ["2", "service", ""], ["3", "sales", "open"], ["4", "sales", "won"]].map(([id, type, result]) => [id, { ...talks[0], id, type, result } as Conversation]));
     const good = ["1", "2", "3", "4"].map((id) => moment(`${id}-1`, "good_answer", "us"));

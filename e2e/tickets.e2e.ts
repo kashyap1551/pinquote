@@ -30,6 +30,13 @@ test("a long export says which tickets are read, before the button and beside th
   // Under the files, and again above the button.
   await expect(page.locator("[data-tickets]")).toHaveText([LINE, LINE]);
   expect(sent).toBe(0);
+  // PQ-91: sixty rows that need nothing are one line, and it opens.
+  const fold = page.locator("[data-ready]");
+  await expect(fold.locator("summary")).toHaveText(WORK.readyTickets(60));
+  await expect(page.locator("[data-file]").first()).toBeHidden();
+  await fold.locator("summary").click();
+  await expect(fold.locator("[data-file]")).toHaveCount(60);
+  await expect(fold.locator("[data-file]").first()).toBeVisible();
   await accessible(page);
 
   await page.getByRole("checkbox", { name: WORK.consent }).check();

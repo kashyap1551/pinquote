@@ -6,7 +6,7 @@ Refreshed 2026-12-28. Read `CLAUDE.md` first; "next" means the round skill.
 - `origin/main` is `ba0621f` (the local `main` is older): pull requests up to #37. The live site https://pinquote.vercel.app deploys `main` only.
 - **`overnight-1225`**, pushed, made from `pq-57-hero`: PQ-57 to PQ-76. No pull request is opened. Nothing of it is on the live site.
 - **`overnight-1227`**, pushed, made from `overnight-1225`: PQ-77 to PQ-84. No pull request is opened.
-- **`week-1228`**, pushed, made from `overnight-1227`: PQ-85 to PQ-87. This is the newest work. No pull request is opened.
+- **`week-1228`**, pushed, made from `overnight-1227`: PQ-85 to PQ-91. This is the newest work. No pull request is opened.
 
 ## Done in the night of 25 December
 Pinquote is now for the owner or team lead of a small company. Each round has its report in `docs/rounds/`.
@@ -48,6 +48,13 @@ No paid call. The AI's instructions (hash 199999f37e88) and the models are uncha
 - PQ-85: the owner of a shop can say so on the team list and read their own points (`canOpen` in `src/lib/business/report.ts`, `tests/owner.test.ts`). Rule 15 changed by the owner for this one case.
 - PQ-86: ticket files of Zendesk, Freshdesk, Intercom, HubSpot and Gorgias, and help-desk tables (`src/lib/transcript/desk.ts` and `table.ts`, `fixtures/desk/`). **No file from a real account has been read.**
 - PQ-87: three invented owners walk through it (`e2e/week.shot.ts`, `fixtures/week/`), judged from pictures by a helper, and the repairs.
+
+## Done on the morning of 28 December
+No paid call. The AI's instructions (hash 199999f37e88) and the models are unchanged. No package installed. The parts were chosen by the reviewer (an AI), not by the owner.
+- PQ-88: labels that say what to do, a chat without a name shows its file, how to mark a lost sale, and one question before the owner's points open.
+- PQ-89: a finished example of a help desk report at `/example/shop` (`fixtures/desk/shop.jsonl`, `src/demo/shop.ts`). The AI's answers are written by hand.
+- PQ-90: how many tickets were found, how many are read and which days they cover, before the button and beside the counts.
+- PQ-91: damaged and huge help desk files (`tests/breaking.test.ts`), and two more invented owners (`e2e/owners.shot.ts`).
 
 ## Waiting for the owner
 - A real help desk export to try PQ-86 on, or a trial account: `private/PROPOSALS-1228.md`.

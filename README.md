@@ -6,7 +6,7 @@ Pinquote reads a small company's sales and customer service conversations. It sh
 
 [Live site](https://pinquote.vercel.app) · [The demo for product managers](https://pinquote.vercel.app/demo)
 
-Every conversation, company and customer shown here is invented. Still being built: this is an early version, and more features are on the way. The business report below is on the branch `overnight-1227` and not on the live site yet.
+Every conversation, company and customer shown here is invented. Still being built: this is an early version, and more features are on the way. The business report below is on the branch `week-1228` and not on the live site yet.
 
 ## What it does
 
@@ -20,7 +20,7 @@ It hides your team's names and ranks no one. What was seen with only, or almost 
 
 ![The example report: the most important problem at the top, then the first main problem with two quotes](docs/pictures/showcase/report.png)
 
-Open `/example` for a finished report on an invented company, with no code and nothing to type. Its result is a real one from the AI. Your own conversations need an access code. Ask for one at [contact@chinmaykashyap.com](mailto:contact@chinmaykashyap.com).
+Open `/example` for a finished report on an invented company, with no code and nothing to type. Its result is a real one from the AI. `/example/shop` shows the report of an invented online shop, made from its help desk tickets; there the AI's answers are written by hand. Your own conversations need an access code. Ask for one at [contact@chinmaykashyap.com](mailto:contact@chinmaykashyap.com).
 
 ## Tested on 60 invented conversations
 
@@ -38,7 +38,7 @@ Not tested with users yet. One invented company, 60 invented conversations, ten 
 
 ## How the report is made
 
-You add text files, subtitles, WhatsApp chats, saved emails (.eml) or emails copied into a text file, a table of messages or of reviews, a help desk's ticket file (.json: Zendesk, Freshdesk, Intercom, HubSpot, Gorgias), or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
+You add text files, subtitles, WhatsApp chats, saved emails (.eml) or emails copied into a text file, a table of messages or of reviews, a help desk's ticket file (.json: Zendesk, Freshdesk, Intercom, HubSpot, Gorgias), or recordings. Your browser reads them and finds the speakers, the date, the customer and the result, and asks you when it is not sure. Of a help desk's file, internal notes and automatic messages are left out, the newest 60 tickets are read, and the page says how many there were and which days they cover. A file that is damaged or cut off is not read, and the page says so. Code takes out email addresses, phone numbers and your team's list. Claude Haiku 5.5 reads one conversation at a time and lists moments, each with an exact quote. Code finds each quote in the lines it names, or drops it. The AI then puts the moments together into problems, and code does all the counting.
 
 A main problem needs at least two customers. With fewer than five sales calls behind it, the report says that there are too few to conclude anything about won and lost.
 
